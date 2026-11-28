@@ -1,0 +1,91 @@
+"""Real end-to-end trial of the public upload path (spec-120 W4 T4.5, close-out T7.1), without the website.
+
+    invite + account + consent for a probe email (sign-in is skipped: the account is made from fixed claims)
+    UploadService.create  -> signed R2 PUT URLs   -> each photo PUT straight to R2 (as the browser will)
+    UploadService.complete -> job queued, owned by the probe account
+    then waits: the deployed ``dispatch`` (every 30 s) stages it and starts the GPU run; prints each status change
+
+Needs DATABASE_URL (Neon) and R2_* from .env, and the deployed Modal apps (``albumify-curator`` and
+``albumify-curator-cpu`` with ``dispatch`` / ``stage_upload``). Spends real GPU time (~$0.10 for 50 photos).
+
+    .venv/Scripts/python scripts/public_upload_trial.py --src D:/Slovakia26 --n 50
+
+From a second worktree, run it against that worktree's code and the main checkout's .env:
+    PYTHONPATH=<worktree> ALBUMIFY_ENV_FILE=D:/sim-bench/.env <venv python> scripts/public_upload_trial.py ...
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+logger = logging.getLogger("public_upload_trial")
+
+PROBE_SUB, PROBE_EMAIL = "probe_w4_trial", "probe-w4@albumify.invalid"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", required=True, type=Path)
+    ap.add_argument("--n", type=int, default=50)
+    ap.add_argument("--timeout-min", type=float, default=45)
+    a = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+    from sim_bench.storage.database import load_env
+    load_env()
+    from sim_bench.control.db import ControlDB
+    from sim_bench.control.jobs import TERMINAL, JobRepo
+    from sim_bench.public_api.accounts import AccountRepo
+    from sim_bench.public_api.auth import Claims
+    from sim_bench.public_api.uploads import FileIn, UploadService
+    from sim_bench.serving.staging import select_images
+    from sim_bench.storage.object_store import R2ObjectStore
+
+    db = ControlDB()
+    if db.is_sqlite:
+        logger.error("DATABASE_URL is not Neon; the Modal workers could not see this job")
+        return 2
+    accounts = AccountRepo(db)
+    accounts.invite(PROBE_EMAIL)
+    account = accounts.record_consent(accounts.get_or_create(Claims(PROBE_SUB, PROBE_EMAIL)).id)
+    photos = select_images(a.src, 0, a.n)
+    uploads = UploadService(db, R2ObjectStore.from_env().under("uploads/"))
+    ticket = uploads.create(account, [FileIn(p.name, p.stat().st_size) for p in photos])
+    logger.info("upload %s: %d photos, %.0f MB; estimate %s, upload %.1f min, processing %.1f min",
+                ticket.upload_id, ticket.n_photos, ticket.total_bytes / 1e6, ticket.estimate.runner,
+                ticket.estimate.upload_minutes, ticket.estimate.processing_minutes)
+    t0 = time.time()
+    by_name = {p.name: p for p in photos}
+    for f in ticket.files:
+        r = requests.put(f.url, data=by_name[f.name].read_bytes(), headers={"Content-Type": f.content_type},
+                         timeout=300)
+        r.raise_for_status()
+    logger.info("uploaded in %.0f s", time.time() - t0)
+    job_id = uploads.complete(account, ticket.upload_id)
+    logger.info("job %s queued; waiting for dispatch", job_id)
+
+    repo, last, t1 = JobRepo(db), None, time.time()
+    while time.time() - t1 < a.timeout_min * 60:
+        job = repo.get(job_id)
+        now = (job.status, (job.progress or {}).get("stage"))
+        if now != last:
+            logger.info("+%4.0f s  %s %s", time.time() - t1, job.status, now[1] or "")
+            last = now
+        if job.status in TERMINAL:
+            for e in repo.events(job_id):
+                logger.info("  event: %s", e.message)
+            logger.info("job %s ended %s after %.1f min (error: %s)", job_id, job.status,
+                        (time.time() - t1) / 60, job.error)
+            return 0 if job.status == "succeeded" else 1
+        time.sleep(5)
+    logger.error("job %s still %s after %.0f min", job_id, repo.get(job_id).status, a.timeout_min)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

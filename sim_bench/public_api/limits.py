@@ -49,9 +49,9 @@ class Limits:
     photos_per_month: int = 3000
     spend_cap_dollars: float = 50.0
     alert_fraction: float = 0.8
-    gpu_min_photos: int = 300
+    gpu_min_photos: int = 0
     cpu_fixed_seconds: float = 120.0
-    cpu_seconds_per_photo: float = 3.0
+    cpu_seconds_per_photo: float = 16.8
     cpu_dollars_per_hour: float = 0.20
     assumed_upload_mbps: float = 20.0
     upload_url_minutes: float = 180

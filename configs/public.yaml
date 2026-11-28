@@ -17,10 +17,12 @@ spend_cap_dollars: 50
 alert_fraction: 0.8
 
 # Where an upload runs and how long it is expected to take (R6). GPU figures come from configs/serving.yaml.
-gpu_min_photos: 300
-# Modal CPU: estimates, not measured yet (to be replaced by the W4 real run of 50 uploaded photos)
+# Owner 2026-11-28: every upload runs on the GPU (0 = no CPU path). Modal's 4-CPU worker measured 16.8 s a photo
+# (spec-110 updates) against 0.48 s on the L4, and its function stops at 60 min, so ~200+ photos would not finish.
+gpu_min_photos: 0
+# Modal CPU, only used if gpu_min_photos is raised again: measured speed (spec-110), price an estimate
 cpu_fixed_seconds: 120
-cpu_seconds_per_photo: 3.0
+cpu_seconds_per_photo: 16.8
 cpu_dollars_per_hour: 0.20
 # Assumed home upload speed for the wait shown before an upload starts (3-5 GB take 20-40 min, spec risks)
 assumed_upload_mbps: 20

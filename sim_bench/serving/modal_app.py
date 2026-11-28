@@ -360,6 +360,80 @@ def fetch_album(job_id: str) -> dict:
             if paths.display_dir.is_dir() else []}
 
 
+# ---------------------------------------------------------------------------------------------
+# spec-120 W4: the public site's queue, with this PC off.
+#
+#   dispatch()            every 30 s: watchdog pass, then start the oldest queued public jobs (at most
+#                         configs/public.yaml max_running at once, none over the spend cap)
+#   stage_upload(job_id)  originals in R2 uploads/<job_id>/ -> 768 px inputs on albumify-inputs, then the GPU run
+#                         (curate_job, detached) is spawned and its call id put on the job
+#
+# Light image: no models, no torch. Both need the albumify-cloud secret (DATABASE_URL, R2_*).
+# ---------------------------------------------------------------------------------------------
+
+upload_image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install("pillow==11.3.0", "pillow-heif==1.2.1", "SQLAlchemy==2.0.46", "psycopg[binary]==3.3.8",
+                 "boto3==1.43.0", "psutil", "pyyaml", "python-dotenv")
+    .add_local_dir("configs", remote_path="/root/configs")
+    .add_local_python_source("sim_bench", "face_cluster", "geo_cluster")
+)
+
+
+@cpu_app.function(image=upload_image, timeout=1800, cpu=2.0, memory=4096, volumes={INPUTS_DIR: inputs_vol},
+                  secrets=[modal.Secret.from_name(CLOUD_SECRET)])
+def stage_upload(job_id: str) -> str:
+    """Stage one public upload and start its GPU run (spec-120 R10); returns the run's call id."""
+    import time
+    from pathlib import Path
+
+    from sim_bench.control.db import ControlDB
+    from sim_bench.control.jobs import JobRepo
+    from sim_bench.serving.detached_modal import DetachedModalRemote
+    from sim_bench.serving.input_retention import mark_used
+    from sim_bench.serving.input_store import InputStore
+    from sim_bench.serving.runners import require_shared_db
+    from sim_bench.serving.upload_stager import UploadStager, launch_upload_job
+    from sim_bench.storage.object_store import R2ObjectStore
+
+    logging.basicConfig(level=logging.INFO)
+    require_shared_db("modal_cpu")
+    inputs_vol.reload()
+    db = ControlDB()
+    stager = UploadStager(R2ObjectStore.from_env().under("uploads/"), InputStore(INPUTS_DIR))
+
+    def start(job_id, keys, spec, manifest, pipeline):
+        inputs_vol.commit()                  # the GPU worker must see the photos before it starts
+        gpu = JobRepo(db).get(job_id).runner == "modal_gpu"
+        return DetachedModalRemote(gpu=gpu).start(job_id, keys, spec, manifest, pipeline)
+
+    try:
+        return launch_upload_job(db, stager, job_id, start=start,
+                                 mark_used=lambda j, k: mark_used(Path(INPUTS_DIR), j, k, time.time()))
+    finally:
+        inputs_vol.commit()
+
+
+@cpu_app.function(image=upload_image, timeout=120, secrets=[modal.Secret.from_name(CLOUD_SECRET)],
+                  schedule=modal.Period(seconds=30), max_containers=1)
+def dispatch() -> int:
+    """Start queued public jobs (spec-120 R9); returns how many were started."""
+    from sim_bench.control.db import ControlDB
+    from sim_bench.public_api.limits import SpendGuard, load_limits
+    from sim_bench.serving.detached_modal import DetachedModalRemote, unreachable
+    from sim_bench.serving.dispatcher import JobDispatcher
+    from sim_bench.serving.run_watchdog import RunWatchdog
+    from sim_bench.serving.runners import require_shared_db
+
+    logging.basicConfig(level=logging.INFO)
+    require_shared_db("modal_cpu")
+    db, limits = ControlDB(), load_limits()
+    dispatcher = JobDispatcher(db, start=lambda job_id: stage_upload.spawn(job_id).object_id,
+                               max_running=limits.max_running, spend=SpendGuard(db, limits),
+                               watchdog=RunWatchdog(db, DetachedModalRemote()), unreachable=unreachable)
+    return dispatcher.tick()
+
+
 @app.local_entrypoint()
 def main():
     """`modal run modal_app.py` → runs the GPU smoke and prints the result."""

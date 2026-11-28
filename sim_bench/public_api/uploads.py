@@ -59,7 +59,7 @@ class FileIn:
 
 @dataclass(frozen=True, slots=True)
 class UploadEstimate:
-    runner: str                            # modal_gpu for >= gpu_min_photos, else modal_cpu
+    runner: str                            # modal_gpu for >= gpu_min_photos (0: always), else modal_cpu
     upload_minutes: float                  # at the assumed home upload speed
     processing_minutes: float
     dollars: float                         # what the run is counted at against the spend cap

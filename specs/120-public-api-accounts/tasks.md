@@ -34,11 +34,11 @@
 **Checkpoint:** 1,001 photos, a 30 MB file or a `.exe` are refused before anything is stored; the 4th album of the month gets 429.
 
 ## W4: Job queue and staging on Modal
-- [ ] T4.1 `SubmitInputs.owner_id`; `JobService.create` from an upload (no local folder)
-- [ ] T4.2 `JobDispatcher` in `sim_bench/serving/dispatcher.py`
-- [ ] T4.3 `UploadStager` in `sim_bench/serving/upload_stager.py`
-- [ ] T4.4 Modal functions `stage_upload`, `dispatch` (every 30 s) in `sim_bench/serving/modal_app.py`
-- [ ] T4.5 Tests `tests/serving/test_dispatcher.py`, `tests/serving/test_upload_stager.py`; real Modal run of 50 uploaded photos — R9 R10
+- [x] T4.1 Not needed: `UploadService.complete` (W3) queues the job via `JobRepo.create(owner_id, n_inputs)`; no local folder involved
+- [x] T4.2 `JobDispatcher` in `sim_bench/serving/dispatcher.py`
+- [x] T4.3 `UploadStager` in `sim_bench/serving/upload_stager.py`
+- [x] T4.4 Modal functions `stage_upload`, `dispatch` (every 30 s) in `sim_bench/serving/modal_app.py`
+- [x] T4.5 Tests `tests/serving/test_dispatcher.py`, `tests/serving/test_upload_stager.py`; real Modal run of 50 uploaded photos (`scripts/public_upload_trial.py`) — R9 R10
 
 **Checkpoint:** three queued jobs start in order, two at a time; killing the API mid-run loses nothing.
 

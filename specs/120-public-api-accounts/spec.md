@@ -1,6 +1,6 @@
 # spec-120 — Accounts and a public API: signed-in users upload a trip and get their album
 
-**Status:** In Progress (W1-W2 done 2026-11-22, W3 done 2026-11-28) · **Created:** 2026-11-22 · **Roadmap:** Stage C, next (productization plan steps 3-4) · **Plan:** [productization plan](../../docs/project/productization_plan_2026-11-22.html) · **Continues:** [spec-106](../106-albumify-web-showcase/spec.html) (public service), [spec-119](../119-repository-layer/spec.md) (repository slice)
+**Status:** In Progress (W1-W2 done 2026-11-22, W3-W4 done 2026-11-28) · **Created:** 2026-11-22 · **Roadmap:** Stage C, next (productization plan steps 3-4) · **Plan:** [productization plan](../../docs/project/productization_plan_2026-11-22.html) · **Continues:** [spec-106](../106-albumify-web-showcase/spec.html) (public service), [spec-119](../119-repository-layer/spec.md) (repository slice)
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -19,11 +19,11 @@ stays frozen for the owner's Streamlit app. Costs are capped per account and in 
 | R3 | ● done | No upload is accepted until the account has recorded face-grouping consent | `tests/public_api/test_accounts.py::test_upload_needs_face_consent`, `tests/public_api/test_uploads.py::test_no_upload_without_face_consent` |
 | R4 | ● done | A user sees, renames and deletes only their own albums; another user's album answers 404 | `tests/public_api/test_isolation.py` (two users, every endpoint), also in the `needs_neon` parity run |
 | R5 | ● done | Uploads go straight to R2 with signed URLs; limits are checked before any compute: ≤ 1,000 photos, ≤ 25 MB each, ≤ 6 GB total, JPEG/HEIC/PNG/WebP | `tests/public_api/test_uploads.py`; real R2: `tests/storage/test_object_store.py::test_real_r2_signed_put` (signed PUT accepted, other size or type refused) |
-| R6 | ● done | Creating an upload returns the expected wait (upload + processing minutes) and where it runs; ≥ 300 photos run on the GPU | `tests/public_api/test_uploads.py::test_estimate_and_runner_by_size` |
+| R6 | ● done | Creating an upload returns the expected wait (upload + processing minutes) and where it runs; every upload runs on the GPU (owner, 2026-11-28: the CPU takes 16.8 s a photo) | `tests/public_api/test_uploads.py::test_estimate_and_runner_by_size` |
 | R7 | ● done | Quota per account per calendar month: 3 albums and 3,000 photos; over it gets 429 with the reset date | `tests/public_api/test_limits.py::test_monthly_quota` |
 | R8 | ● done | Global spend cap $50 a month: a job that would pass it waits or is refused; an alert is logged at 80 % | `tests/public_api/test_limits.py::test_spend_cap_and_alert` |
-| R9 | ○ planned | Jobs wait in the database and a dispatcher starts them in order, at most N at once; restarting the API loses nothing | `tests/serving/test_dispatcher.py` (order, concurrency, restart) |
-| R10 | ○ planned | Uploaded originals are turned into 768 px inputs (EXIF kept) by a CPU function before the GPU run | `tests/serving/test_upload_stager.py`; real Modal run of 50 uploaded photos to an album |
+| R9 | ● done | Jobs wait in the database and a dispatcher starts them in order, at most N at once; restarting the API loses nothing | `tests/serving/test_dispatcher.py` (order, concurrency, restart); real deployed `dispatch` started a queued upload in 27 s |
+| R10 | ● done | Uploaded originals are turned into 768 px inputs (EXIF kept) by a CPU function before the GPU run | `tests/serving/test_upload_stager.py`; real Modal run of 50 uploaded photos to an album |
 | R11 | ◐ partly | Album, photos (best 30 by default, `?tier=all`) and people each take at most 2 database queries; under 1 s on Neon for 1,000 photos | `tests/public_api/test_query_counts.py`; real Neon timing on Slovakia26 |
 | R12 | ○ planned | The only edit is renaming a person | `tests/public_api/test_people.py::test_rename_person_only` |
 | R13 | ○ planned | Deleting an album or the whole account removes every row, face crop and stored file; a listing finds nothing left | `tests/public_api/test_delete.py`; real R2 listing after delete |
@@ -42,7 +42,7 @@ flowchart TD
   S2 --> C2{{"check R4 R11"}}
   C2 --> S3["<b>● W3: Uploads, limits, quota, spend cap</b><br/><i>public_api/uploads.py, public_api/limits.py (new); storage/object_store.py</i>"]
   S3 --> C3{{"check R5 R6 R7 R8"}}
-  C3 --> S4["<b>○ W4: Job queue and staging on Modal</b><br/><i>serving/dispatcher.py, serving/upload_stager.py (new); serving/job_service.py, serving/modal_app.py</i>"]
+  C3 --> S4["<b>● W4: Job queue and staging on Modal</b><br/><i>serving/dispatcher.py, serving/upload_stager.py (new); serving/modal_app.py, serving/run_watchdog.py</i>"]
   S4 --> C4{{"check R9 R10"}}
   C4 --> S5["<b>○ W5: Album endpoints</b><br/><i>public_api/app.py, public_api/schemas.py (new)</i>"]
   S5 --> C5{{"check R12 R13"}}
@@ -51,8 +51,8 @@ flowchart TD
   classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
-  class S1,S2,S3 done
-  class S4,S5,S6 todo
+  class S1,S2,S3,S4 done
+  class S5,S6 todo
   class C1,C2,C3,C4,C5,C6 check
 ```
 
@@ -78,8 +78,8 @@ classDiagram
     ✚ delete_everything(account_id) int
   }
   class UploadService {
-    ✚ create(account_id, files) UploadTicket
-    ✚ complete(upload_id) str
+    ✚ create(account, files) UploadTicket
+    ✚ complete(account, upload_id) str
   }
   class PublicAlbumRepo {
     ✚ album(account_id, job_id) AlbumView
@@ -95,6 +95,8 @@ classDiagram
   }
   class JobDispatcher {
     ✚ tick() int
+    ✚ live() int
+    ✚ queued(limit) List
   }
   class UploadStager {
     ✚ calc(StageInputs) StageResult
@@ -113,8 +115,14 @@ classDiagram
     ✚ sizes(prefix) Dict
     ✚ under(base) R2ObjectStore
   }
-  class JobService {
-    ✎ create(inputs) str
+  class RunWatchdog {
+    ✎ reconcile() int
+  }
+  class InputStore {
+    ✚ key_for_bytes(data, stem) str
+  }
+  class JobRepo {
+    create(job_id, runner) Job
   }
   class DetachedModalRemote {
     start(job_id, keys, spec, manifest)
@@ -128,13 +136,16 @@ classDiagram
   PublicApp --> PublicAlbumRepo
   UploadService --> QuotaGuard
   UploadService --> SpendGuard
-  UploadService --> JobService
+  UploadService --> JobRepo
   UploadService --> R2ObjectStore
   PublicAlbumRepo --> Job
   AccountRepo --> PipelineService
   JobDispatcher --> SpendGuard
+  JobDispatcher --> RunWatchdog
   JobDispatcher --> DetachedModalRemote
   UploadStager --> R2ObjectStore
+  UploadStager --> InputStore
+  UploadStager --> DetachedModalRemote
   RetentionSweeper --> R2ObjectStore
   style PublicApp fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
   style AuthVerifier fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
@@ -148,13 +159,15 @@ classDiagram
   style RetentionSweeper fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
   style Job fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style R2ObjectStore fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
-  style JobService fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style RunWatchdog fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style InputStore fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style JobRepo fill:#F2F0EC,stroke:#A89F92
   style DetachedModalRemote fill:#F2F0EC,stroke:#A89F92
   style PipelineService fill:#F2F0EC,stroke:#A89F92
 ```
 
 Also new, not drawn: tables `Account`, `Invite`, `ContentReport`, `Upload` (in `control/models.py`), `Limits` (values from
-`configs/public.yaml`), `SubmitInputs.owner_id`. Context not drawn: `JobRepo` (queue rows), `InputStore` (staged inputs).
+`configs/public.yaml`), `SubmitInputs.owner_id`. `JobService` needs no change: `UploadService.complete` queues the job through `JobRepo.create(owner_id)` (T4.1).
 
 ## 5. New files
 
@@ -167,8 +180,9 @@ Also new, not drawn: tables `Account`, `Invite`, `ContentReport`, `Upload` (in `
 | `sim_bench/public_api/uploads.py` | `UploadService` | Signed upload URLs, size/type/count checks, estimate, then a queued job | `create`, `complete`, `estimate` | `store`, `jobs`, `limits`, `quota`, `spend` | ● |
 | `sim_bench/public_api/album_repo.py` | `PublicAlbumRepo` | Every public read, owner-filtered, at most 2 queries each (spec-119 slice) | `list`, `album`, `photos`, `people`, `rename_person` | `session` | ● |
 | `sim_bench/public_api/schemas.py` | response models | What the website receives: account, upload ticket, album, photo, person (built: account, upload ticket) | — | — | ● |
-| `sim_bench/serving/dispatcher.py` | `JobDispatcher` | Start queued jobs in order, at most `max_running`, within the spend cap | `tick()` | `max_running`, `remote` | ○ |
-| `sim_bench/serving/upload_stager.py` | `UploadStager` | Originals in R2 → 768 px inputs + manifest, EXIF kept | `calc(StageInputs)` | `store` | ○ |
+| `sim_bench/serving/dispatcher.py` | `JobDispatcher` | Start queued public jobs in order, at most `max_running`, within the spend cap; one atomic claim per job; watchdog first | `tick`, `live`, `queued` | `max_running`, `spend`, `watchdog` | ● |
+| `sim_bench/serving/upload_stager.py` | `UploadStager`, `launch_upload_job` | Originals in R2 → 768 px inputs + manifest, EXIF kept; unreadable files skipped; then mark running and start the GPU run | `calc(StageInputs)`, `launch_upload_job` | `uploads`, `inputs` | ● |
+| `scripts/public_upload_trial.py` | — | Real trial: probe account, signed PUTs to R2, complete, wait for the deployed `dispatch` | `main` | — | ● |
 | `sim_bench/serving/retention.py` | `RetentionSweeper` | Delete originals older than 7 days | `calc(SweepInputs)` | `store`, `clock` | ○ |
 | `configs/public.yaml` | — | Limits, quota, spend cap, concurrency, retention days | — | — | ● |
 
@@ -179,8 +193,11 @@ Also new, not drawn: tables `Account`, `Invite`, `ContentReport`, `Upload` (in `
 | `sim_bench/control/models.py` | `Job`; new `Account`, `Invite`, `ContentReport`, `Upload` | jobs have no owner; no account tables | `Job.owner_id` (indexed); four new tables in the job database (`uploads`: W3, quota and spend are counted over it) | R2 R3 R4 R7 R8 R15 | ● |
 | `sim_bench/control/jobs.py` | `JobRepo.create` | job made without an owner | ✚ `owner_id`, `n_inputs`, set in the same transaction as the row | R4 | ● |
 | `sim_bench/storage/object_store.py` | `R2ObjectStore`, `ObjectStore` | put / get / list / delete only | ✚ `presigned_put`, ✚ `presigned_get` (size and type fixed in the signature; SigV4 only, refused otherwise), ✚ `sizes`, ✚ `under` | R5 R11 | ● |
-| `sim_bench/serving/job_service.py` | `SubmitInputs`, `JobService.create` | jobs come from a folder on this PC | ✚ `owner_id`; a job can start from an upload in R2 (status queued, staged by `UploadStager`) | R4 R10 | ○ |
-| `sim_bench/serving/modal_app.py` | Modal functions | `curate_job`, `stage_job` (photos sent from this PC), `purge_inputs` | ✚ `public_api` web endpoint, ✚ `stage_upload`, ✚ `dispatch` every 30 s, ✚ `sweep` daily | R9 R10 R14 R15 | ○ |
+| `sim_bench/serving/staging.py` | `downsample`, ✚ `downsample_bytes`, ✚ `pixel_size` | resizes a file on disk | the same resize from bytes in memory (an upload); HEIC registered lazily | R10 | ● |
+| `sim_bench/serving/input_store.py` | `InputStore` | key from a file on disk | ✚ `key_for_bytes`: the same key for the same bytes | R10 | ● |
+| `sim_bench/serving/run_watchdog.py` | `RunWatchdog.reconcile` | fails a live job whose call is dead | skips a job whose call id changed meanwhile (staging handed it to the GPU run) | R9 | ● |
+| `sim_bench/serving/modal_app.py` | Modal functions | `curate_job`, `stage_job` (photos sent from this PC), `purge_inputs` | ✚ `stage_upload`, ✚ `dispatch` every 30 s (W4); ✚ `public_api` web endpoint, ✚ `sweep` daily (W6) | R9 R10 R14 R15 | ◐ |
+| `configs/public.yaml`, `sim_bench/public_api/limits.py` | `Limits` | GPU from 300 photos; CPU 3 s a photo (a guess) | `gpu_min_photos: 0` (owner decision); `cpu_seconds_per_photo: 16.8` (measured, spec-110) | R6 | ● |
 | `requirements.txt` | — | no JWT library | ✚ `PyJWT[crypto]` (JWKS verification) | R1 | ● |
 | `docs/architecture/db_schemas.html`, `docs/architecture/classes.html` | — | no public tables or classes | public accounts and uploads section; public API row | R2-R8 | ● |
 

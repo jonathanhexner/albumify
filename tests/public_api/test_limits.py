@@ -66,7 +66,7 @@ def test_the_config_holds_the_owner_decisions():
     lim = load_limits()
     assert (lim.max_photos, lim.max_file_mb, lim.max_total_gb) == (1000, 25, 6)
     assert (lim.albums_per_month, lim.photos_per_month) == (3, 3000)
-    assert (lim.spend_cap_dollars, lim.alert_fraction, lim.gpu_min_photos) == (50, 0.8, 300)
+    assert (lim.spend_cap_dollars, lim.alert_fraction, lim.gpu_min_photos) == (50, 0.8, 0)
     assert set(lim.types) == {"jpeg", "heic", "png", "webp"}
 
 

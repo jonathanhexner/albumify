@@ -5,6 +5,7 @@ real R2 check (size and type in the signature) is ``tests/storage/test_object_st
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timezone
 
 import pytest
@@ -129,7 +130,7 @@ class ut_UploadFlow:
         job_id = world.uploads.complete(acc, ticket.upload_id)
         with world.db.read_session() as s:
             job = s.get(Job, job_id)
-            assert (job.status, job.owner_id, job.n_inputs, job.runner) == ("queued", acc.id, 12, "modal_cpu")
+            assert (job.status, job.owner_id, job.n_inputs, job.runner) == ("queued", acc.id, 12, "modal_gpu")
             assert job.source == f"upload:{job_id}"
             assert s.get(Upload, job_id).completed_at is not None
 
@@ -176,17 +177,23 @@ class ut_UploadFlow:
 
 class ut_UploadEstimate:
     def test_estimate_and_runner_by_size(self, world):
-        """R6: >= 300 photos run on the GPU, fewer on Modal's CPU; the wait = upload + processing."""
-        small = world.uploads.estimate(299, 299 * 4 * MB)
-        large = world.uploads.estimate(300, 300 * 4 * MB)
-        assert small.runner == "modal_cpu" and large.runner == "modal_gpu"
+        """R6: every upload runs on the GPU (owner 2026-11-28); the wait = upload + processing."""
+        one, large = world.uploads.estimate(1, 4 * MB), world.uploads.estimate(300, 300 * 4 * MB)
+        assert one.runner == large.runner == "modal_gpu"
         # GPU: (150 s + 300 x 0.6 s) x 1.7 (slowest GPU in the list) = 9.35 min, at $1.10/h (dearest)
         assert large.processing_minutes == round(9.35, 1)
         assert large.dollars == round(9.35 / 60 * 1.10, 2)
-        # CPU: 120 s + 299 x 3 s = 16.95 min
-        assert small.processing_minutes == round(16.95, 1)
         # 1,200 MB at 20 Mbit/s = 8.4 min
         assert large.upload_minutes == round(300 * 4 * MB * 8 / 20e6 / 60, 1)
+
+    def test_a_cpu_threshold_still_splits_by_size(self, control_db_url, tmp_path):
+        """Not the default (0 = always GPU): if gpu_min_photos is raised again, smaller uploads run on Modal's CPU at
+        the measured 16.8 s a photo."""
+        world = World(control_db_url, tmp_path)
+        world.uploads.limits = replace(world.uploads.limits, gpu_min_photos=300)
+        small = world.uploads.estimate(50, 50 * 4 * MB)
+        assert small.runner == "modal_cpu" and small.processing_minutes == round((120 + 50 * 16.8) / 60, 1)
+        assert world.uploads.estimate(300, 1).runner == "modal_gpu"
 
     def test_the_ticket_carries_the_estimate(self, world):
         ticket = world.uploads.create(world.account(), photos(400))
@@ -210,7 +217,7 @@ class ut_UploadRoutes:
         r = client.post("/v1/uploads", json=body, headers=self._auth(signer))
         assert r.status_code == 201, r.text
         t = r.json()
-        assert t["n_photos"] == 2 and t["estimate"]["runner"] == "modal_cpu"
+        assert t["n_photos"] == 2 and t["estimate"]["runner"] == "modal_gpu"
         assert [f["content_type"] for f in t["files"]] == ["image/jpeg", "image/heic"]
         assert t["files"][0]["url"].startswith("https://r2.test/uploads/")
         assert "dollars" not in t["estimate"]                        # what we pay is not the user's business

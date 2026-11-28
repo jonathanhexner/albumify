@@ -4,6 +4,25 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-159: public API suite failed once on Neon, cause unknown
+**Status**: OPEN 2026-11-28 (watching; not reproduced in 2 re-runs)
+**Severity**: Low until it recurs (a parity failure could hide a Postgres-only bug in spec-120)
+**Persona**: Test infrastructure / data
+
+**Problem**: `tests/storage/test_neon_parity.py::test_public_api_suite_passes_on_postgres` failed once on 2026-11-28
+right after spec-120 W3 was written (run took 558 s). Two later runs of the same code passed (942 s, 946 s).
+**Symptoms**: only "1 failed" is known. The child pytest's error text was in the assertion message, but the command
+kept only the last 15 lines of output, so which test failed and why was lost.
+**Suspicion**: the first run ran at the same time as the local regression run (600 tests), and it finished ~6 min
+faster than the passing runs, so the child may have stopped early (a lock wait, a Neon connection limit, the
+"idle in transaction" lock that `tests/_db.py` ends). Not shown.
+**Reproduction**: `ALBUMIFY_ENV_FILE=D:/sim-bench/.env .venv/Scripts/python -m pytest "tests/storage/test_neon_parity.py::test_public_api_suite_passes_on_postgres" -m needs_neon`,
+optionally while another suite runs. **Always save the full output to a file.**
+**Prevention so far**: every parity run in spec-120 keeps its full output (`> file 2>&1`); if it fails again, the
+saved failure decides the fix.
+
+---
+
 ### SIGHTING-158: deleting a run's job left the run in Albums
 **Status**: RESOLVED 2026-11-20 (found deleting the failed M2 runs)
 **Severity**: Medium (spec-117 R14 "delete a job, its rows and its files" not met for the Albums run)

@@ -2,7 +2,31 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W3 done)
+**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done)
+
+## 2026-11-28 — W4 done: job queue and staging on Modal
+
+Public jobs no longer need this PC. `dispatch` (Modal, every 30 s) runs the watchdog, then claims the oldest queued
+public jobs (at most 2 live, none while the month is over the spend cap) and spawns `stage_upload`, which reads the
+originals from R2, writes 768 px inputs with EXIF into the shared input store, marks the job running and starts the
+GPU run. **Owner decision:** every public upload runs on the GPU (`gpu_min_photos: 0`); the CPU path measured
+16.8 s a photo in spec-110, so a 300-photo album would take 84 min and pass the CPU function's 60 min limit.
+
+| Claim | Evidence |
+|---|---|
+| R9 queued jobs start oldest first, two at a time; a new dispatcher (restart) picks up where the last stopped; the owner's own runs are never started or counted | `tests/serving/test_dispatcher.py::ut_JobDispatcher` (order, restart, owner runs, single claim) |
+| R9 Modal unreachable leaves the job queued; any other start error fails it with the reason; nothing starts over the spend cap; a dead call frees its slot | `test_dispatcher.py` (unreachable, other error, spend cap, watchdog first) |
+| R9 the staging call never overwrites the GPU run's call id, and the watchdog does not fail a job handed over meanwhile | `test_a_later_call_id_is_never_overwritten`, `test_the_watchdog_skips_a_job_handed_to_its_gpu_run` |
+| R10 JPEG (EXIF date + GPS kept), PNG and HEIC become 768 px JPEGs; same bytes as a folder run; a photo staged before is not redone; same names made unique, same content staged once; unreadable files skipped; nothing readable fails the job with a plain reason | `tests/serving/test_upload_stager.py::ut_UploadStager`, `ut_LaunchUploadJob` (W4 tests: 36 passed) |
+| R6 every upload on the GPU; a CPU threshold, if set again, still splits by size | `tests/public_api/test_uploads.py::test_estimate_and_runner_by_size`, `test_a_cpu_threshold_still_splits_by_size` |
+| **Real run, end to end** on Neon + R2 + deployed Modal apps, 50 Slovakia26 photos (352 MB), probe account `probe-w4@albumify.invalid`, job `up-20261128-232647-8156e1` | `scripts/public_upload_trial.py --n 50`: upload 88 s · queued → staging 27 s (dispatch tick) · staging 31 s (50 new, cold start included) · GPU start 26 s · pipeline 42 s · saved 16 s · **succeeded in 2.4 min after queueing: 25 picks, 98 faces, 4 people** |
+| The estimate is safe, not exact | it said upload 2.3 min, processing 5.1 min; real: 1.5 min and ~2.4 min. Left as is after one run (too high is the safe side for quota and spend) |
+| Nothing else broke | `tests/public_api tests/api tests/control tests/serving tests/storage tests/architecture tests/streamlit`: 627 passed, 0 failed |
+
+Left over: the probe account and its album stay in Neon (delete with W5's delete-account route). The deployed
+`dispatch` now ticks every 30 s; with an empty queue it only reads Neon. The `needs_neon` parity run covers
+`tests/public_api`, not `tests/serving`; the dispatcher's claim on Postgres is shown only by the real run (one job).
+SIGHTING-159 (one unexplained parity failure in W3) stays open, watching.
 
 ## 2026-11-28 — W3 done: uploads, limits, quota, spend cap
 

@@ -2,6 +2,11 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-11-28 [FEATURE] spec-120 W4: job queue and staging on Modal
+**Files**: `sim_bench/serving/{dispatcher,upload_stager}.py` (new), `sim_bench/serving/{modal_app,staging,input_store,run_watchdog}.py`, `sim_bench/public_api/{limits,uploads}.py`, `configs/public.yaml`, `scripts/public_upload_trial.py` (new), `tests/serving/{test_dispatcher,test_upload_stager}.py` (new), `tests/public_api/{test_uploads,test_limits}.py`, `docs/architecture/classes.html`, `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `ROADMAP.md` (+ HTML), `docs/project/SIGHTINGS.md` (SIGHTING-159).
+**Change**: Modal `dispatch` (every 30 s) runs the watchdog and starts queued public jobs in order, at most 2, within the spend cap; `stage_upload` turns R2 originals into 768 px inputs and starts the GPU run. Every public upload runs on the GPU (`gpu_min_photos: 0`); `cpu_seconds_per_photo` 16.8 (measured). The watchdog skips a job whose call id changed. Real trial: 50 photos, queued to album in 2.4 min.
+**Reason**: spec-120 R9, R10; the owner's PC no longer has to be on for public jobs.
+
 ### 2026-11-28 [FEATURE] spec-120 W3: uploads, limits, quota, spend cap
 **Files**: `sim_bench/public_api/{uploads,limits}.py` (new), `sim_bench/public_api/{app,schemas}.py`, `configs/public.yaml` (new), `sim_bench/storage/object_store.py`, `sim_bench/control/{models,jobs}.py`, `tests/public_api/{test_uploads,test_limits}.py` (new), `tests/public_api/test_auth.py`, `tests/storage/test_object_store.py`, `docs/architecture/{db_schemas,classes}.html`, `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML).
 **Change**: `POST /v1/uploads` checks consent, count, size, type, monthly quota and spend cap, then returns one signed R2 PUT URL per file (size and type in the signature) plus the expected wait and runner; `POST /v1/uploads/{id}/complete` checks every file arrived at its size, re-checks quota and spend, and queues the job with its owner. New `uploads` table; `JobRepo.create(owner_id, n_inputs)`; `R2ObjectStore.under/presigned_put/presigned_get/sizes`, SigV4 forced (an older-style signature would not fix the size).

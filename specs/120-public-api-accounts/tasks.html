@@ -374,20 +374,24 @@ of the month gets 429.</p>
 <h2 id="w4-job-queue-and-staging-on-modal">W4: Job queue and staging on
 Modal</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />T4.1
-<code>SubmitInputs.owner_id</code>; <code>JobService.create</code> from
-an upload (no local folder)</label></li>
-<li><label><input type="checkbox" />T4.2 <code>JobDispatcher</code> in
+<li><label><input type="checkbox" checked="" />T4.1 Not needed:
+<code>UploadService.complete</code> (W3) queues the job via
+<code>JobRepo.create(owner_id, n_inputs)</code>; no local folder
+involved</label></li>
+<li><label><input type="checkbox" checked="" />T4.2
+<code>JobDispatcher</code> in
 <code>sim_bench/serving/dispatcher.py</code></label></li>
-<li><label><input type="checkbox" />T4.3 <code>UploadStager</code> in
+<li><label><input type="checkbox" checked="" />T4.3
+<code>UploadStager</code> in
 <code>sim_bench/serving/upload_stager.py</code></label></li>
-<li><label><input type="checkbox" />T4.4 Modal functions
+<li><label><input type="checkbox" checked="" />T4.4 Modal functions
 <code>stage_upload</code>, <code>dispatch</code> (every 30 s) in
 <code>sim_bench/serving/modal_app.py</code></label></li>
-<li><label><input type="checkbox" />T4.5 Tests
+<li><label><input type="checkbox" checked="" />T4.5 Tests
 <code>tests/serving/test_dispatcher.py</code>,
 <code>tests/serving/test_upload_stager.py</code>; real Modal run of 50
-uploaded photos — R9 R10</label></li>
+uploaded photos (<code>scripts/public_upload_trial.py</code>) — R9
+R10</label></li>
 </ul>
 <p><strong>Checkpoint:</strong> three queued jobs start in order, two at
 a time; killing the API mid-run loses nothing.</p>

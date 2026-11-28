@@ -267,6 +267,9 @@
 id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2026-11-28--w4-done-job-queue-and-staging-on-modal"
+id="toc-2026-11-28--w4-done-job-queue-and-staging-on-modal">2026-11-28 —
+W4 done: job queue and staging on Modal</a></li>
 <li><a href="#2026-11-28--w3-done-uploads-limits-quota-spend-cap"
 id="toc-2026-11-28--w3-done-uploads-limits-quota-spend-cap">2026-11-28 —
 W3 done: uploads, limits, quota, spend cap</a></li>
@@ -287,7 +290,91 @@ id="toc-2026-11-22--drafted">2026-11-22 — drafted</a></li>
 href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
 <p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
-W1-W3 done)</p>
+W1-W4 done)</p>
+<h2 id="2026-11-28--w4-done-job-queue-and-staging-on-modal">2026-11-28 —
+W4 done: job queue and staging on Modal</h2>
+<p>Public jobs no longer need this PC. <code>dispatch</code> (Modal,
+every 30 s) runs the watchdog, then claims the oldest queued public jobs
+(at most 2 live, none while the month is over the spend cap) and spawns
+<code>stage_upload</code>, which reads the originals from R2, writes 768
+px inputs with EXIF into the shared input store, marks the job running
+and starts the GPU run. <strong>Owner decision:</strong> every public
+upload runs on the GPU (<code>gpu_min_photos: 0</code>); the CPU path
+measured 16.8 s a photo in spec-110, so a 300-photo album would take 84
+min and pass the CPU function's 60 min limit.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R9 queued jobs start oldest first, two at a time; a new dispatcher
+(restart) picks up where the last stopped; the owner's own runs are
+never started or counted</td>
+<td><code>tests/serving/test_dispatcher.py::ut_JobDispatcher</code>
+(order, restart, owner runs, single claim)</td>
+</tr>
+<tr>
+<td>R9 Modal unreachable leaves the job queued; any other start error
+fails it with the reason; nothing starts over the spend cap; a dead call
+frees its slot</td>
+<td><code>test_dispatcher.py</code> (unreachable, other error, spend
+cap, watchdog first)</td>
+</tr>
+<tr>
+<td>R9 the staging call never overwrites the GPU run's call id, and the
+watchdog does not fail a job handed over meanwhile</td>
+<td><code>test_a_later_call_id_is_never_overwritten</code>,
+<code>test_the_watchdog_skips_a_job_handed_to_its_gpu_run</code></td>
+</tr>
+<tr>
+<td>R10 JPEG (EXIF date + GPS kept), PNG and HEIC become 768 px JPEGs;
+same bytes as a folder run; a photo staged before is not redone; same
+names made unique, same content staged once; unreadable files skipped;
+nothing readable fails the job with a plain reason</td>
+<td><code>tests/serving/test_upload_stager.py::ut_UploadStager</code>,
+<code>ut_LaunchUploadJob</code> (W4 tests: 36 passed)</td>
+</tr>
+<tr>
+<td>R6 every upload on the GPU; a CPU threshold, if set again, still
+splits by size</td>
+<td><code>tests/public_api/test_uploads.py::test_estimate_and_runner_by_size</code>,
+<code>test_a_cpu_threshold_still_splits_by_size</code></td>
+</tr>
+<tr>
+<td><strong>Real run, end to end</strong> on Neon + R2 + deployed Modal
+apps, 50 Slovakia26 photos (352 MB), probe account
+<code>probe-w4@albumify.invalid</code>, job
+<code>up-20261128-232647-8156e1</code></td>
+<td><code>scripts/public_upload_trial.py --n 50</code>: upload 88 s ·
+queued → staging 27 s (dispatch tick) · staging 31 s (50 new, cold start
+included) · GPU start 26 s · pipeline 42 s · saved 16 s ·
+<strong>succeeded in 2.4 min after queueing: 25 picks, 98 faces, 4
+people</strong></td>
+</tr>
+<tr>
+<td>The estimate is safe, not exact</td>
+<td>it said upload 2.3 min, processing 5.1 min; real: 1.5 min and ~2.4
+min. Left as is after one run (too high is the safe side for quota and
+spend)</td>
+</tr>
+<tr>
+<td>Nothing else broke</td>
+<td><code>tests/public_api tests/api tests/control tests/serving tests/storage tests/architecture tests/streamlit</code>:
+627 passed, 0 failed</td>
+</tr>
+</tbody>
+</table>
+<p>Left over: the probe account and its album stay in Neon (delete with
+W5's delete-account route). The deployed <code>dispatch</code> now ticks
+every 30 s; with an empty queue it only reads Neon. The
+<code>needs_neon</code> parity run covers <code>tests/public_api</code>,
+not <code>tests/serving</code>; the dispatcher's claim on Postgres is
+shown only by the real run (one job). SIGHTING-159 (one unexplained
+parity failure in W3) stays open, watching.</p>
 <h2 id="2026-11-28--w3-done-uploads-limits-quota-spend-cap">2026-11-28 —
 W3 done: uploads, limits, quota, spend cap</h2>
 <p><code>POST /v1/uploads</code> checks consent, count, size, type, the

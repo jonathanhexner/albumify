@@ -1,0 +1,139 @@
+"""An upload's originals in R2 -> the job's 768 px inputs (spec-120 R10), on Modal's CPU before the GPU run.
+
+    UploadStager.calc(StageInputs)      read each original from R2 ``uploads/<job_id>/<key>``, check it is a photo,
+                                        768 px copy with EXIF into the shared input store (by content: a photo
+                                        staged before is not redone), and the manifest the worker needs
+    launch_upload_job(...)              the Modal step around it: stage, mark the job running, start the GPU run
+                                        and put its call id on the job (the watchdog follows it from there)
+
+The photo id downstream is the original file's name without its extension, as for a folder run. Names are made safe
+and unique (two ``IMG_0001.jpg`` from different folders become ``IMG_0001`` and ``IMG_0001_2``); a file whose
+content is already in the upload is staged once. A file that is not a readable photo is skipped and logged, never
+fatal; an upload with no readable photo fails the job.
+"""
+from __future__ import annotations
+
+import logging
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
+
+from sim_bench.serving.input_store import InputStore
+from sim_bench.serving.staging import downsample_bytes, pixel_size
+from sim_bench.storage.object_store import ObjectStore
+
+logger = logging.getLogger(__name__)
+
+__all__ = ["StageInputs", "StageResult", "UploadStager", "launch_upload_job", "photo_stem"]
+
+_UNSAFE = re.compile(r"[^\w\-. ()]+", re.UNICODE)
+
+
+def photo_stem(name: str) -> str:
+    """A safe photo id from a browser's file name: no folders, no characters a key or a path could trip on."""
+    stem = Path(name.replace("\\", "/")).stem
+    stem = _UNSAFE.sub("_", stem).strip(" .") or "photo"
+    return stem[:120]
+
+
+@dataclass(frozen=True, slots=True)
+class StageInputs:
+    job_id: str
+    files: Sequence[Dict]          # the upload row's files: [{name, key, size, content_type}]
+
+
+@dataclass(frozen=True, slots=True)
+class StageResult:
+    keys: List[str]
+    originals: Dict[str, str]                      # input key -> the file name the user uploaded
+    sizes: Dict[str, List[int]]                    # input key -> the original's [width, height]
+    n_new: int = 0                                 # staged now (the rest were in the input store already)
+    skipped: List[Tuple[str, str]] = field(default_factory=list)   # (file name, why)
+
+    @property
+    def manifest(self) -> Dict:
+        return {"inputs": self.keys, "originals": self.originals, "sizes": self.sizes}
+
+
+class UploadStager:
+    def __init__(self, uploads: ObjectStore, inputs: InputStore):
+        """``uploads``: the R2 store under ``uploads/``; ``inputs``: the shared input store (Modal Volume)."""
+        self.uploads, self.inputs = uploads, inputs
+
+    def calc(self, inputs: StageInputs) -> StageResult:
+        keys: List[str] = []
+        originals: Dict[str, str] = {}
+        sizes: Dict[str, List[int]] = {}
+        skipped: List[Tuple[str, str]] = []
+        stems: Dict[str, int] = {}
+        n_new = 0
+        for f in inputs.files:
+            name = f["name"]
+            try:
+                data = self.uploads.get(f"{inputs.job_id}/{f['key']}")
+            except KeyError:
+                skipped.append((name, "not in the upload"))
+                continue
+            try:
+                size = pixel_size(data)
+                stem = photo_stem(name)
+                stems[stem] = stems.get(stem, 0) + 1
+                if stems[stem] > 1:
+                    stem = f"{stem}_{stems[stem]}"
+                key = self.inputs.key_for_bytes(data, stem)
+                if any(k.split("/", 1)[0] == key.split("/", 1)[0] for k in keys):
+                    skipped.append((name, "the same photo is in the upload twice"))
+                    continue
+                if not self.inputs.has(key):
+                    self.inputs.put_bytes(key, downsample_bytes(data))
+                    n_new += 1
+            except Exception as e:           # not a photo PIL can read: skip it, never sink the job
+                skipped.append((name, f"not a readable photo ({type(e).__name__})"))
+                continue
+            keys.append(key)
+            originals[key] = name
+            sizes[key] = size
+        for name, why in skipped:
+            logger.warning("job %s: skipped %s: %s", inputs.job_id, name, why)
+        if not keys:
+            raise ValueError("none of the uploaded files is a readable photo")
+        return StageResult(keys=keys, originals=originals, sizes=sizes, n_new=n_new, skipped=skipped)
+
+
+def launch_upload_job(db, stager: UploadStager, job_id: str, *,
+                      start: Callable[[str, List[str], Optional[Dict], Dict, str], str],
+                      mark_used: Optional[Callable[[str, List[str]], None]] = None) -> str:
+    """The ``stage_upload`` Modal step: stage the job's upload, mark it running and start its GPU run
+    (``start(job_id, keys, spec, manifest, pipeline) -> call id``, i.e. ``DetachedModalRemote.start``).
+    Any failure ends the job ``failed`` with a plain reason. Returns the run's call id."""
+    from sim_bench.control.jobs import LIVE, RUNNING, JobRepo
+    from sim_bench.control.models import Upload
+
+    repo = JobRepo(db)
+    job = repo.get(job_id)
+    if job is None or job.status not in LIVE:
+        raise ValueError(f"job {job_id!r} is not waiting to be staged ({job.status if job else 'missing'})")
+    try:
+        with db.read_session() as s:
+            upload = s.get(Upload, job_id)
+        if upload is None:
+            raise ValueError("its upload is missing")
+        res = stager.calc(StageInputs(job_id=job_id, files=upload.files))
+        if mark_used is not None:
+            mark_used(job_id, res.keys)
+        repo.log(job_id, f"staged {len(res.keys)} photos ({res.n_new} new)"
+                         + (f"; skipped {len(res.skipped)}: " + ", ".join(n for n, _ in res.skipped[:5])
+                            if res.skipped else ""))
+        repo.transition(job_id, RUNNING, f"{len(res.keys)} photos on {job.runner} ({job.pipeline})",
+                        n_inputs=len(res.keys))
+        repo.set_progress(job_id, {"stage": "waiting for gpu"}, heartbeat=False)
+        call_id = start(job_id, res.keys, None, res.manifest, job.pipeline)
+        repo.set_progress(job_id, None, heartbeat=False, call_id=call_id)
+        repo.log(job_id, f"started on Modal, call {call_id}")
+        return call_id
+    except Exception as e:
+        logger.exception("job %s: staging the upload failed", job_id)
+        if repo.get(job_id).status in LIVE:
+            repo.fail(job_id, f"preparing the photos failed: {e}", failed_step="stage_upload")
+        raise

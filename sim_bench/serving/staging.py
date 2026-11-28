@@ -2,6 +2,9 @@
 
 768 px longest edge, JPEG q85, EXIF kept (capture time / GPS feed scene clustering). One function
 for every runner, so a local job and a Modal job of the same folder see byte-identical inputs.
+
+spec-120: ``downsample_bytes`` does the same for a photo uploaded to R2 (HEIC included, via pillow-heif), and
+``pixel_size`` reads its stored width and height; a file and its bytes give the same result.
 """
 from __future__ import annotations
 
@@ -16,13 +19,44 @@ from sim_bench.serving.job_store import INPUT_SUFFIXES
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["downsample", "select_images", "collect_images", "ANALYSIS_EDGE"]
+__all__ = ["downsample", "downsample_bytes", "pixel_size", "select_images", "collect_images", "ANALYSIS_EDGE"]
 
 ANALYSIS_EDGE = 768
 
 
+def _heif() -> None:
+    """Let PIL open HEIC/HEIF (phones' default format), once, if pillow-heif is installed."""
+    global _HEIF
+    if _HEIF is None:
+        try:
+            from pillow_heif import register_heif_opener
+            register_heif_opener()
+            _HEIF = True
+        except ImportError:
+            _HEIF = False
+
+
+_HEIF = None
+
+
+def downsample_bytes(data: bytes, max_edge: int = ANALYSIS_EDGE) -> bytes:
+    """:func:`downsample` of a photo's bytes (an upload); raises if they are not an image PIL can read."""
+    _heif()
+    return _downsample(Image.open(io.BytesIO(data)), max_edge)
+
+
+def pixel_size(data: bytes) -> list:
+    """[width, height] of the original as stored (no EXIF turn), from its header."""
+    _heif()
+    with Image.open(io.BytesIO(data)) as img:
+        return [int(img.size[0]), int(img.size[1])]
+
+
 def downsample(path: Path, max_edge: int = ANALYSIS_EDGE) -> bytes:
-    img = Image.open(path)
+    return _downsample(Image.open(path), max_edge)
+
+
+def _downsample(img: Image.Image, max_edge: int) -> bytes:
     exif = img.info.get("exif")
     img = img.convert("RGB")
     w, h = img.size
