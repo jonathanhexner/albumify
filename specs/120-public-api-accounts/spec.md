@@ -1,6 +1,6 @@
 # spec-120 — Accounts and a public API: signed-in users upload a trip and get their album
 
-**Status:** In Progress (W1-W2 done 2026-11-22, W3-W4 done 2026-11-28) · **Created:** 2026-11-22 · **Roadmap:** Stage C, next (productization plan steps 3-4) · **Plan:** [productization plan](../../docs/project/productization_plan_2026-11-22.html) · **Continues:** [spec-106](../106-albumify-web-showcase/spec.html) (public service), [spec-119](../119-repository-layer/spec.md) (repository slice)
+**Status:** In Progress (W1-W2 done 2026-11-22, W3-W4 done 2026-11-28; re-planned 2026-11-29: new W5 one run record) · **Created:** 2026-11-22 · **Roadmap:** Stage C, next (productization plan steps 3-4) · **Plan:** [productization plan](../../docs/project/productization_plan_2026-11-22.html) · **Continues:** [spec-106](../106-albumify-web-showcase/spec.html) (public service), [spec-119](../119-repository-layer/spec.md) (repository slice)
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -20,17 +20,17 @@ stays frozen for the owner's Streamlit app. Costs are capped per account and in 
 | R4 | ● done | A user sees, renames and deletes only their own albums; another user's album answers 404 | `tests/public_api/test_isolation.py` (two users, every endpoint), also in the `needs_neon` parity run |
 | R5 | ● done | Uploads go straight to R2 with signed URLs; limits are checked before any compute: ≤ 1,000 photos, ≤ 25 MB each, ≤ 6 GB total, JPEG/HEIC/PNG/WebP | `tests/public_api/test_uploads.py`; real R2: `tests/storage/test_object_store.py::test_real_r2_signed_put` (signed PUT accepted, other size or type refused) |
 | R6 | ● done | Creating an upload returns the expected wait (upload + processing minutes) and where it runs; every upload runs on the GPU (owner, 2026-11-28: the CPU takes 16.8 s a photo) | `tests/public_api/test_uploads.py::test_estimate_and_runner_by_size` |
-| R7 | ● done | Quota per account per calendar month: 3 albums and 3,000 photos; over it gets 429 with the reset date | `tests/public_api/test_limits.py::test_monthly_quota` |
-| R8 | ● done | Global spend cap $50 a month: a job that would pass it waits or is refused; an alert is logged at 80 % | `tests/public_api/test_limits.py::test_spend_cap_and_alert` |
-| R9 | ● done | Jobs wait in the database and a dispatcher starts them in order, at most N at once; restarting the API loses nothing | `tests/serving/test_dispatcher.py` (order, concurrency, restart); real deployed `dispatch` started a queued upload in 27 s |
-| R10 | ● done | Uploaded originals are turned into 768 px inputs (EXIF kept) by a CPU function before the GPU run | `tests/serving/test_upload_stager.py`; real Modal run of 50 uploaded photos to an album |
+| R7 | ● done | Quota per account per calendar month: 3 albums and 3,000 photos, over it 429 with the reset date; global spend cap $50 a month, a job that would pass it is refused, alert logged at 80 % (was R7 + R8) | `tests/public_api/test_limits.py::test_monthly_quota`, `test_spend_cap_and_alert` |
+| R9 | ● done | Jobs wait in the database and a dispatcher starts them in order, at most N at once, restarting loses nothing; uploaded originals become 768 px inputs (EXIF kept) on Modal's CPU before the GPU run (was R9 + R10) | `tests/serving/test_dispatcher.py`, `tests/serving/test_upload_stager.py`; real: 50 uploaded photos staged and run to a succeeded job (album not readable: R16) |
 | R11 | ◐ partly | Album, photos (best 30 by default, `?tier=all`) and people each take at most 2 database queries; under 1 s on Neon for 1,000 photos | `tests/public_api/test_query_counts.py`; real Neon timing on Slovakia26 |
 | R12 | ○ planned | The only edit is renaming a person | `tests/public_api/test_people.py::test_rename_person_only` |
 | R13 | ○ planned | Deleting an album or the whole account removes every row, face crop and stored file; a listing finds nothing left | `tests/public_api/test_delete.py`; real R2 listing after delete |
 | R14 | ○ planned | Original uploads are deleted 7 days after upload; albums and 768 px copies stay until the user deletes them | `tests/serving/test_retention.py` (clock moved 8 days) |
+| R16 | ○ planned | Every run, the owner's or an upload, gets its run record when it is created, from one shared function: the job, its album and run rows, and its planned steps. An uploaded album is readable through the public API once the worker ends; a public job without its run record fails loudly; public albums never appear in the owner's Albums page | `tests/serving/test_run_record.py` (the real `WorkerPersister` on a saved run output, then `PublicAlbumRepo`); real: `scripts/public_upload_trial.py` passes only if album, photos and people read back |
+| R17 | ○ planned | One table, `run_steps`, holds each run's steps: a row per planned step at creation, updated when the step starts and ends (status, start, end, duration, error). It is the only per-step record: `jobs.progress` keeps only the live in-step fraction, `pipeline_runs.completed_steps` is no longer written; older runs are copied in once | `tests/serving/test_run_steps.py` (plan, success, failure, a crash leaves a started step); real GPU run: 38 rows, all completed |
 | R15 | ○ planned | A user can report an album photo; the public API runs on Modal at a public URL with a health check, keys only from the Modal secret | `tests/public_api/test_reports.py`; real deploy: `/health` 200, secret scan 0 hits |
 
-**Definition of done:** R1-R15 ● with their checks green on SQLite and Neon, one real invited account takes 200 photos
+**Definition of done:** every requirement ● with their checks green on SQLite and Neon, one real invited account takes 200 photos
 from upload to album on the deployed API, `/code-review` REVIEW.md has no High open, Budapest gate 11/11.
 
 ## 3. Plan
@@ -41,19 +41,21 @@ flowchart TD
   C1 --> S2["<b>● W2: Ownership and fast reads</b><br/><i>control/models.py (Job.owner_id); public_api/album_repo.py (new)</i>"]
   S2 --> C2{{"check R4 R11"}}
   C2 --> S3["<b>● W3: Uploads, limits, quota, spend cap</b><br/><i>public_api/uploads.py, public_api/limits.py (new); storage/object_store.py</i>"]
-  S3 --> C3{{"check R5 R6 R7 R8"}}
+  S3 --> C3{{"check R5 R6 R7"}}
   C3 --> S4["<b>● W4: Job queue and staging on Modal</b><br/><i>serving/dispatcher.py, serving/upload_stager.py (new); serving/modal_app.py, serving/run_watchdog.py</i>"]
-  S4 --> C4{{"check R9 R10"}}
-  C4 --> S5["<b>○ W5: Album endpoints</b><br/><i>public_api/app.py, public_api/schemas.py (new)</i>"]
-  S5 --> C5{{"check R12 R13"}}
-  C5 --> S6["<b>○ W6: Retention, reports, deploy</b><br/><i>serving/retention.py (new); serving/modal_app.py</i>"]
-  S6 --> C6{{"check R14 R15"}}
+  S4 --> C4{{"check R9"}}
+  C4 --> S5["<b>○ W5: One run record and step telemetry</b><br/><i>serving/run_record.py (new); control/models.py (run_steps); serving/db_progress.py, serving/worker_persister.py, api/services/pipeline_service.py, public_api/uploads.py</i>"]
+  S5 --> C5{{"check R16 R17"}}
+  C5 --> S6["<b>○ W6: Album endpoints</b><br/><i>public_api/app.py, public_api/schemas.py, public_api/album_repo.py</i>"]
+  S6 --> C6{{"check R12 R13"}}
+  C6 --> S7["<b>○ W7: Retention, reports, deploy</b><br/><i>serving/retention.py (new); serving/modal_app.py</i>"]
+  S7 --> C7{{"check R14 R15"}}
   classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
   class S1,S2,S3,S4 done
-  class S5,S6 todo
-  class C1,C2,C3,C4,C5,C6 check
+  class S5,S6,S7 todo
+  class C1,C2,C3,C4,C5,C6,C7 check
 ```
 
 ## 4. Class diagram
@@ -124,11 +126,23 @@ classDiagram
   class JobRepo {
     create(job_id, runner) Job
   }
+  class RunRecords {
+    ✚ create(inputs) str
+  }
+  class DbProgressWriter {
+    ✎ on_step(step_result)
+  }
+  class WorkerPersister {
+    ✎ calc(inputs) PersistResult
+  }
   class DetachedModalRemote {
     start(job_id, keys, spec, manifest)
   }
   class PipelineService {
     delete_run(run_id) Dict
+    ✎ start_pipeline(album_id) str
+    ✎ list_runs() List
+    ✎ live(run) Dict
   }
   PublicApp --> AuthVerifier
   PublicApp --> AccountRepo
@@ -136,7 +150,11 @@ classDiagram
   PublicApp --> PublicAlbumRepo
   UploadService --> QuotaGuard
   UploadService --> SpendGuard
-  UploadService --> JobRepo
+  UploadService --> RunRecords
+  PipelineService --> RunRecords
+  RunRecords --> JobRepo
+  DbProgressWriter --> JobRepo
+  WorkerPersister --> DbProgressWriter
   UploadService --> R2ObjectStore
   PublicAlbumRepo --> Job
   AccountRepo --> PipelineService
@@ -162,11 +180,14 @@ classDiagram
   style RunWatchdog fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style InputStore fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style JobRepo fill:#F2F0EC,stroke:#A89F92
+  style RunRecords fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style DbProgressWriter fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style WorkerPersister fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style DetachedModalRemote fill:#F2F0EC,stroke:#A89F92
-  style PipelineService fill:#F2F0EC,stroke:#A89F92
+  style PipelineService fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
 ```
 
-Also new, not drawn: tables `Account`, `Invite`, `ContentReport`, `Upload` (in `control/models.py`), `Limits` (values from
+Also new, not drawn: tables `Account`, `Invite`, `ContentReport`, `Upload`, `RunStep` (`run_steps`, W5) (in `control/models.py`), `Limits` (values from
 `configs/public.yaml`), `SubmitInputs.owner_id`. `JobService` needs no change: `UploadService.complete` queues the job through `JobRepo.create(owner_id)` (T4.1).
 
 ## 5. New files
@@ -183,6 +204,7 @@ Also new, not drawn: tables `Account`, `Invite`, `ContentReport`, `Upload` (in `
 | `sim_bench/serving/dispatcher.py` | `JobDispatcher` | Start queued public jobs in order, at most `max_running`, within the spend cap; one atomic claim per job; watchdog first | `tick`, `live`, `queued` | `max_running`, `spend`, `watchdog` | ● |
 | `sim_bench/serving/upload_stager.py` | `UploadStager`, `launch_upload_job` | Originals in R2 → 768 px inputs + manifest, EXIF kept; unreadable files skipped; then mark running and start the GPU run | `calc(StageInputs)`, `launch_upload_job` | `uploads`, `inputs` | ● |
 | `scripts/public_upload_trial.py` | — | Real trial: probe account, signed PUTs to R2, complete, wait for the deployed `dispatch` | `main` | — | ● |
+| `sim_bench/serving/run_record.py` | `RunRecords`, `RunInputs` | The one place a run is created, for every entry point: the `jobs` row, the `albums` + `pipeline_runs` rows, the fixed run spec, and one `run_steps` row per planned step, in one transaction | `create(RunInputs) -> run id` | `db`, `sessions`, `config` | ○ |
 | `sim_bench/serving/retention.py` | `RetentionSweeper` | Delete originals older than 7 days | `calc(SweepInputs)` | `store`, `clock` | ○ |
 | `configs/public.yaml` | — | Limits, quota, spend cap, concurrency, retention days | — | — | ● |
 
@@ -190,19 +212,24 @@ Also new, not drawn: tables `Account`, `Invite`, `ContentReport`, `Upload` (in `
 
 | File | Class / function | Today | After this spec | Req | Status |
 |---|---|---|---|---|---|
-| `sim_bench/control/models.py` | `Job`; new `Account`, `Invite`, `ContentReport`, `Upload` | jobs have no owner; no account tables | `Job.owner_id` (indexed); four new tables in the job database (`uploads`: W3, quota and spend are counted over it) | R2 R3 R4 R7 R8 R15 | ● |
+| `sim_bench/control/models.py` | `Job`; new `Account`, `Invite`, `ContentReport`, `Upload`, `RunStep` | jobs have no owner; no account tables; steps only in `jobs.progress` JSON | `Job.owner_id` (indexed); new tables (`uploads`: W3, quota and spend are counted over it); `run_steps` (job_id, position, step, status, started_at, ended_at, duration_ms, error), deleted with its job (W5) | R2 R3 R4 R7 R15 R17 | ◐ |
 | `sim_bench/control/jobs.py` | `JobRepo.create` | job made without an owner | ✚ `owner_id`, `n_inputs`, set in the same transaction as the row | R4 | ● |
 | `sim_bench/storage/object_store.py` | `R2ObjectStore`, `ObjectStore` | put / get / list / delete only | ✚ `presigned_put`, ✚ `presigned_get` (size and type fixed in the signature; SigV4 only, refused otherwise), ✚ `sizes`, ✚ `under` | R5 R11 | ● |
-| `sim_bench/serving/staging.py` | `downsample`, ✚ `downsample_bytes`, ✚ `pixel_size` | resizes a file on disk | the same resize from bytes in memory (an upload); HEIC registered lazily | R10 | ● |
-| `sim_bench/serving/input_store.py` | `InputStore` | key from a file on disk | ✚ `key_for_bytes`: the same key for the same bytes | R10 | ● |
+| `sim_bench/serving/staging.py` | `downsample`, ✚ `downsample_bytes`, ✚ `pixel_size` | resizes a file on disk | the same resize from bytes in memory (an upload); HEIC registered lazily | R9 | ● |
+| `sim_bench/serving/input_store.py` | `InputStore` | key from a file on disk | ✚ `key_for_bytes`: the same key for the same bytes | R9 | ● |
+| `sim_bench/serving/db_progress.py` | `DbProgressWriter.on_step` | appends each finished step to the `jobs.progress` JSON | writes the step's `run_steps` row when it starts and ends; `jobs.progress` keeps only the live fraction and heartbeat | R17 | ○ |
+| `sim_bench/serving/worker_persister.py` | `write_run_rows`, `WorkerPersister.calc` | no `pipeline_runs` row: returns False silently; copies step timings into `pipeline_runs.completed_steps` | a public job without its run record fails with the reason; step timings stay in `run_steps` | R16 R17 | ○ |
+| `sim_bench/api/services/pipeline_service.py`, `sim_bench/api/routers/pipeline.py` | `start_pipeline`, `list_runs`, `live`, run status route | creates `jobs` and `pipeline_runs` itself; lists every run; steps from `pipeline_runs.completed_steps` | creates the run through `RunRecords.create`; lists only the owner's runs (`owner_id` NULL); steps from `run_steps` | R16 R17 | ○ |
+| `sim_bench/public_api/uploads.py` | `UploadService.complete` | creates only the `jobs` row | creates the run through `RunRecords.create` (album named from the upload) | R16 | ○ |
 | `sim_bench/serving/run_watchdog.py` | `RunWatchdog.reconcile` | fails a live job whose call is dead | skips a job whose call id changed meanwhile (staging handed it to the GPU run) | R9 | ● |
-| `sim_bench/serving/modal_app.py` | Modal functions | `curate_job`, `stage_job` (photos sent from this PC), `purge_inputs` | ✚ `stage_upload`, ✚ `dispatch` every 30 s (W4); ✚ `public_api` web endpoint, ✚ `sweep` daily (W6) | R9 R10 R14 R15 | ◐ |
+| `sim_bench/serving/modal_app.py` | Modal functions | `curate_job`, `stage_job` (photos sent from this PC), `purge_inputs` | ✚ `stage_upload`, ✚ `dispatch` every 30 s (W4); ✚ `public_api` web endpoint, ✚ `sweep` daily (W7) | R9 R14 R15 | ◐ |
 | `configs/public.yaml`, `sim_bench/public_api/limits.py` | `Limits` | GPU from 300 photos; CPU 3 s a photo (a guess) | `gpu_min_photos: 0` (owner decision); `cpu_seconds_per_photo: 16.8` (measured, spec-110) | R6 | ● |
 | `requirements.txt` | — | no JWT library | ✚ `PyJWT[crypto]` (JWKS verification) | R1 | ● |
 | `docs/architecture/db_schemas.html`, `docs/architecture/classes.html` | — | no public tables or classes | public accounts and uploads section; public API row | R2-R8 | ● |
 
 ## Decisions, risks, non-goals
 
+- **Owner decisions 2026-11-29** ([review](w4_gap_review.html)): every run gets its run record when it is created, from one place, with its planned steps; per-step telemetry goes in one `run_steps` table. Resuming a crashed run from its last finished step is a possible future spec (it needs each step's context saved and reloaded); this design leaves room for it (a checkpoint column on the step row). Still open: display copies for every photo or only the best 30 at launch; a trip name at upload.
 - **Owner decisions 2026-11-22:** invite list; 3 albums / 3,000 photos a month; $50 a month cap; 1,000 photos per upload;
   originals 7 days, albums until deleted; face consent + delete everything; US region; private albums; rename only.
 - **Clerk** for sign-in: it works natively with Next.js, has a free tier and Google + email-link built in; the API only

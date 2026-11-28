@@ -4,6 +4,26 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-160: an uploaded album is made but the public API reads it as empty
+**Status**: OPEN 2026-11-29 (fix planned: spec-120 W5, R16)
+**Severity**: High for launch (every public album would be empty); no users affected yet
+**Persona**: Backend / data
+
+**Problem**: the spec-120 W4 trial job `up-20261128-232647-8156e1` (50 photos) ended `succeeded` with 25 picks,
+98 faces and 4 people, but `PublicAlbumRepo` returns no photos and no people for it.
+**Symptoms**: on Neon the job tables are filled (`photos` 50, `faces` 98, `job_people` 4, `scenes` 9); the run
+tables are empty (`pipeline_runs`, `image_metric_rows`, `people`: 0 rows).
+**Root cause**: `sim_bench/serving/worker_persister.py` `write_run_rows` (lines 65-67) writes the run tables only
+when a `pipeline_runs` row already exists, and returns False without a log otherwise. The owner's Run button
+creates that row (`pipeline_service.py:127`); `UploadService.complete` (`public_api/uploads.py:196`) does not.
+**Why it was missed**: W4 tests stub the GPU worker; the trial script passed on job status alone.
+**Reproduction**: run `scripts/public_upload_trial.py --n 5`, then `PublicAlbumRepo(...).photos(account, job_id)`.
+**Prevention**: one shared `RunRecords.create` for every entry point; a public job without its run record fails
+loudly; a contract test runs the real `WorkerPersister` and reads through `PublicAlbumRepo`; the trial passes only
+when the album reads back (spec-120 R16).
+
+---
+
 ### SIGHTING-159: public API suite failed once on Neon, cause unknown
 **Status**: OPEN 2026-11-28 (watching; not reproduced in 2 re-runs)
 **Severity**: Low until it recurs (a parity failure could hide a Postgres-only bug in spec-120)

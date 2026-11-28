@@ -267,6 +267,10 @@
 id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2026-11-29--w4-correction-re-planned-one-run-record-new-w5"
+id="toc-2026-11-29--w4-correction-re-planned-one-run-record-new-w5">2026-11-29
+— W4 correction; re-planned: one run record (new W5)</a></li>
 <li><a href="#2026-11-28--w4-done-job-queue-and-staging-on-modal"
 id="toc-2026-11-28--w4-done-job-queue-and-staging-on-modal">2026-11-28 —
 W4 done: job queue and staging on Modal</a></li>
@@ -290,7 +294,59 @@ id="toc-2026-11-22--drafted">2026-11-22 — drafted</a></li>
 href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
 <p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
-W1-W4 done)</p>
+W1-W4 done; W4 album gap found 2026-11-29, new W5)</p>
+<h2
+id="2026-11-29--w4-correction-re-planned-one-run-record-new-w5">2026-11-29
+— W4 correction; re-planned: one run record (new W5)</h2>
+<p><strong>Correction to the W4 entry below.</strong> The 50-photo trial
+job <code>up-20261128-232647-8156e1</code> succeeded, but its album
+cannot be read through the public API. The worker wrote the job tables
+(<code>photos</code> 50, <code>faces</code> 98, <code>job_people</code>
+4, <code>scenes</code> 9) and skipped the run tables
+(<code>pipeline_runs</code>, <code>image_metric_rows</code>,
+<code>people</code>: 0 rows), which are what
+<code>PublicAlbumRepo</code> reads. Cause: <code>write_run_rows</code>
+writes them only when a <code>pipeline_runs</code> row exists, and the
+upload path (<code>UploadService.complete</code>) never creates one; the
+skip is silent. Missed because the W4 tests stub the worker and the
+trial checked only the job status. Filed as SIGHTING-160. Explained in
+<a href="w4_gap_review.html">w4_gap_review.html</a>.</p>
+<p><strong>Owner decisions:</strong> every run gets its run record when
+it is created, from one shared function, with its planned steps;
+per-step telemetry in one table, <code>run_steps</code>. Resume from the
+last finished step stays a possible future spec; this design leaves room
+for it.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R8 merged into R7, R10 into R9 (15-row limit); R9's real-run claim
+reworded to "a succeeded job (album not readable)"</td>
+<td><code>spec.md</code> requirements</td>
+</tr>
+<tr>
+<td>New R16 (one run record for every run; uploaded album readable;
+public albums hidden from the owner app) and R17 (<code>run_steps</code>
+table)</td>
+<td><code>spec.md</code></td>
+</tr>
+<tr>
+<td>New W5 (one run record and step telemetry); album endpoints move to
+W6, retention/reports/deploy to W7</td>
+<td><code>spec.md</code> plan, <code>tasks.md</code></td>
+</tr>
+<tr>
+<td>Still open: display copies for every photo or the best 30 only; a
+trip name at upload</td>
+<td><code>spec.md</code> decisions</td>
+</tr>
+</tbody>
+</table>
 <h2 id="2026-11-28--w4-done-job-queue-and-staging-on-modal">2026-11-28 —
 W4 done: job queue and staging on Modal</h2>
 <p>Public jobs no longer need this PC. <code>dispatch</code> (Modal,

@@ -2,7 +2,27 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done)
+**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W4 album gap found 2026-11-29, new W5)
+
+## 2026-11-29 — W4 correction; re-planned: one run record (new W5)
+
+**Correction to the W4 entry below.** The 50-photo trial job `up-20261128-232647-8156e1` succeeded, but its album
+cannot be read through the public API. The worker wrote the job tables (`photos` 50, `faces` 98, `job_people` 4,
+`scenes` 9) and skipped the run tables (`pipeline_runs`, `image_metric_rows`, `people`: 0 rows), which are what
+`PublicAlbumRepo` reads. Cause: `write_run_rows` writes them only when a `pipeline_runs` row exists, and the upload
+path (`UploadService.complete`) never creates one; the skip is silent. Missed because the W4 tests stub the worker
+and the trial checked only the job status. Filed as SIGHTING-160. Explained in [w4_gap_review.html](w4_gap_review.html).
+
+**Owner decisions:** every run gets its run record when it is created, from one shared function, with its planned
+steps; per-step telemetry in one table, `run_steps`. Resume from the last finished step stays a possible future
+spec; this design leaves room for it.
+
+| Change | Where |
+|---|---|
+| R8 merged into R7, R10 into R9 (15-row limit); R9's real-run claim reworded to "a succeeded job (album not readable)" | `spec.md` requirements |
+| New R16 (one run record for every run; uploaded album readable; public albums hidden from the owner app) and R17 (`run_steps` table) | `spec.md` |
+| New W5 (one run record and step telemetry); album endpoints move to W6, retention/reports/deploy to W7 | `spec.md` plan, `tasks.md` |
+| Still open: display copies for every photo or the best 30 only; a trip name at upload | `spec.md` decisions |
 
 ## 2026-11-28 — W4 done: job queue and staging on Modal
 

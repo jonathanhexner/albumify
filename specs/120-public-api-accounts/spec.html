@@ -288,9 +288,9 @@ id="spec-120--accounts-and-a-public-api-signed-in-users-upload-a-trip-and-get-th
 — Accounts and a public API: signed-in users upload a trip and get their
 album</h1>
 <p><strong>Status:</strong> In Progress (W1-W2 done 2026-11-22, W3-W4
-done 2026-11-28) · <strong>Created:</strong> 2026-11-22 ·
-<strong>Roadmap:</strong> Stage C, next (productization plan steps 3-4)
-· <strong>Plan:</strong> <a
+done 2026-11-28; re-planned 2026-11-29: new W5 one run record) ·
+<strong>Created:</strong> 2026-11-22 · <strong>Roadmap:</strong> Stage
+C, next (productization plan steps 3-4) · <strong>Plan:</strong> <a
 href="../../docs/project/productization_plan_2026-11-22.html">productization
 plan</a> · <strong>Continues:</strong> <a
 href="../106-albumify-web-showcase/spec.html">spec-106</a> (public
@@ -368,33 +368,22 @@ minutes) and where it runs; every upload runs on the GPU (owner,
 <tr>
 <td>R7</td>
 <td>● done</td>
-<td>Quota per account per calendar month: 3 albums and 3,000 photos;
-over it gets 429 with the reset date</td>
-<td><code>tests/public_api/test_limits.py::test_monthly_quota</code></td>
-</tr>
-<tr>
-<td>R8</td>
-<td>● done</td>
-<td>Global spend cap $50 a month: a job that would pass it waits or is
-refused; an alert is logged at 80 %</td>
-<td><code>tests/public_api/test_limits.py::test_spend_cap_and_alert</code></td>
+<td>Quota per account per calendar month: 3 albums and 3,000 photos,
+over it 429 with the reset date; global spend cap $50 a month, a job
+that would pass it is refused, alert logged at 80 % (was R7 + R8)</td>
+<td><code>tests/public_api/test_limits.py::test_monthly_quota</code>,
+<code>test_spend_cap_and_alert</code></td>
 </tr>
 <tr>
 <td>R9</td>
 <td>● done</td>
 <td>Jobs wait in the database and a dispatcher starts them in order, at
-most N at once; restarting the API loses nothing</td>
-<td><code>tests/serving/test_dispatcher.py</code> (order, concurrency,
-restart); real deployed <code>dispatch</code> started a queued upload in
-27 s</td>
-</tr>
-<tr>
-<td>R10</td>
-<td>● done</td>
-<td>Uploaded originals are turned into 768 px inputs (EXIF kept) by a
-CPU function before the GPU run</td>
-<td><code>tests/serving/test_upload_stager.py</code>; real Modal run of
-50 uploaded photos to an album</td>
+most N at once, restarting loses nothing; uploaded originals become 768
+px inputs (EXIF kept) on Modal's CPU before the GPU run (was R9 +
+R10)</td>
+<td><code>tests/serving/test_dispatcher.py</code>,
+<code>tests/serving/test_upload_stager.py</code>; real: 50 uploaded
+photos staged and run to a succeeded job (album not readable: R16)</td>
 </tr>
 <tr>
 <td>R11</td>
@@ -428,6 +417,33 @@ copies stay until the user deletes them</td>
 days)</td>
 </tr>
 <tr>
+<td>R16</td>
+<td>○ planned</td>
+<td>Every run, the owner's or an upload, gets its run record when it is
+created, from one shared function: the job, its album and run rows, and
+its planned steps. An uploaded album is readable through the public API
+once the worker ends; a public job without its run record fails loudly;
+public albums never appear in the owner's Albums page</td>
+<td><code>tests/serving/test_run_record.py</code> (the real
+<code>WorkerPersister</code> on a saved run output, then
+<code>PublicAlbumRepo</code>); real:
+<code>scripts/public_upload_trial.py</code> passes only if album, photos
+and people read back</td>
+</tr>
+<tr>
+<td>R17</td>
+<td>○ planned</td>
+<td>One table, <code>run_steps</code>, holds each run's steps: a row per
+planned step at creation, updated when the step starts and ends (status,
+start, end, duration, error). It is the only per-step record:
+<code>jobs.progress</code> keeps only the live in-step fraction,
+<code>pipeline_runs.completed_steps</code> is no longer written; older
+runs are copied in once</td>
+<td><code>tests/serving/test_run_steps.py</code> (plan, success,
+failure, a crash leaves a started step); real GPU run: 38 rows, all
+completed</td>
+</tr>
+<tr>
 <td>R15</td>
 <td>○ planned</td>
 <td>A user can report an album photo; the public API runs on Modal at a
@@ -437,29 +453,32 @@ public URL with a health check, keys only from the Modal secret</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Definition of done:</strong> R1-R15 ● with their checks green
-on SQLite and Neon, one real invited account takes 200 photos from
-upload to album on the deployed API, <code>/code-review</code> REVIEW.md
-has no High open, Budapest gate 11/11.</p>
+<p><strong>Definition of done:</strong> every requirement ● with their
+checks green on SQLite and Neon, one real invited account takes 200
+photos from upload to album on the deployed API,
+<code>/code-review</code> REVIEW.md has no High open, Budapest gate
+11/11.</p>
 <h2 id="3-plan">3. Plan</h2>
 <pre class="mermaid"><code>flowchart TD
   S1[&quot;&lt;b&gt;● W1: Accounts and sign-in&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/auth.py, public_api/accounts.py (new); control/models.py&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R2 R3&quot;}}
   C1 --&gt; S2[&quot;&lt;b&gt;● W2: Ownership and fast reads&lt;/b&gt;&lt;br/&gt;&lt;i&gt;control/models.py (Job.owner_id); public_api/album_repo.py (new)&lt;/i&gt;&quot;]
   S2 --&gt; C2{{&quot;check R4 R11&quot;}}
   C2 --&gt; S3[&quot;&lt;b&gt;● W3: Uploads, limits, quota, spend cap&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/uploads.py, public_api/limits.py (new); storage/object_store.py&lt;/i&gt;&quot;]
-  S3 --&gt; C3{{&quot;check R5 R6 R7 R8&quot;}}
+  S3 --&gt; C3{{&quot;check R5 R6 R7&quot;}}
   C3 --&gt; S4[&quot;&lt;b&gt;● W4: Job queue and staging on Modal&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/dispatcher.py, serving/upload_stager.py (new); serving/modal_app.py, serving/run_watchdog.py&lt;/i&gt;&quot;]
-  S4 --&gt; C4{{&quot;check R9 R10&quot;}}
-  C4 --&gt; S5[&quot;&lt;b&gt;○ W5: Album endpoints&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/app.py, public_api/schemas.py (new)&lt;/i&gt;&quot;]
-  S5 --&gt; C5{{&quot;check R12 R13&quot;}}
-  C5 --&gt; S6[&quot;&lt;b&gt;○ W6: Retention, reports, deploy&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/retention.py (new); serving/modal_app.py&lt;/i&gt;&quot;]
-  S6 --&gt; C6{{&quot;check R14 R15&quot;}}
+  S4 --&gt; C4{{&quot;check R9&quot;}}
+  C4 --&gt; S5[&quot;&lt;b&gt;○ W5: One run record and step telemetry&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/run_record.py (new); control/models.py (run_steps); serving/db_progress.py, serving/worker_persister.py, api/services/pipeline_service.py, public_api/uploads.py&lt;/i&gt;&quot;]
+  S5 --&gt; C5{{&quot;check R16 R17&quot;}}
+  C5 --&gt; S6[&quot;&lt;b&gt;○ W6: Album endpoints&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/app.py, public_api/schemas.py, public_api/album_repo.py&lt;/i&gt;&quot;]
+  S6 --&gt; C6{{&quot;check R12 R13&quot;}}
+  C6 --&gt; S7[&quot;&lt;b&gt;○ W7: Retention, reports, deploy&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/retention.py (new); serving/modal_app.py&lt;/i&gt;&quot;]
+  S7 --&gt; C7{{&quot;check R14 R15&quot;}}
   classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
   class S1,S2,S3,S4 done
-  class S5,S6 todo
-  class C1,C2,C3,C4,C5,C6 check</code></pre>
+  class S5,S6,S7 todo
+  class C1,C2,C3,C4,C5,C6,C7 check</code></pre>
 <h2 id="4-class-diagram">4. Class diagram</h2>
 <pre class="mermaid"><code>classDiagram
   direction TB
@@ -526,11 +545,23 @@ has no High open, Budapest gate 11/11.</p>
   class JobRepo {
     create(job_id, runner) Job
   }
+  class RunRecords {
+    ✚ create(inputs) str
+  }
+  class DbProgressWriter {
+    ✎ on_step(step_result)
+  }
+  class WorkerPersister {
+    ✎ calc(inputs) PersistResult
+  }
   class DetachedModalRemote {
     start(job_id, keys, spec, manifest)
   }
   class PipelineService {
     delete_run(run_id) Dict
+    ✎ start_pipeline(album_id) str
+    ✎ list_runs() List
+    ✎ live(run) Dict
   }
   PublicApp --&gt; AuthVerifier
   PublicApp --&gt; AccountRepo
@@ -538,7 +569,11 @@ has no High open, Budapest gate 11/11.</p>
   PublicApp --&gt; PublicAlbumRepo
   UploadService --&gt; QuotaGuard
   UploadService --&gt; SpendGuard
-  UploadService --&gt; JobRepo
+  UploadService --&gt; RunRecords
+  PipelineService --&gt; RunRecords
+  RunRecords --&gt; JobRepo
+  DbProgressWriter --&gt; JobRepo
+  WorkerPersister --&gt; DbProgressWriter
   UploadService --&gt; R2ObjectStore
   PublicAlbumRepo --&gt; Job
   AccountRepo --&gt; PipelineService
@@ -564,10 +599,14 @@ has no High open, Budapest gate 11/11.</p>
   style RunWatchdog fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style InputStore fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style JobRepo fill:#F2F0EC,stroke:#A89F92
+  style RunRecords fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style DbProgressWriter fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style WorkerPersister fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style DetachedModalRemote fill:#F2F0EC,stroke:#A89F92
-  style PipelineService fill:#F2F0EC,stroke:#A89F92</code></pre>
+  style PipelineService fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px</code></pre>
 <p>Also new, not drawn: tables <code>Account</code>,
-<code>Invite</code>, <code>ContentReport</code>, <code>Upload</code> (in
+<code>Invite</code>, <code>ContentReport</code>, <code>Upload</code>,
+<code>RunStep</code> (<code>run_steps</code>, W5) (in
 <code>control/models.py</code>), <code>Limits</code> (values from
 <code>configs/public.yaml</code>), <code>SubmitInputs.owner_id</code>.
 <code>JobService</code> needs no change:
@@ -687,6 +726,17 @@ deployed <code>dispatch</code></td>
 <td>●</td>
 </tr>
 <tr>
+<td><code>sim_bench/serving/run_record.py</code></td>
+<td><code>RunRecords</code>, <code>RunInputs</code></td>
+<td>The one place a run is created, for every entry point: the
+<code>jobs</code> row, the <code>albums</code> +
+<code>pipeline_runs</code> rows, the fixed run spec, and one
+<code>run_steps</code> row per planned step, in one transaction</td>
+<td><code>create(RunInputs) -&gt; run id</code></td>
+<td><code>db</code>, <code>sessions</code>, <code>config</code></td>
+<td>○</td>
+</tr>
+<tr>
 <td><code>sim_bench/serving/retention.py</code></td>
 <td><code>RetentionSweeper</code></td>
 <td>Delete originals older than 7 days</td>
@@ -720,13 +770,16 @@ deployed <code>dispatch</code></td>
 <tr>
 <td><code>sim_bench/control/models.py</code></td>
 <td><code>Job</code>; new <code>Account</code>, <code>Invite</code>,
-<code>ContentReport</code>, <code>Upload</code></td>
-<td>jobs have no owner; no account tables</td>
-<td><code>Job.owner_id</code> (indexed); four new tables in the job
-database (<code>uploads</code>: W3, quota and spend are counted over
-it)</td>
-<td>R2 R3 R4 R7 R8 R15</td>
-<td>●</td>
+<code>ContentReport</code>, <code>Upload</code>,
+<code>RunStep</code></td>
+<td>jobs have no owner; no account tables; steps only in
+<code>jobs.progress</code> JSON</td>
+<td><code>Job.owner_id</code> (indexed); new tables
+(<code>uploads</code>: W3, quota and spend are counted over it);
+<code>run_steps</code> (job_id, position, step, status, started_at,
+ended_at, duration_ms, error), deleted with its job (W5)</td>
+<td>R2 R3 R4 R7 R15 R17</td>
+<td>◐</td>
 </tr>
 <tr>
 <td><code>sim_bench/control/jobs.py</code></td>
@@ -754,7 +807,7 @@ type fixed in the signature; SigV4 only, refused otherwise), ✚
 <td>resizes a file on disk</td>
 <td>the same resize from bytes in memory (an upload); HEIC registered
 lazily</td>
-<td>R10</td>
+<td>R9</td>
 <td>●</td>
 </tr>
 <tr>
@@ -762,8 +815,52 @@ lazily</td>
 <td><code>InputStore</code></td>
 <td>key from a file on disk</td>
 <td>✚ <code>key_for_bytes</code>: the same key for the same bytes</td>
-<td>R10</td>
+<td>R9</td>
 <td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/db_progress.py</code></td>
+<td><code>DbProgressWriter.on_step</code></td>
+<td>appends each finished step to the <code>jobs.progress</code>
+JSON</td>
+<td>writes the step's <code>run_steps</code> row when it starts and
+ends; <code>jobs.progress</code> keeps only the live fraction and
+heartbeat</td>
+<td>R17</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/worker_persister.py</code></td>
+<td><code>write_run_rows</code>, <code>WorkerPersister.calc</code></td>
+<td>no <code>pipeline_runs</code> row: returns False silently; copies
+step timings into <code>pipeline_runs.completed_steps</code></td>
+<td>a public job without its run record fails with the reason; step
+timings stay in <code>run_steps</code></td>
+<td>R16 R17</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/api/services/pipeline_service.py</code>,
+<code>sim_bench/api/routers/pipeline.py</code></td>
+<td><code>start_pipeline</code>, <code>list_runs</code>,
+<code>live</code>, run status route</td>
+<td>creates <code>jobs</code> and <code>pipeline_runs</code> itself;
+lists every run; steps from
+<code>pipeline_runs.completed_steps</code></td>
+<td>creates the run through <code>RunRecords.create</code>; lists only
+the owner's runs (<code>owner_id</code> NULL); steps from
+<code>run_steps</code></td>
+<td>R16 R17</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/uploads.py</code></td>
+<td><code>UploadService.complete</code></td>
+<td>creates only the <code>jobs</code> row</td>
+<td>creates the run through <code>RunRecords.create</code> (album named
+from the upload)</td>
+<td>R16</td>
+<td>○</td>
 </tr>
 <tr>
 <td><code>sim_bench/serving/run_watchdog.py</code></td>
@@ -781,8 +878,8 @@ the GPU run)</td>
 this PC), <code>purge_inputs</code></td>
 <td>✚ <code>stage_upload</code>, ✚ <code>dispatch</code> every 30 s
 (W4); ✚ <code>public_api</code> web endpoint, ✚ <code>sweep</code> daily
-(W6)</td>
-<td>R9 R10 R14 R15</td>
+(W7)</td>
+<td>R9 R14 R15</td>
 <td>◐</td>
 </tr>
 <tr>
@@ -816,6 +913,14 @@ this PC), <code>purge_inputs</code></td>
 </table>
 <h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
 <ul>
+<li><strong>Owner decisions 2026-11-29</strong> (<a
+href="w4_gap_review.html">review</a>): every run gets its run record
+when it is created, from one place, with its planned steps; per-step
+telemetry goes in one <code>run_steps</code> table. Resuming a crashed
+run from its last finished step is a possible future spec (it needs each
+step's context saved and reloaded); this design leaves room for it (a
+checkpoint column on the step row). Still open: display copies for every
+photo or only the best 30 at launch; a trip name at upload.</li>
 <li><strong>Owner decisions 2026-11-22:</strong> invite list; 3 albums /
 3,000 photos a month; $50 a month cap; 1,000 photos per upload;
 originals 7 days, albums until deleted; face consent + delete

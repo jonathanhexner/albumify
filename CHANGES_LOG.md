@@ -2,6 +2,11 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-11-29 [DOCS] spec-120 re-planned: one run record and step telemetry (new W5); SIGHTING-160
+**Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `specs/120-public-api-accounts/w4_gap_review.html` (new), `docs/project/SIGHTINGS.md`, `ROADMAP.md` (+ HTML).
+**Change**: W4's trial album is not readable through the public API (run tables never written for uploads; SIGHTING-160). Owner decided every run gets its run record when created, from one place, with per-step telemetry in a `run_steps` table; new R16, R17 and W5; album endpoints move to W6, deploy to W7; R8 merged into R7, R10 into R9.
+**Reason**: owner review of the W4 gap, 2026-11-29.
+
 ### 2026-11-28 [FEATURE] spec-120 W4: job queue and staging on Modal
 **Files**: `sim_bench/serving/{dispatcher,upload_stager}.py` (new), `sim_bench/serving/{modal_app,staging,input_store,run_watchdog}.py`, `sim_bench/public_api/{limits,uploads}.py`, `configs/public.yaml`, `scripts/public_upload_trial.py` (new), `tests/serving/{test_dispatcher,test_upload_stager}.py` (new), `tests/public_api/{test_uploads,test_limits}.py`, `docs/architecture/classes.html`, `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `ROADMAP.md` (+ HTML), `docs/project/SIGHTINGS.md` (SIGHTING-159).
 **Change**: Modal `dispatch` (every 30 s) runs the watchdog and starts queued public jobs in order, at most 2, within the spend cap; `stage_upload` turns R2 originals into 768 px inputs and starts the GPU run. Every public upload runs on the GPU (`gpu_min_photos: 0`); `cpu_seconds_per_photo` 16.8 (measured). The watchdog skips a job whose call id changed. Real trial: 50 photos, queued to album in 2.4 min.
