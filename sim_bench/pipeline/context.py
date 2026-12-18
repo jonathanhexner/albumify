@@ -191,6 +191,9 @@ class PipelineContext:
 
     # Selection
     selected_images: list[str] = field(default_factory=list)
+    # spec-118 R14: unpicked photo -> the one pick of its scene it duplicates (similar AND close in time).
+    # Written by select_best; the album's near_dup / beaten_by come only from here.
+    near_dup_of: dict[str, str] = field(default_factory=dict)
 
     # Per-item decision records (emitted by steps, stored in DB, displayed by UI)
     step_decisions: list[StepDecision] = field(default_factory=list)

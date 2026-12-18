@@ -267,6 +267,22 @@
 id="toc-spec-118--progress--verification-updates">spec-118 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2026-12-06--launch-slice-built-w1-w4-w7-done-checks-run-status-code-review"
+id="toc-2026-12-06--launch-slice-built-w1-w4-w7-done-checks-run-status-code-review">2026-12-06
+— Launch slice built: W1, W4, W7 done, checks run; status Code
+Review</a></li>
+<li><a href="#2026-12-06--launch-slice-approved-implementation-started"
+id="toc-2026-12-06--launch-slice-approved-implementation-started">2026-12-06
+— Launch slice approved; implementation started</a></li>
+<li><a
+href="#2026-12-06--sighting-161-and-sighting-162-join-the-launch-slice"
+id="toc-2026-12-06--sighting-161-and-sighting-162-join-the-launch-slice">2026-12-06
+— SIGHTING-161 and SIGHTING-162 join the launch slice</a></li>
+<li><a
+href="#2026-12-04--status-check-against-the-roadmap-management-review"
+id="toc-2026-12-04--status-check-against-the-roadmap-management-review">2026-12-04
+— Status check against the roadmap (management review)</a></li>
 <li><a href="#2026-11-13--decisions"
 id="toc-2026-11-13--decisions">2026-11-13 — Decisions</a></li>
 <li><a href="#2026-11-13--drafted-from-the-slovakia26-picks-review"
@@ -280,8 +296,362 @@ id="toc-2026-11-13--drafted-from-the-slovakia26-picks-review">2026-11-13
 <p><strong>Spec:</strong> <a href="spec.html">spec.md</a> · <a
 href="tasks.html">tasks.md</a> · roadmap <strong>Gate 1</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
-<p><strong>Status:</strong> Draft 2026-11-13 — awaiting owner
-approval</p>
+<p><strong>Status:</strong> Code Review 2026-12-06 — launch slice built
+and checked; owner decides Implemented</p>
+<h2
+id="2026-12-06--launch-slice-built-w1-w4-w7-done-checks-run-status-code-review">2026-12-06
+— Launch slice built: W1, W4, W7 done, checks run; status Code
+Review</h2>
+<p>Built: <code>AlbumTiers</code> (R1 R2 R6), honest reasons (R9
+SIGHTING-149, R10 SIGHTING-150), <code>SceneSplit</code> in
+<code>cluster_scenes</code> (R13 SIGHTING-161),
+<code>NearDuplicates</code> in <code>select_best</code> and a one-winner
+<code>classify</code> (R14 SIGHTING-162). Not committed. W2, W3, W5, W6
+untouched.</p>
+<pre><code>cluster_scenes: HDBSCAN -&gt; SceneSplit (cut at gaps &gt; 3 h)            -&gt; scene_cluster_labels
+select_best:    picks   -&gt; NearDuplicates (sim &gt;= 0.85 AND &lt;= 10 min) -&gt; context.near_dup_of
+normalize():    classify(..., near_dup_of) -&gt; album.json -&gt; ResultsLoader -&gt; photos rows (SQLite or Neon)
+                                                                        -&gt; GET /jobs/{id}/album</code></pre>
+<p><strong>Decisions taken while building (owner may
+overrule):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Decision</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A photo or its pick has no capture time</td>
+<td>near-duplicate on similarity alone (≥ 0.85, same scene)</td>
+<td>the 10-minute window cannot be checked; albums without EXIF would
+otherwise have no near-duplicates. Slovakia26 and Budapest are fully
+dated, so this did not fire there</td>
+</tr>
+<tr>
+<td>A time run of a single photo after a split</td>
+<td>becomes noise (-1, "in no scene", judged alone)</td>
+<td>HDBSCAN's <code>min_cluster_size</code> is 2; a scene of one would
+always keep its photo even below the score threshold</td>
+</tr>
+<tr>
+<td>Which part keeps the scene id</td>
+<td>the earliest run, with the undated photos</td>
+<td>spec R13: undated photos stay where HDBSCAN put them</td>
+</tr>
+<tr>
+<td><code>near_dup_of</code> in <code>RunOutput</code></td>
+<td>not added</td>
+<td>nothing on the Results/Albums path reads it; the album contract gets
+it through album.json -&gt; <code>ResultsLoader</code> -&gt;
+<code>photos.beaten_by</code>/<code>beat</code>, the same on SQLite and
+Neon</td>
+</tr>
+<tr>
+<td>Old runs</td>
+<td>stored album.json and <code>photos</code> rows are read as they are
+(old labels kept until re-run); <code>classify</code> without a map
+gives <code>not_selected</code>, never the old scene rule</td>
+<td>no silent fallback to the wrong rule</td>
+</tr>
+<tr>
+<td>Public Best 30</td>
+<td><code>PublicAlbumRepo.photos(tier="best30")</code>
+(<code>sim_bench/public_api/album_repo.py</code>, spec-120) should build
+<code>TierInputs</code> from its photo rows and call
+<code>AlbumTiers.calc</code>; not done here (spec-120 owns
+<code>public_api/</code>)</td>
+<td>one ranking for every surface</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Shared-database incident (fixed, ~10 min):</strong> starting
+this worktree's API re-synced the shared <code>default</code> config
+profile (local SQLite, then Neon) from this branch's
+<code>pipeline.yaml</code>, adding
+<code>cluster_scenes.max_gap_hours</code> and
+<code>select_best.near_dup_minutes</code>. Older code (port 8000,
+deployed workers) has <code>extra="forbid"</code> on the
+<code>cluster_scenes</code> config and would reject such a run spec.
+Both keys were removed again from both DBs; the runs below used the step
+defaults (3 h, 10 min), which equal the yaml values. Release note:
+deploy workers before an API that adds the key (REVIEW finding M1).</p>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 R2 R6 ranking and Best N</td>
+<td><code>tests/album/test_tiers.py</code> 6 tests (ranks across scenes,
+spread, fill by score, no-scene photos, fewer than N, no top)</td>
+</tr>
+<tr>
+<td>R2 real: Best 30 spans ≥ 15 scenes</td>
+<td>Slovakia26 run <code>0b8599f6</code>: Best 30 from 29 scenes (20
+scenes + 9 no-scene photos), at most 2 per scene; Budapest
+<code>b487c2de</code>: 21 (12 + 9)</td>
+</tr>
+<tr>
+<td>R9 rejection reason wins</td>
+<td><code>tests/serving/test_run_output.py::ut_ReasonByPath</code> 3
+tests; real: photos whose reason reads "Person detected"/"No person
+detected": 89 in <code>52776cc5</code> -&gt; 0 in
+<code>0b8599f6</code></td>
+</tr>
+<tr>
+<td>R10 rank follows score</td>
+<td><code>tests/pipeline/test_select_best_reasons.py::test_rank_follows_score</code>
+(failed before the fix: ranks [3, 2, 1]); real: "Outranked (rank 1/..."
+41 -&gt; 0</td>
+</tr>
+<tr>
+<td>R13 scenes split at gaps</td>
+<td><code>tests/album/test_scene_split.py</code> 7 tests (incl. the step
+with the production config)</td>
+</tr>
+<tr>
+<td>R14 true near-duplicates</td>
+<td><code>tests/album/test_near_duplicates.py</code> 10 tests (incl.
+<code>select_best</code> writing <code>near_dup_of</code>);
+<code>tests/album/test_normalizer.py::test_near_dup_only_from_similarity</code>
++ 3 more</td>
+</tr>
+<tr>
+<td>R12 full suite</td>
+<td>closing run: 1973 passed, 1 failed
+(<code>test_spend_cap_and_alert</code>, SIGHTING-163, below), 71
+skipped. First run: 1972 passed, 2 failed: the context contract
+(<code>near_dup_of</code> row added to spec-034, now green) and
+<code>tests/public_api/test_limits.py::ut_SpendCap::test_spend_cap_and_alert</code>,
+which also fails on the base commit <code>dcc76cb</code> (an alembic
+test silences loggers; SIGHTING-163, fix proposed)</td>
+</tr>
+<tr>
+<td>R12 Budapest gate</td>
+<td><code>pytest -m budapest tests/face_clustering/e2e_budapest/</code>:
+11 passed (412 s); Scenario A still 8 clusters. The face clustering app
+does not use scenes, as expected</td>
+</tr>
+<tr>
+<td>R12 open in the app</td>
+<td>Playwright: Albums -&gt; Open on <code>0b8599f6</code> and
+<code>b487c2de</code> -&gt; Results, run id shown, 0 exceptions
+(screenshots on disk only:
+<code>reports/2026-12-06_spec118_launch_slice/</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Real re-runs</strong> (local runner, Neon + R2, API on port
+8001 from this worktree). "Same code, split off" = this code with
+<code>cluster_scenes.max_gap_hours: null</code>, scored with the
+pre-spec-118 near-duplicate rule, to separate this slice's effect from
+other changes since 2026-11-07.</p>
+<table>
+<thead>
+<tr>
+<th>Slovakia26 (626 photos in the album)</th>
+<th>Reference <code>52776cc5</code> (2026-11-07)</th>
+<th>Same code, split off <code>06cebbb8</code></th>
+<th>After <code>0b8599f6</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scenes / spanning days</td>
+<td>95 / <strong>20</strong></td>
+<td>95 / 19</td>
+<td>100 / <strong>0</strong> (longest scene 1.6 h)</td>
+</tr>
+<tr>
+<td><code>near_dup</code></td>
+<td>241</td>
+<td>222 (old rule)</td>
+<td><strong>183</strong> (181 with the split off)</td>
+</tr>
+<tr>
+<td>Near-dups whose winner is on another day</td>
+<td><strong>23</strong></td>
+<td>23</td>
+<td><strong>0</strong> (largest gap to the winner 8.1 min)</td>
+</tr>
+<tr>
+<td><code>beaten_by</code> sizes</td>
+<td>1-8 (46 have 1)</td>
+<td>1-10 (40 have 1)</td>
+<td><strong>always 1</strong></td>
+</tr>
+<tr>
+<td><code>not_selected</code></td>
+<td>27</td>
+<td>—</td>
+<td>50</td>
+</tr>
+<tr>
+<td>Picks</td>
+<td>302</td>
+<td>327</td>
+<td>337</td>
+</tr>
+<tr>
+<td>Best 30 scenes (scenes + no-scene photos)</td>
+<td>27 (20 + 7)</td>
+<td>—</td>
+<td>29 (20 + 9)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Budapest (96 photos in the album)</th>
+<th>Same code, split off <code>9b202de5</code></th>
+<th>After <code>b487c2de</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scenes / spanning days</td>
+<td>13 / 0</td>
+<td>13 / 0</td>
+</tr>
+<tr>
+<td><code>near_dup</code></td>
+<td>46 (old rule)</td>
+<td><strong>20</strong></td>
+</tr>
+<tr>
+<td>Cross-day near-dups</td>
+<td>0</td>
+<td>0 (largest gap 1.0 min)</td>
+</tr>
+<tr>
+<td><code>beaten_by</code> sizes</td>
+<td>1-5 (9 have 1)</td>
+<td><strong>always 1</strong></td>
+</tr>
+<tr>
+<td>Picks</td>
+<td>46</td>
+<td>47</td>
+</tr>
+</tbody>
+</table>
+<p>Picks moved: Slovakia26 302 -&gt; 327 comes from code merged after
+2026-11-07 (mostly SIGHTING-146, photos in no scene judged alone), 327
+-&gt; 337 from the split (more, shorter scenes). The 2026-11-13 review
+numbers (W5 yardstick) were made on <code>52776cc5</code> and will not
+reproduce exactly on a new run.</p>
+<h2
+id="2026-12-06--launch-slice-approved-implementation-started">2026-12-06
+— Launch slice approved; implementation started</h2>
+<p>Owner: "approve the spec-118 launch slice, start implementing".</p>
+<table>
+<thead>
+<tr>
+<th>In the launch slice (now)</th>
+<th>After launch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1 rank + tiers (R1 R2 R6), W4 honest reasons (R9 R10), W7 scenes by
+time + true near-duplicates (R13 R14), R12 checks (full suite, Budapest
+gate, Slovakia26 + Budapest re-run)</td>
+<td>W2 API <code>top=N</code> + W3 owner Results page (R3-R5, R7), W5
+review yardstick (R8), W6 Gate 1 verdict (R11)</td>
+</tr>
+</tbody>
+</table>
+<p>Branch <code>spec/118-album-tiers</code>, worktree
+<code>D:/sim-bench-118</code>, from <code>dcc76cb</code> (spec-120 tip;
+spec-120 W5 is still uncommitted in <code>D:/sim-bench-117</code> and
+this slice does not touch its files). The public API's Best 30
+(<code>PublicAlbumRepo</code>, spec-120) should switch to
+<code>AlbumTiers</code> once W1 lands; that wiring belongs to spec-120
+(Lane A owns <code>public_api/</code>).</p>
+<h2
+id="2026-12-06--sighting-161-and-sighting-162-join-the-launch-slice">2026-12-06
+— SIGHTING-161 and SIGHTING-162 join the launch slice</h2>
+<p>Owner: add the scene and near-duplicate bugs to the launch slice.
+Found while building the website mock on Slovakia26 (job
+<code>52776cc5</code>): 20 of 95 scenes span 2-3 days;
+<code>near_dup</code> is assigned to every unpicked photo in a scene
+that has a pick, with all its picks as <code>beaten_by</code> (23
+cross-day, 73 across who's-in-it groups), and
+<code>SelectBestStep._check_near_duplicate</code> is never called. New
+R13, R14 and work step W7 (before the review yardstick). The "scenes by
+time and place" backlog row moved into R13. Estimate for the slice grows
+from about 2.5 to about 4.5 days.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 of 95 scenes span days</td>
+<td><code>GET /api/v1/results/52776cc5-.../subclusters</code> + photo
+dates; SIGHTING-161</td>
+</tr>
+<tr>
+<td>near_dup = same scene as a pick</td>
+<td><code>sim_bench/album/normalizer.py</code> lines 44-49;
+SIGHTING-162</td>
+</tr>
+<tr>
+<td>the similarity check is unused</td>
+<td><code>grep _check_near_duplicate sim_bench/</code> finds only its
+definition (<code>select_best.py:596</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-04--status-check-against-the-roadmap-management-review">2026-12-04
+— Status check against the roadmap (management review)</h2>
+<p>Roadmap: <a href="../../ROADMAP.html">ROADMAP</a> · review: <a
+href="../../docs/project/productization_status_2026-12-04.html">status
+2026-12-04</a> · plan: <a
+href="../../docs/project/productization_plan_2026-11-22.html">productization
+plan 2026-11-22</a>.</p>
+<p>The productization plan (2026-11-22, owner accepted) splits this spec
+in two:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>When</th>
+<th>Plan step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Best 30 by default + "show more"; correct reason on every photo
+(SIGHTING-149/150)</td>
+<td>before launch</td>
+<td>"Picks slice", 2.5 days</td>
+</tr>
+<tr>
+<td>Gate 1 verdict on more trips, review-scoring script, quality backlog
+(near-duplicates, dull photos, bad faces, time/geo scenes, sharpness
+filter)</td>
+<td>after launch</td>
+<td>7-20 days</td>
+</tr>
+</tbody>
+</table>
+<p>Already built elsewhere: the public API serves Best 30
+(<code>PublicAlbumRepo.photos</code>, tier <code>best30</code> /
+<code>all</code>, spec-120 W2). Still a Draft: the owner has not
+approved it. Recommendation: approve the launch slice only.</p>
 <h2 id="2026-11-13--decisions">2026-11-13 — Decisions</h2>
 <p>Owner: "bar is fine, park the sharpness filter". Gate 1 passes at
 Best 30 ≥ 90% kept and Best 10 all kept; the sharpness filter stays as

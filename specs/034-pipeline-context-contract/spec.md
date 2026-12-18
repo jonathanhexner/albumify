@@ -144,6 +144,7 @@ The intent is bidirectional drift protection — code-and-spec stay aligned, or 
 | `person_penalties` | `dict[str, float]` | float (≤0) | `select_best` | API (Results table) | yes (`image_metrics.person_penalty`) | select → end | spec-084: penalty half of composite |
 | `siamese_comparisons` | `list[dict]` | n/a | `select_best` (siamese refinement) | API (debug) | ephemeral | select → end | debug log |
 | `selected_images` | `list[str]` | path | `select_best` | API | yes (`run_metadata.selected_images` JSON) | select → end | final selection |
+| `near_dup_of` | `dict[str, str]` | path → path | `select_best` (spec-118 R14, `NearDuplicates`) | `album.normalizer.classify` | yes (album.json `dropped[].beaten_by` / `picks[].beat` → `photos.beaten_by` / `photos.beat`) | select → end | unpicked photo → the one pick of its scene it duplicates (similarity ≥ `dissimilarity_threshold` and within `near_dup_minutes`) |
 
 ### 3.11 Plumbing
 

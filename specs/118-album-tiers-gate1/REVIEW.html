@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>REVIEW</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="REVIEW.md">REVIEW.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-118-launch-slice--code-review"
+id="toc-spec-118-launch-slice--code-review">spec-118 launch slice — Code
+review</a>
+<ul>
+<li><a href="#part-1--how-it-works" id="toc-part-1--how-it-works">Part 1
+· How it works</a></li>
+<li><a href="#part-2--findings" id="toc-part-2--findings">Part 2 ·
+Findings</a></li>
+<li><a href="#part-3--verdict" id="toc-part-3--verdict">Part 3 ·
+Verdict</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-118-launch-slice--code-review">spec-118 launch slice — Code
+review</h1>
+<p><strong>Scope:</strong> W1 (R1 R2 R6), W4 (R9 R10), W7 (R13 R14) and
+the R12 checks; base <code>dcc76cb</code>, uncommitted work in
+<code>D:/sim-bench-118</code> (branch
+<code>spec/118-album-tiers</code>). W2, W3, W5, W6 not in scope.
+Checklist: <code>docs/guides/CODE_REVIEW_CHECKLIST.md</code>. Reviewed
+2026-12-06.</p>
+<p><strong>Verdict:</strong> accept for the slice. 0 High findings, 1
+Medium (M1, process/deploy, ticketed), 4 Low. The spec stays at
+<strong>Code Review</strong>: the slice is not the whole spec; the owner
+decides.</p>
+<h2 id="part-1--how-it-works">Part 1 · How it works</h2>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Class / function</th>
+<th>Kind</th>
+<th>Lines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/album/tiers.py</code></td>
+<td><code>AlbumTiers</code>, <code>TierPick</code>,
+<code>TierInputs</code>, <code>TierResult</code></td>
+<td>new, pure</td>
+<td>105</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/scene_split.py</code></td>
+<td><code>SceneSplit</code>, <code>SplitInputs</code>,
+<code>SplitResult</code></td>
+<td>new, pure</td>
+<td>101</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/near_duplicates.py</code></td>
+<td><code>NearDuplicates</code>, <code>NearDupInputs</code>,
+<code>NearDupResult</code></td>
+<td>new, pure</td>
+<td>100</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/cluster_scenes.py</code></td>
+<td><code>ClusterScenesStep._split_at_time_gaps</code></td>
+<td>changed step</td>
+<td>145</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/select_best.py</code></td>
+<td><code>process</code> (+<code>_near_duplicates</code>),
+<code>_select_from_cluster</code> rank fix;
+<code>_check_near_duplicate</code> removed</td>
+<td>changed step</td>
+<td>635 (was 653)</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/normalizer.py</code></td>
+<td><code>classify(..., near_dup_of)</code>, <code>_is_near_dup</code>,
+<code>normalize</code></td>
+<td>changed</td>
+<td>167</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/run_output.py</code></td>
+<td><code>build_reason_by_path</code> priority</td>
+<td>changed</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/context.py</code></td>
+<td><code>PipelineContext.near_dup_of</code></td>
+<td>new field</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/configs/cluster_scenes.py</code>,
+<code>configs/pipeline.yaml</code></td>
+<td><code>max_gap_hours</code>, <code>near_dup_minutes</code></td>
+<td>config</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<pre><code>extract_geo_metadata --timestamps--+
+                                   v
+extract_scene_embedding -&gt; cluster_scenes [HDBSCAN -&gt; SceneSplit] -&gt; scene_cluster_labels
+                                   |                                        |
+                                   +----------&gt; select_best [picks -&gt; NearDuplicates] -&gt; near_dup_of
+                                                                                          |
+normalize(): classify(selected, labels, set_aside, near_dup_of) -&gt; album.json -&gt; ResultsLoader -&gt; photos rows
+                                                                  (SQLite or Neon)  -&gt; GET /jobs/{id}/album
+AlbumTiers: pure, not yet called (W2 results API, spec-120 PublicAlbumRepo)</code></pre>
+<p>Dependency direction: <code>pipeline/steps</code> -&gt;
+<code>album/{scene_split,near_duplicates}</code> -&gt;
+<code>pipeline/clustering_labels</code> (a leaf module).
+<code>album/</code> imports nothing from steps; no cycle (fresh-import
+check of <code>cluster_scenes</code>, <code>select_best</code>,
+<code>all_steps</code>, <code>api.main</code>).</p>
+<h2 id="part-2--findings">Part 2 · Findings</h2>
+<h3 id="1-structure--pass-with-followup">§1 Structure —
+pass-with-followup</h3>
+<ul>
+<li>New modules 100-105 lines, one responsibility each,
+<code>calc(Inputs) -&gt; Result</code> (spec-053).</li>
+<li><strong>L1</strong> <code>select_best.py</code> is 635 lines with no
+size justification and steps should be ≤80 lines (CLAUDE.md).
+Pre-existing; this slice removed 39 dead lines and added a 10-line
+delegating method. Ticket: TODO spec-118 F1.</li>
+<li><code>cluster_scenes.py</code> 145 lines (was 116), over the 80-line
+step rule before this slice; the added logic lives in
+<code>SceneSplit</code>. Covered by F1's pattern; no separate
+ticket.</li>
+<li>Dead code: <code>_check_near_duplicate</code> removed (never
+called). No unused imports added. ≤4 parameters everywhere
+(<code>_split_at_time_gaps</code> has 4).</li>
+</ul>
+<h3 id="2-code-quality--pass">§2 Code quality — pass</h3>
+<ul>
+<li>No try/except added. Nesting ≤3. Config defaults
+(<code>max_gap_hours</code> 3.0, <code>near_dup_minutes</code> 10) equal
+the yaml and are genuinely optional knobs.
+<code>max_gap_hours: null</code> disables the split explicitly.</li>
+<li>One deliberate rule worth knowing: an undated pair is judged on
+similarity alone (<code>_close_in_time</code> returns True); commented
+in code and recorded in updates.md as an owner-overridable
+decision.</li>
+</ul>
+<h3 id="3-naming-and-package-structure--pass">§3 Naming and package
+structure — pass</h3>
+<ul>
+<li><code>album/</code> already holds album-shaping logic (normalizer,
+schema); the three new modules fit. <code>__all__</code> declared in
+each.</li>
+</ul>
+<h3 id="4-layering-and-coupling--pass">§4 Layering and coupling —
+pass</h3>
+<ul>
+<li>Single writer: <code>near_dup_of</code> written only by
+<code>select_best</code>; scene labels only by
+<code>cluster_scenes</code>.</li>
+<li>No duplicated logic: cosine similarity exists as
+<code>SelectBestStep._get_embedding_similarity</code> (instance method
+on the context); <code>near_duplicates._cosine</code> is the
+framework-free equivalent the helper needs. Acceptable; F1 would let the
+step reuse the helper's.</li>
+</ul>
+<h3 id="5-testability--pass">§5 Testability — pass</h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Count</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (pure helpers)</td>
+<td>6 + 6 + 9 = 21</td>
+<td><code>tests/album/test_tiers.py</code>,
+<code>test_scene_split.py</code> (6 of 7),
+<code>test_near_duplicates.py</code> (9 of 10)</td>
+</tr>
+<tr>
+<td>Unit (step, production yaml config)</td>
+<td>3</td>
+<td><code>test_scene_split.py::ut_ClusterScenesStepSplits</code>,
+<code>test_near_duplicates.py::ut_SelectBestWritesNearDupOf</code>,
+<code>tests/pipeline/test_select_best_reasons.py</code></td>
+</tr>
+<tr>
+<td>Unit (reasons, normalizer)</td>
+<td>3 + 4 new, 4 updated, 1 replaced</td>
+<td><code>tests/serving/test_run_output.py::ut_ReasonByPath</code>,
+<code>tests/album/test_normalizer.py</code></td>
+</tr>
+<tr>
+<td>Contract round trip</td>
+<td>existing, fakes updated</td>
+<td><code>tests/serving/test_curate_job.py</code>,
+<code>tests/control/test_compare.py</code> (album.json -&gt; rows -&gt;
+compare text "near-duplicate of a")</td>
+</tr>
+<tr>
+<td>Real data E2E</td>
+<td>4 runs + app open</td>
+<td>Slovakia26 + Budapest through the local run path on Neon + R2 (with
+and without the split), Playwright open of both runs, Budapest gate
+11/11</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Mocks: none new. Siamese is disabled in the three step tests because
+it reads real image files (commented).</li>
+<li>Failure-mode walk-through: SIGHTING-162 recurrence (scene-wide
+near_dup) fails <code>test_near_dup_only_from_similarity</code> and
+<code>test_beat_lists_only_the_photos_that_pick_beat</code>; cross-day
+near-dup fails
+<code>test_similar_but_another_day_is_not_a_near_dup</code>;
+SIGHTING-161 fails <code>test_gap_split</code> and the step test;
+SIGHTING-150 fails <code>test_rank_follows_score</code> (verified
+failing before the fix); SIGHTING-149 fails
+<code>test_a_rejection_reason_wins_over_detection</code> (verified
+failing before the fix).</li>
+<li>Full suite: 1973 passed, 1 failed:
+<code>tests/public_api/test_limits.py::ut_SpendCap::test_spend_cap_and_alert</code>,
+failing identically on the clean base commit (temp worktree at
+<code>dcc76cb</code>); root cause found and filed as SIGHTING-163 (an
+alembic test disables loggers). Not a regression from this slice.</li>
+</ul>
+<h3 id="6-boundary-contracts--pass-with-followup">§6 Boundary contracts
+— pass-with-followup</h3>
+<ul>
+<li><code>ClusterScenesConfig</code> keeps <code>extra="forbid"</code>;
+<code>max_gap_hours: Optional[float]</code>, <code>gt=0</code>,
+described.</li>
+<li>Config knob -&gt; producer: <code>max_gap_hours</code> needs
+<code>extract_geo_metadata</code> timestamps upstream (in
+<code>default_pipeline</code> before <code>cluster_scenes</code>).
+Without them the split cannot act; the step now logs a WARNING with the
+count, so it does not fail silently.</li>
+<li><code>near_dup_of</code> contract row added to spec-034
+(architecture test enforces it).</li>
+<li><strong>M1 (Medium, process)</strong> a new key in an
+<code>extra="forbid"</code> model is rejected by older code. Seen for
+real: this worktree's API startup re-synced the shared
+<code>default</code> profile (SQLite and Neon) with the new keys; an
+older API or deployed Modal worker would refuse such run specs. Keys
+removed from both DBs within ~10 min; runs used step defaults. Ticket:
+TODO spec-118 F2 (deploy order + profile hygiene); learning
+recorded.</li>
+</ul>
+<h3 id="7-documentation-deliverables--pass">§7 Documentation
+deliverables — pass</h3>
+<ul>
+<li>spec.md (PRD tables, statuses ● ◐ ○, class diagram, file tables;
+<code>prd_lint</code> 0 errors), tasks.md, updates.md (verification
+table, decisions), this REVIEW.md.</li>
+<li><code>docs/architecture/classes.html</code> (three helper rows,
+<code>PipelineContext.near_dup_of</code>, album contract note) and
+<code>data_flow.html</code> (SceneSplit, NearDuplicates) updated. No DB
+column changed (<code>photos.beaten_by</code> already a list), so
+<code>db_schemas.html</code> unchanged. No new architecture doc, so
+<code>index.html</code> unchanged.</li>
+<li>CHANGES_LOG (2 entries), LEARNINGS (2026-12-06), SIGHTINGS
+149/150/161/162 resolved, 163 filed, ROADMAP row.</li>
+</ul>
+<h3 id="8-risk-register--pass-with-followup">§8 Risk register —
+pass-with-followup</h3>
+<ul>
+<li>Deferred work ticketed: F1 (select_best size), F2 (deploy order), F3
+(near-dup across who's-in-it groups, owner decision), F4 (wire
+<code>AlbumTiers</code>: W2 + spec-120
+<code>PublicAlbumRepo</code>).</li>
+<li>Backwards compatibility: stored album.json / <code>photos</code>
+rows of old runs are read unchanged (old near_dup labels stay until
+re-run); <code>classify</code> without a map gives
+<code>not_selected</code>. <code>RunOutput</code> JSON unchanged.</li>
+<li><strong>L2</strong> picks change: Slovakia26 327 -&gt; 337 with the
+split (more, shorter scenes); the 2026-11-13 review numbers will not
+reproduce exactly on a new run (recorded in updates.md; W5 yardstick
+should score both).</li>
+<li><strong>L3</strong> near-dups may cross who's-in-it groups inside
+one scene when ≥ 0.85 similar (F3).</li>
+<li><strong>L4</strong> <code>AlbumTiers</code> counts each no-scene
+photo as its own scene; Best 30 on Slovakia26 has 9 no-scene photos.
+Owner should look at this when W3 shows Best 30.</li>
+<li>Hot path: <code>NearDuplicates</code> is (unpicked x picks in the
+same scene) cosines, run once per album; <code>SceneSplit</code> sorts
+each scene once. Both negligible next to model steps (the cached
+Slovakia26 run took ~5 min end to end).</li>
+</ul>
+<h2 id="part-3--verdict">Part 3 · Verdict</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§1 Structure</td>
+<td>pass-with-followup (F1)</td>
+</tr>
+<tr>
+<td>§2 Code quality</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>§3 Naming</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>§4 Layering</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>§5 Testability</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>§6 Boundary contracts</td>
+<td>pass-with-followup (M1 -&gt; F2)</td>
+</tr>
+<tr>
+<td>§7 Documentation</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>§8 Risk register</td>
+<td>pass-with-followup (F3, F4, L2, L4)</td>
+</tr>
+</tbody>
+</table>
+<p>No §1-§7 <code>fail</code>. No High finding. Recommended: owner
+reviews the decisions table in updates.md (undated pairs, one-photo runs
+to noise), then commit; spec-118 stays Code Review until
+W2/W3/W5/W6.</p>
+</div>
+</body>
+</html>

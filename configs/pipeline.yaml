@@ -179,6 +179,7 @@ cluster_scenes:
   method: hdbscan              # Options: hdbscan, dbscan, kmeans
   min_cluster_size: 2          # Minimum images per cluster
   min_samples: 2               # HDBSCAN parameter
+  max_gap_hours: 3             # spec-118 R13: split a scene at gaps over 3 h between consecutive photos
 
 # Face Embedding (extract_face_embeddings)
 extract_face_embeddings:
@@ -259,6 +260,7 @@ select_best:
   max_images_per_cluster: 2    # Maximum images per cluster
   min_score_threshold: 0.4     # Minimum composite score to keep image
   dissimilarity_threshold: 0.85 # Embedding similarity threshold for dissimilar selection
+  near_dup_minutes: 10         # spec-118 R14: a near-duplicate is >= dissimilarity_threshold similar to a pick AND this close in time
 
   # Image quality scoring strategy
   quality_strategy: siamese_refinement  # Options: weighted_average, siamese_refinement, siamese_tournament

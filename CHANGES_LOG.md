@@ -2,6 +2,16 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-06 [FEATURE] spec-118 launch slice: Best N tiers, honest reasons, scenes by time, true near-duplicates
+**Files**: `sim_bench/album/{tiers,scene_split,near_duplicates}.py` (new), `sim_bench/album/normalizer.py`, `sim_bench/pipeline/steps/{cluster_scenes,select_best}.py`, `sim_bench/pipeline/steps/configs/cluster_scenes.py`, `sim_bench/pipeline/context.py` (`near_dup_of`), `sim_bench/serving/run_output.py`, `configs/pipeline.yaml`, `tests/album/{test_tiers,test_scene_split,test_near_duplicates}.py` (new), `tests/pipeline/test_select_best_reasons.py` (new), `tests/album/test_normalizer.py`, `tests/serving/{test_run_output,test_curate_job}.py`, `tests/control/fakes.py`, `specs/034-pipeline-context-contract/spec.md`, `docs/architecture/{classes,data_flow}.html`, `docs/project/SIGHTINGS.md`, `specs/118-album-tiers-gate1/*`.
+**Change**: `AlbumTiers` ranks picks by score across scenes and cuts Best N (2 per scene, then by score; not wired yet, W2). A filter's rejection reason now wins over detection notes (SIGHTING-149); select_best's "Best in cluster" / "Rank N" follow score order (SIGHTING-150). `cluster_scenes` splits a scene at gaps over `max_gap_hours` (3) via `SceneSplit` (SIGHTING-161). `select_best` writes `context.near_dup_of` from `NearDuplicates` (similarity >= 0.85 and within `near_dup_minutes` 10); the album's `near_dup` / `beaten_by` come only from it, one winner, the rest `not_selected` (SIGHTING-162). Removed the never-called `SelectBestStep._check_near_duplicate`.
+**Reason**: spec-118 launch slice (owner 2026-12-06): R1 R2 R6 R9 R10 R13 R14.
+
+### 2026-12-06 [DOCS] SIGHTING-163: alembic test silences loggers for later tests
+**Files**: `docs/project/SIGHTINGS.md`.
+**Change**: filed the root cause of the full-suite-only failure of `tests/public_api/test_limits.py::ut_SpendCap::test_spend_cap_and_alert` (fails on the base commit too); fix proposed, not applied.
+**Reason**: found during spec-118's full-suite check; never dismiss a failing test.
+
 ### 2026-11-29 [DOCS] spec-120 re-planned: one run record and step telemetry (new W5); SIGHTING-160
 **Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `specs/120-public-api-accounts/w4_gap_review.html` (new), `docs/project/SIGHTINGS.md`, `ROADMAP.md` (+ HTML).
 **Change**: W4's trial album is not readable through the public API (run tables never written for uploads; SIGHTING-160). Owner decided every run gets its run record when created, from one place, with per-step telemetry in a `run_steps` table; new R16, R17 and W5; album endpoints move to W6, deploy to W7; R8 merged into R7, R10 into R9.

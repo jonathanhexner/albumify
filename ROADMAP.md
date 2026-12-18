@@ -1,7 +1,9 @@
 # Albumify — Roadmap
 
 **This is the single roadmap file. Read it first every session; every spec below links back here.**
-Last revised: 2026-10-09, reconciled to the saved CPU/GPU runs and current worker code. Links point to rendered HTML. **Open scope decisions still await the owner's revision.**
+Last revised: 2026-12-04 (goal, stages, decisions and spec rows reconciled to the 2026-11-22 productization plan and spec-120 W1-W5). Links point to rendered HTML.
+Interactive view (tabs: overview, original vs now, schedule, features, PRDs, system design, parallel agents, decisions, issues): [roadmap explorer](docs/project/roadmap_explorer.html) — hand-written, update it with this file.
+Latest management review: [status 2026-12-04](docs/project/productization_status_2026-12-04.html) · plan of record: [productization plan 2026-11-22](docs/project/productization_plan_2026-11-22.html).
 
 Readable view: `ROADMAP.html` (generated — run `.venv/Scripts/python scripts/md2html.py ROADMAP.md` after editing this file).
 
@@ -9,30 +11,47 @@ Readable view: `ROADMAP.html` (generated — run `.venv/Scripts/python scripts/m
 
 ## Goal
 
-Ship Albumify as a finished portfolio piece: a public URL where a stranger uploads a bounded set of photos and gets back a good, honestly-framed curated album, live, from the real pipeline on a scale-to-zero GPU worker.
+**One development goal; every PRD below serves it.** Ship Albumify as a finished portfolio piece: a public website where an invited, signed-in user uploads a trip (up to 1,000 photos) and gets back a private curated album (Best 30 by default, why each photo was picked, the people in it), live, from the real pipeline on a scale-to-zero GPU worker, with spend capped and face data handled with consent.
 
-Two kinds of "done": **it runs reliably** (engineering, known path) and **the picks are good** (the bet, must be measured).
+Two kinds of "done": **it runs reliably** (engineering, known path) and **the picks are good** (the bet, must be measured). Since 2026-11-22 the order is: ship with the part that already meets the bar (the top 30), measure and tune picking after launch.
+
+### How the PRDs serve the goal
+
+```
+GOAL: public site, signed-in upload -> private album (Best 30), live on GPU
+ |
+ |-- engine (built) ......... 104 isolation · 107 triage · 108 tags · 113 cleanup
+ |-- run + storage (built) .. 115 workbench · 116 one run path · 117 Neon + R2 (112 done through these)
+ |-- GPU worker (built) ..... 109 GPU · 110 Modal worker   (goals met in use; close pending)
+ |-- public API (active) .... 120 accounts + public API (W1-W5 done, W6-W7 open)
+ |-- website (next) ......... website spec, not yet written (front end of 106)
+ |-- picks shown (launch) ... 118 launch slice: Best 30 + correct reasons + scenes by time + true near-duplicates
+ |-- after launch ........... 118 Gate 1 + quality backlog · 119 repositories · 102 VLM A/B · 154 determinism
+ '-- parked (v1.5 / later) .. 103 geo-time scenes · 108 P2 captions · 111 AI verification · 107 P3/P4
+```
 
 ## Stages and gates
 
 ```
-STAGE A  prove the picks ──► GATE 1 (go/no-go: quality)
-STAGE B  finalize engine ──► gate: folder -> album.json, one command
-STAGE C  build service   ──► blocked until host + content-safety decided
-STAGE D  harden + ship   ──► SHIP GATE: cold public URL, stranger upload, AC1-AC10
+STAGE B  finalize engine ──► gate: folder -> album, one command            DONE
+STAGE C  build service   ──► gate: public API + website, invite-only beta   ACTIVE
+STAGE D  harden + ship   ──► SHIP GATE: public URL, AC1-AC10               NEXT
+STAGE A  prove the picks ──► GATE 1 verdict on more trips + quality tuning  AFTER LAUNCH (moved 2026-11-22)
          narrative (parallel, low effort)
 ```
 
-| Stage | What | Gate | Status (2026-10-09) |
+| Stage | What | Gate | Status (2026-12-04) |
 |---|---|---|---|
-| A — Prove the picks | spec-102 real trips (Slovakia26, Budapest, Austria, Germany), judged against the owner's keeper list | GATE 1: "would I show these picks to a recruiter" | **No human verdict.** Harness and trip reports exist; PhotoTriage/CUFED are not this gate (owner decision 2026-10-09). |
-| B — Finalize the engine | global top-K cap; fix only what A flags; lock production profile; album.json contract | one command: folder → valid album.json, predictable size | Partly done ahead of A: album.json normalizer (106 P0), triage (107), semantic tags + theme (108 P0/P1). Top-K cap not built. |
-| C — Build the service | containerized worker (110) → GPU (109) → control-plane API + job state machine → Next.js front end → showcase seed | host + content-safety decided | Modal auth and L4 smoke passed; full CPU/GPU pipeline ran on 12 real photos with matching picks/theme. **2026-10-09:** storage-reference `curate_job(job_id)` + persisted normalized `album.json` built; **AC3 met on Modal** (48-photo GPU run: 13 picks, 25 dropped-with-reason, 7 scenes, full theme). Idempotence (AC4) failed on that run only on pick order — cause fixed (SIGHTING-126), one re-run closes it. Open: AC5 model-cache reuse, persistent deployment, and SIGHTING-128 (album omits photos dropped before scoring). API and front end not started. |
-| D — Harden, polish, ship | adversarial uploads, cold-start budget, cost alarm, TTL privacy, both themes, AC1–AC10 on public URL, REVIEW.md | SHIP GATE | Not started. |
-| Narrative (parallel) | "how it works" explainer, honest vs-VLM panel (N=1 caveat), short technical write-up | — | Not started. |
+| A — Prove the picks | Owner review of real trips; review-scoring script; quality backlog (spec-118) | GATE 1: Best 30 ≥ 90% kept and Best 10 all kept (decided 2026-11-13) | **Moved after launch (2026-11-22).** Evidence on one trip meets the bar: Best 10 10/10, Best 30 28/30, all picks 219/299 ([review](reports/2026-11-13_slovakia26_picks_review/report.html)). Launch shows Best 30 by default. |
+| B — Finalize the engine | album contract, triage, tags, one run path, cloud storage | one command: folder → album | **Done.** Specs 104, 107 P0-P2, 108 P0-P1, 113, 115, 116, 117 merged. |
+| C — Build the service | public API with accounts (120) → website (spec to write) → showcase trips | invite-only beta on a public URL | **Active.** spec-120 W1-W5 built (accounts, ownership, uploads + limits, quota, spend cap, queue + staging on Modal, one run record); W6-W7 (album endpoints, delete, retention, deploy) open; SIGHTING-160 fix awaits its real trial. Website: no spec yet. ~34% of the plan's 70 days done. |
+| D — Harden, polish, ship | odd uploads, 1,000-photo run, load + security pass, auto-delete and spend alert seen firing, AC1–AC10 on the public URL, REVIEW.md | SHIP GATE | Not started. Likely launch week of 2027-02-22 (range late Jan – early Apr). |
+| Narrative (parallel) | "how it works" page (in the website plan), honest vs-VLM panel (N=1 caveat), short technical write-up | — | Not started. |
 
 ## Current position
 
+- **2026-12-06 — spec-118 launch slice in Code Review (uncommitted, branch `spec/118-album-tiers`).** Scenes cut at 3 h gaps and near-duplicates from a real similarity + 10-minute check: Slovakia26 re-run has 0 scenes spanning days (was 20) and 0 cross-day near-duplicates (was 23), every near-duplicate has one winner; reasons fixed (SIGHTING-149/150). Budapest gate 11/11. `AlbumTiers` (Best N) built, not yet served (W2/W3 after launch). [updates](specs/118-album-tiers-gate1/updates.html)
+- **2026-12-04 — management review; PRDs reconciled.** spec-120 W5 (one run record, `run_steps`) is code-complete with 849 tests green but uncommitted, and its real 50-photo trial (closes SIGHTING-160) has not run; no commits since 2026-11-29. Every PRD's status line and updates.md checked against this roadmap ([status page](docs/project/productization_status_2026-12-04.html)). Next: trial + commit W5, owner creates the Clerk app, spec-120 W6-W7, owner decisions, then the website spec.
 - **2026-11-22 — productization re-planned; [spec-120](specs/120-public-api-accounts/spec.html) drafted.** Owner: ship first with the top 30 picks, improve picking after launch; accounts in v1; new small public API instead of exposing the current FastAPI; Next.js website. Estimate ~70 focused days ([plan](docs/project/productization_plan_2026-11-22.html)). spec-120 (accounts + public API) awaits approval; the website spec follows.
 - **2026-11-20 — specs 116 + 117 Implemented (PR #5 merged, `7ddfada`).** Albumify runs on Neon + R2; GPU runs write their own results and survive this PC dropping out. Two run-lifecycle gaps found and fixed (SIGHTING-157 dead runs stuck "running", SIGHTING-158 delete left the run in Albums). Next: spec-118 (album tiers, Gate 1), waiting for owner approval.
 - **2026-11-15 — specs 116 + 117 M3 closed: every check green, both reviews accepted (no High open).** Merged branch `b95e485`: full suite 1824 passed / 0 failed, Budapest 11/11, secret scan 0 hits, Neon parity 315/316 (one test time limit, fixed). Owner decisions: keep 768 px; page speed (R11) and SIGHTING-154 are follow-ups. Next: one PR 117 -> main (closes 116, 117, 112 Phase B) on the owner's OK; then spec-118 (Gate 1). Follow-ups: deploy the fix image, try cancelling a queued GPU run, review M7/M8.
@@ -42,6 +61,7 @@ STAGE D  harden + ship   ──► SHIP GATE: cold public URL, stranger upload, 
 - **2026-10-31 — spec-116 W1-W3 built, not Implemented.** One run path works on this PC and passes every suite. Open: 768 px fails its Budapest check (sharpness gate, people; SIGHTING-144), and two L4 attempts never got a GPU (SIGHTING-145).
 - **2026-10-25 — [spec-116](specs/116-one-run-path/spec.html) one run path drafted.** The owner could not find the spec-115 L4 run in Albums: it lived on the Jobs page only, with no reasons shown. Configure & Run gets a choice of where to run, and every run shows in Albums/Results/People. Then Gate 1. Near-duplicate picks filed as SIGHTING-142.
 - **2026-10-23 — [spec-115](specs/115-album-workbench/spec.html) album workbench Implemented** (was spec-112 Phase A2); next: Gate 1, judged in this app (owner: a stable way to run and examine albums, locally or on the L4, comes before Gate 1; Gate 1 is then judged in that app). Run from the app, live status, re-run + compare, results-only copy-back (no pictures back from Modal), feature cache kept on a Modal Volume, input retention. Approved 2026-10-23 (inputs kept 7 days on Modal; re-run by pipeline name); W1 started.
+- *Older notes below are from 2026-10-09 and kept as history; spec-115/116/117 have since replaced them.*
 - Last commit 2026-10-09: roadmap and rendered documentation. Latest worker fixes and run artifacts are still uncommitted.
 - The last week worked Stages B and C (and the v1.5 agentic layer) **ahead of Stage A**. Gate 1 is still open.
 - **Modal account blocker cleared:** auth, billing, image imports, and L4 smoke passed. Owner chose the shared GPU image for spec-110 acceptance, with CPU proof retained.
@@ -55,48 +75,65 @@ STAGE D  harden + ship   ──► SHIP GATE: cold public URL, stranger upload, 
 |---|---|---|
 | 1 | Quality bar for Gate 1 | **Decided 2026-11-13:** Best 30 ≥ 90% kept and Best 10 all kept, owner-judged in the app (spec-118) |
 | 2 | Worker host | **Decided 2026-10-04: Modal** (CPU first via spec-110, GPU via spec-109) |
-| 3 | Content-safety stance for anonymous uploads | Open — rec: minimal ToS + short TTL for v1 |
-| 4 | Agentic layer in v1 or v1.5 | Drifted: spec-111 P0/P1 built 2026-10-05. Needs an explicit call. |
-| 5 | MVP scope: anonymous, bounded, TTL'd, no accounts | Open — rec: yes |
-| 6 | GPU in v1 | **Reversed 2026-10-04:** CPU baseline 9.0 s/img makes GPU mandatory (was "WON'T v1") |
+| 3 | Content safety for uploads | **Decided 2026-11-22:** invite list, terms + a report button, originals deleted after 7 days (spec-120). Terms text still to write |
+| 4 | Agentic layer (spec-111) in v1 or v1.5 | **Decided 2026-11-22 (plan):** v1.5, after launch |
+| 5 | MVP scope | **Decided 2026-11-22 (reverses "anonymous, no accounts"):** accounts in v1 with an invite list; ≤ 1,000 photos per upload; 3 albums / 3,000 photos per account a month; private albums; rename-person the only edit; face-grouping consent + delete everything; US region |
+| 6 | GPU in v1 | **Reversed 2026-10-04:** CPU baseline 9.0 s/img makes GPU mandatory. **2026-11-28:** every public upload runs on the GPU (CPU measured 16.8 s/photo) |
 | 7 | Live DB + storage | **Decided 2026-10-10: Neon Postgres (free) + Cloudflare R2**; where the pipeline runs (local / Modal GPU / Modal CPU) is a config setting (spec-112) |
+| 8 | Order of work | **Decided 2026-11-22:** ship with the top 30 first; Gate 1 verdict and picking quality after launch |
+| 9 | Public API | **Decided 2026-11-22:** a new small public API (spec-120) on Modal; the current FastAPI stays owner-only and frozen |
+| 10 | Spend | **Decided 2026-11-22:** $50 a month cap, alert at 80%, at most 2 GPU jobs at once |
+| 11 | Sign-in | **Decided 2026-11-22:** Clerk (Google + email link). Owner action open: create the Clerk app |
+| 12 | Website | **Decided 2026-11-22:** Next.js on Vercel. Spec not yet written |
+| 13 | Developer view | **Decided 2026-12-05:** anyone can switch it on (scores, per-step decisions, run details, a Developer tab per album). See the [website mock](docs/project/website_mock.html) |
+| 14 | Re-run with a different style | **Decided 2026-12-05:** uses one of the 3 monthly albums; only within the 7 days originals are kept |
+| 15 | User edits | **Decided 2026-12-05:** users can fix face groups (merge, split off, move a photo, mark "not a person", undo) and edit everything else in the album. **Reverses spec-120 R12** ("the only edit is renaming a person"); spec-120 needs a re-plan for it |
+| 16 | Small people groups | **Decided 2026-12-05:** shown, never hidden; listed under "Smaller groups" so users can merge or remove them |
+| — | Open (2026-12-04) | display copies for every photo or Best 30 only · trip name at upload · domain name · terms text · spec-118 launch slice vs whole · 3 showcase trips + consent · close 109/110, park 102/103/107 P3-P4/108 P2/111 |
 
 ## Scope tiers
 
-- **MUST (v1):** reliable live curation on bounded upload · quality proven · deployed URL with every job state designed · honest framing.
-- **SHOULD (v1):** people view · why-picked score breakdown · showcase seed trips · "how it works" explainer.
-- **COULD (v1.5):** AI verification layer (111) · album-type tuner · captions (108 P2) · thematic grouping.
-- **WON'T (v1):** accounts · billing · live model training · multi-user persistence.
+- **MUST (v1):** invite-only accounts + sign-in · upload up to 1,000 photos with limits, quota and spend cap · live curation on the GPU with every job state designed · private album, Best 30 by default with correct reasons · people view · delete album / delete everything · 7-day retention of originals · honest framing.
+- **SHOULD (v1):** showcase trips a recruiter opens without signing in · "how it works" page · photo detail (why picked or dropped).
+- **COULD (v1.5):** AI verification layer (111) · album-type tuner · captions (108 P2) · thematic grouping · resume a run from its last step.
+- **WON'T (v1):** billing / paid tier · sharing links · editing beyond rename-person · live model training. *(Accounts moved from WON'T to MUST on 2026-11-22.)*
 
 ## Specs (PRDs)
 
-| Spec | Title | Stage | Status | Progress & evidence |
+Grouped by how each spec serves the goal above. Every spec dir has spec.md + updates.md (rendered .html); spec-119 onward also a layered `brief.html`.
+
+| Spec | Title | Serves the goal as | Status (2026-12-04) | Progress & evidence |
 |---|---|---|---|---|
-| 121 | Product Desk (local web page replacing the CLI for product work) | Tooling (outside A-D) | Moved 2026-11-28 to its own repo, `product-desk` (D:\product-desk), developed there; sim-bench will adopt it with one `.desk/desk.yaml` | — |
-| [120](specs/120-public-api-accounts/spec.html) | Accounts and a public API: signed-in users (invite list) upload up to 1,000 photos and keep their albums; quota, spend cap, durable queue, R2 uploads; old API frozen | C (next; productization plan steps 3-4) | In Progress — approved 2026-11-22; W1-W4 done (accounts, ownership/fast reads, uploads/limits, queue + staging on Modal); 2026-11-29 the trial album was not readable (SIGHTING-160), so W5 is now one run record + `run_steps` telemetry, then W6 album endpoints | [updates](specs/120-public-api-accounts/updates.html) · [plan](docs/project/productization_plan_2026-11-22.html) |
-| [119](specs/119-repository-layer/spec.html) | One repository layer: every database read and write goes through a repository; the GPU worker stops importing the web API (spec-117 review M3, M2) | C (after launch) | Proposal 2026-11-14, not approved — parked until after launch (the public slice, `PublicAlbumRepo`, is built in spec-120); covers the plan's post-launch item "retire the old API" | [brief](specs/119-repository-layer/brief.html) · continues [086](specs/086-image-repository-over-rundb/spec.md) |
-| [102](specs/102-albumify-vs-vlm/spec.html) | Albumify vs VLM blind A/B | A | In Progress — harness done, no verdict | [updates](specs/102-albumify-vs-vlm/updates.html) · reports: [Budapest](reports/2026-07-17_albumify_vs_vlm_budapest/report.html) · [Austria](reports/2026-07-18_albumify_vs_vlm_austria/report.html) · [Germany](reports/2026-07-18_albumify_vs_vlm_germany/report.html) · [Slovakia26](reports/2026-10-01_slovakia_analysis/report.html) |
-| [104](specs/104-staged-process-isolation/spec.html) | Staged process isolation | B (enabler) | Implemented v1, merged to main 2026-09-28 | [updates](specs/104-staged-process-isolation/updates.html) · [REVIEW](specs/104-staged-process-isolation/REVIEW.html) · [capacity report](reports/2026-09-21_spec104_capacity/report.html) |
-| [107](specs/107-input-triage-discard-review/spec.html) | Input triage + discard review | B | Implemented P0–P2 (2026-10-01); P3/P4 open | [updates](specs/107-input-triage-discard-review/updates.html) · [REVIEW](specs/107-input-triage-discard-review/REVIEW.html) · [Slovakia26 report](reports/2026-10-01_slovakia_analysis/report.html) |
-| [108](specs/108-album-semantic-layer/spec.html) | Album semantic layer | B / v1.5 | P0–P1 done; P2 code-complete, live VLM awaits GPU | [updates](specs/108-album-semantic-layer/updates.html) · [REVIEW](specs/108-album-semantic-layer/REVIEW.html) · [RAM++ vs CLIP](reports/2026-10-01_ram_vs_clip_tagging/report.html) |
-| [106](specs/106-albumify-web-showcase/spec.html) | Albumify Live Curator (the product) | C–D | In Progress — P0 done; [architecture](specs/106-albumify-web-showcase/architecture.html) · [plan](specs/106-albumify-web-showcase/plan.html) · [tasks](specs/106-albumify-web-showcase/tasks.html) | [updates](specs/106-albumify-web-showcase/updates.html) |
-| [110](specs/110-containerized-worker-modal-cpu/spec.html) | Containerized worker on Modal (CPU) | C | In Progress — AC1-AC3 met (AC3 on a 48-photo Modal GPU job run); AC4 needs one re-run after the SIGHTING-126 fix; AC5 unproven; SIGHTING-128 open | [updates](specs/110-containerized-worker-modal-cpu/updates.html) |
-| [118](specs/118-album-tiers-gate1/spec.html) | Album tiers: Best 10 / Best 30 / All, ranked and spread over scenes; Gate 1 judged on Best 30; review yardstick + parked quality backlog | A/C (Gate 1, after 117) | Draft 2026-11-13 — awaiting owner approval | [updates](specs/118-album-tiers-gate1/updates.html) · [tasks](specs/118-album-tiers-gate1/tasks.html) · [review](reports/2026-11-13_slovakia26_picks_review/report.html) |
+| **Active and next (critical path to launch)** | | | | |
+| [120](specs/120-public-api-accounts/spec.html) | Accounts and a public API: signed-in users (invite list) upload up to 1,000 photos and keep their albums; quota, spend cap, durable queue, R2 uploads; old API frozen | C · public API (active) | In Progress — W1-W5 built (accounts, ownership + fast reads, uploads + limits, quota, spend cap, queue + staging on Modal, one run record + `run_steps`); W5 uncommitted, its real trial (closes SIGHTING-160) pending; W6 album endpoints + delete, W7 retention + deploy open | [updates](specs/120-public-api-accounts/updates.html) · [tasks](specs/120-public-api-accounts/tasks.html) · [brief](specs/120-public-api-accounts/brief.html) · [W4 gap review](specs/120-public-api-accounts/w4_gap_review.html) · [plan](docs/project/productization_plan_2026-11-22.html) |
+| — | Public website: Next.js on Vercel — sign-in, upload, progress, album (Best 30 + show more), people, photo detail, delete, how-it-works | C · website (next) | **Not written.** Largest remaining block (~21 of 46 days). Write with `/prd` while spec-120 W6-W7 run; takes over spec-106's front end | [plan](docs/project/productization_plan_2026-11-22.html) (step "Public website") |
+| [118](specs/118-album-tiers-gate1/spec.html) | Album tiers: Best 10 / Best 30 / All, ranked and spread over scenes; Gate 1 judged on Best 30; review yardstick + parked quality backlog | C · launch slice, then A · Gate 1 after launch | **Code Review 2026-12-06** — launch slice (W1, W4, W7) built and checked, not committed; [REVIEW](specs/118-album-tiers-gate1/REVIEW.html). Draft 2026-11-13. Plan 2026-11-22 splits it: Best 30 + correct reasons (SIGHTING-149/150) before launch, plus scenes by time and true near-duplicates (SIGHTING-161/162, R13-R14, added 2026-12-06, ~4.5 days in all); Gate 1 verdict, review-scoring script and quality backlog after launch | [updates](specs/118-album-tiers-gate1/updates.html) · [tasks](specs/118-album-tiers-gate1/tasks.html) · [review](reports/2026-11-13_slovakia26_picks_review/report.html) |
+| **Built: the engine, run path and cloud storage the product stands on** | | | | |
 | [117](specs/117-neon-r2-one-database/spec.html) | One cloud database: every Albumify table on Neon, files on R2, the L4 worker writes the database; runs survive a dropped PC | C (next, before Gate 1) | Implemented 2026-11-20 — PR #5 (`7ddfada`); Neon + R2, worker writes the DB, GPU runs survive a dropped PC | [updates](specs/117-neon-r2-one-database/updates.html) · [tasks](specs/117-neon-r2-one-database/tasks.html) |
 | [116](specs/116-one-run-path/spec.html) | One run path: choose this PC or the L4 in Configure & Run; every run shows in Albums/Results/People | C (next, before Gate 1) | Implemented 2026-11-20 — merged with 117 (PR #5) | [updates](specs/116-one-run-path/updates.html) · [tasks](specs/116-one-run-path/tasks.html) |
 | [115](specs/115-album-workbench/spec.html) | Album workbench: run, re-run and examine albums, local or L4 | C (next, before Gate 1) | Implemented 2026-10-23 — run/re-run/cancel albums from the app on this PC or the L4; photos up once, results only back (5 files, was 993); L4 re-run 46 s vs 437 s from the cache; review ACCEPT | [updates](specs/115-album-workbench/updates.html) · [tasks](specs/115-album-workbench/tasks.html) · [REVIEW](specs/115-album-workbench/REVIEW.html) |
 | [112](specs/112-live-db-storage-runner/spec.html) | Live DB + storage, runner as config (Neon + R2) | C | Implemented 2026-11-20 — Phase A built and proven (L4); A2 done as spec-115; Phase B done as spec-117 (PR #5) | [updates](specs/112-live-db-storage-runner/updates.html) · [tasks](specs/112-live-db-storage-runner/tasks.html) |
-| [113](specs/113-remove-cluster-people/spec.html) | Remove the deprecated `cluster_people` step | B (clean-up) | Implemented 2026-10-18 — removal + regression suite (4 albums PASS), review ACCEPT, Budapest gate 11/11 | [updates](specs/113-remove-cluster-people/updates.html) · [tasks](specs/113-remove-cluster-people/tasks.html) |
 | [114](specs/114-compare-jobs-view/spec.html) | Compare two jobs in the app (regression results, CPU vs L4, before/after) | C | Implemented 2026-10-17 — Compare runs page; regression runs in the app's job list; review ACCEPT (F1–F6 TODO) | [updates](specs/114-compare-jobs-view/updates.html) · [tasks](specs/114-compare-jobs-view/tasks.html) |
-| [109](specs/109-parallel-gpu-execution/spec.html) | GPU enablement + parallelism | C | In Progress — 12-photo GPU run matches CPU picks/theme; face stack dominates; full-size gate pending | [updates](specs/109-parallel-gpu-execution/updates.html) · [CPU baseline](reports/2026-10-04_spec109_baseline/summary.html) · [Modal explainer](specs/109-parallel-gpu-execution/modal_explainer.html) |
-| [111](specs/111-ai-verification-layer/spec.html) | AI verification layer | v1.5 | In Progress — P0 + P1 core built 2026-10-05 (owner call pending on v1 vs v1.5) | [updates](specs/111-ai-verification-layer/updates.html) |
+| [113](specs/113-remove-cluster-people/spec.html) | Remove the deprecated `cluster_people` step | B (clean-up) | Implemented 2026-10-18 — removal + regression suite (4 albums PASS), review ACCEPT, Budapest gate 11/11 | [updates](specs/113-remove-cluster-people/updates.html) · [tasks](specs/113-remove-cluster-people/tasks.html) |
+| [104](specs/104-staged-process-isolation/spec.html) | Staged process isolation | B (enabler) | Implemented v1, merged to main 2026-09-28 | [updates](specs/104-staged-process-isolation/updates.html) · [REVIEW](specs/104-staged-process-isolation/REVIEW.html) · [capacity report](reports/2026-09-21_spec104_capacity/report.html) |
+| [110](specs/110-containerized-worker-modal-cpu/spec.html) | Containerized worker on Modal (CPU) | C · GPU worker (built) | In Progress on paper; goals met in use — the Modal worker runs every L4 job (spec-115/117 runs, spec-120 trial); AC4 "re-run reproduces" not met as written (3 of ~330 picks differ, SIGHTING-154); recommend close with 154 as a follow-up (owner call) | [updates](specs/110-containerized-worker-modal-cpu/updates.html) |
+| [109](specs/109-parallel-gpu-execution/spec.html) | GPU enablement + parallelism | C · GPU worker (built) | In Progress on paper; L4/A10 runs in use (715 photos: 16.5 min of steps uncached, 33 s cached re-run; ~$1 for spec-117 M2). 100/300-photo latency + cost table not recorded; the 1,000-photo timing moves to the plan's Harden step; recommend close (owner call) | [updates](specs/109-parallel-gpu-execution/updates.html) · [CPU baseline](reports/2026-10-04_spec109_baseline/summary.html) · [Modal explainer](specs/109-parallel-gpu-execution/modal_explainer.html) |
+| [107](specs/107-input-triage-discard-review/spec.html) | Input triage + discard review | B | Implemented P0–P2 (2026-10-01); P3/P4 not needed for launch — recommend park | [updates](specs/107-input-triage-discard-review/updates.html) · [REVIEW](specs/107-input-triage-discard-review/REVIEW.html) · [Slovakia26 report](reports/2026-10-01_slovakia_analysis/report.html) |
+| [108](specs/108-album-semantic-layer/spec.html) | Album semantic layer | B / v1.5 | P0–P1 done and used (tags, theme); P2 captions = v1.5 — recommend park | [updates](specs/108-album-semantic-layer/updates.html) · [REVIEW](specs/108-album-semantic-layer/REVIEW.html) · [RAM++ vs CLIP](reports/2026-10-01_ram_vs_clip_tagging/report.html) |
+| [106](specs/106-albumify-web-showcase/spec.html) | Albumify Live Curator (the product) | C–D · product spec (partly superseded) | In Progress (P0 album contract done). Its control plane was delivered by 115-117 + 120; its front end moves to the website spec; its AC1-AC10 stay the ship gate. Anonymous-upload design superseded by accounts (2026-11-22) | [updates](specs/106-albumify-web-showcase/updates.html) |
+| **After launch / parked** | | | | |
+| [119](specs/119-repository-layer/spec.html) | One repository layer: every database read and write goes through a repository; the GPU worker stops importing the web API (spec-117 review M3, M2) | C · after launch | Proposal 2026-11-14, parked until after launch (owner, 2026-11-27); the public slice `PublicAlbumRepo` is built in spec-120 | [brief](specs/119-repository-layer/brief.html) · continues [086](specs/086-image-repository-over-rundb/spec.md) |
+| [102](specs/102-albumify-vs-vlm/spec.html) | Albumify vs VLM blind A/B | A · after launch (narrative) | In Progress — harness + 4 trip reports, no human verdict; feeds the honest vs-VLM panel after launch (N=1 caveat) | [updates](specs/102-albumify-vs-vlm/updates.html) · reports: [Budapest](reports/2026-07-17_albumify_vs_vlm_budapest/report.html) · [Austria](reports/2026-07-18_albumify_vs_vlm_austria/report.html) · [Germany](reports/2026-07-18_albumify_vs_vlm_germany/report.html) · [Slovakia26](reports/2026-10-01_slovakia_analysis/report.html) |
+| [111](specs/111-ai-verification-layer/spec.html) | AI verification layer | v1.5 | P0 + P1 core built 2026-10-05; v1.5 by the 2026-11-22 plan — recommend park | [updates](specs/111-ai-verification-layer/updates.html) |
+| [103](specs/103-scene-clustering-geo-time-fusion/spec.html) | Scene clustering geo/time fusion | B (optional) · parked | Gated off by default; time/geo scenes are in spec-118's after-launch backlog — recommend park | [updates](specs/103-scene-clustering-geo-time-fusion/updates.html) · [fusion report](reports/2026-07-21_scene_clustering_fusion/report.html) |
 | [105](specs/105-vlm-merge-arbiter/spec.html) | VLM merge arbiter | — | Superseded by 111 checkpoint #1 | [updates](specs/105-vlm-merge-arbiter/updates.html) |
-| [103](specs/103-scene-clustering-geo-time-fusion/spec.html) | Scene clustering geo/time fusion | B (optional) | In Progress — gated off by default | [updates](specs/103-scene-clustering-geo-time-fusion/updates.html) · [fusion report](reports/2026-07-21_scene_clustering_fusion/report.html) |
+| **Tooling (outside the product)** | | | | |
+| 121 | Product Desk (local web page replacing the CLI for product work) | Tooling (outside A-D) | Moved 2026-11-28 to its own repo, `product-desk` (D:\product-desk), developed there; sim-bench will adopt it with one `.desk/desk.yaml` | — |
 
 ## Definition of done
 
 - Public URL loads cold and works first try on a device that isn't the owner's.
-- A stranger's bounded upload returns a good curated album, live.
+- An invited stranger's upload (up to 1,000 photos) returns a good private album, live; delete-everything works.
 - Curation quality validated with a number and honest framing.
 - Every job state designed: queued / rejected / timeout / failed / expired.
 - Never OOMs under adversarial input; spend is capped.
@@ -110,9 +147,11 @@ STAGE D  harden + ship   ──► SHIP GATE: cold public URL, stranger upload, 
 | Risk | Level | Mitigation |
 |---|---|---|
 | Scope creep (every subsystem has a rabbit hole) | highest | Freeze v1 scope; every task must answer "does this serve shipping?" |
-| Quality shortfall on fresh photos | high | Stage A first; targeted fix to the weak pass, not a rebuild |
+| Quality shortfall on fresh photos | high | Best 30 by default (meets the bar on one trip); showcase trips chosen for a strong top 30; Gate 1 on more trips right after launch |
+| Website is the largest block and a new stack | high | Spec it during spec-120 W6-W7 against a fixed API contract; a second person would save 3-4 weeks |
+| Face data is personal data | med | Consent before upload (built), delete everything (spec-120 W6), privacy policy page (website) |
 | First-run trust (slow/failed first upload) | med | Showcase seed + honest progress + cold-start budget |
-| Cost blowup on a public endpoint | med | Scale-to-zero + caps + TTL + budget alarm |
+| Cost blowup on a public endpoint | low | $50/month cap (built), quota per account (built), 2 GPU jobs at once, invite list |
 | Solo bandwidth | med | Strict critical-path order; defer v1.5 |
 
 ## Related trackers

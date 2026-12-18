@@ -12,14 +12,14 @@ class ut_Classify:
     """The drop-reason derivation — the heart. Pure, synthetic data."""
 
     def test_pick_near_dup_not_selected_set_aside(self):
-        # cluster 0: a,b (a picked → b is near-dup). cluster 1: c (not picked, no pick in cluster).
+        # cluster 0: a,b (a picked; select_best found b duplicates a). cluster 1: c (no pick in cluster).
         # s = screenshot (set aside).
         all_ids = {"a", "b", "c", "s"}
         selected = ["a"]
         labels = {"a": 0, "b": 0, "c": 1}
         set_aside = {"s": {"reason": "screenshot (filename)"}}
         scores = {"a": 0.6, "b": 0.5, "c": 0.4}
-        out = classify(all_ids, selected, labels, set_aside, scores)
+        out = classify(all_ids, selected, labels, set_aside, scores, near_dup_of={"b": "a"})
         assert out["a"][0] == PICK
         assert out["b"][0] == NEAR_DUP and out["b"][2] == ["a"]       # beaten by the pick
         assert out["c"][0] == NOT_SELECTED
@@ -31,13 +31,25 @@ class ut_Classify:
 
     def test_noise_photo_is_never_a_near_dup(self):
         # SIGHTING-146: -1 is "in no scene"; a pick in -1 must not make other -1 photos its duplicates
-        out = classify({"a", "b"}, ["a"], {"a": -1, "b": -1}, {}, {"a": 0.6, "b": 0.5})
+        out = classify({"a", "b"}, ["a"], {"a": -1, "b": -1}, {}, {"a": 0.6, "b": 0.5}, near_dup_of={"b": "a"})
         assert out["b"][0] == NOT_SELECTED and out["b"][2] == []
 
-    def test_multiple_winners_in_a_cluster(self):
-        out = classify({"a", "b", "c"}, ["a", "b"], {"a": 0, "b": 0, "c": 0}, {}, {})
-        assert out["c"][0] == NEAR_DUP
-        assert set(out["c"][2]) == {"a", "b"}                          # beaten by both picks
+    def test_near_dup_only_from_similarity(self):
+        """spec-118 R14 / SIGHTING-162: same scene as a pick is not enough; one winner, the rest not_selected."""
+        labels = {"a": 0, "b": 0, "c": 0, "d": 0}
+        out = classify({"a", "b", "c", "d"}, ["a", "b"], labels, {}, {}, near_dup_of={"c": "b"})
+        assert out["c"] == (NEAR_DUP, "a stronger shot of this moment was kept", ["b"])   # one winner
+        assert out["d"][0] == NOT_SELECTED and out["d"][2] == []      # same scene, but not similar/close
+
+    def test_no_map_means_no_near_dups(self):
+        # a context from before spec-118 has no near_dup_of: nothing is claimed to be a duplicate
+        out = classify({"a", "b"}, ["a"], {"a": 0, "b": 0}, {}, {})
+        assert out["b"][0] == NOT_SELECTED
+
+    def test_a_winner_that_is_not_a_pick_of_the_same_scene_is_ignored(self):
+        labels = {"a": 0, "b": 1, "c": 1, "x": 1}
+        out = classify({"a", "b", "c", "x"}, ["a"], labels, {}, {}, near_dup_of={"b": "a", "c": "x"})
+        assert out["b"][0] == NOT_SELECTED and out["c"][0] == NOT_SELECTED
 
 
 class ut_Normalize:
@@ -50,6 +62,7 @@ class ut_Normalize:
             image_captions={"x/a.jpg": "a rowboat on a lake"},
             scene_cluster_labels={"x/a.jpg": 0, "x/b.jpg": 0, "x/c.jpg": 1},
             selected_images=["x/a.jpg"],
+            near_dup_of={"x/b.jpg": "x/a.jpg"},
             set_aside=[{"image": "x/Screenshot_1.jpg", "reason": "screenshot", "tier": "metadata"}],
             people_clusters={0: ["f1", "f2"], 1: ["f3"]},
             album_theme={"album_type": "family trip — towns & nature"},
@@ -101,7 +114,7 @@ class ut_AlbumDeterminism:
             scene_cluster_labels={f"/t/{s}.jpg": c for s, c in labels.items()},
             composite_scores={f"/t/{s}.jpg": 0.5 for s in labels},
             set_aside=[], straightened_from={}, people_clusters={},
-            image_captions={}, album_theme={},
+            image_captions={}, album_theme={}, near_dup_of={},
         )
 
     def test_permuted_cluster_ids_and_selected_order_give_the_same_album(self):
@@ -139,9 +152,20 @@ class ut_AlbumDeterminism:
 
     def test_beat_and_beaten_by_lists_are_ordered(self):
         ctx = self._context(["b"], {"b": 0, "a": 0, "c": 0})
+        ctx.near_dup_of = {"/t/c.jpg": "/t/b.jpg", "/t/a.jpg": "/t/b.jpg"}
         album = normalize(ctx, job_id="j", created_at="t").to_dict()
         assert album["picks"][0]["beat"] == ["a", "c"]
         assert all(d["beaten_by"] == ["b"] for d in album["dropped"])
+
+    def test_beat_lists_only_the_photos_that_pick_beat(self):
+        # spec-118 R14: two picks in one scene; each pick's beat holds only its own near-duplicates
+        ctx = self._context(["a", "c"], {"a": 0, "b": 0, "c": 0, "d": 0, "e": 0})
+        ctx.near_dup_of = {"/t/b.jpg": "/t/a.jpg", "/t/d.jpg": "/t/c.jpg"}
+        album = normalize(ctx, job_id="j", created_at="t").to_dict()
+        assert {p["id"]: p["beat"] for p in album["picks"]} == {"a": ["b"], "c": ["d"]}
+        by_id = {d["id"]: d for d in album["dropped"]}
+        assert by_id["e"]["reason"] == NOT_SELECTED and by_id["e"]["beaten_by"] == []
+        assert by_id["b"]["beaten_by"] == ["a"] and by_id["d"]["beaten_by"] == ["c"]
 
     def test_a_duplicate_in_selected_images_is_picked_once(self):
         ctx = self._context(["a", "a"], {"a": 0, "b": 0})

@@ -4,6 +4,88 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-163: test_alembic_baseline silences every logger for later tests (spend-cap alert test fails in the full suite)
+**Status**: OPEN 2026-12-06 (found running the full suite for spec-118; also fails on the base commit `dcc76cb`, so not spec-118)
+**Severity**: Low (test-only: no production effect; the full suite is red on one test)
+**Persona**: Tests / logging
+
+**Problem**: `tests/public_api/test_limits.py::ut_SpendCap::test_spend_cap_and_alert` passes alone and fails in the
+full suite: `caplog` sees no "spend alert" record (`assert 0 == 1`, line 161).
+**Root cause**: `tests/face_clustering/repositories/test_alembic_baseline.py` builds `Config(alembic.ini)` without
+`cfg.attributes["configure_logger"] = False`, so `alembic/env.py` calls `logging.config.fileConfig()`, whose default
+`disable_existing_loggers=True` disables every logger created so far, including `sim_bench.public_api.limits`
+(imported at collection). Later `caplog` captures nothing from it.
+**Reproduction**: `python -m pytest tests/face_clustering/repositories/test_alembic_baseline.py tests/public_api/test_limits.py -q`
+(1 failed); either file alone passes.
+**Proposed fix** (not applied; out of spec-118's slice): set `cfg.attributes["configure_logger"] = False` in that test
+(the app code already does), or make `alembic/env.py` pass `disable_existing_loggers=False`.
+**Prevention**: a conftest autouse check (a fixture every test gets without asking for it) that fails a test leaving
+`logging.Logger.disabled` set on any `sim_bench.*` logger.
+
+---
+
+### SIGHTING-162: "near-duplicate" means "same scene as a pick", not "same moment"
+**Status**: RESOLVED 2026-12-06 (spec-118 R14, in Code Review, not committed); verified on Slovakia26 re-run `0b8599f6`:
+183 near-duplicates (was 241), 0 with a winner on another day (was 23), every `beaten_by` has 1 entry (was up to 8),
+largest gap to the winner 8.1 min; Budapest `b487c2de`: 20 (old rule 46), all with 1 winner within 1 min
+**Fix**: `select_best` calls `NearDuplicates` (`sim_bench/album/near_duplicates.py`: similarity >= 0.85 to a pick of
+the same scene AND within `near_dup_minutes` 10) and writes `context.near_dup_of`; `classify` labels `near_dup` only
+from that map, `beaten_by` = that pick; the unused `_check_near_duplicate` is removed. Tests
+`tests/album/test_near_duplicates.py`, `tests/album/test_normalizer.py::test_near_dup_only_from_similarity`.
+Learning: LEARNINGS 2026-12-06.
+**Severity**: High for launch (the website's Left out stacks, "the shot we kept instead" and "swap in a similar shot" would show unrelated photos as duplicates)
+**Persona**: Pipeline / album contract
+
+**Problem**: in the album contract every photo that was not picked and sits in a scene that has a pick is
+labelled `near_dup` ("a stronger shot of this moment was kept"), with `beaten_by` = all picks of that scene.
+Nothing checks that the photo looks like the pick or was taken at the same moment.
+**Symptoms** (Slovakia26, job `52776cc5`, run 2026-11-07, read from `GET /jobs/{id}/album` + `/api/v1/results/{id}/subclusters`):
+- 241 `near_dup` photos; `beaten_by` holds up to 8 photos (12 photos list 8 winners);
+- 23 have their first winner on another day, 11 are more than a day away from it
+  (e.g. `20260819_104918` "beaten by" `20260818_160621`; `20260818_083208` "beaten by" two photos of 29 Aug);
+- 73 have their first winner in a different who's-in-it group (level 2) of the same scene, so a photo of
+  two people is "a weaker shot" of a photo of someone else;
+- all 612 `beaten_by` links stay inside one scene, so cross-day scenes (SIGHTING-161) make it worse.
+**Root cause**: `sim_bench/album/normalizer.py` lines 44-49: `cid in clusters_with_pick` → `NEAR_DUP` with
+`winners = all selected photos with the same scene label`. The real similarity check
+(`SelectBestStep._check_near_duplicate`, `pipeline/steps/select_best.py:596`) is defined but never called anywhere.
+**Planned fix**: spec-118 R14 / W7 (launch slice, owner 2026-12-06).
+**Why it was missed**: the album tests check statuses and counts, not that a near-duplicate resembles its winner;
+nobody looked at a near-duplicate next to its winner until the website mock showed them side by side.
+**Reproduction**: `GET /jobs/52776cc5-ced2-4c93-978f-af86236a88b6/album`; for each `dropped` row with reason `near_dup`
+compare its `taken_at` (from `/photos`) with each `beaten_by`; or open the mock's Left out tab (stacks with the kept photo first).
+**Prevention**: write `beaten_by` from the near-duplicate check itself (the pick it was compared with and lost to),
+label other scene members `not_selected`; a test that a `near_dup` and its winner are within N minutes and above
+the similarity threshold; Slovakia26 count of cross-day near-duplicates must be 0.
+
+---
+
+### SIGHTING-161: scenes merge photos from different days (20 of 95)
+**Status**: RESOLVED 2026-12-06 (spec-118 R13, in Code Review, not committed); verified on Slovakia26 re-run `0b8599f6`:
+0 of 100 scenes span days (same code with the split off: 19 of 95), longest scene 1.6 h; Budapest 0 of 13 (was 0)
+**Fix**: `cluster_scenes` passes HDBSCAN's labels through `SceneSplit` (`sim_bench/album/scene_split.py`): a scene is
+cut where consecutive photos are more than `max_gap_hours` (3) apart; undated photos stay; a run of one photo becomes
+noise. Test `tests/album/test_scene_split.py`. GPS is still unused (spec-103's time term stays the alternative).
+**Severity**: Medium-high (scenes drive the per-scene cap for Best 30, the near-duplicate labels (SIGHTING-162) and the website's Scenes view)
+**Persona**: Pipeline / clustering
+
+**Problem**: `cluster_scenes` puts photos taken days apart into one scene. A scene should be one place and time.
+**Symptoms** (Slovakia26, job `52776cc5`): 20 of 95 scenes hold photos from 2-3 days, for example
+scene 7 (11 photos, 22-24 Aug), scene 0 (21, 23 and 25 Aug), scene 60 (20, 24, 28 Aug), scene 5 (18 and 29 Aug),
+scene 20 (19 and 25 Aug). In the mock's Scenes view they show as "spans 2 days" with titles like "19:37-09:02".
+**Suspicion**: scenes are HDBSCAN on image embeddings only (`configs/pipeline.yaml` `cluster_scenes`:
+hdbscan, min_cluster_size 2); time and GPS are not used. The time-aware distance (`build_scene_distance`, spec-103)
+exists but is opt-in and off in the default pipeline, so visually similar views (mountains, a hotel room, a car)
+from different days join. Not yet shown which photos pull scenes together.
+**Reproduction**: `GET /api/v1/results/52776cc5-ced2-4c93-978f-af86236a88b6/subclusters`; for each scene id other
+than -1 count the distinct `taken_at` days of its images (photo dates from `GET /jobs/{id}/photos`).
+**Prevention**: a time limit inside a scene (split a scene where the gap between consecutive photos exceeds a few
+hours, or turn on spec-103's time term); a regression check on Slovakia26 and Budapest that no scene spans days;
+re-check the Best 30 spread and SIGHTING-162 counts after the fix.
+**Planned fix**: spec-118 R13 / W7 (launch slice, owner 2026-12-06).
+
+---
+
 ### SIGHTING-160: an uploaded album is made but the public API reads it as empty
 **Status**: OPEN 2026-11-29 (fix planned: spec-120 W5, R16)
 **Severity**: High for launch (every public album would be empty); no users affected yet
@@ -243,7 +325,8 @@ string hash changes per process, so it appears on some server starts and not oth
 ---
 
 ### SIGHTING-150: select_best "Best in cluster" / "Rank N" labels are not score order
-**Status**: OPEN 2026-11-13 (found mapping code for spec-118; fix planned there, R10)
+**Status**: RESOLVED 2026-12-06 (spec-118 R10, in Code Review, not committed); verified on `0b8599f6`: "Outranked (rank 1/..." 41 -> 0
+**Fix**: ranks are counted over the score-sorted list. Test `tests/pipeline/test_select_best_reasons.py::test_rank_follows_score`.
 **Severity**: Low (picks are right; only the reason text and the `rank` metric are wrong)
 **Persona**: Pipeline / selection
 
@@ -254,7 +337,10 @@ string hash changes per process, so it appears on some server starts and not oth
 ---
 
 ### SIGHTING-149: Photos removed by filter_quality show "Person detected" as their reason
-**Status**: OPEN 2026-11-13 (found in the Slovakia26 picks review, run `52776cc5`)
+**Status**: RESOLVED 2026-12-06 (spec-118 R9, in Code Review, not committed); verified on Slovakia26 re-run `0b8599f6`:
+photos whose reason reads "Person detected"/"No person detected": 89 -> 0
+**Fix**: `build_reason_by_path` priority: last `select_best` > first `rejected` > first decision of any kind.
+Test `tests/serving/test_run_output.py::ut_ReasonByPath`.
 **Severity**: Medium (Results and the review page hide why 89 photos were dropped)
 **Persona**: Pipeline / run output
 

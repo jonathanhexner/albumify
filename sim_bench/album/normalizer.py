@@ -2,13 +2,13 @@
 
 The heart is `classify()` — a PURE function that derives each photo's status (pick / near-dup /
 not-selected / set-aside) from state the pipeline already produces (selected_images, scene_clusters,
-set_aside, scores). The user's point: that information already exists; this surfaces it formally.
+set_aside, scores, near_dup_of). The user's point: that information already exists; this surfaces it formally.
 `normalize()` is the thin translator that pulls the plain data off the context and assembles the Album.
 """
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Mapping, Optional, Tuple
 
 from sim_bench.pipeline.clustering_labels import is_noise
 from sim_bench.album.schema import (
@@ -25,31 +25,40 @@ def classify(
     labels: Dict[str, int],
     set_aside: Dict[str, dict],
     scores: Dict[str, float],
+    near_dup_of: Optional[Mapping[str, str]] = None,
 ) -> Dict[str, Tuple[str, str, List[str]]]:
     """Per-photo status derivation. Pure — plain data in, {id: (status, detail, beaten_by)} out.
 
-    Priority: selected → pick; else triaged → set_aside; else same scene as a pick → near_dup;
+    Priority: selected → pick; else triaged → set_aside; else a near-duplicate of one pick → near_dup;
     else a survivor that wasn't picked → not_selected.
+
+    spec-118 R14 / SIGHTING-162: ``near_dup`` comes only from ``near_dup_of`` (photo → the one pick it
+    duplicates, written by select_best's similarity + time check); ``beaten_by`` is that one pick. Sharing a
+    scene with a pick is no longer enough. No map (``None``, e.g. a context from before spec-118) means no
+    near-duplicates: every unpicked survivor is ``not_selected``. The winner must be a pick of the same scene;
+    anything else is ignored (defensive: the map and the labels come from the same run).
     """
     selected_set = set(selected)
-    clusters_with_pick = {labels[s] for s in selected_set if s in labels}
+    near_dup_of = near_dup_of or {}
     out: Dict[str, Tuple[str, str, List[str]]] = {}
     for sid in all_ids:
         if sid in selected_set:
             out[sid] = (PICK, "", [])
         elif sid in set_aside:
             out[sid] = (SET_ASIDE, set_aside[sid].get("reason", "set aside in triage"), [])
+        elif _is_near_dup(sid, near_dup_of.get(sid), selected_set, labels):
+            out[sid] = (NEAR_DUP, "a stronger shot of this moment was kept", [near_dup_of[sid]])
         else:
-            cid = labels.get(sid)
-            # SIGHTING-146: noise (-1) is "in no scene", so it has no moment a pick could share
-            if cid is not None and not is_noise(cid) and cid in clusters_with_pick:
-                # sorted: iterating the set would give an arbitrary order, and this list is written
-                # into album.json as `beaten_by` (spec-110 AC4 wants a reproducible album)
-                winners = sorted(s for s in selected_set if labels.get(s) == cid)
-                out[sid] = (NEAR_DUP, "a stronger shot of this moment was kept", winners)
-            else:
-                out[sid] = (NOT_SELECTED, "not among the top picks", [])
+            out[sid] = (NOT_SELECTED, "not among the top picks", [])
     return out
+
+
+def _is_near_dup(sid: str, winner: Optional[str], selected: set, labels: Dict[str, int]) -> bool:
+    if winner is None or winner not in selected:
+        return False
+    cid = labels.get(sid)
+    # SIGHTING-146: noise (-1) is "in no scene", so it has no moment a pick could share
+    return cid is not None and not is_noise(cid) and labels.get(winner) == cid
 
 
 def _canonical_scene_ids(labels: Dict[str, int], chrono) -> Dict[str, int]:
@@ -124,15 +133,17 @@ def normalize(context, job_id: str, created_at: str) -> Album:
     chrono = _chrono_sorter(context, stem)
     labels = _canonical_scene_ids(labels, chrono)
 
+    near_dup_of = {stem(p): stem(w) for p, w in (getattr(context, "near_dup_of", None) or {}).items()}
+
     all_ids = set(scores) | set(labels) | set(set_aside) | set(selected)
-    status = classify(all_ids, selected, labels, set_aside, scores)
+    status = classify(all_ids, selected, labels, set_aside, scores, near_dup_of)
 
     # picks: chronological, which is also the album's reading order (Pick.order)
     picks = []
     for i, sid in enumerate(sorted(dict.fromkeys(selected), key=chrono)):
         cid = labels.get(sid, -1)
-        near = sorted((d for d, (st, _, _) in status.items()
-                       if st == NEAR_DUP and labels.get(d) == cid), key=chrono)
+        near = sorted((d for d, (st, _, beaten) in status.items() if st == NEAR_DUP and beaten == [sid]),
+                      key=chrono)
         picks.append(Pick(
             id=sid, order=i, scene_cluster=cid,
             score=ScoreBreakdown(composite=scores.get(sid), sharpness=iqa.get(sid),

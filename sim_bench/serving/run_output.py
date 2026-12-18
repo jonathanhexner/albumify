@@ -28,18 +28,23 @@ def build_reason_by_path(step_decisions) -> dict:
 
     Images filtered early (e.g. ``filter_quality``) never reach ``select_best``,
     so a select_best-only reason would be blank for exactly the filtered images
-    the user wants explained. We therefore keep the earliest image-level reason
-    and let the final ``select_best`` decision override it when present.
+    the user wants explained. Priority, highest first (decisions arrive in step order):
 
-    Decisions are appended in step order, so the earlier rejecting step's reason
-    is recorded first and ``select_best`` (the last word) overwrites it.
+    1. the last ``select_best`` decision (the final word on a photo that got that far);
+    2. the first ``rejected`` decision (spec-118 R9, SIGHTING-149: the filter that removed the photo,
+       not the "Person detected" note ``detect_persons`` wrote before it);
+    3. the first decision of any kind.
     """
     reason_by_path: dict = {}
+    rank_by_path: dict = {}          # priority of the reason held now: 3 select_best, 2 rejected, 1 other
     for d in (step_decisions or []):
         if d.item_type != "image":
             continue  # face-level decisions aren't per-image reasons
-        if d.step == "select_best" or d.item_id not in reason_by_path:
+        rank = 3 if d.step == "select_best" else 2 if d.decision == "rejected" else 1
+        held = rank_by_path.get(d.item_id, 0)
+        if rank > held or (rank == 3 and held == 3):
             reason_by_path[d.item_id] = d.reason
+            rank_by_path[d.item_id] = rank
     return reason_by_path
 
 

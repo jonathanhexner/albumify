@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Optional, List, Tuple
 import numpy as np
 
+from sim_bench.album.near_duplicates import NearDupInputs, NearDuplicates
 from sim_bench.pipeline.base import BaseStep, StepMetadata
 from sim_bench.pipeline.clustering_labels import is_noise
 from sim_bench.pipeline.context import PipelineContext, StepDecision
@@ -59,7 +60,7 @@ class SelectBestStep(BaseStep):
             description="Composite scoring with image quality and person penalties.",
             category="selection",
             requires={"scene_clusters"},
-            produces={"selected_images"},
+            produces={"selected_images", "near_dup_of"},
             depends_on=["cluster_scenes"],
             config_schema={
                 "type": "object",
@@ -79,6 +80,12 @@ class SelectBestStep(BaseStep):
                         "type": "number",
                         "default": 0.85,
                         "description": "Embedding similarity threshold for dissimilar images"
+                    },
+                    "near_dup_minutes": {
+                        "type": "number",
+                        "default": 10,
+                        "description": "spec-118 R14: an unpicked photo is a near-duplicate of a pick of its scene "
+                                       "only if at least dissimilarity_threshold similar AND within this many minutes"
                     },
                     "quality_strategy": {
                         "type": "string",
@@ -315,12 +322,24 @@ class SelectBestStep(BaseStep):
                 )
 
         context.selected_images = selected
+        context.near_dup_of = self._near_duplicates(context, selected)
 
         context.report_progress(
             "select_best",
             1.0,
             f"Selected {len(selected)} images from {total_clusters} clusters"
         )
+
+    def _near_duplicates(self, context: PipelineContext, selected: List[str]) -> dict:
+        """spec-118 R14 / SIGHTING-162: which pick (one) each unpicked scene photo duplicates."""
+        geo = context.geo_metadata or {}
+        return NearDuplicates(
+            threshold=self._config.get("dissimilarity_threshold", 0.85),
+            max_minutes=self._config.get("near_dup_minutes", 10),
+        ).calc(NearDupInputs(
+            labels=context.scene_cluster_labels, picks=selected, embeddings=context.scene_embeddings,
+            taken_at={p: getattr(geo.get(p), "timestamp", None) for p in context.scene_cluster_labels},
+        )).near_dup_of
 
     def _select_from_cluster(
         self,
@@ -370,7 +389,9 @@ class SelectBestStep(BaseStep):
             "min_score_threshold": min_threshold,
             "dissimilarity_threshold": self._config.get("dissimilarity_threshold", 0.85),
         }
-        for rank, (path, score) in enumerate(scored_images, 1):
+        # spec-118 R10 / SIGHTING-150: rank over the score order (stable, like `filtered`), not input order
+        by_score = sorted(scored_images, key=lambda x: x[1], reverse=True)
+        for rank, (path, score) in enumerate(by_score, 1):
             if path in selected_set:
                 reason = f"Rank {rank} in cluster (score {score:.2f})"
                 if rank == 1:
@@ -592,45 +613,6 @@ class SelectBestStep(BaseStep):
         except Exception as e:
             logger.warning(f"Siamese comparison failed: {e}")
             return scored_images
-
-    def _check_near_duplicate(
-        self,
-        context: PipelineContext,
-        path1: str,
-        path2: str,
-        siamese_model,
-        embedding_threshold: float
-    ) -> bool:
-        """
-        Check if two images are near-duplicates using embedding similarity.
-
-        NOTE: Siamese CNN is NOT used for duplicate detection because it compares
-        image QUALITY (which is better), not image SIMILARITY (are they the same).
-        Low Siamese confidence means it can't tell which is better quality,
-        not that they are duplicates.
-        """
-        # Always use embedding similarity for duplicate detection
-        similarity = self._get_embedding_similarity(context, path1, path2)
-        is_duplicate = similarity > embedding_threshold if similarity is not None else False
-
-        # Log comparison for visibility
-        context.siamese_comparisons.append({
-            'type': 'duplicate_check',
-            'img1': Path(path1).name,
-            'img2': Path(path2).name,
-            'img1_path': path1,
-            'img2_path': path2,
-            'is_duplicate': is_duplicate,
-            'method': 'embedding',
-            'similarity': round(similarity, 3) if similarity else None,
-            'threshold': embedding_threshold,
-        })
-
-        if is_duplicate:
-            logger.debug(f"Duplicate check: {Path(path1).name} vs {Path(path2).name} "
-                        f"similarity={similarity:.3f} > threshold={embedding_threshold}")
-
-        return is_duplicate
 
     def _get_embedding_similarity(
         self,

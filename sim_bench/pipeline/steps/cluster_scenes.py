@@ -1,11 +1,16 @@
 """Cluster scenes step - group similar images using HDBSCAN."""
 
+import logging
+
 import numpy as np
 
+from sim_bench.album.scene_split import SceneSplit, SplitInputs
 from sim_bench.pipeline.base import BaseStep, StepMetadata
 from sim_bench.pipeline.clustering_labels import NOISE_LABEL, is_noise
 from sim_bench.pipeline.context import PipelineContext, StepDecision
 from sim_bench.pipeline.registry import register_step
+
+logger = logging.getLogger(__name__)
 
 
 @register_step
@@ -35,6 +40,12 @@ class ClusterScenesStep(BaseStep):
                         "default": 2,
                         "minimum": 2,
                         "description": "Minimum images per cluster"
+                    },
+                    "max_gap_hours": {
+                        "type": ["number", "null"],
+                        "default": 3.0,
+                        "description": "spec-118 R13: split a scene where consecutive photos are more than "
+                                       "this many hours apart (null = no split)"
                     }
                 }
             }
@@ -79,6 +90,7 @@ class ClusterScenesStep(BaseStep):
             clusterer = self._get_clusterer(config)
 
         labels, stats = clusterer.cluster(features)
+        labels = self._split_at_time_gaps(context, image_paths, labels, config)
 
         clusters: dict[int, list[str]] = {}
         for path, label in zip(image_paths, labels):
@@ -114,3 +126,20 @@ class ClusterScenesStep(BaseStep):
             1.0,
             f"Created {num_clusters} clusters ({noise_count} noise images)"
         )
+
+    @staticmethod
+    def _split_at_time_gaps(context: PipelineContext, image_paths: list, labels, config: dict) -> list:
+        """spec-118 R13 / SIGHTING-161: one scene = one stretch of time (``SceneSplit``)."""
+        max_gap = config.get("max_gap_hours", 3.0)
+        if max_gap is None:
+            return [int(label) for label in labels]
+        geo = context.geo_metadata or {}
+        taken = {p: getattr(geo.get(p), "timestamp", None) for p in image_paths}
+        n_dated = sum(t is not None for t in taken.values())
+        # the split needs extract_geo_metadata upstream; without capture times it silently does nothing
+        (logger.warning if image_paths and not n_dated else logger.info)(
+            "cluster_scenes: %d of %d photos have a capture time (max_gap_hours=%s)",
+            n_dated, len(image_paths), max_gap)
+        split = SceneSplit(max_gap_hours=max_gap, min_scene_size=config.get("min_cluster_size", 2)).calc(
+            SplitInputs(labels={p: int(label) for p, label in zip(image_paths, labels)}, taken_at=taken))
+        return [split.labels[p] for p in image_paths]
