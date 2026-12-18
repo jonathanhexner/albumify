@@ -62,6 +62,7 @@
 - [ ] T7.1 `RetentionSweeper` in `sim_bench/serving/retention.py`; Modal `sweep` daily
 - [ ] T7.2 `POST /v1/reports` → `ContentReport`
 - [ ] T7.3 Modal `public_api` web endpoint, secrets from `albumify-cloud`, `/health`
+- [ ] T7.5 Event-started queue (SIGHTING-164): `QueueWatcher` + `QueueKick`; `UploadService.complete` kicks; Modal `watch_queue` (no schedule) + `sweep_queue` daily replace `dispatch` every 30 s. Tests `tests/serving/test_queue_watcher.py`, `tests/serving/test_no_fast_db_schedule.py`, `tests/public_api/test_uploads.py` (kick); real: Neon compute drops to 0 within ~10 min of the 50-photo trial ending — R9
 - [ ] T7.4 Tests `tests/serving/test_retention.py`, `tests/public_api/test_reports.py`; real deploy + secret scan — R14 R15
 
 ## Close-out

@@ -3,12 +3,13 @@
     invite + account + consent for a probe email (sign-in is skipped: the account is made from fixed claims)
     UploadService.create  -> signed R2 PUT URLs   -> each photo PUT straight to R2 (as the browser will)
     UploadService.complete -> job queued, owned by the probe account
-    then waits: the deployed ``dispatch`` (every 30 s) stages it and starts the GPU run; prints each status change
+    then waits: the kick (as the API does) starts the deployed ``watch_queue``, which stages it and starts the GPU
+    run; prints each status change. Afterwards Neon should sleep within ~10 min (SIGHTING-164)
     then reads the album back as the website will (``PublicAlbumRepo``): passes only if its album, photos and
     people are there (spec-120 R16; W4's trial passed on job status alone, SIGHTING-160), and prints its run_steps
 
 Needs DATABASE_URL (Neon) and R2_* from .env, and the deployed Modal apps (``albumify-curator`` and
-``albumify-curator-cpu`` with ``dispatch`` / ``stage_upload``). Spends real GPU time (~$0.10 for 50 photos).
+``albumify-curator-cpu`` with ``watch_queue`` / ``stage_upload``). Spends real GPU time (~$0.10 for 50 photos).
 
     .venv/Scripts/python scripts/public_upload_trial.py --src D:/Slovakia26 --n 50
 
@@ -45,6 +46,7 @@ def main() -> int:
     from sim_bench.public_api.accounts import AccountRepo
     from sim_bench.public_api.auth import Claims
     from sim_bench.public_api.uploads import FileIn, UploadService
+    from sim_bench.serving.queue_kick import ModalQueueKick
     from sim_bench.serving.staging import select_images
     from sim_bench.storage.object_store import R2ObjectStore
 
@@ -56,7 +58,7 @@ def main() -> int:
     accounts.invite(PROBE_EMAIL)
     account = accounts.record_consent(accounts.get_or_create(Claims(PROBE_SUB, PROBE_EMAIL)).id)
     photos = select_images(a.src, 0, a.n)
-    uploads = UploadService(db, R2ObjectStore.from_env().under("uploads/"))
+    uploads = UploadService(db, R2ObjectStore.from_env().under("uploads/"), kick=ModalQueueKick())
     ticket = uploads.create(account, [FileIn(p.name, p.stat().st_size) for p in photos])
     logger.info("upload %s: %d photos, %.0f MB; estimate %s, upload %.1f min, processing %.1f min",
                 ticket.upload_id, ticket.n_photos, ticket.total_bytes / 1e6, ticket.estimate.runner,
@@ -69,7 +71,7 @@ def main() -> int:
         r.raise_for_status()
     logger.info("uploaded in %.0f s", time.time() - t0)
     job_id = uploads.complete(account, ticket.upload_id)
-    logger.info("job %s queued; waiting for dispatch", job_id)
+    logger.info("job %s queued, queue kicked; waiting for watch_queue", job_id)
 
     repo, last, t1 = JobRepo(db), None, time.time()
     while time.time() - t1 < a.timeout_min * 60:

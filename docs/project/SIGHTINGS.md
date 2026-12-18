@@ -4,6 +4,27 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-164: the 30-second `dispatch` poller keeps Neon awake 24/7 and used up the free compute quota
+**Status**: FIX IN CODE 2026-12-19 (owner approved option D; spec-120 T7.5). Not deployed: `albumify-curator-cpu` stays stopped until the Neon quota resets (~2026-12-31); resolved once Neon is seen sleeping after the real trial
+**Severity**: High (blocks every cloud run until the quota resets ~2026-12-31; at launch it would cost money with zero users)
+**Persona**: Serving / cloud cost
+
+**Problem**: the spec-120 W5 trial (step 1.2) failed at its first query: Neon refused every connection with
+"Your account or project has exceeded the quota". Neon console: 110.56 of 100 CU-hrs used since 2026-12-01, the
+compute chart flat at 0.25 CU with no idle gaps until the lockout.
+**Root cause**: `dispatch` (`sim_bench/serving/modal_app.py:417`, `schedule=modal.Period(seconds=30)`, deployed with
+`albumify-curator-cpu` v3 on 2026-11-28) queries Neon every 30 s. Neon suspends a compute only after 5 min with no
+queries, so it never suspended: 0.25 CU x 24 h = 6 CU-hrs/day x ~18 days = ~108 CU-hrs. No user traffic was involved.
+**Reproduction**: deploy `albumify-curator-cpu`; watch Neon Monitoring -> Compute: never drops to zero.
+**Fix** (applied 2026-12-19, design: https://claude.ai/artifact/X7XLcqtCs7nkTYao9FEnzp): start work from events, not a clock. `UploadService.complete` spawns
+`stage_upload` directly (queue limits checked there); a slow schedule (e.g. every 10-15 min, or only while
+`jobs` has queued/running rows) keeps the queued-job and stuck-run (`RunWatchdog`) sweeps. Target: Neon idles to zero
+when nobody uses the site.
+**Prevention**: a design rule for spec-120 W7 / spec-122: no scheduled job touches Neon more often than every 10 min;
+the deploy checklist reads Neon's compute chart a day after every deploy.
+
+---
+
 ### SIGHTING-163: test_alembic_baseline silences every logger for later tests (spend-cap alert test fails in the full suite)
 **Status**: OPEN 2026-12-06 (found running the full suite for spec-118; also fails on the base commit `dcc76cb`, so not spec-118)
 **Severity**: Low (test-only: no production effect; the full suite is red on one test)

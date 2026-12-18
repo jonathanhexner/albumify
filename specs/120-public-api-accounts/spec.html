@@ -377,12 +377,16 @@ that would pass it is refused, alert logged at 80 % (was R7 + R8)</td>
 </tr>
 <tr>
 <td>R9</td>
-<td>● done</td>
+<td>◐ re-done (SIGHTING-164)</td>
 <td>Jobs wait in the database and a dispatcher starts them in order, at
-most N at once, restarting loses nothing; uploaded originals become 768
-px inputs (EXIF kept) on Modal's CPU before the GPU run (was R9 +
-R10)</td>
+most N at once, restarting loses nothing; it is woken by an upload's
+completion and stops when the queue is empty, so Neon sleeps when nobody
+uses the site (no schedule touching Neon faster than every 10 min);
+uploaded originals become 768 px inputs (EXIF kept) on Modal's CPU
+before the GPU run (was R9 + R10)</td>
 <td><code>tests/serving/test_dispatcher.py</code>,
+<code>tests/serving/test_queue_watcher.py</code>,
+<code>tests/serving/test_no_fast_db_schedule.py</code>,
 <code>tests/serving/test_upload_stager.py</code>; real: 50 uploaded
 photos staged and run to a succeeded job (album not readable: R16)</td>
 </tr>
@@ -724,6 +728,27 @@ within the spend cap; one atomic claim per job; watchdog first</td>
 <td>●</td>
 </tr>
 <tr>
+<td><code>sim_bench/serving/queue_watcher.py</code></td>
+<td><code>QueueWatcher</code>, <code>WatchResult</code></td>
+<td>Call <code>JobDispatcher.tick()</code> every <code>poll_s</code>
+while public jobs are queued or live; exit when the queue is empty; hand
+off to a successor at <code>max_s</code> (SIGHTING-164)</td>
+<td><code>has_work</code>, <code>run</code></td>
+<td><code>dispatcher</code>, <code>poll_s</code>,
+<code>max_s</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/queue_kick.py</code></td>
+<td><code>QueueKick</code>, <code>ModalQueueKick</code>,
+<code>NoKick</code></td>
+<td>Wake the queue watcher without waiting; a failed kick is logged,
+never fails the upload (the daily sweep catches it)</td>
+<td><code>kick</code></td>
+<td><code>app_name</code>, <code>kicks</code></td>
+<td>●</td>
+</tr>
+<tr>
 <td><code>sim_bench/serving/upload_stager.py</code></td>
 <td><code>UploadStager</code>, <code>launch_upload_job</code></td>
 <td>Originals in R2 → 768 px inputs + manifest, EXIF kept; unreadable
@@ -955,8 +980,10 @@ the GPU run)</td>
 <td>Modal functions</td>
 <td><code>curate_job</code>, <code>stage_job</code> (photos sent from
 this PC), <code>purge_inputs</code></td>
-<td>✚ <code>stage_upload</code>, ✚ <code>dispatch</code> every 30 s
-(W4); ✚ <code>public_api</code> web endpoint, ✚ <code>sweep</code> daily
+<td>✚ <code>stage_upload</code>, ✚ <code>watch_queue</code> started by
+each upload + <code>sweep_queue</code> daily (W4; was
+<code>dispatch</code> every 30 s, SIGHTING-164); ✚
+<code>public_api</code> web endpoint, ✚ <code>sweep</code> daily
 (W7)</td>
 <td>R9 R14 R15</td>
 <td>◐</td>

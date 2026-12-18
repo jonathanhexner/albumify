@@ -3,7 +3,8 @@
     create(account, files)   checks consent, size, count, type, quota, spend  -> UploadTicket: one signed PUT URL
                              per file (size and type fixed in the signature), the expected wait, where it runs
     browser                  PUT <url> for each file
-    complete(account, id)    every file there at its declared size -> job ``id`` queued, owned by the account
+    complete(account, id)    every file there at its declared size -> job ``id`` queued, owned by the account,
+                             and the queue kicked (``QueueKick``: the queue has no clock, SIGHTING-164)
 
 Nothing is stored and no job exists until ``complete``; an upload that is never completed costs no quota and its
 files are swept with the originals (W6). Object keys are ``<id>/<nnnn><ext>``: the user's file names are kept in the
@@ -24,6 +25,7 @@ from sim_bench.control.jobs import JobRepo
 from sim_bench.control.models import Account, Upload
 from sim_bench.public_api.accounts import AccountRepo
 from sim_bench.public_api.limits import Limits, QuotaGuard, SpendGuard, load_limits
+from sim_bench.serving.queue_kick import NoKick, QueueKick
 from sim_bench.serving.serving_config import ServingConfig, load_serving_config
 from sim_bench.storage.object_store import ObjectStore
 
@@ -94,10 +96,12 @@ class UploadService:
     def __init__(self, db: ControlDB, store: ObjectStore, limits: Optional[Limits] = None,
                  serving: Optional[ServingConfig] = None, *, clock: Callable[[], datetime] = _now,
                  new_id: Callable[[], str] = new_upload_id, api_sessions: Optional[Callable[[], object]] = None,
-                 pipeline_spec: Optional[Callable[[], object]] = None):
+                 pipeline_spec: Optional[Callable[[], object]] = None, kick: Optional[QueueKick] = None):
         """``store`` holds the uploads (R2 ``uploads/``: ``R2ObjectStore.from_env().under("uploads/")``).
         ``api_sessions``: sessions on the API tables, by default the same database as ``db`` (spec-117 R2).
-        ``pipeline_spec``: the run spec an upload runs, by default ``configs/pipeline.yaml``'s default pipeline."""
+        ``pipeline_spec``: the run spec an upload runs, by default ``configs/pipeline.yaml``'s default pipeline.
+        ``kick``: wakes the job queue once a job is queued (``ModalQueueKick`` when deployed; default ``NoKick``,
+        nothing starts: SIGHTING-164, the queue has no clock)."""
         from sqlalchemy.orm import sessionmaker
 
         from sim_bench.serving.run_record import RunRecords
@@ -112,6 +116,7 @@ class UploadService:
         self.spend = SpendGuard(db, self.limits, clock=clock)
         self.jobs = JobRepo(db)
         self._clock, self._new_id = clock, new_id
+        self.kick = kick or NoKick()
 
     # -- R5: limits ---------------------------------------------------------------------------------------------
 
@@ -189,6 +194,7 @@ class UploadService:
         if upload is None or upload.account_id != account.id:
             raise KeyError(upload_id)
         if upload.completed_at is not None:
+            self.kick.kick()                      # a retry may follow a lost kick; a second kick is harmless
             return upload.id
         arrived = self.store.sizes(f"{upload_id}/")
         missing = [f["name"] for f in upload.files if f"{upload_id}/{f['key']}" not in arrived]
@@ -207,6 +213,7 @@ class UploadService:
         with self.db.session() as s:
             s.get(Upload, upload.id).completed_at = self._clock()
         logger.info("upload %s complete: job queued (%d photos, %s)", upload.id, upload.n_photos, upload.runner)
+        self.kick.kick()
         return upload.id
 
     def _create_run(self, account: Account, upload: Upload) -> None:

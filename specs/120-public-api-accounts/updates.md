@@ -4,6 +4,24 @@
 
 **Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending)
 
+## 2026-12-18/19 — SIGHTING-164: the 30 s dispatcher used up Neon's free quota; queue now started by events
+
+The W5 real trial (step 1.2) could not connect: Neon "exceeded the quota" (110.56 of 100 CU-hrs since 1 Dec, compute
+flat at 0.25 CU). Cause: `dispatch` ran every 30 s from 28 Nov and Neon only suspends after 5 min idle, so it never
+slept. `albumify-curator-cpu` stopped 2026-12-18 14:56. Owner approved option D of the
+[queue design page](https://claude.ai/artifact/X7XLcqtCs7nkTYao9FEnzp) on 2026-12-19: an upload's completion kicks
+`watch_queue`, which ticks the unchanged `JobDispatcher` every 60 s while public jobs are queued or live and exits
+when the queue is empty; `sweep_queue` runs it once a day to catch a lost kick. R9 reworded, T7.5 added. The real
+trial waits for the quota reset (~2026-12-31; a daily reminder email is set).
+
+| Claim | Evidence |
+|---|---|
+| Quota used by the poller, not users | Neon console 2026-12-18: 110.56 CU-hrs, 0.25 CU with no idle gaps; no public users exist |
+| Watcher / kick logic | `tests/serving/test_queue_watcher.py` (9), `tests/public_api/test_uploads.py::ut_UploadKick` (3): pass |
+| No fast schedule can return | `tests/serving/test_no_fast_db_schedule.py` (2): pass; fails on the old `modal_app.py` ("dispatch: every 30 s keeps Neon awake") |
+| Nothing else broke | `tests/serving tests/public_api tests/control tests/storage`: 414 passed, 0 failed (2026-12-19) |
+| Neon sleeps after a run | pending (real trial ~2026-12-31) |
+
 ## 2026-12-06 — `run_steps.checkpoint_key` added (for spec-121)
 
 Owner asked for runs that continue from where they broke; decided "do both": the column now, resume before launch

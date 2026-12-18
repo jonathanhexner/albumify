@@ -2,6 +2,18 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-19 [BUGFIX] SIGHTING-164: the public job queue is started by uploads, not a 30 s clock (spec-120 T7.5)
+**Files**: `sim_bench/serving/queue_kick.py`, `sim_bench/serving/queue_watcher.py` (new), `sim_bench/serving/modal_app.py`, `sim_bench/public_api/uploads.py`, `sim_bench/public_api/app.py`, `sim_bench/serving/dispatcher.py` (docstring), `scripts/public_upload_trial.py`, `tests/serving/test_queue_watcher.py`, `tests/serving/test_no_fast_db_schedule.py` (new), `tests/public_api/test_uploads.py`, `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `docs/architecture/classes.html`, `docs/project/SIGHTINGS.md`.
+**Change**: Modal `dispatch` (every 30 s) is replaced by `watch_queue` (no schedule, one at a time) and a daily `sweep_queue`. `UploadService.complete` kicks the queue (`ModalQueueKick` in the API and trial script, `NoKick` by default); a failed kick is logged and never fails the upload. `QueueWatcher` ticks the unchanged `JobDispatcher` every 60 s while public jobs are queued or live, stops when the queue is empty, hands off before Modal's 3600 s timeout. A guard test fails on any Modal schedule faster than 10 min (fails on the old code). Not deployed: Neon is locked until ~2026-12-31.
+**Reason**: the 30 s poller kept Neon awake 24/7 and used up the free 100 CU-hrs with no users; owner approved option D (2026-12-19).
+
+### 2026-12-18 [CONFIG] Stopped Modal app albumify-curator-cpu; [DOCS] SIGHTING-164 filed
+**Files**: `docs/project/SIGHTINGS.md`.
+**Change**: redeployed `albumify-curator` and `albumify-curator-cpu` from `eb2db19` (step 1.2), then stopped
+`albumify-curator-cpu` (its 30-second `dispatch` kept Neon awake and used up the free 100 CU-hrs; the 50-photo trial
+could not connect). Filed SIGHTING-164 with the event-driven fix. Owner: wait for the quota reset (~2026-12-31).
+**Reason**: stop Neon compute burn; step 1.2 waits for the reset.
+
 ### 2026-12-06 [FEATURE] spec-118 launch slice: Best N tiers, honest reasons, scenes by time, true near-duplicates
 **Files**: `sim_bench/album/{tiers,scene_split,near_duplicates}.py` (new), `sim_bench/album/normalizer.py`, `sim_bench/pipeline/steps/{cluster_scenes,select_best}.py`, `sim_bench/pipeline/steps/configs/cluster_scenes.py`, `sim_bench/pipeline/context.py` (`near_dup_of`), `sim_bench/serving/run_output.py`, `configs/pipeline.yaml`, `tests/album/{test_tiers,test_scene_split,test_near_duplicates}.py` (new), `tests/pipeline/test_select_best_reasons.py` (new), `tests/album/test_normalizer.py`, `tests/serving/{test_run_output,test_curate_job}.py`, `tests/control/fakes.py`, `specs/034-pipeline-context-contract/spec.md`, `docs/architecture/{classes,data_flow}.html`, `docs/project/SIGHTINGS.md`, `specs/118-album-tiers-gate1/*`.
 **Change**: `AlbumTiers` ranks picks by score across scenes and cuts Best N (2 per scene, then by score; not wired yet, W2). A filter's rejection reason now wins over detection notes (SIGHTING-149); select_best's "Best in cluster" / "Rank N" follow score order (SIGHTING-150). `cluster_scenes` splits a scene at gaps over `max_gap_hours` (3) via `SceneSplit` (SIGHTING-161). `select_best` writes `context.near_dup_of` from `NearDuplicates` (similarity >= 0.85 and within `near_dup_minutes` 10); the album's `near_dup` / `beaten_by` come only from it, one winner, the rest `not_selected` (SIGHTING-162). Removed the never-called `SelectBestStep._check_near_duplicate`.

@@ -267,6 +267,11 @@
 id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2026-12-1819--sighting-164-the-30-s-dispatcher-used-up-neons-free-quota-queue-now-started-by-events"
+id="toc-2026-12-1819--sighting-164-the-30-s-dispatcher-used-up-neons-free-quota-queue-now-started-by-events">2026-12-18/19
+— SIGHTING-164: the 30 s dispatcher used up Neon's free quota; queue now
+started by events</a></li>
 <li><a href="#2026-12-06--run_stepscheckpoint_key-added-for-spec-121"
 id="toc-2026-12-06--run_stepscheckpoint_key-added-for-spec-121">2026-12-06
 — <code>run_steps.checkpoint_key</code> added (for spec-121)</a></li>
@@ -310,6 +315,60 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
 <p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
 W1-W4 done; W5 code done 2026-11-29, real trial pending)</p>
+<h2
+id="2026-12-1819--sighting-164-the-30-s-dispatcher-used-up-neons-free-quota-queue-now-started-by-events">2026-12-18/19
+— SIGHTING-164: the 30 s dispatcher used up Neon's free quota; queue now
+started by events</h2>
+<p>The W5 real trial (step 1.2) could not connect: Neon "exceeded the
+quota" (110.56 of 100 CU-hrs since 1 Dec, compute flat at 0.25 CU).
+Cause: <code>dispatch</code> ran every 30 s from 28 Nov and Neon only
+suspends after 5 min idle, so it never slept.
+<code>albumify-curator-cpu</code> stopped 2026-12-18 14:56. Owner
+approved option D of the <a
+href="https://claude.ai/artifact/X7XLcqtCs7nkTYao9FEnzp">queue design
+page</a> on 2026-12-19: an upload's completion kicks
+<code>watch_queue</code>, which ticks the unchanged
+<code>JobDispatcher</code> every 60 s while public jobs are queued or
+live and exits when the queue is empty; <code>sweep_queue</code> runs it
+once a day to catch a lost kick. R9 reworded, T7.5 added. The real trial
+waits for the quota reset (~2026-12-31; a daily reminder email is
+set).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quota used by the poller, not users</td>
+<td>Neon console 2026-12-18: 110.56 CU-hrs, 0.25 CU with no idle gaps;
+no public users exist</td>
+</tr>
+<tr>
+<td>Watcher / kick logic</td>
+<td><code>tests/serving/test_queue_watcher.py</code> (9),
+<code>tests/public_api/test_uploads.py::ut_UploadKick</code> (3):
+pass</td>
+</tr>
+<tr>
+<td>No fast schedule can return</td>
+<td><code>tests/serving/test_no_fast_db_schedule.py</code> (2): pass;
+fails on the old <code>modal_app.py</code> ("dispatch: every 30 s keeps
+Neon awake")</td>
+</tr>
+<tr>
+<td>Nothing else broke</td>
+<td><code>tests/serving tests/public_api tests/control tests/storage</code>:
+414 passed, 0 failed (2026-12-19)</td>
+</tr>
+<tr>
+<td>Neon sleeps after a run</td>
+<td>pending (real trial ~2026-12-31)</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-12-06--run_stepscheckpoint_key-added-for-spec-121">2026-12-06 —
 <code>run_steps.checkpoint_key</code> added (for spec-121)</h2>

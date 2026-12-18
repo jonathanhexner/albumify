@@ -1,4 +1,5 @@
-"""Start the public site's queued jobs (spec-120 R9). Runs on Modal every 30 s, so this PC can be off.
+"""Start the public site's queued jobs (spec-120 R9). Runs on Modal, so this PC can be off: ``QueueWatcher`` calls
+``tick()`` while public jobs are queued or live, started by an upload's kick (never a fast clock: SIGHTING-164).
 
     tick()   1. fail runs whose worker is gone (``RunWatchdog``: nobody else watches public runs)
              2. free slots = max_running - public jobs live now; none while the month is over the spend cap

@@ -363,8 +363,10 @@ def fetch_album(job_id: str) -> dict:
 # ---------------------------------------------------------------------------------------------
 # spec-120 W4: the public site's queue, with this PC off.
 #
-#   dispatch()            every 30 s: watchdog pass, then start the oldest queued public jobs (at most
-#                         configs/public.yaml max_running at once, none over the spend cap)
+#   watch_queue()         spawned by each completed upload: every 60 s a watchdog pass, then start the oldest
+#                         queued public jobs (at most configs/public.yaml max_running at once, none over the spend
+#                         cap); exits when no public job is queued or live (SIGHTING-164: Neon then sleeps)
+#   sweep_queue()         daily: the same, for a job whose kick was lost
 #   stage_upload(job_id)  originals in R2 uploads/<job_id>/ -> 768 px inputs on albumify-inputs, then the GPU run
 #                         (curate_job, detached) is spawned and its call id put on the job
 #
@@ -414,14 +416,13 @@ def stage_upload(job_id: str) -> str:
         inputs_vol.commit()
 
 
-@cpu_app.function(image=upload_image, timeout=120, secrets=[modal.Secret.from_name(CLOUD_SECRET)],
-                  schedule=modal.Period(seconds=30), max_containers=1)
-def dispatch() -> int:
-    """Start queued public jobs (spec-120 R9); returns how many were started."""
+def _watch_queue() -> dict:
+    """Shared body of watch_queue / sweep_queue: tick the dispatcher while public jobs are queued or live."""
     from sim_bench.control.db import ControlDB
     from sim_bench.public_api.limits import SpendGuard, load_limits
     from sim_bench.serving.detached_modal import DetachedModalRemote, unreachable
     from sim_bench.serving.dispatcher import JobDispatcher
+    from sim_bench.serving.queue_watcher import QueueWatcher
     from sim_bench.serving.run_watchdog import RunWatchdog
     from sim_bench.serving.runners import require_shared_db
 
@@ -431,7 +432,27 @@ def dispatch() -> int:
     dispatcher = JobDispatcher(db, start=lambda job_id: stage_upload.spawn(job_id).object_id,
                                max_running=limits.max_running, spend=SpendGuard(db, limits),
                                watchdog=RunWatchdog(db, DetachedModalRemote()), unreachable=unreachable)
-    return dispatcher.tick()
+    res = QueueWatcher(dispatcher).run()
+    if res.handoff:
+        watch_queue.spawn()                  # Modal's timeout is near and jobs are still live: a successor
+    return {"ticks": res.ticks, "started": res.started, "ran_s": round(res.ran_s), "handoff": res.handoff}
+
+
+# SIGHTING-164: no schedule here faster than every 10 min touches Neon (it sleeps only after 5 min idle; a 30 s
+# `dispatch` kept it awake 24/7 and used up the free quota). tests/serving/test_no_fast_db_schedule.py guards it.
+@cpu_app.function(image=upload_image, timeout=3600, secrets=[modal.Secret.from_name(CLOUD_SECRET)],
+                  max_containers=1)
+def watch_queue() -> dict:
+    """Start queued public jobs (spec-120 R9) and watch them until the queue is empty. Spawned by
+    ``UploadService.complete`` (``ModalQueueKick``); one at a time, a second kick waits, ticks once and exits."""
+    return _watch_queue()
+
+
+@cpu_app.function(image=upload_image, timeout=3600, secrets=[modal.Secret.from_name(CLOUD_SECRET)],
+                  schedule=modal.Period(days=1), max_containers=1)
+def sweep_queue() -> dict:
+    """Daily safety net: starts a job whose kick was lost (the API failed between queueing and kicking)."""
+    return _watch_queue()
 
 
 @app.local_entrypoint()

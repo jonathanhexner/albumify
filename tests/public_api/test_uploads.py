@@ -177,6 +177,39 @@ class ut_UploadFlow:
             world.uploads.complete(world.account(), "up-nonexistent")
 
 
+class ut_UploadKick:
+    """SIGHTING-164: the queue has no clock, so a completed upload must wake it (``NoKick`` counts the kicks)."""
+
+    def test_complete_kicks_the_queue_once_the_job_is_queued(self, world):
+        acc = world.account()
+        ticket = world.uploads.create(acc, photos(2))
+        world.send(ticket)
+        assert world.uploads.kick.kicks == 0                 # nothing queued yet, nothing to wake
+        job_id = world.uploads.complete(acc, ticket.upload_id)
+        assert world.uploads.kick.kicks == 1
+        with world.db.read_session() as s:
+            assert s.get(Job, job_id).status == "queued"
+
+    def test_a_refused_or_incomplete_upload_kicks_nothing(self, world):
+        acc = world.account()
+        ticket = world.uploads.create(acc, photos(2))
+        with pytest.raises(UploadIncomplete):
+            world.uploads.complete(acc, ticket.upload_id)
+        world.send(ticket, sizes=[4 * MB, 26 * MB])
+        with pytest.raises(UploadRefused):
+            world.uploads.complete(acc, ticket.upload_id)
+        assert world.uploads.kick.kicks == 0
+
+    def test_complete_again_kicks_again(self, world):
+        """A retry may follow a kick that never reached Modal; a second kick is harmless (one watcher at a time)."""
+        acc = world.account()
+        ticket = world.uploads.create(acc, photos(2))
+        world.send(ticket)
+        world.uploads.complete(acc, ticket.upload_id)
+        world.uploads.complete(acc, ticket.upload_id)
+        assert world.uploads.kick.kicks == 2
+
+
 class ut_UploadEstimate:
     def test_estimate_and_runner_by_size(self, world):
         """R6: every upload runs on the GPU (owner 2026-11-28); the wait = upload + processing."""

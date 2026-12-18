@@ -67,9 +67,10 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
 
 def upload_service(request: Request) -> UploadService:
     if request.app.state.uploads is None:
+        from sim_bench.serving.queue_kick import ModalQueueKick
         from sim_bench.storage.object_store import R2ObjectStore
         request.app.state.uploads = UploadService(request.app.state.accounts.db,
-                                                  R2ObjectStore.from_env().under("uploads/"))
+                                                  R2ObjectStore.from_env().under("uploads/"), kick=ModalQueueKick())
     return request.app.state.uploads
 
 

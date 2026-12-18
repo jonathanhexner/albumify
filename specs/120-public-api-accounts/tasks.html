@@ -475,6 +475,15 @@ daily</label></li>
 <li><label><input type="checkbox" />T7.3 Modal <code>public_api</code>
 web endpoint, secrets from <code>albumify-cloud</code>,
 <code>/health</code></label></li>
+<li><label><input type="checkbox" />T7.5 Event-started queue
+(SIGHTING-164): <code>QueueWatcher</code> + <code>QueueKick</code>;
+<code>UploadService.complete</code> kicks; Modal
+<code>watch_queue</code> (no schedule) + <code>sweep_queue</code> daily
+replace <code>dispatch</code> every 30 s. Tests
+<code>tests/serving/test_queue_watcher.py</code>,
+<code>tests/serving/test_no_fast_db_schedule.py</code>,
+<code>tests/public_api/test_uploads.py</code> (kick); real: Neon compute
+drops to 0 within ~10 min of the 50-photo trial ending — R9</label></li>
 <li><label><input type="checkbox" />T7.4 Tests
 <code>tests/serving/test_retention.py</code>,
 <code>tests/public_api/test_reports.py</code>; real deploy + secret scan
