@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-121--resume-a-run-from-its-last-checkpoint"
+id="toc-spec-121--resume-a-run-from-its-last-checkpoint">spec-121 —
+Resume a run from its last checkpoint</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-requirements" id="toc-2-requirements">2.
+Requirements</a></li>
+<li><a href="#3-plan" id="toc-3-plan">3. Plan</a></li>
+<li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
+diagram</a></li>
+<li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
+<li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
+files</a></li>
+<li><a href="#open-decisions--risks--non-goals"
+id="toc-open-decisions--risks--non-goals">Open decisions / risks /
+non-goals</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-121--resume-a-run-from-its-last-checkpoint">spec-121 —
+Resume a run from its last checkpoint</h1>
+<p><strong>Status:</strong> Draft · <strong>Created:</strong> 2026-12-06
+· <strong>Roadmap:</strong> Stage C, harden lane (before launch) ·
+<strong>Builds on:</strong> <a
+href="../120-public-api-accounts/spec.html">spec-120</a> W5
+(<code>run_steps</code>, <code>checkpoint_key</code> column added
+2026-12-06) · <strong>Owner ask:</strong> "why not write every step? in
+case something breaks we know where to continue from"</p>
+<p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
+
+<h2 id="1-objective">1. Objective</h2>
+<p>After each slow stage, save the run's whole state to object storage
+and note where in <code>run_steps</code>. A run that crashes, or whose
+GPU worker disappears, continues from the last saved step instead of
+starting over. Before launch, because a 1,000-photo upload that dies at
+minute 12 today makes the user wait the full 15 minutes again.</p>
+<h2 id="2-requirements">2. Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Status</th>
+<th>Requirement</th>
+<th>How we know it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>○</td>
+<td>After each step named in <code>checkpoints.after_steps</code>
+(serving config; default: face detection, scoring, face embeddings,
+scene clustering), the worker saves the run's state to
+<code>&lt;job_id&gt;/checkpoints/&lt;position&gt;.pkl</code> and writes
+that key to the step's <code>run_steps.checkpoint_key</code></td>
+<td><code>tests/serving/test_checkpoints.py::test_state_saved_after_listed_steps</code></td>
+</tr>
+<tr>
+<td>R2</td>
+<td>○</td>
+<td>A save that fails (store down, state not picklable) is logged and
+never stops or slows the run past R8</td>
+<td><code>tests/serving/test_checkpoints.py::test_a_failed_save_never_stops_the_run</code></td>
+</tr>
+<tr>
+<td>R3</td>
+<td>○</td>
+<td>Each checkpoint carries the run's fingerprint: hash of the run spec
+(steps + parameters) and the code version (git commit, baked into the
+worker image). A resume uses only a checkpoint whose fingerprint
+matches; otherwise it starts at step 1 and logs why</td>
+<td><code>tests/serving/test_checkpoints.py::test_a_changed_spec_or_code_starts_over</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>○</td>
+<td>Resume: a job started again loads its latest matching checkpoint and
+runs only the steps after it; the skipped steps show as
+<code>restored</code> in <code>run_steps</code>; the run's events say
+"resumed after <step>"</td>
+<td><code>tests/serving/test_checkpoints.py::test_resume_runs_only_the_remaining_steps</code></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>○</td>
+<td>A resumed run gives the same album as an uninterrupted run on the
+same photos (picks, people, scenes, reasons)</td>
+<td><code>tests/serving/test_checkpoints.py::test_resumed_album_equals_a_full_run</code>
+(fixture photos); real: Slovakia26 stopped after scoring, resumed,
+<code>GET /jobs/{id}/compare</code> against a full run shows no
+difference beyond SIGHTING-154</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>○</td>
+<td>Kill test: a worker killed mid-run (after a checkpoint) and resumed
+finishes <code>succeeded</code>, faster than a full run</td>
+<td>real: local run killed with <code>taskkill</code> during clustering;
+real GPU: Modal container stopped mid-run; times recorded in
+updates.md</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>○</td>
+<td>Who resumes: the owner's Albums page shows "Resume" on a failed run
+(<code>POST /jobs/{id}/resume</code>); for public uploads the dispatcher
+re-queues a job once, automatically, when the watchdog failed it because
+the worker disappeared, never after a step error; a resume does not use
+another monthly album</td>
+<td><code>tests/serving/test_dispatcher.py::test_a_vanished_worker_is_retried_once</code>,
+<code>tests/api/test_jobs_resume.py</code>; Playwright: Resume on a
+failed run</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>○</td>
+<td>Cost: saving adds at most 5 % to a run's time; checkpoint size per
+run is measured and recorded</td>
+<td>real: Slovakia26 on this PC and on the L4, with and without
+checkpoints</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>○</td>
+<td>Privacy: checkpoints hold face embeddings, so they are deleted when
+the run succeeds, with the job / album / account (existing job-prefix
+delete), and by the 7-day input sweeper; no API returns them</td>
+<td><code>tests/serving/test_checkpoints.py::test_success_deletes_checkpoints</code>;
+real: R2 listing of <code>&lt;job&gt;/checkpoints/</code> empty after
+success and after delete</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>○</td>
+<td>Runs made before this spec, and runs without checkpoints, behave as
+today: "resume" starts at step 1</td>
+<td><code>tests/serving/test_checkpoints.py::test_no_checkpoint_means_a_full_run</code></td>
+</tr>
+<tr>
+<td>R11</td>
+<td>○</td>
+<td>Nothing else breaks</td>
+<td>full suite <code>pytest tests</code> green; Budapest gate
+<code>tests/face_clustering/e2e_budapest/</code> 11/11;
+<code>tests/storage/test_neon_parity.py</code> green</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of done:</strong> every row ● with evidence in <a
+href="updates.html">updates.md</a>; <code>/code-review</code> →
+REVIEW.md with no high findings; <code>scripts/prd_lint.py</code>
+passes.</p>
+<h2 id="3-plan">3. Plan</h2>
+<pre class="mermaid"><code>flowchart TD
+  S1[&quot;&lt;b&gt;○ W1 Save and load state&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/checkpoints.py (new), configs/serving.yaml&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R2 R3&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;○ W2 Executor skips to a step&lt;/b&gt;&lt;br/&gt;&lt;i&gt;pipeline/executor.py, pipeline/run.py, serving/curate_job.py, control/run_steps.py&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R4 R10&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;○ W3 Who resumes&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/dispatcher.py, serving/job_service.py, api/routers/jobs.py, control/models.py, Albums page&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R7&quot;}}
+  C3 --&gt; S4[&quot;&lt;b&gt;○ W4 Clean up&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/curate_job.py, serving/input_retention.py&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R9&quot;}}
+  C4 --&gt; S5[&quot;&lt;b&gt;○ W5 Prove it on real runs&lt;/b&gt;&lt;br/&gt;&lt;i&gt;kill tests on this PC and the L4&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R5 R6 R8 R11&quot;}}
+  classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
+  classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
+  class S1,S2,S3,S4,S5 todo
+  class C1,C2,C3,C4,C5 check</code></pre>
+<h2 id="4-class-diagram">4. Class diagram</h2>
+<pre class="mermaid"><code>classDiagram
+  direction TB
+  class CheckpointStore {
+    ✚ save(job_id, position, context, fingerprint) str
+    ✚ latest(job_id, fingerprint) Checkpoint
+    ✚ load(checkpoint) dict
+    ✚ delete(job_id) int
+  }
+  class PipelineExecutor {
+    ✎ execute(context, step_names, config, on_step_complete, on_step_start)
+  }
+  class JobCurator {
+    ✎ calc(inputs) CurateJobResult
+  }
+  class RunStepRepo {
+    plan(job_id, steps, session)
+    ✚ set_checkpoint(job_id, position, key)
+    ✚ mark_restored(job_id, upto)
+  }
+  class JobDispatcher {
+    ✎ tick() int
+  }
+  class JobService {
+    ✚ resume(job_id) SubmitResult
+    delete_job(job_id) int
+  }
+  class RunStep {
+    checkpoint_key: str
+  }
+  class Job {
+    ✚ attempts: int
+  }
+  class ObjectStore {
+    put(key, data)
+    get(key) bytes
+    delete_prefix(prefix) int
+  }
+  JobCurator --&gt; CheckpointStore
+  JobCurator --&gt; PipelineExecutor
+  CheckpointStore --&gt; ObjectStore
+  CheckpointStore --&gt; RunStepRepo
+  RunStepRepo --&gt; RunStep
+  JobDispatcher --&gt; Job
+  JobService --&gt; JobDispatcher
+  style CheckpointStore fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style PipelineExecutor fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style JobCurator fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style RunStepRepo fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style JobDispatcher fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style JobService fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style Job fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style RunStep fill:#EEEEEE,stroke:#999999
+  style ObjectStore fill:#EEEEEE,stroke:#999999</code></pre>
+<h2 id="5-new-files">5. New files</h2>
+<p>All <span class="tag new">NEW</span>. Test files are listed per task
+in <a href="tasks.html">tasks.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Methods</th>
+<th>Attributes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/serving/checkpoints.py</code></td>
+<td><code>CheckpointStore</code>, <code>Checkpoint</code>,
+<code>run_fingerprint</code></td>
+<td>Pickle the context (minus the cache handler and callbacks) to the
+object store after a listed step; find and load the latest matching one;
+delete a job's checkpoints</td>
+<td><code>save</code>, <code>latest</code>, <code>load</code>,
+<code>delete</code>,
+<code>run_fingerprint(run_spec, code_version)</code></td>
+<td><code>after_steps</code>, store; <code>Checkpoint</code>: position,
+step, key, fingerprint</td>
+<td>○</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-modified-files">6. Modified files</h2>
+<p>All <span class="tag chg">CHANGED</span>.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>Today</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/pipeline/executor.py</code></td>
+<td><code>PipelineExecutor.execute</code></td>
+<td>Runs every resolved step from the first</td>
+<td>✚ <code>start_at</code> (skip steps before it) and ✚
+<code>after_step(index, name, context)</code> hook</td>
+<td>R1 R4</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/run.py</code></td>
+<td><code>execute_spec</code></td>
+<td>Passes the step hooks through</td>
+<td>Also passes <code>start_at</code>, <code>after_step</code></td>
+<td>R4</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/curate_job.py</code></td>
+<td><code>JobCurator.calc</code>, <code>run_pipeline</code></td>
+<td>Always a fresh context and a full run</td>
+<td>Looks up the latest matching checkpoint, restores the context,
+starts after it; saves after listed steps (a failed save only logs);
+deletes checkpoints on success</td>
+<td>R1 R2 R4 R5 R9 R10</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/run_steps.py</code></td>
+<td><code>RunStepRepo</code></td>
+<td>plan / start / end / rows</td>
+<td>✚ <code>set_checkpoint</code>, ✚ <code>mark_restored</code> (status
+<code>restored</code>)</td>
+<td>R1 R4</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/models.py</code></td>
+<td><code>Job</code> (<code>RunStep.checkpoint_key</code> already
+added)</td>
+<td>No retry count</td>
+<td>✚ <code>attempts</code> (nullable, added by
+<code>_add_missing_columns</code>)</td>
+<td>R7</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/dispatcher.py</code></td>
+<td><code>JobDispatcher.tick</code></td>
+<td>Starts queued jobs</td>
+<td>Re-queues once a job the watchdog failed for a vanished worker</td>
+<td>R7</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/job_service.py</code></td>
+<td><code>JobService</code></td>
+<td>create / run / cancel / delete</td>
+<td>✚ <code>resume(job_id)</code>: re-queue a failed job without a new
+quota count</td>
+<td>R7</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/api/routers/jobs.py</code></td>
+<td>new route</td>
+<td>—</td>
+<td><code>POST /jobs/{job_id}/resume</code></td>
+<td>R7</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>app/streamlit/pages/albums.py</code></td>
+<td>failed-run card</td>
+<td>Shows the error</td>
+<td>+ "Resume" button</td>
+<td>R7</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/input_retention.py</code></td>
+<td>the 7-day sweep</td>
+<td>Deletes originals</td>
+<td>Also deletes <code>&lt;job&gt;/checkpoints/</code></td>
+<td>R9</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>configs/serving.yaml</code></td>
+<td>—</td>
+<td>—</td>
+<td>+ <code>checkpoints: {after_steps: [...], enabled: true}</code></td>
+<td>R1</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/modal_app.py</code></td>
+<td>worker image</td>
+<td>No code version</td>
+<td>Bakes the git commit into the image
+(<code>ALBUMIFY_CODE_VERSION</code>)</td>
+<td>R3</td>
+<td>○</td>
+</tr>
+</tbody>
+</table>
+<h2 id="open-decisions--risks--non-goals">Open decisions / risks /
+non-goals</h2>
+<ul>
+<li>Decided 2026-12-06 (owner): both the <code>checkpoint_key</code>
+column now (done, in spec-120 W5) and this spec before launch.</li>
+<li>Open: auto-retry for public uploads is limited to one try and to
+vanished workers; confirm that a step error should not retry.</li>
+<li>Risk: a checkpoint reused across code changes gives a wrong album;
+the fingerprint (R3) is the guard, and a code version must exist on
+every worker (R3 makes a missing one mean "never reuse").</li>
+<li>Risk: pickle files are loaded only from this app's own bucket keys,
+never from user input.</li>
+<li>Risk: size; embeddings for 1,000 photos may be tens of MB per
+checkpoint; R8 measures it, and <code>after_steps</code> can be
+shortened.</li>
+<li>Non-goals: resuming in the middle of a step; sharing checkpoints
+between different jobs (the per-photo feature cache already does
+that).</li>
+</ul>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

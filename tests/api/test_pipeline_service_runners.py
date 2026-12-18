@@ -38,22 +38,23 @@ def _output_for(images):
     return lambda context, result: RunOutput.from_context(finished_context(str(images[0]), str(images[1])), RESULT)
 
 
-def _curate(store, job_id, spec, images_root=None):
+def _curate(store, job_id, spec, images_root=None, db=None):
     images = store.input_images(job_id)
     if images_root:      # paths as the L4 sees them
         images = [Path(images_root) / p.parent.name / p.name for p in images]
-    return JobCurator(store, spec_builder=SpecBuilder(), runner=fake_pipeline, output_builder=_output_for(images)).calc(
+    return JobCurator(store, spec_builder=SpecBuilder(), runner=fake_pipeline, output_builder=_output_for(images),
+                      db=db).calc(
         CurateJobInputs(job_id=job_id, pipeline="minimal", run_spec=spec))
 
 
 class LocalFake:
     """Stands in for the child process: the real JobCurator with the fake pipeline."""
 
-    def __init__(self, store, name="local"):
-        self.store, self.name = store, name
+    def __init__(self, store, name="local", db=None):
+        self.store, self.name, self.db = store, name, db
 
     def run(self, job_id):
-        res = _curate(self.store, job_id, self.store.read_run_spec(job_id))
+        res = _curate(self.store, job_id, self.store.read_run_spec(job_id), db=self.db)   # the worker writes progress
         return RunOutcome(ok=res.ok, error=res.error, failed_step=res.failed_step, wall_s=1.0)
 
     def cancel(self, job_id):
@@ -128,7 +129,7 @@ def world(tmp_path):
 
     def factory(name, store, pipeline, device):
         if name == "local":
-            return LocalFake(store)
+            return LocalFake(store, db=w.jobs.db)
         return ModalRunner(store, pipeline=pipeline, remote=w.modal, db=w.jobs.db, poll_s=0.01)
 
     w.jobs = JobService(ControlDB(fresh_database_url(tmp_path, "c.db")),

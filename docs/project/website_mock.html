@@ -1,0 +1,1536 @@
+<meta charset="utf-8">
+<title>Albumify Website Mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Google Photos frame (top bar, left rail, photo-first grid) + Albumify voice (serif album titles, gold "pick" marks, reasons on every photo). */
+:root{
+  --bg:#f7f8fb; --surface:#ffffff; --sunk:#eef1f6; --ink:#1b2130; --muted:#5d6677; --line:#e1e5ec;
+  --accent:#1f5fd1; --accent-ink:#ffffff; --accent-soft:#e6eefc; --gold:#c98f12; --gold-soft:#fbf1dc;
+  --ok:#1e8a4c; --ok-soft:#e3f4ea; --warn:#b8620b; --warn-soft:#fcefdf; --bad:#c23a32; --bad-soft:#fbe6e4;
+  --mock:#6b4fd1; --mock-soft:#efeafd; --shadow:0 1px 2px rgba(20,30,50,.06),0 4px 16px rgba(20,30,50,.06);
+  --f-ui:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-title:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111318; --surface:#1a1d24; --sunk:#22262f; --ink:#e7eaf1; --muted:#9aa2b1; --line:#2c313b;
+  --accent:#8db4ff; --accent-ink:#0d1a33; --accent-soft:#1d2a44; --gold:#f0c35a; --gold-soft:#3a2f17;
+  --ok:#62c48b; --ok-soft:#173326; --warn:#f0a35a; --warn-soft:#3a2816; --bad:#f08a82; --bad-soft:#3d1d1b;
+  --mock:#b9a6ff; --mock-soft:#2a2342; --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111318; --surface:#1a1d24; --sunk:#22262f; --ink:#e7eaf1; --muted:#9aa2b1; --line:#2c313b;
+  --accent:#8db4ff; --accent-ink:#0d1a33; --accent-soft:#1d2a44; --gold:#f0c35a; --gold-soft:#3a2f17;
+  --ok:#62c48b; --ok-soft:#173326; --warn:#f0a35a; --warn-soft:#3a2816; --bad:#f08a82; --bad-soft:#3d1d1b;
+  --mock:#b9a6ff; --mock-soft:#2a2342; --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-ui);margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+a{color:var(--accent)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- mock toolbar (not part of the product) ---------- */
+.mockbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;background:var(--mock-soft);border-bottom:1px dashed var(--mock);font:12.5px/1.4 var(--f-mono);color:var(--ink)}
+.mockbar b{color:var(--mock);letter-spacing:.06em;text-transform:uppercase}
+.mockbar label{display:flex;gap:6px;align-items:center}
+.mockbar select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit}
+.mockbar .sp{flex:1}
+.mbtn{border:1px solid var(--mock);background:var(--surface);color:var(--mock);border-radius:999px;padding:4px 12px;font:600 12.5px var(--f-mono)}
+.mbtn[aria-pressed="true"]{background:var(--mock);color:var(--surface)}
+.oq{display:inline-flex;align-items:center;gap:4px;border:1px dashed var(--mock);color:var(--mock);background:var(--mock-soft);border-radius:999px;padding:1px 9px;font:500 11.5px/1.6 var(--f-mono);cursor:help;vertical-align:middle;white-space:nowrap}
+body.commenting *{cursor:crosshair!important}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--mock);color:var(--surface);padding:8px 14px;border-radius:999px;font:600 13px var(--f-mono);z-index:60;box-shadow:var(--shadow)}
+
+/* ---------- stage + frame ---------- */
+.stage{padding:16px;padding-block:16px}
+.stage.phone{display:flex;justify-content:center}
+.app{container-type:inline-size;background:var(--bg);min-height:calc(100vh - 120px);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.stage.phone .app{width:390px;max-width:100%;min-height:780px;border-radius:28px;border:8px solid var(--ink)}
+
+/* ---------- product chrome ---------- */
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font:600 19px var(--f-ui);letter-spacing:-.01em;background:none;border:0;padding:0}
+.logo svg{width:28px;height:28px}
+.top .sp{flex:1}
+.quota{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;border:0}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 18px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.danger.solid{background:var(--bad);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:18px;height:18px}
+.body{display:grid;grid-template-columns:220px minmax(0,1fr)}
+.rail{padding:12px 8px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line);background:var(--surface);min-height:calc(100vh - 180px)}
+.rail button{display:flex;gap:14px;align-items:center;border:0;background:none;padding:10px 16px;border-radius:999px;text-align:left;font-weight:500;color:var(--ink)}
+.rail button svg{width:20px;height:20px;flex:none}
+.rail button[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.rail .foot{margin-top:auto;padding:12px 16px;font-size:12.5px;color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.main{padding:24px 28px 48px;min-width:0}
+.bnav{display:none}
+@container (max-width: 760px){
+  .body{grid-template-columns:minmax(0,1fr)}
+  .rail{display:none}
+  .main{padding:16px 16px 88px}
+  .bnav{display:flex;position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+  .bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 10px}
+  .bnav button svg{width:22px;height:22px}
+  .bnav button[aria-current="page"]{color:var(--accent)}
+  .quota{display:none}
+  .top .btn.up span{display:none}
+  .top .btn.up{padding:8px}
+}
+
+/* ---------- shared bits ---------- */
+.eyebrow{font:600 11.5px var(--f-ui);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.title{font:400 40px/1.08 var(--f-title);letter-spacing:-.01em}
+.title i{font-style:italic}
+.sub{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--sunk);color:var(--muted)}
+.chip.gold{background:var(--gold-soft);color:var(--gold)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.seg{display:inline-flex;background:var(--sunk);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.narrow{max-width:560px;margin-inline:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:70}
+
+/* ---------- welcome ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;padding:40px 8px 24px}
+.hero h1{font:400 56px/1.02 var(--f-title);letter-spacing:-.015em}
+.hero h1 em{color:var(--gold)}
+.hero p{font-size:17px;color:var(--muted);max-width:46ch}
+.fan{position:relative;height:300px}
+.fan img{position:absolute;width:58%;border-radius:10px;box-shadow:var(--shadow);border:5px solid var(--surface)}
+.fan img:nth-child(1){left:2%;top:40px;transform:rotate(-7deg)}
+.fan img:nth-child(2){left:38%;top:0;transform:rotate(4deg);z-index:2}
+.fan img:nth-child(3){left:20%;top:120px;transform:rotate(-1deg);z-index:3}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}
+.steps3 .card b{display:block;margin-bottom:4px}
+@container (max-width: 760px){.hero{grid-template-columns:minmax(0,1fr);padding-top:12px;gap:16px}.hero h1{font-size:40px}.fan{height:220px}.steps3{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- album grid ---------- */
+.albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.acard{background:none;border:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:8px}
+.cover{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--sunk);width:100%;max-width:100%}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover img:first-child{grid-row:span 2}
+.acard h3{font:400 23px/1.15 var(--f-title)}
+.acard .meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.acard.proc .cover{position:relative}
+.acard.proc .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.55))}
+.procbadge{position:absolute;left:12px;right:12px;bottom:10px;z-index:2;color:#fff;font-size:12.5px;font-weight:600}
+.procbadge .bar{background:rgba(255,255,255,.3);margin-top:4px}
+.procbadge .bar i{background:#fff}
+.newcard{border:2px dashed var(--line);border-radius:14px;aspect-ratio:4/3;display:grid;place-items:center;color:var(--muted);font-weight:600;background:none;width:100%}
+
+/* ---------- album view ---------- */
+.ahead{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.ahead .title{font-size:46px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:6px}
+.stats b{color:var(--ink)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.peoplestrip{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px}
+.pface{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;font-size:12.5px;font-weight:600;min-width:64px}
+.pface img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--surface);box-shadow:var(--shadow)}
+.scene{margin:22px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.scene h3{font:600 15px var(--f-ui)}
+.scene span{font-size:12.5px;color:var(--muted)}
+.jgrid{display:flex;flex-wrap:wrap;gap:4px}
+.jgrid::after{content:"";flex-grow:100000}
+.ph{position:relative;border:0;padding:0;background:var(--sunk);overflow:hidden;border-radius:4px;display:block}
+.ph i{display:block}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.ph:hover img{transform:scale(1.03)}
+.ph .why{position:absolute;left:6px;bottom:6px;right:6px;background:rgba(10,14,22,.72);color:#fff;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;opacity:0;transition:opacity .15s;text-align:left}
+.ph:hover .why,.ph:focus-visible .why,.showwhy .ph .why{opacity:1}
+.ph .star{position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:var(--gold);display:grid;place-items:center}
+.ph .star svg{width:12px;height:12px;fill:#fff}
+.more{display:flex;justify-content:center;margin:28px 0 8px}
+
+/* ---------- photo viewer ---------- */
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.viewer .pic{background:#0b0d12;display:grid;place-items:center;min-height:420px;position:relative}
+.viewer .pic img{max-height:70vh;width:100%;object-fit:contain}
+.viewer .nav{position:absolute;top:50%;transform:translateY(-50%);border:0;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85);color:#111;font-size:20px;font-weight:700}
+.viewer .nav.l{left:12px}.viewer .nav.r{right:12px}
+.viewer aside{padding:20px;display:flex;flex-direction:column;gap:16px;border-left:1px solid var(--line);min-width:0}
+.why2{background:var(--gold-soft);color:var(--ink);border-radius:12px;padding:12px 14px}
+.why2 b{color:var(--gold)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:13.5px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-variant-numeric:tabular-nums}
+.sims{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.sims div{position:relative}
+.sims img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;display:block;opacity:.75}
+.sims small{display:block;font-size:10.5px;color:var(--muted);line-height:1.25;margin-top:2px}
+@container (max-width: 760px){.viewer{grid-template-columns:minmax(0,1fr)}.viewer aside{border-left:0;border-top:1px solid var(--line)}.viewer .pic{min-height:260px}}
+
+/* ---------- people ---------- */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:20px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0}
+.pcard img{width:110px;height:110px;border-radius:50%;object-fit:cover;box-shadow:var(--shadow)}
+.pcard b{font-size:14.5px}
+.pcard span{font-size:12.5px;color:var(--muted)}
+.rename{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rename input{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;min-width:0;width:240px;max-width:100%}
+
+/* ---------- upload / job ---------- */
+.drop{border:2px dashed var(--line);border-radius:16px;padding:36px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--surface)}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop svg{width:44px;height:44px;color:var(--accent)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600;font-size:14px}
+.field input[type=text],.field textarea{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px}
+.checks{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.checks div{display:flex;gap:10px;align-items:flex-start}
+.checks .dot{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:1px}
+.dot.ok{background:var(--ok-soft);color:var(--ok)}.dot.warn{background:var(--warn-soft);color:var(--warn)}.dot.bad{background:var(--bad-soft);color:var(--bad)}
+.est{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.est div{background:var(--sunk);border-radius:12px;padding:12px}
+.est b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.est span{font-size:12.5px;color:var(--muted)}
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;position:relative}
+.tl .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--sunk);color:var(--muted);z-index:1}
+.tl:not(:last-child)::before{content:"";position:absolute;left:11px;top:34px;bottom:-10px;width:2px;background:var(--line)}
+.tl.done .ic{background:var(--ok);color:var(--surface)}
+.tl.run .ic{background:var(--accent);color:var(--accent-ink);animation:pulse 1.4s infinite}
+.tl.fail .ic{background:var(--bad);color:var(--surface)}
+.tl .t{font-weight:600}.tl .d{font-size:13px;color:var(--muted)}
+.tl .tm{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--accent-soft)}}
+@container (max-width: 520px){.est{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- sign in / modal ---------- */
+.authwrap{display:grid;place-items:center;padding:40px 0}
+.auth{width:400px;max-width:100%;display:flex;flex-direction:column;gap:14px}
+.auth .prov{display:flex;gap:10px;justify-content:center;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);font-weight:600}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.consent label{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.consent input{margin-top:4px}
+.scrim{position:fixed;inset:0;background:rgba(10,12,18,.5);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:var(--surface);border-radius:18px;padding:22px;width:440px;max-width:100%;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
+.modal input[type=text]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px}
+.radios{display:flex;flex-direction:column;gap:8px}
+.radios label{display:flex;gap:10px;align-items:center}
+
+/* ---------- side panels: Ask + notes ---------- */
+.panel{position:fixed;right:16px;bottom:16px;width:400px;max-width:calc(100vw - 32px);height:min(560px,calc(100vh - 32px));background:var(--surface);border:1px solid var(--mock);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;z-index:55;overflow:hidden}
+.panel header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--mock-soft);font:600 13px var(--f-mono);color:var(--mock)}
+.panel header .sp{flex:1}
+.panel header button{border:0;background:none;font-size:18px;color:var(--mock)}
+.log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.msg{padding:9px 12px;border-radius:12px;white-space:pre-wrap;max-width:92%;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
+.msg.a{align-self:flex-start;background:var(--sunk)}
+.msg.sys{align-self:stretch;background:none;color:var(--muted);font-size:12.5px;padding:0}
+.panel form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.panel textarea{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;resize:none;min-width:0}
+.note{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}
+
+/* ---------- adjust levels (when the picks miss) ---------- */
+.adjust{display:grid;gap:10px;margin:12px 0 6px}
+.lvl{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.lvl .n{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:13px}
+.lvl.later{opacity:.62}
+.lvl h4{margin:0 0 2px;font-size:15px}
+.lvl p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.slider{display:grid;grid-template-columns:96px minmax(0,1fr) 96px;gap:10px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.slider span:last-child{text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.fchips{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 3px;background:var(--surface);font-size:13px;font-weight:600}
+.fchip img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:50% 25%}
+.fchip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.preset{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);text-align:left}
+.preset[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.preset b{display:block;font-size:13.5px}.preset span{font-size:12px;color:var(--muted)}
+.changed{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;margin:8px 0}
+@container (max-width: 520px){.presets{grid-template-columns:minmax(0,1fr)}.slider{grid-template-columns:70px minmax(0,1fr) 70px}}
+
+/* ---------- developer view ---------- */
+.dev{border:1px dashed var(--warn);background:var(--warn-soft);border-radius:12px;padding:12px 14px;font:12.5px/1.55 var(--f-mono);color:var(--ink);overflow-x:auto;min-width:0}
+.dev b{color:var(--warn)}
+.dev table,.tbl{border-collapse:collapse;width:100%}
+.dev td,.dev th{padding:3px 10px 3px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.dev td:first-child{width:34%}
+.ph .dv{position:absolute;top:6px;right:6px;background:rgba(10,14,22,.75);color:#fff;font:600 10.5px var(--f-mono);padding:1px 5px;border-radius:4px}
+.ph.added{outline:3px solid var(--ok);outline-offset:-3px}
+.devgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@container (max-width: 760px){.devgrid{grid-template-columns:minmax(0,1fr)}}
+.hist{display:flex;align-items:flex-end;gap:2px;height:96px;border-bottom:1px solid var(--line)}
+.hist i{flex:1;background:var(--accent);border-radius:2px 2px 0 0;min-height:1px}
+.hist i.lo{background:var(--muted);opacity:.5}
+.funnel{display:flex;flex-direction:column;gap:6px}
+.funnel div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 44px;gap:10px;align-items:center;font-size:12.5px}
+.funnel span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.tblwrap{overflow-x:auto}
+.tbl th,.tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:13.5px}
+.tbl th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.lotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.lot{position:relative;border:0;padding:0;background:var(--sunk);border-radius:6px;overflow:hidden;text-align:left}
+.lot img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.lot small{display:block;padding:4px 6px;font-size:11px;line-height:1.3;color:var(--muted);background:var(--surface)}
+.note small{display:block;color:var(--muted);font:11.5px var(--f-mono)}
+
+/* ================= v4: album mode, drawer, lightbox, menus, review button ================= */
+.oq{border:0;padding:0 7px;font:700 11px/1.6 var(--f-ui);border-radius:999px}
+body.hideoq .oq{display:none}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:var(--ink);flex:none}
+.iconbtn:hover{background:var(--sunk)}
+.iconbtn svg{width:22px;height:22px}
+.ahdr{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6;min-height:56px}
+.atitle{display:flex;flex-direction:column;min-width:0}
+.atitle .tbtn{border:0;background:none;padding:0;text-align:left;font:400 24px/1.1 var(--f-title);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atitle .tbtn[data-rename-album]:hover{text-decoration:underline dotted;text-underline-offset:4px}
+.atitle span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.ahdr .sp{flex:1}
+.tools{display:flex;align-items:center;gap:8px}
+.tbtn2{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:600;font-size:13.5px}
+.tbtn2 svg{width:16px;height:16px}
+.tbtn2[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chiprow{display:none}
+.abody{display:grid;grid-template-columns:200px minmax(0,1fr)}
+.abody.withdrawer{grid-template-columns:200px minmax(0,1fr) 360px}
+.arail button{justify-content:flex-start}
+.arail button span{flex:1}
+.arail button em{font-style:normal;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.arail button:disabled{opacity:.45;cursor:not-allowed}
+.rail .foot{margin-bottom:60px}
+.arail hr{border:0;border-top:1px solid var(--line);margin:8px 12px}
+.drawer{border-left:1px solid var(--line);background:var(--surface);position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:6px}
+.drawer h2{font:600 16px var(--f-ui);display:flex;align-items:center;justify-content:space-between}
+.drawer details{border-top:1px solid var(--line);padding:10px 0}
+.drawer summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.drawer summary::after{content:"+";color:var(--muted);font-weight:400}
+.drawer details[open] summary::after{content:"\2212"}
+.drawer .hint2{font-size:12.5px;color:var(--muted);margin:4px 0 10px}
+.drawer .presets{grid-template-columns:minmax(0,1fr)}
+.drawer .handle{display:none}
+.sectitle{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sectitle h1{font:400 32px/1.1 var(--f-title)}
+.crumb{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.crumb button{border:0;background:none;padding:0;color:var(--accent);font-weight:600}
+.ph .dv{top:auto;bottom:6px;right:auto;left:6px}
+.showwhy .ph .dv{display:none}
+.menu{position:fixed;z-index:65;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;min-width:220px;display:flex;flex-direction:column}
+.menu button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:8px;font-weight:500;display:flex;justify-content:space-between;gap:12px}
+.menu button:hover{background:var(--sunk)}
+.menu button.danger{color:var(--bad)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.actionbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 18px;display:flex;gap:6px;align-items:center;box-shadow:var(--shadow);font-weight:600;max-width:calc(100% - 32px);flex-wrap:wrap}
+.actionbar button{border:0;border-radius:999px;padding:7px 14px;font-weight:600;background:transparent;color:var(--bg)}
+.actionbar button.on{background:var(--bg);color:var(--ink)}
+.pcard.sel img{outline:4px solid var(--accent);outline-offset:2px}
+.pcard .tick{position:absolute;margin:4px 0 0 80px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px;font-weight:700}
+.pcard{position:relative}
+.needs{display:inline-block;font-size:11px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:1px 8px}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--accent-soft);color:var(--ink);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+.namein{font:400 32px/1.1 var(--f-title);border:0;border-bottom:2px solid var(--accent);background:none;color:var(--ink);width:280px;max-width:100%}
+.fchipsrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.fchipsrow button{white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px}
+.fchipsrow button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stacks{display:flex;flex-direction:column;gap:12px}
+.stack1{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-start}
+.tile{position:relative;width:120px;max-width:30%;border-radius:6px;overflow:hidden;background:var(--sunk)}
+.tile img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:pointer}
+.tile.kept{outline:3px solid var(--gold);outline-offset:-3px}
+.tile .kp{position:absolute;left:5px;top:5px;background:var(--gold);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 7px}
+.tile .addb{position:absolute;right:5px;bottom:5px;border:0;border-radius:999px;background:rgba(10,14,22,.78);color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;opacity:0;transition:opacity .15s}
+.tile:hover .addb,.tile:focus-within .addb{opacity:1}
+.tile .addb.done{opacity:1;background:var(--ok)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px}
+.lgrid .tile{width:auto;max-width:none}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.dcard h3{font:700 13px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.dtag{font:700 10px var(--f-mono);color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:1px 5px;letter-spacing:.04em}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dgrid .full{grid-column:1/-1}
+.kv2{display:grid;grid-template-columns:40% 60%;gap:4px 10px;font-size:13px}
+.kv2 dt{color:var(--muted)}.kv2 dd{margin:0;font:12.5px var(--f-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evt{width:100%;border-collapse:collapse;font:12.5px var(--f-mono);table-layout:fixed}
+.evt td{padding:4px 8px 4px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.evt td:nth-child(1){width:80px}.evt td:nth-child(2){width:64px;color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
+.steps li{display:grid;grid-template-columns:40% 60%;gap:8px}
+.steps li b{font:600 12px var(--f-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.devd{border-top:1px solid var(--line);padding-top:10px}
+details.devd summary{cursor:pointer;font-weight:700;color:var(--warn)}
+.lb{position:fixed;inset:0;z-index:40;background:#0b0d12;color:#eef1f6;display:grid;grid-template-columns:minmax(0,1fr) 380px}
+.lb.noinfo{grid-template-columns:minmax(0,1fr)}
+.lb .stagepic{position:relative;display:grid;place-items:center;min-height:0;min-width:0;padding:56px 64px 24px}
+.lb .stagepic img{width:100%;height:calc(100vh - 100px);object-fit:contain}
+.lb .lbtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:8px 12px}
+.lb .lbtop .sp{flex:1}
+.lb .iconbtn{color:#eef1f6}.lb .iconbtn:hover{background:rgba(255,255,255,.1)}
+.lb .pos{font-size:13px;color:#aab2c0;font-variant-numeric:tabular-nums}
+.lb .lbbtn{border:1px solid rgba(255,255,255,.3);background:none;color:#eef1f6;border-radius:999px;padding:6px 14px;font-weight:600;font-size:13.5px}
+.lb .lbbtn.primary{background:#eef1f6;color:#0b0d12;border-color:#eef1f6}
+.lb .arrow{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px}
+.lb .arrow.l{left:10px}.lb .arrow.r{right:10px}
+.lb aside{background:var(--surface);color:var(--ink);overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.lb aside .sims{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+.fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:58;width:48px;height:48px;border-radius:50%;border:0;background:var(--mock);color:var(--surface);font:800 18px var(--f-mono);box-shadow:var(--shadow)}
+.fab span{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#fff;font:700 11px/20px var(--f-ui);padding:0 5px}
+.mpanel{position:fixed;left:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:59;width:330px;max-width:calc(100vw - 32px);max-height:calc(100vh - 110px);overflow-y:auto;background:var(--surface);border:1px solid var(--mock);border-radius:16px;box-shadow:var(--shadow);font:12.5px/1.5 var(--f-mono)}
+.mpanel .mtabs{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--mock-soft)}
+.mpanel .mtabs button{flex:1;border:0;background:none;padding:9px;font:700 12.5px var(--f-mono);color:var(--muted)}
+.mpanel .mtabs button[aria-selected="true"]{color:var(--mock);box-shadow:inset 0 -2px var(--mock)}
+.mpanel [data-mp]{padding:12px;display:flex;flex-direction:column;gap:10px}
+.mpanel label{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mpanel select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit;max-width:60%}
+.mpanel #mScreen{max-width:100%;width:100%}
+.mpanel .mbtn{width:100%}
+@container (max-width: 760px){
+  .ahdr .tools{display:none}
+  .chiprow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:56px;z-index:5}
+  .chiprow .tools{display:flex}
+  .chiprow .tbtn2.rs{display:none}
+  .abody,.abody.withdrawer{grid-template-columns:minmax(0,1fr)}
+  .arail{display:none}
+  .drawer{position:fixed;left:0;right:0;bottom:0;top:auto;height:58vh;z-index:35;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+  .drawer .handle{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 6px}
+  .lb{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .lb .stagepic{padding:52px 8px 8px}
+  .lb .stagepic img{height:50vh}
+  .lb aside{max-height:45vh;border-radius:16px 16px 0 0}
+  .dgrid{grid-template-columns:minmax(0,1fr)}
+  .fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .mpanel{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+  .atitle .tbtn{font-size:20px}
+}
+.stage.phone .drawer,.stage.phone .lb,.stage.phone .actionbar{left:50%;right:auto;transform:translateX(-50%);width:390px;max-width:100%}
+.stage.phone .lb{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.stage.phone .lb aside{max-height:45vh}
+
+/* ---------- v5: scenes (level 1), who's in it (level 2), similar stacks (level 3) ---------- */
+.subnav{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 18px;padding-left:10px;border-left:2px solid var(--line);max-height:46vh;overflow-y:auto}
+.subnav .dh{font:700 11px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 8px 2px}
+.subnav button{border:0;background:none;text-align:left;padding:4px 8px;border-radius:8px;font-size:13px;display:flex;justify-content:space-between;gap:8px;color:var(--ink)}
+.subnav button[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.subnav button i{font-style:normal;color:var(--muted);font-size:12px}
+.subnav button.haspick span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:middle}
+.levels{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 16px}
+.levels b{color:var(--ink);background:var(--sunk);border-radius:999px;padding:2px 10px;font-weight:600}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.scard{border:0;padding:0;background:none;text-align:left;display:flex;flex-direction:column;gap:4px}
+.scard .sc{display:grid;grid-template-columns:2fr 1fr;gap:2px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--sunk);width:100%}
+.scard .sc img{width:100%;height:100%;object-fit:cover;display:block}
+.scard .sc img:first-child{grid-row:span 2}
+.scard b{font-size:13.5px}
+.scard span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lvl2{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px;margin-bottom:12px}
+.lvl2 h3{font:600 15px var(--f-ui);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.lvl2 h3 span{font-weight:400;font-size:12.5px;color:var(--muted)}
+.stackbox{display:inline-flex;gap:3px;padding:4px;border-radius:10px;background:var(--sunk);margin:0 6px 6px 0;vertical-align:top;flex-wrap:wrap;max-width:100%}
+.stackbox .tile{width:104px;max-width:none;flex:none}
+.tile .st{position:absolute;left:5px;bottom:5px;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 7px;background:rgba(10,14,22,.72);color:#fff}
+.tile .st.pk{background:var(--gold)}
+.tile .st,.tile .kp,.tile .star2{pointer-events:none}
+.tile .star2{position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:50%;background:var(--gold);display:grid;place-items:center}
+.tile .star2 svg{width:11px;height:11px;fill:#fff}
+@container (max-width: 760px){.stackbox .tile{width:88px}.scards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- v6: back / forward ---------- */
+.navarrows{display:inline-flex;gap:0;margin-right:4px}
+.navarrows .iconbtn{width:34px;height:34px}
+.navarrows .iconbtn svg{width:18px;height:18px}
+.navarrows .iconbtn:disabled{opacity:.3;cursor:default;background:none}
+.acrumb{font-size:12.5px;color:var(--muted);display:flex;gap:4px;align-items:center}
+.acrumb button{border:0;background:none;padding:0;color:var(--accent);font-weight:600;font-size:12.5px}
+.atitle{flex-direction:column}
+.atitle .acrumb{display:none}
+@container (min-width: 761px){.atitle{flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}.atitle .acrumb{display:flex}.atitle > span:last-child{flex-basis:100%;margin-top:-2px}}
+
+/* ---------- v7: options menus, face boxes ---------- */
+.tmenu{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(10,14,22,.72);color:#fff;font:700 14px/1 var(--f-ui);opacity:0;transition:opacity .15s;z-index:2;display:grid;place-items:center;padding:0}
+.ph:hover .tmenu,.tile:hover .tmenu,.scard:hover .tmenu,.tmenu:focus-visible{opacity:1}
+@media (hover:none){.tmenu{opacity:1}}
+.stackbox .tile .star2{left:5px;right:auto}
+.scard{position:relative}.scard .tmenu{top:6px;right:6px}
+.scard.off .sc{opacity:.45}
+.lvl2 h3 .iconbtn{margin-left:auto;width:30px;height:30px}
+.fbx{position:absolute;pointer-events:none}
+.fbx.off{display:none}
+.fbox{position:absolute;border:2px solid var(--c);border-radius:6px;background:none;padding:0;pointer-events:auto;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.fbox span{position:absolute;left:-2px;top:100%;margin-top:3px;background:var(--c);color:#111;font:700 11px var(--f-ui);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.fbox.unk{border-style:dashed}
+.fbox.rej{border-style:dotted;opacity:.55}
+.fbox.dim{opacity:.3}
+.fbox.focus{border-width:3px;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 16px var(--c)}
+.pickscene{display:flex;flex-direction:column;gap:2px;max-height:52vh;overflow-y:auto}
+.pickscene .dh{font:700 11px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 4px 2px}
+.pickscene button{border:0;background:none;text-align:left;padding:6px 8px;border-radius:8px;display:flex;justify-content:space-between}
+.pickscene button:hover{background:var(--sunk)}
+</style>
+
+<button class="fab" id="mFab" type="button" aria-label="Mock controls" aria-expanded="false" data-uncommentable>M<span id="mBadge" hidden></span></button>
+<div class="mpanel" id="mPanel" hidden data-uncommentable>
+  <div class="mtabs" role="tablist"><button type="button" data-mt="screen" aria-selected="true">Screen</button><button type="button" data-mt="state" aria-selected="false">State</button><button type="button" data-mt="review" aria-selected="false">Review</button></div>
+  <div data-mp="screen"><select id="mScreen" size="14" aria-label="Screen"></select><span style="color:var(--muted)">Keys: ` opens this panel · [ and ] previous / next screen</span></div>
+  <div data-mp="state" hidden>
+    <label>Account <select id="mAcct"><option value="invited">invited</option><option value="wait">not invited</option></select></label>
+    <label>Job <select id="mJob"><option value="run">running</option><option value="fail">failed</option><option value="done">finished</option></select></label>
+    <label>Albums <select id="mData"><option value="full">3 albums</option><option value="empty">none yet</option></select></label>
+    <label>Frame <select id="mFrame"><option value="fit">fit window</option><option value="phone">phone 390</option></select></label>
+    <button class="mbtn" id="mDev" type="button" aria-pressed="false">Developer view</button>
+    <button class="mbtn" id="mHideQ" type="button" aria-pressed="false">Hide question marks</button>
+    <button class="mbtn" id="mCov" type="button">API vs mock</button>
+  </div>
+  <div data-mp="review" hidden>
+    <button class="mbtn" id="mQs" type="button">Open questions</button>
+    <button class="mbtn" id="mComment" type="button" aria-pressed="false">Comment on a spot</button>
+    <button class="mbtn" id="mAsk" type="button">Ask about this mock</button>
+  </div>
+</div>
+
+<div class="stage" id="stage"><div class="app" id="app"></div></div>
+
+<script>
+(function(){
+"use strict";
+/* ================= tiny helpers ================= */
+var $=function(s,r){return (r||document).querySelector(s);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+function store(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k));}localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+var ICON={
+ albums:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><path d="m5 17 4-5 3 3 2-2 3 4"/></svg>',
+ upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+ account:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+ help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>'
+};
+var LOGO='<svg viewBox="0 0 32 32"><rect x="4" y="7" width="18" height="18" rx="4" fill="var(--accent)" opacity=".35" transform="rotate(-10 13 16)"/><rect x="9" y="6" width="19" height="19" rx="4" fill="var(--accent)"/><path d="m18.5 10 1.7 3.9 4.2.4-3.2 2.8 1 4.1-3.7-2.2-3.7 2.2 1-4.1-3.2-2.8 4.2-.4z" fill="var(--gold)"/></svg>';
+
+
+ICON.back='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>';
+ICON.dots='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+ICON.grid='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>';
+ICON.faces='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.4 3.2-5.2 6-5.2s5.2 1.8 6 5.2"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.3c2.3.2 3.9 1.8 4.5 4.7"/></svg>';
+ICON.eyeoff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3.2 3.7M6.6 7.6A15.4 15.4 0 0 0 3 12s4 6 9 6c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+ICON.code='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>';
+ICON.sliders='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
+ICON.bubble='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+ICON.info='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".9" fill="currentColor"/></svg>';
+ICON.layers='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>';
+ICON.fwd='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>';
+ICON.close='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+/* ================= placeholder pictures (drawn, never real photos) ================= */
+var SKY={mountain:["#7fb2e5","#d9ecfb"],lake:["#8cc2ea","#eaf5fb"],city:["#f2b27a","#fbe3c4"],beach:["#f39a6b","#fcd9a8"],forest:["#a9cfe0","#e5f1ea"],castle:["#9db5e0","#f1e2cf"],night:["#121a3a","#3b3f73"],meadow:["#9fd0f0","#f3f7df"],old:["#c6d5ea","#f6ede0"]};
+var cache={};
+function ridge(g,r,w,h,base,amp,col){g.fillStyle=col;g.beginPath();g.moveTo(0,h);var y=base;for(var x=0;x<=w;x+=w/24){y=base-amp*r()-(x%(w/3)<w/6?amp*.4:0);g.lineTo(x,y);}g.lineTo(w,h);g.closePath();g.fill();}
+function person(g,x,y,s,col){g.fillStyle=col;g.beginPath();g.arc(x,y-s*1.55,s*.42,0,7);g.fill();g.beginPath();g.moveTo(x-s*.6,y);g.quadraticCurveTo(x-s*.65,y-s*1.1,x,y-s*1.12);g.quadraticCurveTo(x+s*.65,y-s*1.1,x+s*.6,y);g.fill();}
+function pic(key,kind,ar,ppl){
+  if(cache[key])return cache[key];
+  var r=rng(hash(key)),W=ar>=1?360:Math.round(360*ar),H=ar>=1?Math.round(360/ar):360;
+  var c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d");
+  var sky=SKY[kind]||SKY.mountain,gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,sky[0]);gr.addColorStop(1,sky[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+  var sunY=H*(.15+.3*r()),sunX=W*(.15+.7*r());
+  g.fillStyle=kind==="night"?"rgba(255,250,220,.9)":"rgba(255,244,214,.85)";g.beginPath();g.arc(sunX,sunY,H*.07,0,7);g.fill();
+  if(kind==="night"){g.fillStyle="rgba(255,255,255,.7)";for(var s=0;s<40;s++){g.fillRect(r()*W,r()*H*.5,1.4,1.4);}}
+  if(kind==="mountain"||kind==="lake"||kind==="meadow"){ridge(g,r,W,H,H*.5,H*.22,"#7d93b8");ridge(g,r,W,H,H*.62,H*.16,"#4f6a8c");}
+  if(kind==="mountain"){g.fillStyle="#fff";g.globalAlpha=.6;ridge(g,r,W,H,H*.55,H*.05,"#eef3fa");g.globalAlpha=1;ridge(g,r,W,H,H*.78,H*.1,"#3c5a3f");}
+  if(kind==="lake"){var wg=g.createLinearGradient(0,H*.66,0,H);wg.addColorStop(0,"#5f8fb8");wg.addColorStop(1,"#a9cbe3");g.fillStyle=wg;g.fillRect(0,H*.66,W,H);g.strokeStyle="rgba(255,255,255,.35)";for(var i=0;i<10;i++){var ly=H*.7+r()*H*.28;g.beginPath();g.moveTo(r()*W,ly);g.lineTo(r()*W,ly);g.stroke();}}
+  if(kind==="meadow"){ridge(g,r,W,H,H*.8,H*.06,"#6f9a4a");g.fillStyle="#f6d35b";for(var m=0;m<60;m++){g.fillRect(r()*W,H*.82+r()*H*.18,2,2);}}
+  if(kind==="beach"){g.fillStyle="#3f7fa8";g.fillRect(0,H*.58,W,H*.18);g.fillStyle="#e9cf9c";g.fillRect(0,H*.74,W,H);g.fillStyle="rgba(255,255,255,.7)";g.fillRect(0,H*.735,W,3);}
+  if(kind==="forest"){for(var f=0;f<26;f++){var fx=r()*W,fh=H*(.25+.35*r()),fy=H*(.75+.25*r());g.fillStyle=f%2?"#2f5a3a":"#3d6e45";g.beginPath();g.moveTo(fx,fy-fh);g.lineTo(fx-fh*.28,fy);g.lineTo(fx+fh*.28,fy);g.fill();}}
+  if(kind==="city"||kind==="old"||kind==="night"){var x0=0;while(x0<W){var bw=W*(.08+.12*r()),bh=H*(.25+.4*r());g.fillStyle=kind==="night"?"#1d2140":(kind==="old"?["#d9a98a","#e8c99b","#c98f7c","#efe0c0"][Math.floor(r()*4)]:["#7a5a6a","#8f6c63","#5f5470"][Math.floor(r()*3)]);g.fillRect(x0,H-bh,bw,bh);if(kind==="old"){g.fillStyle="#a8473a";g.beginPath();g.moveTo(x0,H-bh);g.lineTo(x0+bw/2,H-bh-bw*.5);g.lineTo(x0+bw,H-bh);g.fill();}g.fillStyle=kind==="night"?"rgba(255,214,120,.8)":"rgba(255,255,255,.45)";for(var wy=H-bh+8;wy<H-6;wy+=12){for(var wx=x0+5;wx<x0+bw-6;wx+=10){if(r()>.45)g.fillRect(wx,wy,4,6);}}x0+=bw+2;}}
+  if(kind==="castle"){ridge(g,r,W,H,H*.7,H*.08,"#6f8a5a");g.fillStyle="#8d8378";var cx=W*(.3+.3*r());g.fillRect(cx,H*.42,W*.3,H*.28);for(var t=0;t<3;t++){g.fillRect(cx+t*W*.13-4,H*.34,W*.06,H*.36);}g.fillStyle="#3b3530";g.fillRect(cx+W*.13,H*.56,W*.04,H*.1);}
+  for(var p=0;p<ppl;p++){person(g,W*(.3+.4*p/Math.max(1,ppl-1))+(r()-.5)*20,H*.98,H*(.18+.06*r()),["#2a2a33","#3b2f2a","#24303d"][p%3]);}
+  var v=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.9);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.18)");g.fillStyle=v;g.fillRect(0,0,W,H);
+  return cache[key]=c.toDataURL("image/jpeg",.82);
+}
+function face(i){
+  var key="face"+i;if(cache[key])return cache[key];
+  var c=document.createElement("canvas");c.width=c.height=160;var g=c.getContext("2d");
+  var bg=["#c9d8f2","#f1d7c2","#d4e8d0","#ecd3e2","#f3e6b5","#cfe5ea","#e2d6f5"][i%7],skin=["#e8c3a0","#c8936d","#f0d3b8","#8d5a3c","#dcae8a","#b97a55","#f3dcc6"][i%7],hair=["#3a2a20","#151515","#8a5a2b","#2b2b2b","#c9a15a","#5a3a22","#9b9b9b"][i%7];
+  g.fillStyle=bg;g.fillRect(0,0,160,160);g.fillStyle=["#3f5f9a","#9a4f3f","#4f8a5a","#6a4f9a","#9a8a3f","#3f8a8a","#8a3f6a"][i%7];g.beginPath();g.ellipse(80,168,62,46,0,0,7);g.fill();
+  g.fillStyle=skin;g.fillRect(68,100,24,22);g.beginPath();g.ellipse(80,78,30,36,0,0,7);g.fill();
+  g.fillStyle=hair;g.beginPath();g.ellipse(80,56,33,22+(i%3)*4,0,Math.PI,0);g.fill();if(i%2){g.fillRect(47,56,10,40+(i%3)*8);g.fillRect(103,56,10,40+(i%3)*8);}
+  g.fillStyle="#222";g.beginPath();g.arc(69,80,3,0,7);g.arc(91,80,3,0,7);g.fill();g.strokeStyle="#7a4a3a";g.lineWidth=2.5;g.beginPath();g.arc(80,92,9,.2,Math.PI-.2);g.stroke();
+  return cache[key]=c.toDataURL("image/jpeg",.85);
+}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+
+/* ================= mock data ================= */
+var REASONS=["Sharpest of {n} similar shots","Everyone's eyes open, best of {n}","Best photo of {p}","Only photo of this place","Good light and a level horizon","Best group shot of the day","Clear faces, natural expressions","Strongest view of the scene"];
+var DROPS=["Near-duplicate of a pick","Blurry","Eyes closed","Too dark","Same moment, weaker framing"];
+var PEOPLE_NAMES=["Person 1","Person 2","Person 3","Person 4","Person 5","Person 6"];
+function makeAlbum(o){
+  var r=rng(hash(o.id)),scenes=[],picks=[],rank=0;
+  o.scenes.forEach(function(sc,si){
+    var n=sc[3],list=[];
+    for(var k=0;k<n;k++){
+      var ar=[1.5,1.5,1.33,.75,.67,1.78,1][Math.floor(r()*7)],ppl=r()<.45?1+Math.floor(r()*3):0,pid=ppl?Math.floor(r()*o.people):-1;
+      var reason=REASONS[Math.floor(r()*REASONS.length)].replace("{n}",2+Math.floor(r()*6)).replace("{p}",pid>=0?PEOPLE_NAMES[pid]:"this place");
+      var ph={id:o.id+"-"+si+"-"+k,scene:si,kind:sc[1],ar:ar,ppl:ppl,person:pid,reason:reason,score:+(0.55+r()*0.42).toFixed(2),taken:sc[2]};
+      list.push(ph);picks.push(ph);
+    }
+    scenes.push({name:sc[0],kind:sc[1],when:sc[2],total:sc[4],picks:list});
+  });
+  picks.slice().sort(function(a,b){return b.score-a.score;}).forEach(function(p){p.rank=++rank;});
+  o.sceneList=scenes;o.picks=picks;o.nPicks=picks.length;
+  o.cover=picks.slice().sort(function(a,b){return a.rank-b.rank;}).slice(0,3);
+  o.peopleList=[];for(var i=0;i<o.people;i++){o.peopleList.push({i:i,name:PEOPLE_NAMES[i],count:picks.filter(function(p){return p.person===i;}).length+Math.floor(r()*30)+4});}
+  return o;
+}
+var ALBUMS=[
+ makeAlbum({id:"tatras",title:"High Tatras",dates:"14–21 Aug 2026",photos:812,people:6,scenes:[
+  ["Bratislava old town","old","Day 1 · 14 Aug",6,74],["Danube evening","night","Day 1 · 14 Aug",3,31],["Road to the mountains","meadow","Day 2 · 15 Aug",3,40],
+  ["Štrbské Pleso","lake","Day 2 · 15 Aug",7,96],["Hike to Popradské","mountain","Day 3 · 16 Aug",8,121],["Hut lunch","forest","Day 3 · 16 Aug",4,38],
+  ["Rysy ridge","mountain","Day 4 · 17 Aug",6,88],["Rainy afternoon in town","city","Day 5 · 18 Aug",3,29],["Spiš Castle","castle","Day 6 · 19 Aug",6,77],
+  ["Levoča square","old","Day 6 · 19 Aug",4,45],["Slovak Paradise gorge","forest","Day 7 · 20 Aug",7,92],["Last evening","night","Day 7 · 20 Aug",3,26],["Flight home","meadow","Day 8 · 21 Aug",2,15]]}),
+ makeAlbum({id:"budapest",title:"Budapest",dates:"6–9 Jun 2025",photos:340,people:4,scenes:[
+  ["Chain Bridge","city","Day 1",6,62],["Fisherman's Bastion","castle","Day 1",6,58],["Thermal baths","lake","Day 2",5,49],["Margaret Island","meadow","Day 2",5,51],["Ruin bars","night","Day 3",6,70],["Great Market Hall","old","Day 4",5,50]]}),
+ makeAlbum({id:"brno",title:"Weekend in Brno",dates:"3–4 Oct 2026",photos:41,people:2,scenes:[["Old town","old","Sat",4,25],["Špilberk","castle","Sun",3,16]]})
+];
+var PROC={id:"vienna",title:"Vienna",dates:"20–23 Nov 2026",photos:245};
+var SHOW=[
+ makeAlbum({id:"ex1",title:"Lisbon in four days",dates:"Example",photos:510,people:0,scenes:[["Alfama","old","Day 1",8,90],["Belém","beach","Day 2",8,80],["Sintra","castle","Day 3",8,90],["Sunset at the river","night","Day 4",6,60]]}),
+ makeAlbum({id:"ex2",title:"Dolomites, hut to hut",dates:"Example",photos:730,people:0,scenes:[["Lago di Braies","lake","Day 1",8,110],["Tre Cime","mountain","Day 2",8,140],["Alpine meadows","meadow","Day 3",8,120],["Last hut","forest","Day 4",6,90]]}),
+ makeAlbum({id:"ex3",title:"Iceland ring road",dates:"Example",photos:960,people:0,scenes:[["Black sand beach","beach","Day 1",8,140],["Glacier lagoon","lake","Day 3",8,160],["Highlands","mountain","Day 5",8,180],["Northern lights","night","Day 7",6,90]]})
+];
+var QUESTIONS=[
+ ["display","Display copies for all photos or only the Best 30?","Affects storage cost and whether 'Show all picks' and 'all photos' can open full size."],
+ ["tripname","Ask for a trip name at upload, or name it from places and dates?","The mock asks for a name and pre-fills a guess."],
+ ["rank","Show rank numbers on photos?","The mock hides ranks in the grid and shows them in the photo view."],
+ ["report","Who can report a photo: anyone on example albums only, or also album owners?","spec-120 R15 says 'a user can report an album photo'."],
+ ["failquota","Does a failed job count toward the monthly quota?","Not decided anywhere yet."],
+ ["download","Offer 'Download Best 30'?","Not in any spec. Common ask; costs bandwidth."],
+ ["domain","Domain name and the terms text","Owner decision; placeholders used here."],
+ ["failquota2","Does an album you delete give its monthly slot back?","Follows from 'a re-run uses a monthly album' (decided 5 Dec)."]
+];
+/* decided by the owner on 5 Dec 2026, shown in the Open questions list */
+var DECIDED=[["Developer view","Anyone can switch it on."],["Re-run with a new style","Uses one of the 3 monthly albums."],["Fixing the album","Users can fix face groups (merge, split off, move a photo, mark a group as not a person, undo) and edit everything else in the album."],["Small people groups","Shown, never hidden (see the note on the People tab)."]];
+function oq(id){var q=QUESTIONS.filter(function(x){return x[0]===id;})[0];return '<span class="oq" title="'+esc(q[1]+" "+q[2])+'" data-q="'+id+'">?</span>';}
+
+/* ================= state + routing ================= */
+var S={screen:"welcome",acct:"invited",job:"run",data:"full",frame:"fit",album:"tatras",tier:"30",tab:"photos",photo:null,person:null,signedIn:false,consent:false,jobPct:38,showcase:false,upload:null,tripName:"Vienna",dirty:{},dev:false,adjOpen:false,adj:{size:"30",people:0,crisp:0,cap:2,focus:{},preset:""},add:{},drop:{},lotOpen:{},sel:{},selMode:false,info:true,lotf:"all",hidden:{},sx:{moves:{},names:{},merges:{},splits:{},off:{}},boxes:true,focusPerson:null};
+var SCREENS=[["welcome","Welcome (signed out)"],["signin","Sign in"],["waitlist","Not invited yet"],["consent","First visit: consent"],["albums","Your albums"],["upload","New album: upload"],["job","Album being made"],["album","Album: Best 30"],["photo","Photo view"],["people","Album: people"],["person","One person"],["scenes","Album: scenes (level 1)"],["scene","Album: one scene (levels 2-3)"],["leftout","Album: what we left out"],["devtab","Album: developer tab"],["account","Account + privacy"],["how","How it works"],["coverage","API vs mock (mock only)"]];
+var NAV={scenes:"albums",scene:"albums",albums:"albums",album:"albums",photo:"albums",people:"albums",person:"albums",job:"albums",leftout:"albums",devtab:"albums",upload:"upload",account:"account",how:"how"};
+function go(screen,extra){
+  if(extra){for(var k in extra){S[k]=extra[k];}}
+  S.screen=screen;$("#mScreen").value=screen;
+  if(["welcome","signin","waitlist"].indexOf(screen)<0){S.signedIn=true;}
+  record();
+  store("mock-state",{screen:S.screen,album:S.album,frame:S.frame});
+  closeFloating();render();window.scrollTo(0,0);
+}
+/* ---------- back / forward: one entry per screen change, kept in the browser history and in our own list ---------- */
+var NAVKEYS=["screen","album","tab","scene","photo","person","fix","selMode","editName","focusPerson"],H={list:[],i:-1,native:false,restoring:false};
+function snap(){var o={};NAVKEYS.forEach(function(k){o[k]=S[k];});return o;}
+function same(a,b){return a&&b&&NAVKEYS.every(function(k){return a[k]===b[k];});}
+function record(){
+  if(H.restoring)return;
+  var cur=snap();
+  var top=H.list[H.i];
+  if(same(cur,top)||(top&&cur.screen==="photo"&&top.screen==="photo")){if(top)H.list[H.i]=cur;try{history.replaceState({mockNav:H.i},"","#"+S.screen);}catch(e){}return;}
+  H.list=H.list.slice(0,H.i+1);H.list.push(cur);H.i=H.list.length-1;
+  try{if(H.i===0){history.replaceState({mockNav:0},"","#"+S.screen);}else{history.pushState({mockNav:H.i},"","#"+S.screen);}H.native=true;}catch(e){H.native=false;}
+}
+function restore(i){
+  if(i<0||i>=H.list.length)return;
+  H.i=i;var st=H.list[i];NAVKEYS.forEach(function(k){S[k]=st[k];});
+  H.restoring=true;$("#mScreen").value=S.screen;
+  if(["welcome","signin","waitlist"].indexOf(S.screen)<0){S.signedIn=true;}
+  closeFloating();render();window.scrollTo(0,0);H.restoring=false;
+}
+function closeFloating(){[].forEach.call(document.querySelectorAll(".menu,.scrim"),function(x){x.remove();});}
+function navBack(){if(H.i<=0)return;if(H.native){history.back();}else{restore(H.i-1);}}
+function navFwd(){if(H.i>=H.list.length-1)return;if(H.native){history.forward();}else{restore(H.i+1);}}
+window.addEventListener("popstate",function(e){if(e.state&&typeof e.state.mockNav==="number"){restore(e.state.mockNav);}});
+function navArrows(){return '<span class="navarrows"><button class="iconbtn" data-hback aria-label="Back" title="Back (Alt+Left)"'+(H.i<=0?' disabled':'')+'>'+ICON.back+'</button><button class="iconbtn" data-hfwd aria-label="Forward" title="Forward (Alt+Right)"'+(H.i>=H.list.length-1?' disabled':'')+'>'+ICON.fwd+'</button></span>';}
+function cur(){var all=ALBUMS.concat(SHOW);return all.filter(function(a){return a.id===S.album;})[0]||ALBUMS[0];}
+
+/* ================= renderers ================= */
+function chrome(inner,opts){
+  opts=opts||{};
+  var nav=NAV[S.screen]||"";
+  var top='<header class="top" data-comment-target data-label="Top bar">'+navArrows()+'<button class="logo" data-go="'+(S.signedIn?"albums":"welcome")+'">'+LOGO+'Albumify</button><span class="sp"></span>';
+  if(S.signedIn&&!opts.bare){top+=AVATAR();}
+  else if(!S.signedIn){top+='<button class="btn primary" data-go="signin">Sign in</button>';}
+  top+='</header>';
+  if(opts.bare||!S.signedIn){return top+'<div class="main">'+inner+'</div>';}
+  var items=[["albums","Albums",ICON.albums],["upload","New album",ICON.upload],["account","Account",ICON.account],["how","How it works",ICON.help]];
+  var used=S.data==="empty"?0:1193,al=S.data==="empty"?0:2;
+  var rail='<nav class="rail" data-comment-target data-label="Left navigation (global)">'+items.map(function(it){return '<button data-go="'+it[0]+'"'+(nav===it[0]?' aria-current="page"':'')+'>'+it[2]+it[1]+'</button>';}).join("")+
+    '<div class="foot"><div style="margin-bottom:6px">'+al+' of 3 albums · '+used.toLocaleString("en-US")+' of 3,000 photos</div><div class="bar"><i style="width:'+(used/30)+'%"></i></div><div style="margin-top:8px">Resets 1 Jan</div></div></nav>';
+  var bnav='<nav class="bnav">'+items.slice(0,3).map(function(it){return '<button data-go="'+it[0]+'"'+(nav===it[0]?' aria-current="page"':'')+'>'+it[2]+it[1].replace("New album","New")+'</button>';}).join("")+'</nav>';
+  return top+'<div class="body">'+rail+'<div class="main">'+inner+'</div></div>'+bnav;
+}
+function AVATAR(){return '<button class="avatar" data-avmenu aria-label="Account menu">J</button>';}
+var ASEC=[["photos","Photos","grid"],["scenes","Scenes","layers"],["people","People","faces"],["leftout","Left out","eyeoff"],["dev","Developer","code"]];
+/* Album mode: header bar + album-only rail (desktop) or album-only bottom bar (phone). Global items shrink to the avatar. */
+function albumChrome(a,inner,o){
+  o=o||{};
+  var secs=ASEC.filter(function(s){return o.sections.indexOf(s[0])>=0&&(s[0]!=="dev"||S.dev);});
+  var ex=a.dates==="Example";
+  var head='<header class="ahdr" data-comment-target data-label="Album header bar">'+navArrows()+
+    '<div class="atitle"><span class="acrumb"><button data-go="'+(ex&&!S.signedIn?"welcome":"albums")+'">'+(ex&&!S.signedIn?"Welcome":"Albums")+'</button> /</span><button class="tbtn"'+(o.readonly?'':' data-rename-album title="Rename"')+'>'+esc(a.title)+'</button><span>'+esc(o.sub||"")+'</span></div><span class="sp"></span>'+
+    (o.tools?'<div class="tools">'+o.tools+'</div>':'')+(o.menu===false?'':'<button class="iconbtn" data-amenu aria-label="Album actions" title="Album actions">'+ICON.dots+'</button>')+(S.signedIn?AVATAR():'<button class="btn primary" data-go="signin">Sign in</button>')+'</header>';
+  var cur=S.screen==="person"?"people":S.tab;
+  var btn=function(s,short){return '<button data-tab="'+s[0]+'"'+(cur===s[0]?' aria-current="page"':'')+(o.disabled?' disabled':'')+'>'+ICON[s[2]]+(short?s[1].replace("Developer","Dev"):'<span>'+s[1]+'</span>'+(o.counts&&o.counts[s[0]]!=null?'<em>'+o.counts[s[0]]+'</em>':''))+'</button>';};
+  var rail='<nav class="rail arail" data-comment-target data-label="Album rail">'+secs.map(function(s){return (s[0]==="dev"?'<hr>':'')+btn(s)+(o.subnav&&cur===s[0]?o.subnav:'');}).join("")+(o.note?'<div class="foot">'+o.note+'</div>':'')+'</nav>';
+  var bnav=secs.length>1?'<nav class="bnav">'+secs.map(function(s){return btn(s,true);}).join("")+'</nav>':'';
+  return head+(o.tools?'<div class="chiprow">'+'<div class="tools">'+o.tools+'</div></div>':'')+'<div class="abody'+(o.drawer?' withdrawer':'')+'">'+rail+'<div class="main">'+inner+'</div>'+(o.drawer||'')+'</div>'+bnav;
+}
+function sizeSeg(opts,curv,attr){return '<div class="seg" role="group" aria-label="How many photos" data-comment-target data-label="Size switch">'+opts.map(function(x){return '<button aria-pressed="'+(curv===x[0])+'" data-'+attr+'="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>';}
+function photoTools(seg,adjust){return seg+'<button class="tbtn2 rs" data-reasons aria-pressed="'+(!!S.showWhy)+'" title="Show why each photo was picked">'+ICON.bubble+'Reasons</button>'+(adjust?'<button class="tbtn2" data-adjust aria-pressed="'+(!!S.adjOpen)+'">'+ICON.sliders+'Adjust</button>':'');}
+/* small popover menus (album actions, avatar) */
+function popMenu(btn,items){
+  var old=$(".menu");if(old){old.remove();if(old._for===btn)return;}
+  var m=document.createElement("div");m.className="menu";m.setAttribute("data-uncommentable","");m._for=btn;
+  items.forEach(function(it){if(it==="-"){m.appendChild(document.createElement("hr"));return;}var b=document.createElement("button");b.type="button";b.textContent=it[0];if(it[2])b.className="danger";if(it[3]){var s=document.createElement("span");s.textContent=it[3];s.style.color="var(--muted)";b.appendChild(s);}b.addEventListener("click",function(){m.remove();it[1]();});m.appendChild(b);});
+  document.body.appendChild(m);
+  var r=btn.getBoundingClientRect(),w=m.offsetWidth;m.style.top=(r.bottom+6)+"px";m.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+"px";
+  setTimeout(function(){document.addEventListener("click",function close(e){if(!m.contains(e.target)){m.remove();document.removeEventListener("click",close,true);}},true);},0);
+}
+function avatarMenu(btn){popMenu(btn,[["Account",function(){go("account");}],["How it works",function(){go("how");}],["Developer view",function(){setDev(!S.dev);},false,S.dev?"on":"off"],"-",["Sign out",function(){S.signedIn=false;go("welcome");}]]);}
+function albumMenu(btn){
+  var a=cur(),ex=a.dates==="Example";
+  if(ex){popMenu(btn,[["Report a photo",function(){reportModal();}]]);return;}
+  popMenu(btn,[["Rename",function(){$("[data-rename-album]").click();}],["Choose again on the GPU",function(){S.adjOpen=true;S.adjSec="gpu";go("album",{tab:"photos"});}],["Download album",function(){openQuestions("download");}],"-",["Delete album",function(){confirmModal("Delete "+a.title+"?","Every photo, face group and name in it is removed for good. Type the album name to confirm.","Delete album",a.title,function(){toast("Album deleted");go("albums");});},true]]);
+}
+function vWelcome(){
+  var ex=SHOW[1];
+  return chrome(
+  '<section class="hero" data-comment-target data-label="Welcome hero"><div class="stack"><span class="eyebrow">Private beta · by invitation</span><h1>Give us the whole trip.<br>Get back the <em>30 photos</em> worth keeping.</h1><p>Upload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.</p><div class="row"><button class="btn primary" data-go="signin">Sign in with your invite</button><button class="btn" data-show="ex1">See an example album</button></div></div>'+
+  '<div class="fan">'+ex.cover.map(function(p){return '<img alt="" src="'+pic(p.id,p.kind,1.5,p.ppl)+'">';}).join("")+'</div></section>'+
+  '<div class="steps3" data-comment-target data-label="Three steps"><div class="card"><b>1 · Upload</b><span class="sub">JPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.</span></div><div class="card"><b>2 · We choose</b><span class="sub">About 15 minutes on a GPU for 800 photos. You can close the page.</span></div><div class="card"><b>3 · Your album</b><span class="sub">Best 30 first, every pick explained, everything else one tap away.</span></div></div>'+
+  '<div class="row" style="justify-content:space-between;margin:28px 0 12px"><h2 class="title" style="font-size:30px">Example albums</h2><span class="sub" style="font-size:13px">Made from real trips with permission. '+oq("domain")+'</span></div>'+
+  '<div class="albums" data-comment-target data-label="Example albums">'+SHOW.map(acard).join("")+'</div>');
+}
+function acard(a){
+  if(a.real){return '<button class="acard" data-open="'+a.id+'"><div class="cover">'+a.cover.map(function(p){return '<img alt="" src="'+src(p)+'">';}).join("")+'</div><h3>'+esc(a.title)+' <span class="chip ok" style="font:600 11px var(--f-ui);vertical-align:middle">real run</span></h3><div class="meta">'+esc(a.dates)+' · Best 30 of '+a.photos.toLocaleString("en-US")+'</div></button>';}
+  var ex=a.dates==="Example";
+  return '<button class="acard" '+(ex?'data-show="'+a.id+'"':'data-open="'+a.id+'"')+'><div class="cover">'+a.cover.map(function(p){return '<img alt="" src="'+pic(p.id,p.kind,p.ar,p.ppl)+'">';}).join("")+'</div><h3>'+esc(a.title)+'</h3><div class="meta">'+(ex?"Best 30 of "+a.photos.toLocaleString("en-US")+" photos":esc(a.dates)+" · "+(a.nPicks<30?"all "+a.nPicks+" picks":"Best 30")+" of "+a.photos.toLocaleString("en-US"))+'</div></button>';
+}
+function vSignin(){
+  return chrome('<div class="authwrap"><div class="auth card" data-comment-target data-label="Sign-in card"><h2 class="title" style="font-size:32px">Sign in</h2><span class="sub">Albumify is invite-only for now. Sign in with the email your invite went to.</span>'+
+  '<button class="prov" data-signin>'+googleG()+'Continue with Google</button><div class="or">or</div><div class="field"><label for="em">Email</label><input id="em" type="text" value="you@example.com" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)"></div><button class="btn primary" style="justify-content:center" data-signin>Send me a sign-in link</button>'+
+  '<span class="sub" style="font-size:12.5px">Sign-in is handled by Clerk. We never see your password. Mock: the toolbar\'s Account switch decides whether this email is on the invite list.</span></div></div>',{bare:true});
+}
+function googleG(){return '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2 5.1-4.4 6.7v5.6h7.1C42.6 37 45 31.3 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.6c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.2c-.4-1.3-.7-2.7-.7-4.2s.3-2.9.7-4.2v-5.7H4.5C3 17.1 2 20.4 2 24s1 6.9 2.5 9.9z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 7 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';}
+function vWaitlist(){
+  return chrome('<div class="authwrap"><div class="auth card" data-comment-target data-label="Waitlist message"><span class="chip warn" style="align-self:flex-start">Not on the invite list yet</span><h2 class="title" style="font-size:32px">You\'re on the waiting list</h2><p class="sub" style="margin:0">you@example.com isn\'t invited yet. We let people in a few at a time while we test. You don\'t need to do anything; we\'ll email this address when your invite is ready.</p><div class="row"><button class="btn" data-show="ex2">Look at an example album</button><button class="btn" data-signout>Use another email</button></div></div></div>',{bare:true});
+}
+function vConsent(){
+  return chrome('<div class="narrow stack" style="padding-top:12px"><span class="eyebrow">Before your first album</span><h2 class="title">Two things to agree to</h2>'+
+  '<div class="consent stack" data-comment-target data-label="Consent checkboxes"><label><input type="checkbox" id="c1"'+(S.consent?" checked":"")+'><span><b>Group people by their faces.</b><br><span class="sub">To make the People view, Albumify measures faces in your photos and groups the same person together. The face data stays with your album and is deleted with it. It is never used to identify anyone by name.</span></span></label>'+
+  '<label><input type="checkbox" id="c2"'+(S.consent?" checked":"")+'><span><b>The terms of the beta.</b> '+oq("domain")+'<br><span class="sub">Upload only photos you have the right to use. Originals are deleted 7 days after upload; your album stays until you delete it. Limits: 3 albums and 3,000 photos a month.</span></span></label></div>'+
+  '<div class="row"><button class="btn primary" id="cGo" data-go="upload"'+(S.consent?"":" disabled")+'>Continue</button><span class="sub" style="font-size:13px">You can\'t upload until both are ticked.</span></div></div>');
+}
+function vAlbums(){
+  if(S.data==="empty"){
+    return chrome('<div class="narrow stack" style="text-align:center;align-items:center;padding-top:40px" data-comment-target data-label="Empty albums state"><div class="fan" style="width:320px;max-width:100%;height:200px">'+SHOW[0].cover.map(function(p){return '<img alt="" src="'+pic(p.id,p.kind,1.5,0)+'">';}).join("")+'</div><h2 class="title">Your first album starts with a trip</h2><p class="sub" style="margin:0">Upload up to 1,000 photos from one trip. You\'ll get back the best 30, with the rest a tap away.</p><button class="btn primary" data-go="upload">'+ICON.upload+'Upload a trip</button></div>');
+  }
+  var left=Math.max(1,Math.round((100-S.jobPct)/9));
+  var proc='<button class="acard proc" data-go="job"><div class="cover">'+[0,1,2].map(function(i){return '<img alt="" src="'+pic("v"+i,["city","old","night"][i],1.5,0)+'">';}).join("")+'<div class="procbadge">'+(S.job==="fail"?"Stopped · tap for details":S.job==="done"?"Ready":"Ready in about "+left+" min")+'<div class="bar"><i style="width:'+(S.job==="done"?100:S.jobPct)+'%"></i></div></div></div><h3>'+esc(S.tripName)+'</h3><div class="meta">'+PROC.dates+' · '+PROC.photos+' photos</div></button>';
+  return chrome('<div class="row" style="justify-content:space-between;margin-bottom:18px"><h1 class="title">Albums</h1><span class="sub" style="font-size:13.5px">Private to you. Nobody else can see them.</span></div>'+
+  '<div class="albums" data-comment-target data-label="Albums grid">'+proc+ALBUMS.map(acard).join("")+'</div>');
+}
+function vUpload(){
+  var u=S.upload;
+  var body='<div class="narrow stack" style="max-width:680px"><div><span class="eyebrow">New album</span><h1 class="title">Upload a trip</h1></div>'+
+  '<div class="field" data-comment-target data-label="Trip name field"><label for="trip">Trip name '+oq("tripname")+'</label><input id="trip" type="text" value="'+esc(S.tripName)+'"></div>'+
+  '<label class="drop" id="drop" data-comment-target data-label="Drop zone">'+ICON.upload+'<b>Drop photos here, or choose a folder</b><span class="sub" style="font-size:13px">JPEG, HEIC, PNG or WebP · up to 1,000 photos · 25 MB each · 6 GB in total</span><input id="files" type="file" multiple accept="image/*" hidden><span class="row" style="justify-content:center"><span class="btn" role="button">Choose photos</span><button class="btn" type="button" data-sample>Use a sample selection (mock)</button></span></label>';
+  if(u){
+    var ok=u.n-u.big-u.bad;
+    body+='<div class="card stack" data-comment-target data-label="File checks"><b>'+ok.toLocaleString("en-US")+' photos ready</b><div class="checks">'+
+    '<div><span class="dot ok">✓</span><span>'+ok.toLocaleString("en-US")+' photos pass the checks ('+u.gb+' GB)</span></div>'+
+    (u.big?'<div><span class="dot warn">!</span><span>'+u.big+' files are over 25 MB and will be skipped. <a href="#" data-noop>See which</a></span></div>':'')+
+    (u.bad?'<div><span class="dot bad">×</span><span>'+u.bad+' files aren\'t photos (videos or documents) and will be skipped.</span></div>':'')+
+    (u.n>1000?'<div><span class="dot bad">×</span><span>That\'s more than 1,000 photos. Only the first 1,000 will be used, or split the trip into two albums.</span></div>':'')+
+    '</div><div class="est"><div><b>~'+Math.max(1,Math.round(ok*2.4/1000*60/60))+' min</b><span>to upload on your connection</span></div><div><b>~'+Math.max(3,Math.round(ok/55))+' min</b><span>to choose the best photos on a GPU</span></div><div><b>'+(S.data==="empty"?"1 of 3":"3 of 3")+'</b><span>albums used this month after this one</span></div></div>'+
+    '<p class="sub" style="font-size:13px;margin:0">This album uses 1 of your 3 albums this month and '+ok.toLocaleString("en-US")+' of your 1,807 photos left.</p><div class="row"><button class="btn primary" data-start>Make album</button><span class="sub" style="font-size:13px">Keep this tab open until the upload finishes. After that you can close it.</span></div></div>';
+  }
+  body+='<p class="sub" style="font-size:13px">Your originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. '+oq("display")+'</p></div>';
+  return chrome(body);
+}
+var STEPS=[["Upload","Your photos reach our storage","3 min"],["Check files","Skip anything that isn't a usable photo","20 s"],["Prepare copies","Smaller working copies, dates and places kept","1 min"],["Find faces","So the album can show people","3 min"],["Group into scenes","By time and place","30 s"],["Score every photo","Sharpness, light, faces, near-duplicates","4 min"],["Choose your best 30","Spread across the trip, each with a reason","20 s"]];
+function vJob(){
+  var at=S.job==="done"?STEPS.length:(S.job==="fail"?3:Math.min(STEPS.length-1,Math.floor(S.jobPct/100*STEPS.length)));
+  var head=S.job==="fail"?'<span class="chip bad">Stopped</span><h1 class="title">We couldn\'t finish '+esc(S.tripName)+'</h1><p class="sub" style="margin:0">Finding faces stopped on our side. Your uploaded photos are safe and nothing needs re-uploading. '+oq("failquota")+'</p><div class="row"><button class="btn primary" data-retry>Try again</button><button class="btn danger" data-del="vienna">Delete this album</button></div>'
+   :S.job==="done"?'<span class="chip ok">Ready</span><h1 class="title">'+esc(S.tripName)+' is ready</h1><p class="sub" style="margin:0">Best 30 of 238 usable photos, from 11 scenes.</p><div class="row"><button class="btn primary" data-open="'+(REAL?"slovakia":"budapest")+'">Open the album</button></div>'
+   :'<span class="chip">'+S.jobPct+'% · about '+Math.max(1,Math.round((100-S.jobPct)/9))+' min left</span><h1 class="title">Making <i>'+esc(S.tripName)+'</i></h1><p class="sub" style="margin:0">You can close this page. The album appears in Albums when it\'s ready.</p><div class="bar" style="height:8px"><i style="width:'+S.jobPct+'%"></i></div><label class="row sub" style="gap:8px;font-size:13.5px"><input type="checkbox" id="mailme" checked> Email me when it\'s ready</label>';
+  var body='<div class="narrow stack" style="max-width:640px"><div class="stack" data-comment-target data-label="Job status header">'+head+'</div><div class="card timeline" data-comment-target data-label="Job steps">'+STEPS.map(function(s,i){
+    var st=i<at?"done":(i===at?(S.job==="fail"?"fail":(S.job==="done"?"done":"run")):"");
+    return '<div class="tl '+st+'"><span class="ic">'+(st==="done"?"✓":st==="fail"?"!":i+1)+'</span><div><div class="t">'+s[0]+'</div><div class="d">'+s[1]+'</div></div><span class="tm">'+(st==="done"?s[2]:st==="run"?"now":st==="fail"?"stopped":"")+'</span></div>';}).join("")+'</div>'+
+    '<p class="sub" style="font-size:13px">245 photos · runs on a GPU in the cloud · queued behind 0 other albums</p></div>';
+  return albumChrome({title:S.tripName,dates:PROC.dates},body,{sections:["photos","people","leftout"],disabled:S.job!=="done",sub:PROC.dates+" · "+PROC.photos+" photos · "+(S.job==="done"?"ready":S.job==="fail"?"stopped":"being made"),menu:false,readonly:true,note:S.job==="done"?"":"Photos, People and Left out open when the album is ready."});
+}
+function tierPicks(a){
+  var sorted=a.picks.slice().sort(function(x,y){return x.rank-y.rank;});
+  var n=S.tier==="10"?10:S.tier==="30"?30:sorted.length;
+  var keep={};sorted.slice(0,n).forEach(function(p){keep[p.id]=1;});
+  return keep;
+}
+function jitem(p,h){var w=Math.round(p.ar*h);return '<button class="ph" data-photo="'+p.id+'" style="flex-grow:'+Math.round(p.ar*100)+';width:'+w+'px" data-comment-target data-label="Photo tile"><i style="padding-bottom:'+(100/p.ar).toFixed(2)+'%"></i><img alt="" loading="lazy" src="'+pic(p.id,p.kind,p.ar,p.ppl)+'">'+(p.rank<=10&&S.tier!=="10"?'<span class="star">'+ICON.star+'</span>':'')+'<span class="why">'+esc(p.reason)+'</span></button>';}
+function fakeSub(a,n){return (a.dates==="Example"?"Example album · read only · ":a.dates+" · ")+n+" of "+a.photos.toLocaleString("en-US")+" photos";}
+function vAlbum(){
+  var a=cur(),ex=a.dates==="Example",few=a.nPicks<=30;
+  if(S.tab==="people"&&a.people&&!ex){return vPeople();}
+  var keep=tierPicks(a),n=Object.keys(keep).length;
+  var seg=few?'<span class="chip gold">All '+a.nPicks+' picks</span>':sizeSeg([["10","10"],["30","30"],["all","All "+a.nPicks]],S.tier,"tier");
+  var html='<div class="'+(S.showWhy?"showwhy":"")+'">';
+  a.sceneList.forEach(function(sc){
+    var ps=sc.picks.filter(function(p){return keep[p.id];});if(!ps.length)return;
+    html+='<div class="scene"><h3>'+esc(sc.name)+'</h3><span>'+esc(sc.when)+' · '+ps.length+' of '+sc.total+' photos</span></div><div class="jgrid">'+ps.map(function(p){return jitem(p,170);}).join("")+'</div>';
+  });
+  html+='</div>';
+  if(!few&&S.tier!=="all"){html+='<div class="more"><button class="btn" data-tier="all">Show '+(a.nPicks-n)+' more picks</button></div>';}
+  if(!ex)html+='<p class="sub" style="text-align:center;font-size:13px">Adjust, Left out and the developer view are wired to the Slovakia album in this mock.</p>';
+  return albumChrome(a,html,{sections:ex||!a.people?["photos"]:["photos","people"],counts:{people:a.people},sub:fakeSub(a,n),tools:photoTools(seg,false),readonly:ex});
+}
+function findPhoto(id){var all=ALBUMS.concat(SHOW);for(var i=0;i<all.length;i++){for(var j=0;j<all[i].picks.length;j++){if(all[i].picks[j].id===id)return {a:all[i],p:all[i].picks[j]};}}return null;}
+function vPhoto(){
+  var f=findPhoto(S.photo)||{a:cur(),p:cur().picks[0]},a=f.a,p=f.p,sc=a.sceneList[p.scene],ex=a.dates==="Example";
+  var order=a.picks.slice().sort(function(x,y){return x.rank-y.rank;}),idx=order.indexOf(p);
+  var prev=order[(idx-1+order.length)%order.length],next=order[(idx+1)%order.length];
+  var r=rng(hash(p.id+"s")),sims=[0,1,2,3].map(function(i){return {k:p.id+"x"+i,why:DROPS[Math.floor(r()*DROPS.length)]};});
+  var panel='<div class="why2" data-comment-target data-label="Why this photo"><b>Why this photo</b><br>'+esc(p.reason)+'.</div><dl class="kv"><dt>Rank</dt><dd>'+p.rank+' of '+a.nPicks+'</dd><dt>Scene</dt><dd>'+esc(sc.name)+'</dd><dt>Taken</dt><dd>'+esc(sc.when)+'</dd></dl>'+
+    '<div><div class="eyebrow" style="margin-bottom:8px">Same moment, not picked</div><div class="sims">'+sims.map(function(s){return '<div><img alt="" src="'+pic(s.k,p.kind,1,p.ppl)+'"><small>'+esc(s.why)+'</small></div>';}).join("")+'</div></div>'+
+    (ex?'<div class="row"><button class="btn" data-report>Report this photo</button>'+oq("report")+'</div>':'');
+  return lightbox({img:pic(p.id,p.kind,p.ar,p.ppl),pos:(idx+1)+" of "+order.length,prev:prev.id,next:next.id,panel:panel,action:""});
+}
+function vPeople(){
+  var a=cur();
+  return albumChrome(a,'<div class="sectitle"><h1>People · '+a.people+'</h1></div><div class="pgrid" data-comment-target data-label="People grid">'+a.peopleList.map(function(p){return '<button class="pcard" data-person="'+p.i+'"><img alt="" src="'+face(p.i+hash(a.id)%5)+'"><b>'+esc(p.name)+'</b><span>'+p.count+' photos</span></button>';}).join("")+'</div>',{sections:["photos","people"],counts:{people:a.people},sub:fakeSub(a,30)});
+}
+function vPerson(){
+  var a=cur(),pp=a.peopleList[S.person||0],ps=a.picks.filter(function(p){return p.person===pp.i;});
+  if(ps.length<4){ps=ps.concat(a.picks.filter(function(p){return p.ppl>0&&p.person!==pp.i;}).slice(0,6));}
+  return albumChrome(a,'<div class="crumb"><button data-tab="people">People</button> / '+esc(pp.name)+'</div><div class="row" style="gap:20px;margin:12px 0 18px"><img alt="" src="'+face(pp.i+hash(a.id)%5)+'" style="width:96px;height:96px;border-radius:50%"><div class="stack" style="gap:8px"><h1 class="title" id="pname"></h1><form class="rename" id="renameForm"><input id="rn" type="text" placeholder="Add a name" aria-label="Name"><button class="btn primary" type="submit">Save name</button></form></div></div>'+
+  '<div class="jgrid">'+ps.map(function(p){return jitem(p,170);}).join("")+'</div>',{sections:["photos","people"],counts:{people:a.people},sub:fakeSub(a,30)});
+}
+/* Full-screen photo viewer: covers the album; info panel on the right (desktop) or below (phone). */
+function lightbox(o){
+  return '<div class="lb'+(S.info===false?" noinfo":"")+'" role="dialog" aria-label="Photo" data-comment-target data-label="Photo viewer"><div class="stagepic"><div class="lbtop"><button class="iconbtn" data-closelb aria-label="Close">'+ICON.close+'</button><span class="pos">'+esc(o.pos)+'</span><span class="sp"></span>'+(o.action||"")+'<button class="iconbtn" data-info aria-label="Info" title="Info">'+ICON.info+'</button></div>'+
+  '<img alt="" id="lbimg" src="'+o.img+'">'+(o.boxes||'')+'<button class="arrow l" data-photo="'+esc(o.prev)+'" aria-label="Previous">‹</button><button class="arrow r" data-photo="'+esc(o.next)+'" aria-label="Next">›</button></div>'+
+  (S.info===false?'':'<aside>'+o.panel+'</aside>')+'</div>';
+}
+function vAccount(){
+  return chrome('<div class="narrow stack" style="max-width:680px"><h1 class="title">Account</h1>'+
+  '<div class="card stack" data-comment-target data-label="This month\'s limits"><b>This month</b><div><div class="row" style="justify-content:space-between;font-size:14px"><span>Albums</span><span>'+(S.data==="empty"?0:2)+' of 3</span></div><div class="bar"><i style="width:'+(S.data==="empty"?0:67)+'%"></i></div></div><div><div class="row" style="justify-content:space-between;font-size:14px"><span>Photos</span><span>'+(S.data==="empty"?0:"1,193")+' of 3,000</span></div><div class="bar"><i style="width:'+(S.data==="empty"?0:40)+'%"></i></div></div><span class="sub" style="font-size:13px">Limits reset on 1 January. Albums you already have don\'t count against next month.</span></div>'+
+  '<div class="card stack" data-comment-target data-label="What we keep"><b>What we keep, and for how long</b><div class="kv" style="grid-template-columns:minmax(0,1fr) auto"><span>Your original uploads</span><span class="chip warn">deleted after 7 days</span><span>Album copies (smaller, for viewing)</span><span class="chip">until you delete the album</span><span>Face groups and names</span><span class="chip">until you delete the album</span></div><span class="sub" style="font-size:13px">Your albums are private. There is no sharing link. '+oq("display")+'</span></div>'+
+  '<div class="card stack" data-comment-target data-label="Developer view toggle"><b>Developer view</b><label class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="devToggle"'+(S.dev?" checked":"")+' style="margin-top:4px"><span>Show scores, every step\'s decision, run details and a Developer tab in each album.<br><span class="sub" style="font-size:13px">For testing and tuning. The album itself doesn\'t change. Anyone can turn it on.</span></span></label></div>'+
+  '<div class="card stack" data-comment-target data-label="Sign-in details"><b>Signed in as</b><span>you@example.com · <a href="#" data-signout>Sign out</a></span></div>'+
+  '<div class="card stack" style="border-color:var(--bad)" data-comment-target data-label="Delete account"><b>Delete your account</b><span class="sub">Removes every album, photo, face group and name. This can\'t be undone, and a check confirms nothing is left.</span><div><button class="btn danger" data-delacct>Delete my account…</button></div></div></div>');
+}
+function vHow(){
+  return chrome('<div class="narrow stack" style="max-width:680px"><span class="eyebrow">How it works</span><h1 class="title">From a camera roll to an album</h1>'+
+  '<div class="card timeline" data-comment-target data-label="How-it-works steps">'+STEPS.map(function(s,i){return '<div class="tl done"><span class="ic">'+(i+1)+'</span><div><div class="t">'+s[0]+'</div><div class="d">'+s[1]+'</div></div><span class="tm"></span></div>';}).join("")+'</div>'+
+  '<div class="card stack" data-comment-target data-label="Privacy summary"><b>Privacy in four lines</b><span>Albums are private to your account. Nobody browses them, including other users.</span><span>Faces are grouped only inside one album, never matched to names or to other people\'s albums.</span><span>Originals are deleted 7 days after upload.</span><span>Delete an album or your whole account at any time; everything goes.</span></div></div>');
+}
+
+/* ================= real album: Slovakia26, job 52776cc5 (7 Nov 2026, local run) ================= */
+var REAL=null,BASE=null;
+/* thumbnails ship as 12 contact sheets (a/N.jpg); each photo is cut out into a blob URL once its sheet loads */
+var URLS={},BLANK="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='3'%3E%3Crect width='4' height='3' fill='%23888' opacity='.25'/%3E%3C/svg%3E",reTimer=null;
+function src(p){return (p&&URLS[p.id])||BLANK;}
+function loadSheets(photos){
+  var by={};photos.forEach(function(p){if(p.g)(by[p.g[0]]=by[p.g[0]]||[]).push(p);});
+  Object.keys(by).forEach(function(n){
+    var img=new Image();img.onload=function(){
+      var left=by[n].length;
+      by[n].forEach(function(p){var c=document.createElement("canvas");c.width=p.g[3];c.height=p.g[4];c.getContext("2d").drawImage(img,p.g[1],p.g[2],p.g[3],p.g[4],0,0,p.g[3],p.g[4]);
+        cropFaces(p,c);c.toBlob(function(b){if(b)URLS[p.id]=URL.createObjectURL(b);if(--left===0){clearTimeout(reTimer);reTimer=setTimeout(function(){if(!document.querySelector(".modal,.panel textarea:focus,input:focus"))render();},150);}},"image/jpeg",.9);});
+    };img.src="a/"+n+".jpg";
+  });
+}
+function avg(a){return a.reduce(function(s,x){return s+x;},0)/(a.length||1);}
+function dayKey(t){return t?t.slice(0,10):"0000";}
+function dayLabel(k){if(k==="0000")return "No date";return new Date(k+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});}
+function sceneKey(p){if(p.sx&&p.sx!=="-1")return "s"+p.sx;return p.s===-1||p.s==null?"u"+p.id:"s"+p.s;}
+function buildReal(d){
+  var byId={},sceneSize={},dayAll={};
+  d.photos.forEach(function(p){byId[p.id]=p;dayAll[dayKey(p.t)]=(dayAll[dayKey(p.t)]||0)+1;if(p.st==="pick"){sceneSize[sceneKey(p)]=(sceneSize[sceneKey(p)]||0)+1;}});
+  var picks=d.photos.filter(function(p){return p.st==="pick";});
+  var ts=picks.map(function(p){return p.t;}).filter(Boolean).sort();
+  var people=d.people.map(function(x){return {i:x.id,name:"Person "+(x.id+1),faces:x.faces,count:x.photos.length,avatar:x.avatar,photos:x.photos,small:x.faces<10};});
+  var f=function(t){return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"});};
+  REAL={id:"slovakia",real:true,title:"Slovakia",dates:f(ts[0])+" – "+f(ts[ts.length-1])+" 2026",photos:d.job.n_inputs,data:d,byId:byId,picksAll:picks,sceneSize:sceneSize,dayAll:dayAll,
+    ms:avg(picks.map(function(p){return p.sc.sharpness;})),ma:avg(picks.map(function(p){return p.sc.aesthetic;})),peopleList:people,people:people.filter(function(p){return !p.small;}).length,nPicks:picks.length,sceneList:[],picks:[]};
+  rebuildScenes();
+  BASE=selectReal({size:"30",people:0,crisp:0,cap:2,focus:{}},true);
+  REAL.cover=BASE.ranked.slice(0,3);
+}
+function adjScore(p,o){
+  var s=p.c||0;
+  if(p.sc){s+=o.people*0.05*(p.nf>0?1:-1)+o.crisp*0.35*((p.sc.sharpness-REAL.ms)-(p.sc.aesthetic-REAL.ma));}
+  for(var k in o.focus){if(o.focus[k]&&p.ppl.indexOf(+k)>=0)s+=0.15;}
+  return s;
+}
+/* Best N: rank by score, at most `cap` per scene and an even share per day, then fill by score (spec-118 R1/R2, done here in the browser). */
+function selectReal(o,pure){
+  var add=pure?{}:S.add,drop=pure?{}:S.drop;
+  var cand=REAL.picksAll.filter(function(p){return !drop[p.id]&&(pure||(!S.hidden[p.id]&&!p.sceneOff));}).concat(Object.keys(add).map(function(id){return REAL.byId[id];}).filter(function(p){return p&&p.st!=="pick";}));
+  cand.forEach(function(p){p._s=adjScore(p,o);});
+  var sorted=cand.slice().sort(function(x,y){return y._s-x._s;});
+  var N=o.size==="all"?sorted.length:+o.size,sel=[],seen={},sc={},dc={};
+  var days={};sorted.forEach(function(p){days[dayKey(p.t)]=1;});
+  var dayCap=Math.max(2,Math.ceil(N/Object.keys(days).length*1.6));
+  function take(p){sel.push(p);seen[p.id]=1;sc[sceneKey(p)]=(sc[sceneKey(p)]||0)+1;dc[dayKey(p.t)]=(dc[dayKey(p.t)]||0)+1;}
+  sorted.forEach(function(p){if(add[p.id])take(p);});
+  if(N>=sorted.length){sorted.forEach(function(p){if(!seen[p.id])take(p);});}
+  else{
+    sorted.forEach(function(p){if(sel.length<N&&!seen[p.id]&&(sc[sceneKey(p)]||0)<o.cap&&(dc[dayKey(p.t)]||0)<dayCap)take(p);});
+    sorted.forEach(function(p){if(sel.length<N&&!seen[p.id])take(p);});
+  }
+  var ranked=sel.slice().sort(function(x,y){return y._s-x._s;}),rank={};
+  ranked.forEach(function(p,i){rank[p.id]=i+1;});
+  return {ids:seen,ranked:ranked,rank:rank,n:sel.length};
+}
+function names(ids){return ids.map(function(i){return REAL.peopleList[i]?REAL.peopleList[i].name:"Person "+(i+1);});}
+function pickReason(p){
+  if(S.add[p.id])return "You added this photo";
+  var r=p.beat&&p.beat.length?"Best of "+(p.beat.length+1)+" similar shots":(REAL.sceneSize[sceneKey(p)]===1?"The only photo of this moment":"One of the strongest shots of this scene");
+  var big=p.ppl.filter(function(i){return !REAL.peopleList[i].small;});
+  if(big.length)r+=" · with "+names(big).join(", ");
+  else if(p.sc&&p.sc.sharpness>REAL.ms+0.06)r+=" · very sharp";
+  return r;
+}
+function leftReason(p){
+  if(p.st==="near_dup")return "A stronger shot of this moment was kept";
+  if(p.st==="not_selected")return "Not among the strongest shots of this scene";
+  if(p.st==="set_aside")return "Not a trip photo: "+(p.rd||"set aside");
+  var rej=p.dec.filter(function(d){return d[1]==="rejected";})[0];
+  if(rej&&/Sharpness/.test(rej[2])){return "Too blurry";}
+  return rej?rej[2]:"Left out";
+}
+function rtile(p,h,sel){
+  var w=Math.round(p.ar*h),inAlb=sel&&sel.ids[p.id],rk=sel&&sel.rank[p.id];
+  return '<div role="button" tabindex="0" class="ph'+(S.add[p.id]?" added":"")+'" data-photo="'+esc(p.id)+'" style="flex-grow:'+Math.round(p.ar*100)+';width:'+w+'px" data-comment-target data-label="Photo tile"><i style="padding-bottom:'+(100/p.ar).toFixed(2)+'%"></i><img alt="" loading="lazy" src="'+src(p)+'">'+
+    (inAlb&&rk<=10&&S.adj.size!=="10"?'<span class="star">'+ICON.star+'</span>':'')+(S.dev?'<span class="dv">'+(p.c!=null?p.c.toFixed(2):"–")+(rk?" #"+rk:"")+'</span>':'')+
+    '<span class="why">'+esc(inAlb?pickReason(p):leftReason(p))+'</span>'+tmenu(p)+'</div>';
+}
+function realCounts(){return {scenes:REAL.sceneOrder.filter(function(x){return x.id!=="-1";}).length,people:livePeople().length,leftout:REAL.photos-REAL.nPicks};}
+function realSub(sel){return REAL.dates+" · "+(S.adj.size==="all"?"all "+sel.n:"best "+sel.n)+" of "+REAL.photos+" photos";}
+function realNote(){return 'Originals deleted in <b>4 days</b>. Your album stays until you delete it.';}
+function realChrome(inner,o){
+  o=o||{};var sel=o.sel||selectReal(S.adj);
+  return albumChrome(REAL,inner,{sections:["photos","scenes","people","leftout","dev"],counts:realCounts(),sub:realSub(sel),tools:o.tools,drawer:o.drawer,note:realNote(),subnav:S.tab==="scenes"?sceneTree():""});
+}
+function adjustDrawer(){
+  var o=S.adj,big=livePeople().filter(function(p){return p.photos.length>=10;}),daysLeft=4;
+  var presets=[["more","Keep more","Looser blur and duplicate limits; bigger album"],["strict","Stricter","Only the sharpest, no near-duplicates"],["people","Focus on people","Faces weigh more than places"]];
+  var open=function(k){return (S.adjSec||"taste")===k?" open":"";};
+  return '<aside class="drawer" data-comment-target data-label="Adjust drawer"><span class="handle"></span><h2>Adjust this album <button class="iconbtn" data-adjust aria-label="Close adjust">'+ICON.close+'</button></h2>'+
+  '<details'+open("taste")+' data-sec="taste"><summary>Taste</summary><p class="hint2">Instant. We re-rank from scores we already have.</p>'+
+   '<div class="slider"><span>Places</span><input type="range" id="adjPeople" min="-2" max="2" step="1" value="'+o.people+'" aria-label="Places or people"><span>People</span></div>'+
+   '<div class="slider"><span>Atmosphere</span><input type="range" id="adjCrisp" min="-2" max="2" step="1" value="'+o.crisp+'" aria-label="Atmosphere or sharp detail"><span>Sharp</span></div>'+
+   '<div class="stack" style="gap:6px;margin:8px 0"><span class="sub" style="font-size:12.5px">Variety</span><div class="seg" role="group" style="flex-wrap:wrap"><button aria-pressed="'+(o.cap===1)+'" data-cap="1">Every scene once</button><button aria-pressed="'+(o.cap===2)+'" data-cap="2">Balanced</button><button aria-pressed="'+(o.cap===4)+'" data-cap="4">Best anywhere</button></div></div>'+
+   '<div class="stack" style="gap:6px"><span class="sub" style="font-size:12.5px">More of</span><div class="fchips">'+big.map(function(p){return '<button class="fchip" aria-pressed="'+(!!o.focus[p.i])+'" data-focus="'+p.i+'"><img alt="" src="'+avatarSrc(p)+'"><span></span></button>';}).join("")+'</div></div>'+
+   '<p style="margin:10px 0 0"><a href="#" data-reset>Back to our original pick</a></p></details>'+
+  '<details'+open("hand")+' data-sec="hand"><summary>By hand</summary><p class="hint2">Open a photo to remove it or swap in a similar shot; add back anything from Left out. Your hand changes stay when you change the taste.</p><div class="row"><span class="chip ok">'+Object.keys(S.add).length+' added</span><span class="chip bad">'+Object.keys(S.drop).length+' removed</span></div><button class="btn" data-tab="leftout" style="margin-top:10px">Browse the '+(REAL.photos-REAL.nPicks)+' left out</button></details>'+
+  '<details'+open("gpu")+' data-sec="gpu"><summary>Choose again on the GPU</summary><p class="hint2">Re-processes the trip, about 12 min. Uses 1 of your 3 albums this month (1 left). Available '+daysLeft+' more days, while we keep your originals.</p><div class="presets">'+presets.map(function(p){return '<button class="preset" aria-pressed="'+(o.preset===p[0])+'" data-preset="'+p[0]+'"><b>'+p[1]+'</b><span>'+p[2]+'</span></button>';}).join("")+'</div><button class="btn primary" data-rerun style="margin-top:10px"'+(o.preset?"":" disabled")+'>Make a new version</button><p class="hint2">The current version stays; you can compare and keep either.</p></details>'+
+  '<details data-sec="words"><summary>Describe it <span class="chip">after launch</span></summary><input type="text" disabled placeholder="Fewer food photos, more of the lake" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)"></details>'+
+  (S.dev?'<details class="devd"><summary>Developer details</summary><p class="hint2">Taste and By hand run in the browser on stored scores, no API call. By hand = POST /jobs/{id}/edits (promote | demote). GPU = POST /jobs {rerun_of, pipeline: profile}; compare = GET /jobs/{id}/compare.</p></details>':'')+
+  '</aside>';
+}
+function rAlbum(){
+  var a=REAL;
+  if(S.tab==="scenes")return realChrome(S.scene!=null?rScene():rScenes());
+  if(S.tab==="people")return realChrome(rPeopleBody());
+  if(S.tab==="leftout")return realChrome(rLeftOut());
+  if(S.tab==="dev"&&S.dev)return realChrome(rDev());
+  var sel=selectReal(S.adj),diff=0;
+  Object.keys(sel.ids).forEach(function(id){if(!BASE.ids[id])diff++;});
+  var changed=S.adj.size==="30"&&(diff||Object.keys(S.drop).length)?'<div class="changed"><span class="chip warn">'+diff+' of 30 changed from our original pick</span><a href="#" data-reset>Back to our pick</a></div>':'';
+  var byDay={};sel.ranked.forEach(function(p){(byDay[dayKey(p.t)]=byDay[dayKey(p.t)]||[]).push(p);});
+  var html=changed+'<div class="'+(S.showWhy?"showwhy":"")+'">';
+  Object.keys(byDay).sort().forEach(function(k){
+    var ps=byDay[k].sort(function(x,y){return (x.t||"")<(y.t||"")?-1:1;});
+    html+='<div class="scene"><h3>'+dayLabel(k)+'</h3><span>'+ps.length+' of '+(a.dayAll[k]||ps.length)+' photos</span></div><div class="jgrid">'+ps.map(function(p){return rtile(p,S.adjOpen?150:190,sel);}).join("")+'</div>';
+  });
+  html+='</div>';
+  if(S.adj.size!=="all")html+='<div class="more"><button class="btn" data-size="all">Show all '+a.nPicks+' good photos</button></div><p class="sub" style="text-align:center;font-size:13px">'+(a.photos-a.nPicks)+' more were left out: near-duplicates, blurry shots, signs and screenshots. <a href="#" data-tab="leftout">See them</a></p>';
+  var seg=sizeSeg([["10","10"],["30","30"],["60","60"],["all","All "+a.nPicks]],S.adj.size,"size");
+  return realChrome(html,{sel:sel,tools:photoTools(seg,true),drawer:S.adjOpen?adjustDrawer():""});
+}
+
+/* ---------- Scenes: level 1 (cluster_scenes), level 2 (cluster_by_identity), level 3 (near-duplicate stacks from select_best) ---------- */
+function hhmm(t){return t?t.slice(11,16):"";}
+function sceneSpan(sc){return hhmm(sc.first)+(hhmm(sc.last)!==hhmm(sc.first)?"–"+hhmm(sc.last):"");}
+function sceneTitle(sc){if(sc.name)return sc.name;if(sc.id==="-1")return "Not in any scene";return dayLabel(dayKey(sc.first))+" · "+sceneSpan(sc);}
+function whoLabel(w){if(w==="__moved")return "Moved here by you";if(!w)return "No faces";if(w==="unknown")return "Faces we couldn't place";return w.split("+").map(function(x){var i=+x.replace("Person_",""),q=REAL.peopleList[i];if(q&&q.mergedInto!=null&&q.mergedInto>=0)q=REAL.peopleList[q.mergedInto];return q?q.name:x;}).join(" + ");}
+function sceneTree(){
+  var html='<div class="subnav" data-comment-target data-label="Scene tree">',day="";
+  REAL.sceneOrder.forEach(function(sc){
+    var dk=sc.id==="-1"?"x":dayKey(sc.first);
+    if(dk!==day){day=dk;html+='<div class="dh">'+(sc.id==="-1"?"Other":dayLabel(dk))+'</div>';}
+    html+='<button data-scene="'+sc.id+'"'+(String(S.scene)===sc.id?' aria-current="page"':'')+(sc.picks?' class="haspick"':'')+'><span>'+esc(sc.name||(sc.id==="-1"?"Not in any scene":hhmm(sc.first)))+(sc.days>1?' ⚠':'')+'</span><i>'+sc.ps.length+'</i></button>';
+  });
+  return html+'</div>';
+}
+function levelsLine(){return '<div class="levels"><b>1 Scenes</b> same place and time → <b>2 Who\'s in it</b> split by the people in each photo → <b>3 Similar shots</b> stacked, the best one kept</div>';}
+function rScenes(){
+  var html='<div class="sectitle"><h1>Scenes · '+(REAL.sceneOrder.length-1)+'</h1><span class="sub" style="font-size:13px">How the engine grouped the trip before choosing. Gold dot in the menu: the scene has kept photos.</span></div>'+levelsLine(),day="";
+  REAL.sceneOrder.forEach(function(sc){
+    var dk=sc.id==="-1"?"x":dayKey(sc.first);
+    if(dk!==day){if(day)html+='</div>';day=dk;html+='<div class="scene"><h3>'+(sc.id==="-1"?"Other":dayLabel(dk))+'</h3></div><div class="scards">';}
+    var cov=sc.ps.slice().sort(function(a,b){return (b.c||0)-(a.c||0);}).slice(0,3);
+    html+='<div role="button" tabindex="0" class="scard'+(sc.off?" off":"")+'" data-scene="'+sc.id+'"><div class="sc">'+cov.map(function(p){return '<img alt="" loading="lazy" src="'+src(p)+'">';}).join("")+'</div><b>'+esc(sc.name||(sc.id==="-1"?"Not in any scene":sceneSpan(sc)))+'</b><span>'+sc.ps.length+' photos · '+sc.picks+' kept · '+sc.subs.length+' group'+(sc.subs.length>1?"s":"")+'</span>'+(sc.days>1?'<span class="chip warn" style="align-self:flex-start">spans '+sc.days+' days</span>':'')+(sc.off?'<span class="chip" style="align-self:flex-start">left out of the album</span>':'')+(S.dev?'<span style="font:11px var(--f-mono)">scene '+esc(sc.id)+'</span>':'')+'<button class="tmenu" data-smenu="'+sc.id+'" aria-label="Scene options">⋯</button></div>';
+  });
+  return html+'</div>';
+}
+function stackTiles(ps,sel){
+  var stacks={},order=[];
+  ps.forEach(function(p){var k=p.st==="near_dup"&&p.bb&&p.bb[0]?p.bb[0]:p.id;if(!stacks[k]){stacks[k]=[];order.push(k);}stacks[k].push(p);});
+  return order.map(function(k){
+    var members=stacks[k].slice().sort(function(a,b){return a.id===k?-1:b.id===k?1:(b.c||0)-(a.c||0);});
+    var keptHere=members[0].id===k&&members[0].st==="pick";
+    var tiles=members.map(function(p){
+      var lab=p.st==="pick"?"kept":p.st==="near_dup"?"similar":p.st==="not_selected"?"weaker":p.st;
+      return '<div class="tile'+(p.st==="pick"?" kept":"")+'"><img alt="" loading="lazy" src="'+src(p)+'" data-photo="'+esc(p.id)+'"><span class="st'+(p.st==="pick"?" pk":"")+'">'+lab+(S.dev&&p.c!=null?" "+p.c.toFixed(2):"")+'</span>'+(sel.ids[p.id]?'<span class="star2" title="In the album now">'+ICON.star+'</span>':'')+(p.st!=="pick"&&!S.add[p.id]?'<button class="addb" data-add="'+esc(p.id)+'">+ Add</button>':'')+tmenu(p)+'</div>';
+    }).join("");
+    var outside=!keptHere&&members[0].st==="near_dup"?'<span class="sub" style="font-size:11px;align-self:center;padding:0 6px">its kept shot is in another group</span>':'';
+    return '<div class="stackbox">'+tiles+outside+'</div>';
+  }).join("");
+}
+function rScene(){
+  var i=-1;REAL.sceneOrder.forEach(function(x,k){if(x.id===String(S.scene))i=k;});
+  if(i<0)return rScenes();
+  var sc=REAL.sceneOrder[i],prev=REAL.sceneOrder[i-1],next=REAL.sceneOrder[i+1],sel=selectReal(S.adj);
+  var html='<div class="crumb"><button data-scenes>Scenes</button> / '+esc(sceneTitle(sc))+'</div><div class="sectitle" style="margin-top:8px"><h1>'+esc(sceneTitle(sc))+'</h1><div class="row"><button class="btn" data-smenu="'+sc.id+'">Edit scene ⋯</button>'+(prev?'<button class="btn" data-scene="'+prev.id+'">‹ Previous</button>':'')+(next?'<button class="btn" data-scene="'+next.id+'">Next ›</button>':'')+'</div></div>'+
+   '<div class="stats" style="margin:-4px 0 14px"><span><b>'+sc.ps.length+'</b> photos</span><span><b>'+sc.picks+'</b> kept</span><span><b>'+sc.ps.filter(function(p){return sel.ids[p.id];}).length+'</b> in the album now</span><span><b>'+sc.subs.length+'</b> group'+(sc.subs.length>1?"s":"")+' by who\'s in it</span>'+(sc.days>1?'<span class="chip warn">photos from '+sc.days+' different days</span>':'')+'</div>'+
+   (sc.id==="-1"?'<p class="sub" style="margin-top:0">Photos that didn\'t fit any scene. Each one is judged on its own.</p>':'')+levelsLine();
+  sc.subs.forEach(function(g,gi){
+    var ps=g.ids.map(function(id){return REAL.byId[id];}).filter(Boolean);
+    html+='<div class="lvl2" data-comment-target data-label="Who\'s in it group"><h3>'+esc(whoLabel(g.who))+'<span>'+ps.length+' photo'+(ps.length>1?"s":"")+' · '+ps.filter(function(p){return p.st==="pick";}).length+' kept</span>'+(S.dev?'<span style="font:11px var(--f-mono)">identity "'+esc(g.who)+'" · faces '+esc(g.nf)+'</span>':'')+'<button class="iconbtn" data-gmenu="'+sc.id+'|'+gi+'" aria-label="Group options">'+ICON.dots+'</button></h3>'+stackTiles(ps,sel)+'</div>';
+  });
+  if(S.dev)html+='<div class="dcard"><h3><span class="dtag">DEV</span>Scene '+esc(sc.id)+'</h3><p class="sub" style="margin:0;font-size:13px">Level 1 = cluster_scenes (scene_id '+esc(sc.id)+'). Level 2 = cluster_by_identity (GET /api/v1/results/{job}/subclusters). Level 3 = select_best near-duplicate groups (picks[].beat, dropped[].beaten_by). Blurry and set-aside photos never reach scenes.</p></div>';
+  return html;
+}
+
+/* ---------- v7: face boxes and face crops ---------- */
+var FACEURL={},FCOL=["#ffd166","#4cc9f0","#f72585","#90be6d","#f8961e","#b5a2ff","#43aa8b","#ff8fab","#e9c46a","#a8dadc"];
+function resolveP(i){var n=0;while(i!=null&&REAL.peopleList[i]&&REAL.peopleList[i].mergedInto!=null&&n++<20){i=REAL.peopleList[i].mergedInto;if(i===-1)return null;}return i==null||!REAL.peopleList[i]?null:i;}
+function faceOwner(p,f){var i=resolveP(f[4]);if(i==null)return null;return REAL.peopleList[i].photos.indexOf(p.id)>=0?i:null;}
+function cropFaces(p,c){
+  (p.fb||[]).forEach(function(f,k){
+    var W=c.width,H=c.height,side=Math.max(f[2]*W,f[3]*H)*1.7,cx=(f[0]+f[2]/2)*W,cy=(f[1]+f[3]/2)*H;
+    side=Math.min(side,W,H);var x=Math.max(0,Math.min(W-side,cx-side/2)),y=Math.max(0,Math.min(H-side,cy-side/2));
+    var o=document.createElement("canvas");o.width=o.height=112;o.getContext("2d").drawImage(c,x,y,side,side,0,0,112,112);
+    o.toBlob(function(b){if(b)FACEURL[p.id+"#"+k]=URL.createObjectURL(b);},"image/jpeg",.88);
+  });
+}
+function bestFace(person){
+  var best=null,score=-1;
+  person.photos.forEach(function(id){var p=REAL.byId[id];if(!p)return;(p.fb||[]).forEach(function(f,k){if(faceOwner(p,f)!==person.i)return;var sc=f[2]*f[3]*(f[5]?2:1)*(f[7]||.5);if(sc>score&&FACEURL[id+"#"+k]){score=sc;best=id+"#"+k;}});});
+  return best;
+}
+function avatarSrc(person){var k=bestFace(person);return k?FACEURL[k]:src(REAL.byId[person.avatar]);}
+function faceSrcFor(p,personId){var k=-1;(p.fb||[]).forEach(function(f,j){if(k<0&&faceOwner(p,f)===personId)k=j;});return k>=0?FACEURL[p.id+"#"+k]:null;}
+function faceBoxes(p){
+  if(!p.fb||!p.fb.length)return "";
+  return '<div class="fbx'+(S.boxes===false?" off":"")+'" id="fbx">'+p.fb.map(function(f,k){
+    var who=faceOwner(p,f),col=who!=null?FCOL[who%FCOL.length]:"#ffffff",rej=f[6]&&who==null,cls="fbox"+(who==null?(rej?" rej":" unk"):"")+(S.focusPerson!=null?(who===S.focusPerson?" focus":" dim"):"");
+    var label=who!=null?REAL.peopleList[who].name:(rej?(S.dev?"skipped: "+f[6]:"skipped"):"?");
+    var x=Math.max(0,f[0]),y=Math.max(0,f[1]),w=Math.min(f[2],1-x),h=Math.min(f[3],1-y);
+    return '<button class="'+cls+'" data-fbox="'+k+'" style="--c:'+col+';left:'+(x*100)+'%;top:'+(y*100)+'%;width:'+(w*100)+'%;height:'+(h*100)+'%" title="'+esc(label)+'"><span>'+esc(label)+'</span></button>';
+  }).join("")+'</div>';
+}
+function placeBoxes(){
+  var img=$("#lbimg"),ov=$("#fbx");if(!img||!ov)return;
+  var p=REAL&&REAL.byId[S.photo];if(!p)return;
+  var r=img.getBoundingClientRect(),pr=img.parentNode.getBoundingClientRect(),ar=p.ar,w=r.width,h=r.height,dw,dh;
+  if(w/h>ar){dh=h;dw=h*ar;}else{dw=w;dh=w/ar;}
+  ov.style.left=(r.left-pr.left+(w-dw)/2)+"px";ov.style.top=(r.top-pr.top+(h-dh)/2)+"px";ov.style.width=dw+"px";ov.style.height=dh+"px";
+}
+window.addEventListener("resize",placeBoxes);
+function assignFace(pid,k,to){
+  var p=REAL.byId[pid],f=p.fb[k],old=faceOwner(p,f);snapshot("change a face");
+  if(to==="new"){to=REAL.peopleList.length;REAL.peopleList.push({i:to,name:"Person "+(to+1),faces:0,photos:[],avatar:pid});}
+  if(to==="none"){f[4]=null;f[6]="not a face (you)";}else{f[4]=+to;f[6]=null;}
+  if(old!=null){var op=REAL.peopleList[old];op.faces=Math.max(0,op.faces-1);if(!p.fb.some(function(x){return resolveP(x[4])===old;}))op.photos=op.photos.filter(function(x){return x!==pid;});}
+  if(f[4]!=null){var np=REAL.peopleList[f[4]];if(np.photos.indexOf(pid)<0)np.photos.push(pid);np.faces++;}
+  p.ppl=[];p.fb.forEach(function(x){var o=faceOwner(p,x);if(o!=null&&p.ppl.indexOf(o)<0)p.ppl.push(o);});
+  render();toastUndo(to==="none"?"Marked as not a face":"Face moved to "+REAL.peopleList[f[4]].name);
+}
+function faceMenu(btn,pid,k){
+  var p=REAL.byId[pid],f=p.fb[k],who=faceOwner(p,f),items=[];
+  if(who!=null)items.push(["Open "+REAL.peopleList[who].name,function(){S.fix=false;go("person",{person:who});}]);
+  items.push([who!=null?"This isn't "+REAL.peopleList[who].name+", it's…":"Who is this?",function(){pickPersonModal("Who is this?",who,'<div class="row"><button class="btn" data-pickx="new">Someone new</button></div>',function(to){assignFace(pid,k,to);});}]);
+  items.push(["Not a face",function(){assignFace(pid,k,"none");}]);
+  popMenu(btn,items);
+}
+
+/* ---------- v7: options on photos, scenes and groups ---------- */
+function edit(label,fn){snapshot(label);fn();rebuildScenes();render();toastUndo(label);}
+function photoMenu(btn,id){
+  var p=REAL.byId[id],inA=!!selectReal(S.adj).ids[id];
+  popMenu(btn,[
+    inA?["Remove from the album",function(){edit("Removed from the album",function(){if(S.add[id])delete S.add[id];else S.drop[id]=1;});}]:["Add to the album",function(){edit("Added to the album",function(){S.add[id]=1;delete S.drop[id];delete S.hidden[id];});}],
+    ["Move to another scene…",function(){scenePicker("Move this photo to which scene?",p.sx,function(t){edit("Moved to another scene",function(){S.sx.moves[id]=t;});});}],
+    ["Who's in it · fix faces",function(){go("photo",{photo:id,focusPerson:null});}],
+    ["Use as the album cover",function(){REAL.cover=[p].concat(REAL.cover.filter(function(x){return x!==p;})).slice(0,3);toast("Album cover changed");}],
+    "-",
+    S.hidden[id]?["Show this photo again",function(){edit("Shown again",function(){delete S.hidden[id];});}]:["Hide this photo everywhere",function(){edit("Photo hidden",function(){S.hidden[id]=1;delete S.add[id];});},true]
+  ]);
+}
+function sceneById(id){return REAL.sceneOrder.filter(function(x){return x.id===String(id);})[0];}
+function sceneMenu(btn,id){
+  var sc=sceneById(id);if(!sc)return;var i=REAL.sceneOrder.indexOf(sc),prev=REAL.sceneOrder[i-1],next=REAL.sceneOrder[i+1];
+  var items=[["Rename scene",function(){modal('<h2 class="title" style="font-size:28px">Rename scene</h2><input type="text" id="sn" aria-label="Scene name"><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="okb">Save</button></div>',function(m){var inp=m.querySelector("#sn");inp.value=sc.name||sceneTitle(sc);m.querySelector("#okb").addEventListener("click",function(){var v=inp.value.trim().slice(0,80);m.remove();edit("Scene renamed",function(){S.sx.names[id]=v;});});});}]];
+  if(prev&&prev.id!=="-1"&&id!=="-1")items.push(["Merge with the previous scene",function(){edit("Scenes merged",function(){S.sx.merges[id]=prev.id;});S.scene=prev.id;render();}]);
+  if(next&&next.id!=="-1"&&id!=="-1")items.push(["Merge with the next scene",function(){edit("Scenes merged",function(){S.sx.merges[next.id]=id;});}]);
+  items.push(["Merge with…",function(){scenePicker("Merge this scene into which scene?",id,function(t){edit("Scenes merged",function(){S.sx.merges[id]=t;});S.scene=t;render();});}]);
+  if(sc.days>1)items.push(["Split by day ("+sc.days+" days)",function(){edit("Scene split by day",function(){S.sx.splits[id]=1;});S.scene=null;render();}]);
+  items.push("-");
+  items.push(sc.off?["Bring this scene back into the album",function(){edit("Scene back in the album",function(){delete S.sx.off[id];});}]:["Leave this scene out of the album",function(){edit("Scene left out",function(){S.sx.off[id]=1;});},true]);
+  popMenu(btn,items);
+}
+function groupMenu(btn,key){
+  var parts=key.split("|"),sc=sceneById(parts[0]);if(!sc)return;var g=sc.subs[+parts[1]];if(!g)return;var ids=g.ids.slice();
+  popMenu(btn,[
+    ["Move these "+ids.length+" photos to another scene…",function(){scenePicker("Move these photos to which scene?",sc.id,function(t){edit("Photos moved",function(){ids.forEach(function(i){S.sx.moves[i]=t;});});});}],
+    ["Put all of them in the album",function(){edit("Added to the album",function(){ids.forEach(function(i){S.add[i]=1;delete S.drop[i];delete S.hidden[i];});});}],
+    ["Leave all of them out of the album",function(){edit("Left out of the album",function(){ids.forEach(function(i){delete S.add[i];S.drop[i]=1;});});}],
+    "-",
+    ["Hide these photos everywhere",function(){edit("Photos hidden",function(){ids.forEach(function(i){S.hidden[i]=1;});});},true]
+  ]);
+}
+function scenePicker(title,exclude,done){
+  var html='<h2 class="title" style="font-size:26px">'+esc(title)+'</h2><div class="pickscene">',day="";
+  REAL.sceneOrder.forEach(function(sc){if(sc.id===String(exclude))return;var dk=sc.id==="-1"?"x":dayKey(sc.first);if(dk!==day){day=dk;html+='<div class="dh">'+(sc.id==="-1"?"Other":dayLabel(dk))+'</div>';}html+='<button data-ps="'+sc.id+'"><span>'+esc(sc.name||(sc.id==="-1"?"Not in any scene":sceneSpan(sc)))+'</span><span class="sub">'+sc.ps.length+'</span></button>';});
+  modal(html+'</div><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button></div>',function(m){m.querySelectorAll("[data-ps]").forEach(function(b){b.addEventListener("click",function(){m.remove();done(b.dataset.ps);});});});
+}
+function tmenu(p){return REAL&&REAL.byId[p.id]?'<button class="tmenu" data-tmenu="'+esc(p.id)+'" aria-label="Photo options">⋯</button>':'';}
+function rebuildScenes(){
+  var d=REAL.data,sx=S.sx,byId=REAL.byId,sc={};
+  Object.keys(d.scenes||{}).forEach(function(k){sc[k]={subs:d.scenes[k].subs.map(function(g){return {who:g.who,nf:g.nf,ids:g.ids.filter(function(i){return !sx.moves[i];})};}).filter(function(g){return g.ids.length;})};});
+  Object.keys(sx.splits).forEach(function(k){if(!sc[k])return;var days={};sc[k].subs.forEach(function(g){g.ids.forEach(function(i){days[dayKey(byId[i].t)]=1;});});
+    Object.keys(days).forEach(function(dk){sc[k+"/"+dk]={subs:sc[k].subs.map(function(g){return {who:g.who,nf:g.nf,ids:g.ids.filter(function(i){return dayKey(byId[i].t)===dk;})};}).filter(function(g){return g.ids.length;})};});delete sc[k];});
+  function root(k){var n=0;while(sx.merges[k]&&n++<50)k=sx.merges[k];return k;}
+  Object.keys(sx.merges).forEach(function(f){var t=root(f);if(sc[f]&&sc[t]&&f!==t){sc[t].subs=sc[t].subs.concat(sc[f].subs);delete sc[f];}});
+  Object.keys(sx.moves).forEach(function(i){var t=root(sx.moves[i]);if(!sc[t])return;var g=sc[t].subs.filter(function(x){return x.who==="__moved";})[0];if(!g){g={who:"__moved",nf:"",ids:[]};sc[t].subs.push(g);}g.ids.push(i);});
+  d.photos.forEach(function(p){p.sx=null;p.sceneOff=false;});
+  REAL.sceneOrder=Object.keys(sc).filter(function(k){return sc[k].subs.length;}).map(function(k){
+    var ids=[];sc[k].subs.forEach(function(g){ids=ids.concat(g.ids);});
+    var ps=ids.map(function(i){return byId[i];}).filter(Boolean),ts=ps.map(function(p){return p.t;}).filter(Boolean).sort(),days={};ts.forEach(function(t){days[t.slice(0,10)]=1;});
+    ps.forEach(function(p){p.sx=k;p.sceneOff=!!sx.off[k];});
+    return {id:k,subs:sc[k].subs,ps:ps,first:ts[0]||"",last:ts[ts.length-1]||"",days:Object.keys(days).length,picks:ps.filter(function(p){return p.st==="pick";}).length,name:sx.names[k]||"",off:!!sx.off[k]};
+  }).sort(function(a,b){if(a.id==="-1")return 1;if(b.id==="-1")return -1;return a.first<b.first?-1:1;});
+}
+/* ---------- people editing: merge, move a photo, split off, undo (FastAPI has all of these) ---------- */
+var UNDO=[];
+function livePeople(){return REAL.peopleList.filter(function(p){return p.mergedInto==null;}).sort(function(a,b){return b.photos.length-a.photos.length;});}
+function snapshot(label){UNDO.push({label:label,people:JSON.stringify(REAL.peopleList),ppl:REAL.data.photos.map(function(p){return p.ppl.slice();}),fb:REAL.data.photos.map(function(p){return JSON.stringify(p.fb||[]);}),st:JSON.stringify({add:S.add,drop:S.drop,hidden:S.hidden,sx:S.sx})});}
+function undo(){var s=UNDO.pop();if(!s)return;REAL.peopleList=JSON.parse(s.people);REAL.data.photos.forEach(function(p,i){p.ppl=s.ppl[i];p.fb=JSON.parse(s.fb[i]);});var st=JSON.parse(s.st);S.add=st.add;S.drop=st.drop;S.hidden=st.hidden;S.sx=st.sx;rebuildScenes();toast("Undone: "+s.label);render();}
+function setPpl(id,from,to){var p=REAL.byId[id];if(!p)return;p.ppl=p.ppl.filter(function(i){return i!==from;});if(to!=null&&p.ppl.indexOf(to)<0)p.ppl.push(to);}
+function mergePeople(keep,gone){
+  var k=REAL.peopleList[keep],g=REAL.peopleList[gone];snapshot("merge "+g.name+" into "+k.name);
+  g.photos.forEach(function(id){if(k.photos.indexOf(id)<0)k.photos.push(id);setPpl(id,gone,keep);});
+  k.faces+=g.faces;g.mergedInto=keep;g.photos=[];
+}
+function movePhoto(id,from,to){
+  var f=REAL.peopleList[from];snapshot("move a photo from "+f.name);
+  f.photos=f.photos.filter(function(x){return x!==id;});
+  if(to==="new"){to=REAL.peopleList.length;REAL.peopleList.push({i:to,name:"Person "+(to+1),faces:0,photos:[],avatar:id});}
+  if(to!=null&&to!=="none"){var t=REAL.peopleList[to];if(t.photos.indexOf(id)<0)t.photos.push(id);t.faces++;}
+  f.faces=Math.max(0,f.faces-1);setPpl(id,from,to==="none"?null:+to);
+  if(f.avatar===id&&f.photos.length)f.avatar=f.photos[0];
+}
+function personCard(p,size){var s=S.selMode&&S.sel[p.i];return '<button class="pcard'+(s?" sel":"")+'" data-person="'+p.i+'">'+(s?'<span class="tick">✓</span>':'')+'<img alt="" style="object-position:50% 25%'+(size?';width:'+size+'px;height:'+size+'px':'')+'" src="'+avatarSrc(p)+'"><b></b><span>'+p.photos.length+' photos</span></button>';}
+function rPeopleBody(){
+  var all=livePeople(),big=all.filter(function(p){return p.photos.length>=10;}),small=all.filter(function(p){return p.photos.length<10;});
+  var nsel=Object.keys(S.sel).filter(function(k){return S.sel[k];}).length;
+  return '<div class="sectitle"><h1>People · '+all.length+'</h1><div class="row">'+(UNDO.length?'<button class="btn" data-undo>Undo</button>':'')+'<button class="btn'+(S.selMode?" primary":"")+'" data-selmode>'+(S.selMode?"Cancel":"Select")+'</button></div></div>'+
+  (S.selMode?'<div class="banner">Tap the groups that are the same person, or not a person at all.</div>':'')+
+  '<div class="pgrid" data-comment-target data-label="People grid">'+big.map(function(p){return personCard(p);}).join("")+'</div>'+
+  (small.length?'<div class="scene" style="margin-top:26px"><h3>Needs a look <span class="needs">'+small.length+'</span></h3><span>Often the same person seen from the side, or a statue. Merge it into the right person or mark it "not a person".</span></div><div class="pgrid" data-comment-target data-label="Needs a look">'+small.map(function(p){return personCard(p,72);}).join("")+'</div>':'')+
+  (S.selMode&&nsel?'<div class="actionbar" data-uncommentable>'+nsel+' selected<button data-merge-sel'+(nsel<2?' disabled style="opacity:.5"':'')+'>Merge</button><button data-notperson-sel>Not a person</button><button class="on" data-selmode>Cancel</button></div>':'')+
+  (S.dev?'<div class="dcard" style="margin-top:20px"><h3><span class="dtag">DEV</span>Faces</h3><p class="sub" style="margin:0;font-size:13px">'+REAL.data.faces.assigned+' of '+REAL.data.faces.total+' faces assigned; rejected: '+Object.keys(REAL.data.faces.rejected).map(function(k){return k+" "+REAL.data.faces.rejected[k];}).join(", ")+'. Edits map to POST /api/v1/people/{album}/merge, /{person}/split and /events/.../faces/{face}/assign | reassign | split, /undo. Avatars are whole photos: face crops answer 404 for this run (gap G4).</p></div>':'');
+}
+function rPerson(){
+  var pp=REAL.peopleList[S.person||0];if(pp.mergedInto===-1){S.tab="people";return rAlbum();}if(pp.mergedInto!=null){pp=REAL.peopleList[pp.mergedInto];S.person=pp.i;}
+  var sel=selectReal(S.adj),ps=pp.photos.map(function(id){return REAL.byId[id];}).filter(Boolean);
+  var inA=ps.filter(function(p){return sel.ids[p.id];}),other=ps.filter(function(p){return !sel.ids[p.id];});
+  var title=S.editName?'<form id="nameForm" style="margin:0"><input class="namein" id="rn" type="text" aria-label="Name"></form>':'<h1 class="title" style="font-size:32px"><button class="tbtn" data-editname style="border:0;background:none;padding:0;font:inherit;color:inherit" title="Rename"><span id="pname"></span> ✎</button></h1>';
+  var head='<div class="crumb"><button data-tab="people">People</button> / <span id="pcrumb"></span></div><div class="row" style="gap:20px;margin:12px 0 18px" data-comment-target data-label="Person header"><img alt="" src="'+avatarSrc(pp)+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:50% 25%"><div class="stack" style="gap:8px;min-width:0">'+title+'<span class="sub" style="font-size:13px">In '+inA.length+' album photos · '+ps.length+' in all</span>'+
+    '<div class="row"><button class="btn primary" data-fix>'+(S.fix?"Done":"Fix photos")+'</button><button class="btn" data-focus="'+pp.i+'">'+(S.adj.focus[pp.i]?"Stop favouring":"Put more in the album")+'</button><button class="iconbtn" data-pmenu aria-label="More">'+ICON.dots+'</button>'+(UNDO.length?'<button class="btn" data-undo>Undo</button>':'')+'</div></div></div>';
+  if(S.fix){
+    return realChrome(head+'<div class="banner"><span>Tap <b>Not this person</b> on a photo in the wrong group, or move it to the right person.</span><button class="btn" data-fix>Done</button></div><div class="lgrid" data-comment-target data-label="Fix photos grid">'+ps.map(function(p){return '<div class="tile"><img alt="" src="'+(faceSrcFor(p,pp.i)||src(p))+'" data-photo="'+esc(p.id)+'"><button class="addb" style="opacity:1;left:5px;right:auto" data-notp="'+esc(p.id)+'">Not this person</button><button class="addb" style="opacity:1;bottom:30px;left:5px;right:auto" data-moveto="'+esc(p.id)+'">Move to…</button></div>';}).join("")+'</div>');
+  }
+  return realChrome(head+
+  '<div class="scene"><h3>In the album</h3><span>'+inA.length+'</span></div><div class="jgrid">'+inA.map(function(p){return rtile(p,150,sel);}).join("")+'</div>'+
+  '<div class="scene"><h3>Other photos</h3><span>'+other.length+'</span></div><div class="jgrid">'+other.slice(0,40).map(function(p){return rtile(p,120,sel);}).join("")+'</div>');
+}
+function pickPersonModal(title,exclude,extra,done){
+  var opts=livePeople().filter(function(p){return p.i!==exclude;});
+  var s=modal('<h2 class="title" style="font-size:28px">'+esc(title)+'</h2><div class="pgrid" style="grid-template-columns:repeat(auto-fill,minmax(90px,1fr));max-height:50vh;overflow:auto">'+opts.map(function(p){return '<button class="pcard" data-pick="'+p.i+'"><img alt="" style="width:64px;height:64px;object-position:50% 25%" src="'+avatarSrc(p)+'"><b></b><span>'+p.photos.length+' photos</span></button>';}).join("")+'</div>'+(extra||"")+'<div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button></div>',function(s){
+    s.querySelectorAll("[data-pick]").forEach(function(b){b.querySelector("b").textContent=REAL.peopleList[+b.dataset.pick].name;b.addEventListener("click",function(){s.remove();done(+b.dataset.pick);});});
+    s.querySelectorAll("[data-pickx]").forEach(function(b){b.addEventListener("click",function(){s.remove();done(b.dataset.pickx);});});
+  });
+  return s;
+}
+var LOT=[["hidden","Hidden by you","You hid these; add one back to show it again."],["near_dup","Similar shots","A stronger shot of the same moment is in the album (gold)."],["not_selected","Weaker","Good, but others from the same scene scored higher."],["removed","Blurry","Below the sharpness limit."],["set_aside","Signs & screenshots","Signs, posters, menus and screenshots."]];
+function ltile(p,kept){var added=S.add[p.id];return '<div class="tile'+(kept?" kept":"")+'"><img alt="" loading="lazy" src="'+src(p)+'" data-photo="'+esc(p.id)+'">'+(kept?'<span class="kp">kept</span>':'<button class="addb'+(added?" done":"")+'" data-add="'+esc(p.id)+'"'+(added?" disabled":"")+'>'+(added?"Added":"+ Add back")+'</button>')+tmenu(p)+'</div>';}
+function rLeftOut(){
+  var f=S.lotf||"all",P=REAL.data.photos,cnt={};P.forEach(function(p){var k=S.hidden[p.id]?"hidden":p.st;cnt[k]=(cnt[k]||0)+1;});
+  var total=REAL.photos-REAL.nPicks;
+  var chips='<div class="fchipsrow" role="group" aria-label="Filter by reason"><button aria-pressed="'+(f==="all")+'" data-lotf="all">All '+total+'</button>'+LOT.map(function(g){return '<button aria-pressed="'+(f===g[0])+'" data-lotf="'+g[0]+'">'+g[1]+' '+(cnt[g[0]]||0)+'</button>';}).join("")+'</div>';
+  var html='<div class="sectitle"><h1>Left out · '+total+'</h1><span class="sub" style="font-size:13px">Add back anything we got wrong. '+oq("display")+'</span></div>'+chips;
+  LOT.forEach(function(g){
+    if(f!=="all"&&f!==g[0])return;
+    var ps=g[0]==="hidden"?P.filter(function(p){return S.hidden[p.id];}):P.filter(function(p){return p.st===g[0]&&!S.hidden[p.id];}),more=S.lotOpen[g[0]];if(!ps.length)return;
+    html+='<div class="scene"><h3>'+g[1]+' · '+ps.length+'</h3><span>'+g[2]+'</span></div>';
+    if(g[0]==="near_dup"){
+      var by={},order=[];ps.forEach(function(p){var k=(p.bb&&p.bb[0])||p.id;if(!by[k]){by[k]=[];order.push(k);}by[k].push(p);});
+      var show=more?order:order.slice(0,f==="all"?6:30);
+      html+='<div class="stacks" data-comment-target data-label="Near-duplicate stacks">'+show.map(function(k){var kept=REAL.byId[k];return '<div class="stack1">'+(kept?ltile(kept,true):'')+by[k].map(function(p){return ltile(p,false);}).join("")+'</div>';}).join("")+'</div>';
+      if(order.length>show.length)html+='<div style="margin-top:8px"><button class="btn" data-lot="near_dup">Show all '+order.length+' groups</button></div>';
+    }else{
+      var shown=more?ps:ps.slice(0,f==="all"?12:60);
+      html+='<div class="lgrid" data-comment-target data-label="Left out: '+g[1]+'">'+shown.map(function(p){return ltile(p,false);}).join("")+'</div>';
+      if(ps.length>shown.length)html+='<div style="margin-top:8px"><button class="btn" data-lot="'+g[0]+'">Show all '+ps.length+'</button></div>';
+    }
+  });
+  return html;
+}
+function rPhoto(){
+  var p=REAL.byId[S.photo],sel=selectReal(S.adj),inA=!!sel.ids[p.id];
+  var list=inA?sel.ranked:REAL.data.photos.filter(function(x){return x.st===p.st;}),idx=list.indexOf(p),prev=list[(idx-1+list.length)%list.length],next=list[(idx+1)%list.length];
+  var sims=(p.beat||p.bb||[]).map(function(id){return REAL.byId[id];}).filter(Boolean).slice(0,8);
+  var big=p.ppl.filter(function(i){var q=REAL.peopleList[i];return q&&q.mergedInto==null;});
+  var dev=S.dev?'<details class="devd"'+(S.devOpen?" open":"")+' data-devd><summary>Developer details</summary><dl class="kv2" style="margin-top:10px"><dt>id</dt><dd title="'+esc(p.id)+'">'+esc(p.id)+'</dd><dt>status</dt><dd>'+esc(p.st)+'</dd><dt>composite</dt><dd>'+(p.c!=null?p.c:"–")+(p.sc&&p._s!=null?' → '+p._s.toFixed(3):'')+'</dd>'+(p.sc?'<dt>sharpness</dt><dd>'+p.sc.sharpness+'</dd><dt>aesthetic</dt><dd>'+p.sc.aesthetic+'</dd><dt>occlusion</dt><dd>'+p.sc.occlusion+'</dd><dt>tilt</dt><dd>'+p.sc.tilt+'°</dd>':'')+'<dt>scene</dt><dd>'+p.s+'</dd><dt>faces</dt><dd>'+p.nf+'</dd><dt>people</dt><dd>'+esc(JSON.stringify(p.ppl))+'</dd><dt>API people</dt><dd>'+esc(JSON.stringify(p.api_people||[]))+'</dd>'+(p.bb?'<dt>beaten_by</dt><dd title="'+esc(p.bb.join(", "))+'">'+esc(p.bb.join(", "))+'</dd>':'')+'</dl><div class="eyebrow" style="margin:12px 0 6px">Decisions</div><ol class="steps">'+p.dec.map(function(d){return '<li title="'+esc(d[2]||d[1])+'"><b>'+esc(d[0])+'</b><span>'+esc(d[2]||d[1])+'</span></li>';}).join("")+'</ol></details>':'';
+  var panel='<div class="why2" data-comment-target data-label="Why this photo"><b>'+(inA?"Why this photo":"Why it was left out")+'</b><br>'+esc(inA?pickReason(p):leftReason(p))+'.</div>'+
+    '<dl class="kv">'+(inA?'<dt>Rank</dt><dd>'+sel.rank[p.id]+' of '+sel.n+' '+oq("rank")+'</dd>':'')+'<dt>Taken</dt><dd>'+(p.t?new Date(p.t).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"No date")+'</dd></dl>'+
+    (big.length?'<div><div class="eyebrow" style="margin-bottom:8px">People</div><div class="fchips">'+big.map(function(i){var q=REAL.peopleList[i];return '<button class="fchip" data-person="'+i+'"><img alt="" src="'+avatarSrc(q)+'"><span></span></button>';}).join("")+'</div></div>':'')+
+    (sims.length?'<div data-comment-target data-label="Similar shots"><div class="eyebrow" style="margin-bottom:8px">'+(inA?"Similar shots it beat ("+sims.length+")":"The shot we kept instead")+'</div><div class="sims">'+sims.map(function(s){return '<div><img alt="" src="'+src(s)+'" data-photo="'+esc(s.id)+'" style="cursor:pointer">'+(inA?'<small><a href="#" data-swap="'+esc(s.id)+'" data-for="'+esc(p.id)+'">Swap in</a></small>':'')+'</div>';}).join("")+'</div></div>':'')+dev;
+  var action=inA?'<button class="lbbtn" data-remove="'+esc(p.id)+'">Remove from album</button>':(S.add[p.id]?'<span class="pos">Added</span>':'<button class="lbbtn primary" data-add="'+esc(p.id)+'">Add back</button>');
+  return lightbox({img:src(p),pos:(idx+1)+" of "+list.length+(inA?"":" left out"),prev:prev.id,next:next.id,panel:panel,boxes:faceBoxes(p),
+    action:(p.fb&&p.fb.length?'<button class="lbbtn" data-fbtoggle aria-pressed="'+(S.boxes!==false)+'">Faces '+(S.boxes!==false?"on":"off")+'</button>':'')+'<button class="lbbtn" data-tmenu="'+esc(p.id)+'">Edit ⋯</button>'+action});
+}
+function rDev(){
+  var d=REAL.data,P=d.photos,ev=d.job.events||[];
+  var st={};P.forEach(function(p){st[p.st]=(st[p.st]||0)+1;});
+  var scored=P.filter(function(p){return p.c!=null;}),bins=[];for(var i=0;i<20;i++)bins.push(0);
+  scored.forEach(function(p){bins[Math.min(19,Math.max(0,Math.floor(p.c*20)))]++;});var mx=Math.max.apply(null,bins);
+  var fun=[["Inputs",d.job.n_inputs],["Not blurry",d.job.n_inputs-(st.removed||0)],["Trip photos",d.job.n_inputs-(st.removed||0)-(st.set_aside||0)],["Not a near-duplicate",(st.pick||0)+(st.not_selected||0)],["Picks",st.pick||0],["Best 30",30]];
+  var dur=function(a,b){return ((new Date(b)-new Date(a))/1000).toFixed(1)+" s";};
+  var card=function(t,body,full){return '<div class="dcard'+(full?" full":"")+'"><h3><span class="dtag">DEV</span>'+t+'</h3>'+body+'</div>';};
+  return '<div class="sectitle"><h1>Developer</h1><div class="row"><button class="btn" data-go="coverage">API vs what the site needs</button><button class="btn" data-noop>Compare versions</button></div></div><div class="dgrid" data-comment-target data-label="Developer page">'+
+  card("Run",'<dl class="kv2"><dt>job</dt><dd title="'+esc(d.job.id)+'">'+esc(d.job.id)+'</dd><dt>runner</dt><dd>'+esc(d.job.runner)+'</dd><dt>pipeline</dt><dd>'+esc(d.job.pipeline)+'</dd><dt>queued → done</dt><dd>'+dur(d.job.created_at,d.job.finished_at)+'</dd><dt>settings</dt><dd>'+(d.job.settings?"saved":"null (gap G8)")+'</dd></dl>')+
+  card("Funnel",'<div class="funnel">'+fun.map(function(f){return '<div><span>'+esc(f[0])+'</span><div class="bar"><i style="width:'+(f[1]/d.job.n_inputs*100)+'%"></i></div><span>'+f[1]+'</span></div>';}).join("")+'</div>')+
+  card("Composite score · "+scored.length+" photos",'<div class="hist">'+bins.map(function(b,i){return '<i class="'+(i<8?"lo":"")+'" style="height:'+(b/mx*100)+'%" title="'+(i/20).toFixed(2)+'-'+((i+1)/20).toFixed(2)+': '+b+'"></i>';}).join("")+'</div><div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted)"><span>0</span><span>0.4 cut-off (grey below)</span><span>1</span></div>',true)+
+  card("People",'<table class="evt"><tr><td style="width:auto">name</td><td style="width:70px">faces</td><td style="width:70px">photos</td></tr>'+livePeople().map(function(p){return '<tr><td style="width:auto">'+esc(p.name)+'</td><td>'+p.faces+'</td><td>'+p.photos.length+'</td></tr>';}).join("")+'</table>')+
+  card("Theme",'<dl class="kv2"><dt>type</dt><dd title="'+esc(d.theme.album_type)+'">'+esc(d.theme.album_type)+'</dd>'+Object.keys(d.theme.facet_distribution).map(function(k){return '<dt>'+esc(k)+'</dt><dd>'+d.theme.facet_distribution[k]+'</dd>';}).join("")+'<dt>top tags</dt><dd title="'+esc(d.theme.top_tags.join(", "))+'">'+esc(d.theme.top_tags.join(", "))+'</dd><dt>caption</dt><dd>'+(d.theme.caption?esc(d.theme.caption):'"" (gap G3)')+'</dd></dl>')+
+  card("Events",'<table class="evt">'+ev.map(function(e){return '<tr><td>'+e.ts.slice(11,19)+'</td><td>'+esc(e.kind)+'</td><td>'+esc(e.message)+'</td></tr>';}).join("")+'</table><details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Raw counts from the API</summary><pre style="overflow-x:auto;font:12px var(--f-mono)">'+esc(JSON.stringify(d.counts,null,1))+'</pre></details>',true)+
+  '</div>';
+}
+var GAPS=[
+ ["G1","Picks have no reason text","reason_detail is \"\" for all 302 picks; only left-out photos have one","The mock writes reasons from beat, scene and people. The API should send them (spec-118 R9-R10 is about this)."],
+ ["G2","Picks don't list their people","picks[].people is [] for all 302, though faces link 119 picks to people","People on a photo and \"more of Person 2\" need it."],
+ ["G3","No captions","caption_keepers and caption_album ran; every caption is \"\"","Album subtitle and photo captions stay empty."],
+ ["G4","Face crops missing","GET /jobs/{id}/faces/{face}/crop answers 404 for all 8 people","People page needs a face picture; the mock uses whole photos."],
+ ["G5","Blurry photos are invisible","89 photos removed for blur are not in album.dropped or counts (counts.uploaded 626, inputs 715)","\"Left out\" can only show them from the per-step decisions."],
+ ["G6","Set-aside photos have no date","taken_at is null for all 56","They can't be placed on a day."],
+ ["G7","Display copies only for picks","has_display true for 302 of 715","Left out, swap and add-back show nothing in the real app. Same as open question 1."],
+ ["G8","Run settings not saved","job.settings is null","A re-run or comparison can't say what changed."],
+ ["G9","No Best N in the API","picks come in time order; 302 picks, no rank","spec-118 W1-W3; the mock ranks in the browser."],
+ ["G10","Near-duplicate groups span days","20260818_083208 (18 Aug) is 'beaten by' photos from 29 Aug","Looks wrong; needs a sighting before swap is built on it."],
+ ["G11","in_album true on left-out photos","photos[].in_album is true for near_dup 20260818_083208","Field meaning unclear; the site must not use it."],
+ ["G13","Scenes mix days","20 of 95 scenes hold photos from 2-3 different days (e.g. scene 20: 19 and 25 Aug)","A scene should be one place and time; cross-day scenes feed wrong near-duplicate groups (see G10)."],
+ ["G14","Face boxes not in the API; working copies not rotated","faces have a bbox column but GET /jobs/{id}/faces leaves it out; staged 768-px copies keep the camera rotation while boxes are measured on the upright photo","The site needs boxes to show who is who; anyone drawing boxes on the stored copies gets them in the wrong place."],
+ ["G12","Run predates the people fix","Run of 7 Nov; SIGHTING-147/148 fix (K=51) came later","People counts may change on a re-run."]
+];
+var COVER=[
+ ["Album: picks, dropped, people, theme, counts","GET /jobs/{id}/album","Album, Left out, People, Developer","user"],
+ ["Every photo with its step-by-step decisions","GET /jobs/{id}/photos","Photo view (dev panel), Left out","dev"],
+ ["Faces with person, score, core flag","GET /jobs/{id}/faces","People; Developer","user"],
+ ["Promote / demote / rename","POST /jobs/{id}/edits","Adjust level 3, person rename","user"],
+ ["Re-run the same photos","POST /jobs {rerun_of}","Adjust level 4","user"],
+ ["Compare two runs (spec-114)","GET /jobs/{id}/compare","Developer: compare versions","dev"],
+ ["Cost estimate (GPU minutes, dollars)","GET /jobs/estimate","Upload page (minutes); dollars in Developer","user"],
+ ["Job events, failed step, cancel","GET /jobs/{id}, POST cancel","Job page; events in Developer","user"],
+ ["Delete originals after the run","DELETE /jobs/{id}/remote-inputs","7-day retention (automatic)","user"],
+ ["Merge / split people, move a face, undo","/people merge|split, /events assign|split|reassign|undo","People: merge, fix wrong photos, someone new, undo (decided 5 Dec)","user"],
+ ["Faces that need help (borderline)","GET /faces/needs-help","After launch","later"],
+ ["Config profiles and pipeline steps","/config/profiles, /steps","Re-run presets map to profiles; raw view in Developer","dev"],
+ ["Scenes and who's-in-it groups (levels 1-2)","/results/{id}/clusters, /subclusters","Scenes in the album rail: tree by day; scene page with groups and similar-shot stacks","user"],
+ ["Pipeline metrics","/results/{id}/metrics","Developer only","dev"],
+ ["Face embeddings and distances","/results/{id}/face-embedding|face-distance","Owner workbench only (Streamlit)","no"],
+ ["Export","POST /results/{id}/export","Open question: Download Best 30","question"],
+ ["Streamlit: Albums, Jobs, Results, People","—","Albums, Job page, Album, People","user"],
+ ["Streamlit: Configure, Explore, Debug, Compare, Face management","—","Developer view, or stays in the owner workbench","dev"]
+];
+var COVCLS={user:"ok",dev:"warn",question:"",later:"",no:"bad"},COVTXT={user:"website",dev:"developer view",question:"open question",later:"after launch",no:"workbench only"};
+function vCoverage(){
+  return chrome('<div class="stack" style="max-width:980px"><div><span class="eyebrow">Mock only · not a product page</span><h1 class="title">What the API gives vs what the site needs</h1><p class="sub">Checked against the FastAPI app (sim_bench/api) and the Slovakia26 run '+(REAL?REAL.data.job.id.slice(0,8):"52776cc5")+' on 5 Dec.</p></div>'+
+  '<h2 class="title" style="font-size:28px">Gaps found in the real data</h2><div class="tblwrap" data-comment-target data-label="Gaps table"><table class="tbl"><tr><th>#</th><th>Gap</th><th>What the run shows</th><th>Why it matters</th></tr>'+GAPS.map(function(g){return '<tr><td><b>'+g[0]+'</b></td><td><b>'+esc(g[1])+'</b></td><td>'+esc(g[2])+'</td><td>'+esc(g[3])+'</td></tr>';}).join("")+'</table></div>'+
+  '<h2 class="title" style="font-size:28px">Where each FastAPI feature lands</h2><div class="tblwrap" data-comment-target data-label="Coverage table"><table class="tbl"><tr><th>Feature</th><th>FastAPI route</th><th>In the website</th><th>Who</th></tr>'+COVER.map(function(c){return '<tr><td>'+esc(c[0])+'</td><td><code>'+esc(c[1])+'</code></td><td>'+esc(c[2])+'</td><td><span class="chip '+COVCLS[c[3]]+'">'+COVTXT[c[3]]+'</span></td></tr>';}).join("")+'</table></div></div>');
+}
+
+/* ================= render + events ================= */
+function isReal(){return REAL&&S.album==="slovakia";}
+var V={welcome:vWelcome,signin:vSignin,waitlist:vWaitlist,consent:vConsent,albums:vAlbums,upload:vUpload,job:vJob,
+  album:function(){return isReal()?rAlbum():vAlbum();},
+  photo:function(){return REAL&&REAL.byId[S.photo]?rPhoto():vPhoto();},
+  people:function(){S.tab="people";return isReal()?rAlbum():vAlbum();},
+  person:function(){return isReal()?rPerson():vPerson();},
+  leftout:function(){if(REAL){S.album="slovakia";}S.tab="leftout";return isReal()?rAlbum():vAlbum();},
+  devtab:function(){if(REAL){S.album="slovakia";}if(!S.dev){S.dev=true;$("#mDev").setAttribute("aria-pressed","true");}S.tab="dev";return isReal()?rAlbum():vAlbum();},
+  scenes:function(){if(REAL)S.album="slovakia";S.tab="scenes";S.scene=null;return isReal()?rAlbum():vAlbum();},
+  scene:function(){if(REAL)S.album="slovakia";S.tab="scenes";if(S.scene==null&&REAL)S.scene=REAL.sceneOrder[0].id;return isReal()?rAlbum():vAlbum();},
+  coverage:vCoverage,account:vAccount,how:vHow};
+function render(){
+  if(S.screen==="welcome"||S.screen==="signin"||S.screen==="waitlist"){S.signedIn=false;}
+  var y=window.scrollY,sameScreen=render._last===S.screen+"|"+S.tab;
+  $("#app").innerHTML=(V[S.screen]||vWelcome)();
+  render._last=S.screen+"|"+S.tab;
+  if(sameScreen)window.scrollTo(0,y);
+  var pn=$("#pname");if(pn&&S.screen==="person"){pn.textContent=cur().peopleList[S.person||0].name;}
+  placeBoxes();
+  var pc=$("#pcrumb");if(pc){pc.textContent=cur().peopleList[S.person||0].name;}
+  var rn=$("#rn");if(rn&&S.editName){rn.value=cur().peopleList[S.person||0].name;rn.focus();rn.select();}
+  [].forEach.call(document.querySelectorAll("#app .pcard[data-person] b, #app .fchip[data-person] span, #app .fchip[data-focus] span"),function(b){var el=b.parentNode,i=+(el.dataset.person!==undefined?el.dataset.person:el.dataset.focus);var a=cur();if(a.peopleList&&a.peopleList[i]&&(isReal()||!b.textContent))b.textContent=a.peopleList[i].name;});
+  $("#stage").className="stage"+(S.frame==="phone"?" phone":"");
+  var badge=$("#mBadge"),n=document.querySelectorAll("#app .oq").length;badge.hidden=!n;badge.textContent=n;
+}
+var app=$("#app");
+app.addEventListener("click",function(e){
+  if(document.body.classList.contains("commenting"))return;
+  if(e.target.closest("[data-tmenu],[data-smenu],[data-fbox]"))return;
+  var t=e.target.closest("[data-go],[data-open],[data-show],[data-photo],[data-tier],[data-tab],[data-person],[data-signin],[data-signout],[data-sample],[data-start],[data-retry],[data-del],[data-delacct],[data-report],[data-rename-album],[data-noop],[data-q]");
+  if(!t)return;
+  if(t.tagName==="A"||t.dataset.noop!==undefined)e.preventDefault();
+  var d=t.dataset;
+  if(d.q){openQuestions(d.q);return;}
+  if(d.go){if(d.go==="upload"&&!S.consent){go("consent");return;}go(d.go);return;}
+  if(d.open){go("album",{album:d.open,tab:"photos",tier:"30"});return;}
+  if(d.show){go("album",{album:d.show,tab:"photos",tier:"30"});return;}
+  if(d.photo){go("photo",{photo:d.photo,focusPerson:S.screen==="person"?(S.person||0):(S.screen==="photo"?S.focusPerson:null)});return;}
+  if(d.tier){S.tier=d.tier;render();return;}
+  if(d.tab){S.fix=false;S.selMode=false;S.editName=false;if(d.tab==="scenes")S.scene=null;go("album",{tab:d.tab});return;}
+  if(d.person!==undefined){if(S.selMode&&S.screen!=="person"){S.sel[d.person]=!S.sel[d.person];render();return;}S.fix=false;S.editName=false;go("person",{person:+d.person});return;}
+  if(d.signin!==undefined){go(S.acct==="invited"?(S.consent?"albums":"consent"):"waitlist");return;}
+  if(d.signout!==undefined){S.signedIn=false;go("welcome");return;}
+  if(d.sample!==undefined){e.preventDefault();S.upload={n:247,big:2,bad:3,gb:"1.1"};render();return;}
+  if(d.start!==undefined){S.job="run";S.jobPct=4;$("#mJob").value="run";go("job");return;}
+  if(d.retry!==undefined){S.job="run";S.jobPct=44;$("#mJob").value="run";render();return;}
+  if(d.del){confirmModal("Delete this album?","Every photo, face group and name in it is removed for good. This can't be undone.","Delete album",null,function(){toast("Album deleted");go("albums");});return;}
+  if(d.delacct!==undefined){confirmModal("Delete your account?","All 3 albums, 1,193 photos, face groups and names are removed for good. Type DELETE to confirm.","Delete account","DELETE",function(){toast("Account deleted");S.consent=false;go("welcome");});return;}
+  if(d.report!==undefined){reportModal();return;}
+  if(d.renameAlbum!==undefined){var a0=cur();modal('<h2 class="title" style="font-size:28px">Rename album</h2><input type="text" id="an" aria-label="Album name"><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="okb">Save</button></div>',function(s){var i=s.querySelector("#an");i.value=a0.title;s.querySelector("#okb").addEventListener("click",function(){var v=i.value.trim();if(v){a0.title=v.slice(0,80);}s.remove();render();toast("Renamed");});});return;}
+  if(d.noop!==undefined){toast("Mock: not built in the mock");}
+});
+app.addEventListener("click",function(e){
+  if(document.body.classList.contains("commenting"))return;
+  var t=e.target.closest("[data-size],[data-cap],[data-focus],[data-adjust],[data-reset],[data-preset],[data-rerun],[data-add],[data-remove],[data-swap],[data-lot],[data-small],[data-merge],[data-fix],[data-notp],[data-moveto],[data-undo],[data-notperson]");
+  if(!t)return;
+  if(t.tagName==="A")e.preventDefault();
+  var d=t.dataset,me=S.person||0;
+  if(d.merge!==undefined){pickPersonModal("Who is the same person as "+REAL.peopleList[me].name+"?",me,"",function(o){mergePeople(me,o);render();toast("Merged. Undo is on the person page.");});return;}
+  if(d.fix!==undefined){S.fix=!S.fix;render();return;}
+  if(d.notp){movePhoto(d.notp,me,"none");render();toast("Removed from "+REAL.peopleList[me].name);return;}
+  if(d.moveto){pickPersonModal("Who is in this photo?",me,'<div class="row"><button class="btn" data-pickx="new">Someone new</button></div>',function(to){movePhoto(d.moveto,me,to);render();toast("Moved");});return;}
+  if(d.undo!==undefined){undo();return;}
+  if(d.notperson!==undefined){var g=REAL.peopleList[me];snapshot("remove "+g.name);g.photos.forEach(function(id){setPpl(id,me,null);});g.mergedInto=-1;g.photos=[];S.fix=false;go("album",{tab:"people"});toast(g.name+" removed. Undo is on this page.");return;}
+  if(d.size){S.adj.size=d.size;render();return;}
+  if(d.cap){tasteChange(function(){S.adj.cap=+d.cap;});return;}
+  if(d.focus!==undefined){tasteChange(function(){S.adj.focus[d.focus]=!S.adj.focus[d.focus];});return;}
+  if(d.adjust!==undefined){S.adjOpen=!S.adjOpen;if(S.screen!=="album"||S.tab!=="photos"){go("album",{tab:"photos"});}else{render();}return;}
+  if(d.reset!==undefined){S.adj={size:"30",people:0,crisp:0,cap:2,focus:{},preset:""};S.add={};S.drop={};render();return;}
+  if(d.preset){S.adj.preset=S.adj.preset===d.preset?"":d.preset;render();return;}
+  if(d.rerun!==undefined){S.tripName="Slovakia (new version)";S.job="run";S.jobPct=6;$("#mJob").value="run";go("job");toast("Mock: a new version is being made; the current one stays");return;}
+  if(d.add){S.add[d.add]=1;delete S.drop[d.add];delete S.hidden[d.add];render();toast("Added to the album");return;}
+  if(d.remove){if(S.add[d.remove]){delete S.add[d.remove];}else{S.drop[d.remove]=1;}go("album",{tab:"photos"});toast("Removed from the album");return;}
+  if(d.swap){S.add[d.swap]=1;S.drop[d.for]=1;go("photo",{photo:d.swap});toast("Swapped");return;}
+  if(d.lot){S.lotOpen[d.lot]=!S.lotOpen[d.lot];render();return;}
+  if(d.small!==undefined){S.showSmall=!S.showSmall;render();}
+});
+app.addEventListener("click",function(e){
+  if(document.body.classList.contains("commenting"))return;
+  var t=e.target.closest("[data-tmenu],[data-smenu],[data-gmenu],[data-fbox],[data-fbtoggle],[data-hback],[data-hfwd],[data-scene],[data-scenes],[data-avmenu],[data-amenu],[data-pmenu],[data-reasons],[data-selmode],[data-merge-sel],[data-notperson-sel],[data-editname],[data-lotf],[data-closelb],[data-info]");
+  if(!t)return;
+  e.preventDefault();var d=t.dataset;
+  if(d.tmenu){photoMenu(t,d.tmenu);return;}
+  if(d.smenu){sceneMenu(t,d.smenu);return;}
+  if(d.gmenu){groupMenu(t,d.gmenu);return;}
+  if(d.fbox!==undefined){faceMenu(t,S.photo,+d.fbox);return;}
+  if(d.fbtoggle!==undefined){S.boxes=S.boxes===false;render();return;}
+  if(d.hback!==undefined){navBack();return;}
+  if(d.hfwd!==undefined){navFwd();return;}
+  if(d.scene!==undefined){S.scene=d.scene;go("album",{tab:"scenes"});return;}
+  if(d.scenes!==undefined){S.scene=null;go("album",{tab:"scenes"});return;}
+  if(d.avmenu!==undefined){avatarMenu(t);return;}
+  if(d.amenu!==undefined){albumMenu(t);return;}
+  if(d.pmenu!==undefined){var me=S.person||0;popMenu(t,[["Merge with someone…",function(){pickPersonModal("Who is the same person as "+REAL.peopleList[me].name+"?",me,"",function(o){mergePeople(me,o);render();toastUndo("Merged");});}],["Not a person",function(){notPerson([me]);go("album",{tab:"people"});}]]);return;}
+  if(d.reasons!==undefined){S.showWhy=!S.showWhy;render();return;}
+  if(d.selmode!==undefined){S.selMode=!S.selMode;S.sel={};render();return;}
+  if(d.mergeSel!==undefined){var ids=Object.keys(S.sel).filter(function(k){return S.sel[k];}).map(Number);if(ids.length<2)return;mergeModal(ids);return;}
+  if(d.notpersonSel!==undefined){var ids2=Object.keys(S.sel).filter(function(k){return S.sel[k];}).map(Number);notPerson(ids2);S.selMode=false;S.sel={};render();return;}
+  if(d.editname!==undefined){S.editName=true;render();return;}
+  if(d.lotf){S.lotf=d.lotf;render();return;}
+  if(d.closelb!==undefined){var prevSt=H.list[H.i-1];if(prevSt&&prevSt.screen!=="photo"){navBack();return;}var p=REAL&&REAL.byId[S.photo];go("album",{tab:S.tab==="scenes"?"scenes":p&&p.st!=="pick"&&!S.add[p.id]?"leftout":(S.tab==="dev"?"photos":S.tab)});return;}
+  if(d.info!==undefined){S.info=S.info===false;render();return;}
+});
+function notPerson(ids){snapshot("not a person");ids.forEach(function(me){var g=REAL.peopleList[me];g.photos.forEach(function(id){setPpl(id,me,null);});g.mergedInto=-1;g.photos=[];});toastUndo(ids.length>1?ids.length+" groups removed":"Group removed");}
+function mergeModal(ids){
+  var names=ids.map(function(i){return REAL.peopleList[i];});
+  modal('<h2 class="title" style="font-size:28px">Merge '+ids.length+' groups</h2><p class="sub" style="margin:0">Which name should the merged person keep?</p><div class="radios">'+names.map(function(p,k){return '<label><input type="radio" name="keep" value="'+p.i+'"'+(k===0?" checked":"")+'> <span data-n="'+p.i+'"></span> · '+p.photos.length+' photos</label>';}).join("")+'</div><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="okb">Merge</button></div>',function(s){
+    s.querySelectorAll("[data-n]").forEach(function(sp){sp.textContent=REAL.peopleList[+sp.dataset.n].name;});
+    s.querySelector("#okb").addEventListener("click",function(){var keep=+s.querySelector("input[name=keep]:checked").value;ids.forEach(function(i){if(i!==keep)mergePeople(keep,i);});s.remove();S.selMode=false;S.sel={};render();toastUndo("Merged into "+REAL.peopleList[keep].name);});
+  });
+}
+function toastUndo(msg,fn){[].forEach.call(document.querySelectorAll(".toast"),function(x){x.remove();});var t=document.createElement("div");t.className="toast";t.setAttribute("data-uncommentable","");t.style.display="flex";t.style.gap="14px";t.style.alignItems="center";var s=document.createElement("span");s.textContent=msg;t.appendChild(s);var b=document.createElement("button");b.textContent="Undo";b.style.cssText="border:0;background:none;color:var(--gold);font-weight:700";b.addEventListener("click",function(){t.remove();(fn||undo)();});t.appendChild(b);document.body.appendChild(t);setTimeout(function(){t.remove();},8000);}
+document.addEventListener("keydown",function(e){
+  if(e.altKey&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();if(e.key==="ArrowLeft")navBack();else navFwd();return;}
+  if(S.screen==="photo"&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))){var b=e.key==="ArrowLeft"?$(".lb .arrow.l"):e.key==="ArrowRight"?$(".lb .arrow.r"):e.key==="Escape"?$("[data-closelb]"):null;if(b){b.click();}}
+});
+app.addEventListener("change",function(e){
+  if(e.target.id==="adjPeople"){var v1=+e.target.value;tasteChange(function(){S.adj.people=v1;});}
+  if(e.target.id==="adjCrisp"){var v2=+e.target.value;tasteChange(function(){S.adj.crisp=v2;});}
+  if(e.target.id==="devToggle"){setDev(e.target.checked);}
+  if(e.target.id==="showwhy"){S.showWhy=e.target.checked;render();}
+  if(e.target.id==="c1"||e.target.id==="c2"){S.consent=$("#c1").checked&&$("#c2").checked;$("#cGo").disabled=!S.consent;}
+  if(e.target.id==="files"){var fs=[].slice.call(e.target.files),big=0,bad=0,sz=0;fs.forEach(function(f){sz+=f.size;if(!/^image\//.test(f.type)&&!/\.heic$/i.test(f.name))bad++;else if(f.size>25e6)big++;});S.upload={n:fs.length,big:big,bad:bad,gb:(sz/1e9).toFixed(1)};render();}
+  if(e.target.id==="trip"){S.tripName=e.target.value||"Untitled trip";}
+});
+app.addEventListener("submit",function(e){
+  e.preventDefault();
+  if(e.target.id==="nameForm"){var nv=$("#rn").value.trim();if(nv){cur().peopleList[S.person||0].name=nv.slice(0,60);}S.editName=false;render();toast("Name saved");return;}
+  if(e.target.id==="renameForm"){var v=$("#rn").value.trim();if(!v)return;cur().peopleList[S.person||0].name=v.slice(0,60);$("#pname").textContent=cur().peopleList[S.person||0].name;$("#rn").value="";toast("Name saved");}
+});
+app.addEventListener("dragover",function(e){var d=e.target.closest("#drop");if(d){e.preventDefault();d.classList.add("over");}});
+app.addEventListener("dragleave",function(e){var d=e.target.closest("#drop");if(d)d.classList.remove("over");});
+app.addEventListener("drop",function(e){var d=e.target.closest("#drop");if(!d)return;e.preventDefault();var fs=[].slice.call(e.dataTransfer.files||[]),big=0,bad=0,sz=0;fs.forEach(function(f){sz+=f.size;if(!/^image\//.test(f.type))bad++;else if(f.size>25e6)big++;});S.upload={n:fs.length,big:big,bad:bad,gb:(sz/1e9).toFixed(1)};render();});
+
+setInterval(function(){if(S.job==="run"&&S.jobPct<99&&(S.screen==="job"||S.screen==="albums")){S.jobPct=Math.min(99,S.jobPct+1);if(S.jobPct>=99){S.job="done";$("#mJob").value="done";}render();}},1500);
+
+function toast(msg){[].forEach.call(document.querySelectorAll(".toast"),function(x){x.remove();});var t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2200);}
+function modal(html,wire){var s=document.createElement("div");s.className="scrim";s.innerHTML='<div class="modal" role="dialog" aria-modal="true">'+html+'</div>';document.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s||e.target.closest("[data-close]"))s.remove();});wire&&wire(s);var f=s.querySelector("input,button");f&&f.focus();return s;}
+function confirmModal(title,text,btn,typed,ok){
+  modal('<h2 class="title" style="font-size:28px">'+esc(title)+'</h2><p class="sub" style="margin:0">'+esc(text)+'</p>'+(typed?'<input type="text" id="typed" aria-label="Type '+typed+'">':'')+'<div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn danger solid" id="okb"'+(typed?" disabled":"")+'>'+esc(btn)+'</button></div>',function(s){
+    if(typed){s.querySelector("#typed").addEventListener("input",function(e){s.querySelector("#okb").disabled=e.target.value!==typed;});}
+    s.querySelector("#okb").addEventListener("click",function(){s.remove();ok();});});
+}
+function reportModal(){
+  modal('<h2 class="title" style="font-size:28px">Report this photo</h2><div class="radios"><label><input type="radio" name="rr" checked> I\'m in this photo and didn\'t agree to it</label><label><input type="radio" name="rr"> It shows something harmful</label><label><input type="radio" name="rr"> Something else</label></div><textarea rows="3" placeholder="Anything we should know (optional)" style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)"></textarea><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="okb">Send report</button></div>',function(s){s.querySelector("#okb").addEventListener("click",function(){s.remove();toast("Report sent. The photo is hidden while we look at it.");});});
+}
+function openQuestions(focus){
+  modal('<h2 class="title" style="font-size:28px">Open questions in this mock</h2><span class="sub" style="font-size:13px">Purple dashed chips mark them on the screens. Comment on any of them, or answer here in a comment.</span><div class="stack" style="gap:10px;max-height:55vh;overflow:auto">'+QUESTIONS.map(function(q){return '<div class="note"'+(q[0]===focus?' style="border-color:var(--mock)"':'')+'><b>'+esc(q[1])+'</b><small>'+esc(q[2])+'</small></div>';}).join("")+'</div><b>Decided 5 Dec</b><div class="stack" style="gap:8px">'+DECIDED.map(function(d){return '<div class="note" style="border-color:var(--ok)"><b>'+esc(d[0])+'</b><small>'+esc(d[1])+'</small></div>';}).join("")+'</div><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Close</button></div>');
+}
+
+/* ================= mock toolbar ================= */
+$("#mScreen").innerHTML=SCREENS.map(function(s){return '<option value="'+s[0]+'">'+s[1]+'</option>';}).join("");
+$("#mScreen").addEventListener("change",function(e){var v=e.target.value;if(v==="people"){go("album",{tab:"people"});return;}if(v==="album"){S.tab="photos";}if(v==="photo"&&!S.photo){S.photo=(cur().picksAll||cur().picks)[0].id;}if(v==="person"&&S.person==null){S.person=0;}if(["albums","upload","job","album","photo","person","account"].indexOf(v)>=0){S.consent=true;}go(v);});
+$("#mAcct").addEventListener("change",function(e){S.acct=e.target.value;if(S.screen==="signin"||S.screen==="waitlist"||S.screen==="consent")go("signin");});
+$("#mJob").addEventListener("change",function(e){S.job=e.target.value;if(S.job==="run"&&S.jobPct>=99)S.jobPct=38;render();});
+$("#mData").addEventListener("change",function(e){S.data=e.target.value;render();});
+$("#mFrame").addEventListener("change",function(e){S.frame=e.target.value;store("mock-state",{screen:S.screen,album:S.album,frame:S.frame});render();});
+$("#mQs").addEventListener("click",function(){openQuestions();});
+function setDev(on){S.dev=on;$("#mDev").setAttribute("aria-pressed",String(on));if(!on&&S.tab==="dev")S.tab="photos";render();}
+$("#mDev").addEventListener("click",function(){setDev(!S.dev);});
+$("#mCov").addEventListener("click",function(){S.signedIn=true;go("coverage");});
+/* floating review button (replaces the two-row mock toolbar) */
+$("#mFab").addEventListener("click",function(){var p=$("#mPanel");p.hidden=!p.hidden;this.setAttribute("aria-expanded",String(!p.hidden));});
+[].forEach.call(document.querySelectorAll("[data-mt]"),function(b){b.addEventListener("click",function(){[].forEach.call(document.querySelectorAll("[data-mt]"),function(x){x.setAttribute("aria-selected",String(x===b));});[].forEach.call(document.querySelectorAll("[data-mp]"),function(p){p.hidden=p.dataset.mp!==b.dataset.mt;});});});
+$("#mHideQ").addEventListener("click",function(){var on=!document.body.classList.contains("hideoq");document.body.classList.toggle("hideoq",on);this.setAttribute("aria-pressed",String(on));});
+document.addEventListener("keydown",function(e){
+  if(/INPUT|TEXTAREA/.test(e.target.tagName||""))return;
+  if(e.key==="`"){$("#mFab").click();}
+  if(e.key==="["||e.key==="]"){var ks=SCREENS.map(function(s){return s[0];}),i=ks.indexOf($("#mScreen").value);i=(i+(e.key==="]"?1:-1)+ks.length)%ks.length;$("#mScreen").value=ks[i];$("#mScreen").dispatchEvent(new Event("change"));}
+});
+
+function tasteChange(fn){if(!REAL){fn();render();return;}var prev=JSON.parse(JSON.stringify(S.adj)),before=selectReal(S.adj).ids;fn();render();var after=selectReal(S.adj).ids,n=0;Object.keys(after).forEach(function(k){if(!before[k])n++;});toastUndo(n+" photo"+(n===1?"":"s")+" changed",function(){S.adj=prev;render();});}
+app.addEventListener("toggle",function(e){var d=e.target;if(d.dataset&&d.dataset.sec&&d.open){S.adjSec=d.dataset.sec;}if(d.hasAttribute&&d.hasAttribute("data-devd")){S.devOpen=d.open;}},true);
+
+/* ================= comments: claude.ai comment pins, or local notes when opened as a file ================= */
+var commentsApi=null,sampleApi=null;
+function labelFor(el){var t=el.closest("[data-label]");return (t?t.dataset.label:"page")+" · screen: "+S.screen;}
+$("#mComment").addEventListener("click",function(){
+  var on=!document.body.classList.contains("commenting");
+  document.body.classList.toggle("commenting",on);this.setAttribute("aria-pressed",on);
+  var h=$("#chint");if(on&&!h){h=document.createElement("div");h.id="chint";h.className="hint";h.textContent="Click the part of the screen you want to comment on · Esc to cancel";document.body.appendChild(h);}else if(!on&&h){h.remove();}
+});
+function endComment(){document.body.classList.remove("commenting");$("#mComment").setAttribute("aria-pressed","false");var h=$("#chint");h&&h.remove();}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")endComment();});
+document.addEventListener("click",function(e){
+  if(!document.body.classList.contains("commenting")||e.target.closest("#mPanel,#mFab,.panel,.menu"))return;
+  e.preventDefault();e.stopPropagation();
+  var el=e.target.closest("[data-comment-target]")||e.target;endComment();
+  if(commentsApi){commentsApi.openComposer({element:el}).then(function(r){if(!r.opened)notesPanel(labelFor(el));}).catch(function(){notesPanel(labelFor(el));});}
+  else{notesPanel(labelFor(el));}
+},true);
+function notesPanel(where){
+  var old=$("#notes");old&&old.remove();
+  var notes=store("mock-notes")||[];
+  var p=document.createElement("div");p.className="panel";p.id="notes";p.setAttribute("data-uncommentable","");
+  p.innerHTML='<header>Notes on the mock<span class="sp"></span><button type="button" id="ncopy" title="Copy all notes">copy all</button><button type="button" aria-label="Close" id="nx">×</button></header><div class="log" id="nlog"></div><form id="nform"><textarea id="ntext" rows="3" placeholder="Your comment"></textarea><button class="btn primary" type="submit">Save</button></form>';
+  document.body.appendChild(p);
+  function draw(){var l=$("#nlog");l.innerHTML="";if(!notes.length){var m=document.createElement("div");m.className="msg sys";m.textContent="Notes are kept in this browser. Use \"copy all\" and paste them to Claude in the terminal.";l.appendChild(m);}notes.forEach(function(n){var d=document.createElement("div");d.className="note";var s=document.createElement("small");s.textContent=n.where;d.appendChild(s);d.appendChild(document.createTextNode(n.text));l.appendChild(d);});}
+  draw();var ta=$("#ntext");ta.dataset.where=where||labelFor(app);ta.placeholder="Comment on: "+ta.dataset.where;ta.focus();
+  $("#nform").addEventListener("submit",function(e){e.preventDefault();var v=ta.value.trim();if(!v)return;notes.push({where:ta.dataset.where,text:v});store("mock-notes",notes);ta.value="";draw();});
+  $("#nx").addEventListener("click",function(){p.remove();});
+  $("#ncopy").addEventListener("click",function(){var txt=notes.map(function(n){return "["+n.where+"] "+n.text;}).join("\n");if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast("Notes copied");},function(){toast("Copy blocked; select the notes and copy");});}});
+}
+
+/* ================= Ask: questions about the mock, answered by Claude ================= */
+var CONTEXT="You answer questions from the product owner about a clickable mock of the Albumify website. Be brief (under 120 words), plain language, no jargon. If something is not decided, say so and name it as an open question; never invent decisions.\n\n"+
+"Facts: Albumify turns one trip (up to 1,000 photos; JPEG, HEIC, PNG, WebP; 25 MB each; 6 GB total) into a private album, Best 30 by default, with Best 10 and All picks views, grouped by scene, each pick with a reason. Invite-only beta; sign-in with Clerk; uninvited emails see a waiting list. Before the first upload the user consents to face grouping and the beta terms. Limits per account per month: 3 albums and 3,000 photos; global spend cap 50 USD a month. Every upload runs on a cloud GPU (Modal); about 15 minutes for 800 photos. Originals deleted 7 days after upload; album copies (768 px) stay until the user deletes the album. Albums are private, no sharing link. People are grouped per album; users can rename, merge, split and move photos between people, with undo, and can edit everything else in the album (owner decision 5 Dec). Anyone can switch on the developer view. A re-run with a different style uses one of the 3 monthly albums. Users can delete an album or the whole account; everything is removed. Example albums on the landing page are read-only and can be reported. Planned stack: Next.js website on Vercel, a small public API (spec-120) on Modal, Neon Postgres and Cloudflare R2. Website spec not written yet; this mock comes before it.\n\n"+
+"Open questions: "+QUESTIONS.map(function(q){return q[1];}).join(" | ")+"\n\nScreens in the mock: "+SCREENS.map(function(s){return s[1];}).join(", ")+".";
+var chat=[];
+$("#mAsk").addEventListener("click",function(){
+  var old=$("#ask");if(old){old.remove();return;}
+  var p=document.createElement("div");p.className="panel";p.id="ask";p.setAttribute("data-uncommentable","");
+  p.innerHTML='<header>Ask about this mock<span class="sp"></span><button type="button" aria-label="Close" id="ax">×</button></header><div class="log" id="alog"></div><form id="aform"><textarea id="aq" rows="2" placeholder="e.g. What happens if an upload fails?"></textarea><button class="btn primary" type="submit" id="asend">Ask</button></form>';
+  document.body.appendChild(p);
+  var log=$("#alog");
+  function add(cls,text){var m=document.createElement("div");m.className="msg "+cls;m.textContent=text;log.appendChild(m);log.scrollTop=log.scrollHeight;return m;}
+  if(!sampleApi){add("sys","Ask works when this mock is opened on claude.ai. Opened as a local file, it can't reach Claude. Use Comment, or ask in the terminal.");}
+  else if(!chat.length){add("sys","Answers come from Claude, using a short product summary and the screen you're on. It doesn't see the code.");}
+  chat.forEach(function(m){add(m.role==="user"?"u":"a",m.content);});
+  $("#ax").addEventListener("click",function(){p.remove();});
+  $("#aq").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#aform").requestSubmit();}});
+  $("#aform").addEventListener("submit",function(e){
+    e.preventDefault();var q=$("#aq").value.trim();if(!q||!sampleApi)return;$("#aq").value="";
+    add("u",q);var out=add("a","Thinking…");$("#asend").disabled=true;
+    var screenTxt=($("#app").innerText||"").slice(0,3000);
+    var msgs=[{role:"user",content:CONTEXT+"\n\nThe owner is looking at the screen \""+S.screen+"\". Its visible text:\n"+screenTxt+"\n\nReply OK."},{role:"assistant",content:"OK."}].concat(chat).concat([{role:"user",content:q}]);
+    sampleApi(msgs,{cache:false,onText:function(u){out.textContent=u.text;log.scrollTop=log.scrollHeight;}}).then(function(r){out.textContent=r.text;chat.push({role:"user",content:q},{role:"assistant",content:r.text});if(chat.length>12)chat=chat.slice(-12);})
+    .catch(function(err){out.textContent=err&&err.code==="rate_limited"?"Too many questions at once. Wait a minute and ask again.":err&&err.code==="not_granted"?"Ask isn't allowed for this page. You can still comment.":"Couldn't get an answer: "+(err&&err.message||"unknown error");})
+    .then(function(){$("#asend").disabled=false;});
+  });
+  $("#aq").focus();
+});
+
+/* ================= boot ================= */
+var saved=store("mock-state")||{};
+var h=(location.hash||"").replace("#","");
+if(saved.frame){S.frame=saved.frame;$("#mFrame").value=S.frame;}
+if(saved.album){S.album=saved.album;}
+var startAt=SCREENS.some(function(s){return s[0]===h;})?h:(saved.screen||"welcome");
+if(["welcome","signin","waitlist","consent"].indexOf(startAt)<0){S.consent=true;}
+if(startAt==="photo"&&!S.photo)S.photo=(cur().picksAll||cur().picks)[0].id;
+go(startAt);
+fetch("slovakia.json").then(function(r){return r.ok?r.json():null;}).then(function(d){
+  if(!d)return;buildReal(d);ALBUMS.unshift(REAL);loadSheets(d.photos);
+  if(!saved.album||saved.album==="tatras")S.album="slovakia";
+  render();
+}).catch(function(){});
+if(window.claude&&window.claude.use){
+  window.claude.use("comments").then(function(c){commentsApi=c;}).catch(function(){});
+  window.claude.use("sample").then(function(s){sampleApi=s;}).catch(function(){});
+}
+})();
+</script>

@@ -128,7 +128,7 @@ def launch_upload_job(db, stager: UploadStager, job_id: str, *,
         repo.transition(job_id, RUNNING, f"{len(res.keys)} photos on {job.runner} ({job.pipeline})",
                         n_inputs=len(res.keys))
         repo.set_progress(job_id, {"stage": "waiting for gpu"}, heartbeat=False)
-        call_id = start(job_id, res.keys, None, res.manifest, job.pipeline)
+        call_id = start(job_id, res.keys, job.run_spec, res.manifest, job.pipeline)   # the spec fixed at creation
         repo.set_progress(job_id, None, heartbeat=False, call_id=call_id)
         repo.log(job_id, f"started on Modal, call {call_id}")
         return call_id

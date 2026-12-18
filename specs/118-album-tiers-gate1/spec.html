@@ -298,10 +298,14 @@ id="spec-118--album-tiers-best-10--best-30--all-and-gate-1-on-best-30">spec-118
 — Album tiers (Best 10 / Best 30 / All) and Gate 1 on Best 30</h1>
 <p><strong>Status:</strong> Draft · <strong>Created:</strong> 2026-11-13
 · <strong>Roadmap:</strong> Stage A/C, Gate 1 ·
-<strong>Resolves:</strong> SIGHTING-149, SIGHTING-150 ·
-<strong>Evidence:</strong> <a
+<strong>Resolves:</strong> SIGHTING-149, SIGHTING-150, SIGHTING-161,
+SIGHTING-162 · <strong>Evidence:</strong> <a
 href="../../reports/2026-11-13_slovakia26_picks_review/report.html">2026-11-13
-picks review</a></p>
+picks review</a> · <strong>2026-12-04:</strong> plan splits it: launch
+slice (Best 30 + correct reasons) before launch, Gate 1 + quality
+backlog after (<a href="updates.html">updates</a>) ·
+<strong>2026-12-06:</strong> SIGHTING-161/162 (scenes by time, true
+near-duplicates) added to the launch slice (owner)</p>
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
 <h2 id="1-objective">1. Objective</h2>
@@ -403,6 +407,30 @@ reason, not "Person detected"</td>
 <td><code>tests/pipeline/test_select_best_reasons.py::test_rank_follows_score</code></td>
 </tr>
 <tr>
+<td>R13</td>
+<td>○</td>
+<td>SIGHTING-161: no scene spans a long gap: after clustering, a scene
+is split wherever consecutive photos are more than
+<code>max_gap_hours</code> apart (default 3, <code>cluster_scenes</code>
+config); photos without a date stay where HDBSCAN put them</td>
+<td><code>tests/album/test_scene_split.py</code>; real: Slovakia26
+re-run has 0 scenes spanning days (was 20 of 95); Budapest gate
+11/11</td>
+</tr>
+<tr>
+<td>R14</td>
+<td>○</td>
+<td>SIGHTING-162: a photo is <code>near_dup</code> only if it is at
+least <code>dissimilarity_threshold</code> (0.85) similar to a pick of
+its scene and within <code>near_dup_minutes</code> (default 10) of it;
+<code>beaten_by</code> is that one pick; other unpicked scene members
+are <code>not_selected</code></td>
+<td><code>tests/album/test_near_duplicates.py</code>,
+<code>tests/album/test_normalizer.py::test_near_dup_only_from_similarity</code>;
+real: Slovakia26 has 0 near-duplicates on another day than their winner
+(was 23) and every <code>beaten_by</code> has 1 entry</td>
+</tr>
+<tr>
 <td>R11</td>
 <td>○</td>
 <td><strong>Gate 1:</strong> the owner judges Best 30 of Slovakia26 (run
@@ -432,12 +460,13 @@ passes.</p>
   C1 --&gt; S2[&quot;&lt;b&gt;○ W2 API top=N&lt;/b&gt;&lt;br/&gt;&lt;i&gt;result_service.py, routers/results.py&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R3 R4 R7&quot;}}
   C2 --&gt; S3[&quot;&lt;b&gt;○ W3 Results page tiers&lt;/b&gt;&lt;br/&gt;&lt;i&gt;pages/results.py, api_client.py&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R5&quot;}}
   C3 --&gt; S4[&quot;&lt;b&gt;○ W4 Honest reasons&lt;/b&gt;&lt;br/&gt;&lt;i&gt;run_output.py, select_best.py&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R9 R10&quot;}}
-  C4 --&gt; S5[&quot;&lt;b&gt;○ W5 Review yardstick&lt;/b&gt;&lt;br/&gt;&lt;i&gt;scripts/score_review.py (new)&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R8&quot;}}
+  C4 --&gt; S7[&quot;&lt;b&gt;○ W7 Scenes by time + true near-duplicates&lt;/b&gt;&lt;br/&gt;&lt;i&gt;album/scene_split.py, album/near_duplicates.py (new); cluster_scenes.py, select_best.py, album/normalizer.py&lt;/i&gt;&quot;] --&gt; C7{{&quot;check R13 R14&quot;}}
+  C7 --&gt; S5[&quot;&lt;b&gt;○ W5 Review yardstick&lt;/b&gt;&lt;br/&gt;&lt;i&gt;scripts/score_review.py (new)&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R8&quot;}}
   C5 --&gt; S6[&quot;&lt;b&gt;○ W6 Gate 1&lt;/b&gt;&lt;br/&gt;&lt;i&gt;owner judges Best 30, Slovakia26 + Budapest&lt;/i&gt;&quot;] --&gt; C6{{&quot;check R11 R12&quot;}}
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
-  class S1,S2,S3,S4,S5,S6 todo
-  class C1,C2,C3,C4,C5,C6 check</code></pre>
+  class S1,S2,S3,S4,S7,S5,S6 todo
+  class C1,C2,C3,C4,C7,C5,C6 check</code></pre>
 <h2 id="4-class-diagram">4. Class diagram</h2>
 <pre class="mermaid"><code>classDiagram
   direction TB
@@ -471,15 +500,34 @@ passes.</p>
   }
   class SelectBestStep {
     ✎ _select_from_cluster(context, image_paths, max_per_cluster, siamese_model)
+    ✎ process(context, config)
   }
+  class ClusterScenesStep {
+    ✎ process(context, config)
+  }
+  class SceneSplit {
+    ✚ max_gap_hours: float
+    ✚ calc(SplitInputs) SplitResult
+  }
+  class NearDuplicates {
+    ✚ threshold: float
+    ✚ max_minutes: float
+    ✚ calc(NearDupInputs) NearDupResult
+  }
+
   ResultsPage --&gt; ApiClient
   ApiClient --&gt; ResultsRouter
   ResultsRouter --&gt; ResultService
   ResultService --&gt; AlbumTiers
   ReviewScorer --&gt; AlbumTiers
   RunOutput ..&gt; SelectBestStep : reasons
+  ClusterScenesStep --&gt; SceneSplit
+  SelectBestStep --&gt; NearDuplicates
   style AlbumTiers fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
   style ReviewScorer fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style SceneSplit fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style NearDuplicates fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ClusterScenesStep fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style ResultsPage fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style ResultsRouter fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style ApiClient fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
@@ -511,6 +559,30 @@ cap</td>
 <td><code>max_per_scene=2</code>; inputs: picks (path, score, scene,
 time), <code>top</code>; result: <code>ranked</code>,
 <code>n_scenes</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/scene_split.py</code></td>
+<td><code>SceneSplit</code>, <code>SplitInputs</code>,
+<code>SplitResult</code></td>
+<td>Split each scene where consecutive photos are more than
+<code>max_gap_hours</code> apart; new scene ids follow the canonical
+numbering</td>
+<td><code>calc(inputs)</code></td>
+<td><code>max_gap_hours=3</code>; inputs: labels, taken_at per photo;
+result: new labels, number of splits</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/near_duplicates.py</code></td>
+<td><code>NearDuplicates</code>, <code>NearDupInputs</code>,
+<code>NearDupResult</code></td>
+<td>For each unpicked photo, find the pick of its scene it duplicates
+(embedding similarity ≥ threshold and within the time window)</td>
+<td><code>calc(inputs)</code></td>
+<td><code>threshold=0.85</code>, <code>max_minutes=10</code>; inputs:
+scene labels, picks, embeddings, taken_at; result:
+<code>near_dup_of</code> {photo: pick}</td>
 <td>○</td>
 </tr>
 <tr>
@@ -583,6 +655,43 @@ cluster; rank on each card</td>
 <td>A <code>rejected</code> decision wins over detection notes;
 <code>select_best</code> still last</td>
 <td>R9</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/cluster_scenes.py</code></td>
+<td><code>ClusterScenesStep.process</code></td>
+<td>HDBSCAN labels on image embeddings only</td>
+<td>Labels then go through <code>SceneSplit.calc</code></td>
+<td>R13</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/select_best.py</code></td>
+<td><code>SelectBestStep.process</code></td>
+<td><code>_check_near_duplicate</code> exists but is never called</td>
+<td>Calls <code>NearDuplicates.calc</code> after selection; writes
+<code>near_dup_of</code> to the context and the run output</td>
+<td>R14</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/normalizer.py</code></td>
+<td><code>classify</code></td>
+<td>Any unpicked photo in a scene with a pick is <code>near_dup</code>,
+<code>beaten_by</code> = all that scene's picks</td>
+<td><code>near_dup</code> only for photos in <code>near_dup_of</code>,
+<code>beaten_by</code> = that pick; the rest
+<code>not_selected</code></td>
+<td>R14</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>configs/pipeline.yaml</code></td>
+<td><code>cluster_scenes</code>, <code>select_best</code></td>
+<td>—</td>
+<td>+ <code>cluster_scenes.max_gap_hours: 3</code>,
+<code>select_best.near_dup_minutes: 10</code></td>
+<td>R13 R14</td>
 <td>○</td>
 </tr>
 <tr>
@@ -699,12 +808,6 @@ instead of a flat 2 per people group</td>
 <td>"penalize more strongly for bad faces"</td>
 </tr>
 <tr>
-<td>Scenes by time and place too</td>
-<td>scene 5 spans 11 days; spec-103 <code>build_scene_distance</code> is
-off by default</td>
-<td>"too many clusters, cluster also by time/geo"</td>
-</tr>
-<tr>
 <td>Sharpness filter off or much lower</td>
 <td>20/20 here and 59/60 on 2026-11-06 were wrong removals</td>
 <td>Parked (owner 2026-11-13)</td>
@@ -730,9 +833,17 @@ non-goals</h2>
 backlog.</li>
 <li>Risk: the per-scene cap of 2 is a guess; R2's real check shows
 whether Best 30 looks varied.</li>
+<li>Decided 2026-12-06 (owner): SIGHTING-161 and SIGHTING-162 are in the
+launch slice (R13, R14); "scenes by time and place" left the
+backlog.</li>
+<li>Risk: splitting scenes changes which photos compete, so picks and
+the Budapest gate numbers may move; R12 re-runs the gate and the change
+is recorded, not hidden. Place (GPS) is not used yet; spec-103's time
+term stays an alternative if the 3-hour split is too blunt.</li>
 <li>Non-goals: the Jobs page picks view and <code>album.json</code>
-export stay chronological; no pipeline scoring changes besides R10's
-labels.</li>
+export stay chronological; no scoring changes besides R10's labels
+(R13/R14 change scene labels and near-duplicate labels, not
+scores).</li>
 </ul>
 </div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>

@@ -72,8 +72,7 @@ def write_run_rows(session, store: JobStore, job_id: str, runner: str) -> bool:
     if runner != "local":
         output.fc_export_dir = None       # that folder stayed on the worker
     RunPersister(session).persist(run.album_id, job_id, output)
-    run.completed_steps = [{"step": s, "duration_ms": ms, "status": "completed", "error": None}
-                           for s, ms in output.step_timings.items()]
+    # spec-120 R17: each step's status and timing is in run_steps, written as it happened; not copied here
     run.status = "completed"
     run.current_step = None
     run.completed_at = datetime.utcnow()
@@ -119,6 +118,10 @@ class WorkerPersister:
                 run_rows = write_run_rows(session, self.store, job_id, inputs.runner)
             finally:
                 session.close()
+        job = self._repo.get(job_id)
+        if job is not None and job.owner_id is not None and not run_rows:
+            # spec-120 R16 (SIGHTING-160): a public album lives in the run rows; without them the user sees nothing
+            raise RuntimeError(f"public job {job_id} has no run record, so its album could not be saved")
         self._repo.transition(job_id, SUCCEEDED, f"{loaded.n_picks} picks of {loaded.n_photos} photos, "
                                                  f"{loaded.n_faces} faces, {loaded.n_people} people")
         logger.info("job %s: results written by the worker (%d files stored, run rows: %s)", job_id, uploaded,

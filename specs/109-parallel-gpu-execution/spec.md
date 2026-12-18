@@ -1,6 +1,6 @@
 # spec-109 — Parallel GPU Execution (hit the interactive runtime bar)
 
-**Status:** In Progress — RE-SCOPED 2026-10-05 to **GPU enablement + parallelism only.** The
+**Status:** In Progress — RE-SCOPED 2026-10-05 to **GPU enablement + parallelism only.** The **2026-12-04:** GPU runs in use for every cloud job (specs 115/117/120); 100/300-photo table not recorded; recommend close ([updates](updates.html)).
 *containerize-and-run-the-worker* half (image build, code mount, storage-reference `curate`, result
 write) moved to **[[spec-110]]** (prove it on CPU first). spec-109 is now the **make-it-fast** layer on
 top of spec-110's proven worker: swap to a GPU image, `device=cuda` (verify EACH step honors it —

@@ -4,6 +4,22 @@
 
 **Status:** In Progress — re-scoped 2026-10-05 to GPU enablement + parallelism only (spec-110 proves the worker first).
 
+## 2026-12-04 — Status check against the roadmap (management review)
+
+Roadmap: [ROADMAP](../../ROADMAP.html) · review: [status 2026-12-04](../../docs/project/productization_status_2026-12-04.html) · plan: [productization plan 2026-11-22](../../docs/project/productization_plan_2026-11-22.html).
+
+Evidence gathered since 2026-10-09, all from later specs:
+
+| Claim | Evidence |
+|---|---|
+| The full pipeline runs on the GPU from the app | spec-115 L4 runs; spec-117 M2 run `f7d8ba85` (715 Slovakia26 photos, 329 picks, 7 people) |
+| Uncached and cached time on 715 photos | 16.5 min of steps on the A10G uncached (`54b46cd0`); cached re-run 33 s (`fd52013c`) — spec-117 updates |
+| Cost | spec-117 M2 about $1 for ~55 A10G minutes; plan estimate $0.40-0.50 per 1,000-photo album (not yet measured) |
+| Uploads on the GPU | spec-120 W4: 50 photos, queued to album 2.4 min; every public upload runs on the GPU (owner 2026-11-28) |
+
+Not recorded: the 100/300-photo latency and cost table this spec asked for. The productization plan times a real
+1,000-photo run in its Harden step. **Recommendation:** close this spec, with that timing tracked in the plan (owner call).
+
 ## 2026-10-09 — Follow-up audit: trackers reconciled, saved outputs compared, regressions re-run
 - Reconciled ROADMAP and spec-106/109/110 task statuses with the latest run: Modal auth/billing are
   working, the image runs, and the 12-photo GPU proof is complete. No spec is marked Implemented.

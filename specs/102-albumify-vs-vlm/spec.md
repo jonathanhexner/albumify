@@ -1,6 +1,6 @@
 # Spec 102: Albumify vs VLM — curation, within-cluster pick, and annotation value-add
 
-**Status**: In Progress — 2026-07-17 (T1 harness done; Budapest pilot prepped, 122 imgs)
+**Status**: In Progress — 2026-07-17 (T1 harness done; Budapest pilot prepped, 122 imgs) **2026-12-04:** after launch — Gate 1 moved after launch (plan 2026-11-22); feeds the vs-VLM narrative.
 **Type**: Experiment (produces `reports/` HTML; **no production code path**). Findings may spawn
 feature specs (VLM annotation, VLM reranker) as follow-ups.
 **Depends on**: Albumify pipeline (`face_cluster/pipeline.py`, `select_best`, clustering), the three

@@ -4,6 +4,8 @@
     UploadService.create  -> signed R2 PUT URLs   -> each photo PUT straight to R2 (as the browser will)
     UploadService.complete -> job queued, owned by the probe account
     then waits: the deployed ``dispatch`` (every 30 s) stages it and starts the GPU run; prints each status change
+    then reads the album back as the website will (``PublicAlbumRepo``): passes only if its album, photos and
+    people are there (spec-120 R16; W4's trial passed on job status alone, SIGHTING-160), and prints its run_steps
 
 Needs DATABASE_URL (Neon) and R2_* from .env, and the deployed Modal apps (``albumify-curator`` and
 ``albumify-curator-cpu`` with ``dispatch`` / ``stage_upload``). Spends real GPU time (~$0.10 for 50 photos).
@@ -81,10 +83,41 @@ def main() -> int:
                 logger.info("  event: %s", e.message)
             logger.info("job %s ended %s after %.1f min (error: %s)", job_id, job.status,
                         (time.time() - t1) / 60, job.error)
-            return 0 if job.status == "succeeded" else 1
+            if job.status != "succeeded":
+                return 1
+            return 0 if read_back(db, account.id, job_id) else 1
         time.sleep(5)
     logger.error("job %s still %s after %.0f min", job_id, repo.get(job_id).status, a.timeout_min)
     return 1
+
+
+def read_back(db, account_id: str, job_id: str) -> bool:
+    """The album as the website will read it; True only when it has picks, photos and people."""
+    from sqlalchemy.orm import sessionmaker
+
+    from sim_bench.control.run_steps import RunStepRepo
+    from sim_bench.public_api.album_repo import ALL, BEST, PublicAlbumRepo
+
+    repo = PublicAlbumRepo(sessionmaker(bind=db.engine, expire_on_commit=False))
+    album = repo.album(account_id, job_id)
+    best, every = repo.photos(account_id, job_id, BEST) or [], repo.photos(account_id, job_id, ALL) or []
+    people = repo.people(account_id, job_id) or []
+    steps = RunStepRepo(db).rows(job_id)
+    logger.info("read back: album %r, %s picks, %d best photos, %d photos, %d people",
+                album.title if album else None, album.n_picked if album else None, len(best), len(every), len(people))
+    logger.info("run_steps: %d rows, %s", len(steps),
+                ", ".join(f"{n} {s}" for s, n in _count(r.status for r in steps).items()))
+    ok = bool(album and album.n_picked and best and every and people)
+    if not ok:
+        logger.error("the album does not read back through the public API")
+    return ok
+
+
+def _count(items):
+    out = {}
+    for i in items:
+        out[i] = out.get(i, 0) + 1
+    return out
 
 
 if __name__ == "__main__":

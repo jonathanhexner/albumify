@@ -1,0 +1,401 @@
+<title>Albumify Path to Production</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column, verdict first; then position, progress, schedule, next steps, decisions, risks, evidence, detail */
+:root{
+ --bg:#f7f8f6;--surface:#ffffff;--fg:#1c2421;--muted:#5d6a65;--line:#d9dfdb;
+ --accent:#1f6f5c;--accent-soft:#e2f0eb;
+ --ok:#2f7d4f;--warn:#a86b00;--bad:#b23a3a;--todo:#8a948f;--track:#e7ebe8;
+ --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#141917;--surface:#1c2320;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+ --accent:#5cc2a4;--accent-soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#6f7a75;--track:#26302c;color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#141917;--surface:#1c2320;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+ --accent:#5cc2a4;--accent-soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#6f7a75;--track:#26302c;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding-inline:16px;padding-block:0 56px}
+main{max-width:1000px;margin:0 auto;display:grid;gap:40px}
+header{padding-block:32px 12px;border-bottom:2px solid var(--fg)}
+h1{font-size:28px;margin:0 0 4px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 12px;text-wrap:balance}
+p{margin:0 0 10px;max-width:75ch}
+.meta{color:var(--muted);font-size:13px}
+.label{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+code,.mono{font-family:var(--mono);font-size:.86em}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+/* verdict tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);padding:14px 16px;min-width:0;display:grid;gap:4px;align-content:start}
+.tile .k{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.tile b{font-size:16px;line-height:1.3}
+.tile span{font-size:13.5px;color:var(--muted)}
+.k.ok{color:var(--ok)}.k.warn{color:var(--warn)}.k.bad{color:var(--bad)}.k.todo{color:var(--todo)}
+/* tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+.pill{display:inline-block;font:600 11px/1 var(--mono);padding:4px 7px;border-radius:3px;white-space:nowrap;border:1px solid currentColor}
+.p-ok{color:var(--ok)}.p-warn{color:var(--warn)}.p-bad{color:var(--bad)}.p-todo{color:var(--todo)}
+/* stage track */
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--surface)}
+.stage{padding:14px;border-right:1px solid var(--line);min-width:0;display:grid;gap:6px;align-content:start}
+.stage:last-child{border-right:0}
+.stage .bar{height:6px;background:var(--track);border-radius:3px;overflow:hidden}
+.stage .bar i{display:block;height:100%}
+.stage b{font-size:14px}.stage .gate{font-size:12.5px;color:var(--muted)}
+.stage.here{background:var(--accent-soft)}
+.tag{font:600 10px var(--mono);letter-spacing:.08em}
+@media (max-width:760px){.track{grid-template-columns:1fr}.stage{border-right:0;border-bottom:1px solid var(--line)}}
+/* step progress bars */
+.chart{display:grid;gap:7px;background:var(--surface);border:1px solid var(--line);padding:14px}
+.row{display:grid;grid-template-columns:130px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:13px}
+.row .b{height:14px;background:var(--track);position:relative}
+.row .b i{position:absolute;inset:0 auto 0 0;background:var(--ok)}
+.row .b u{position:absolute;inset:0 auto 0 0;background:var(--warn);text-decoration:none}
+.row .v{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;font-size:12px}
+.row.total{border-top:1px solid var(--line);padding-top:8px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+/* gantt */
+.gantt{background:var(--surface);border:1px solid var(--line);padding:14px;overflow-x:auto}
+.gin{min-width:640px;display:grid;gap:6px}
+.grow{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
+.glane{position:relative;height:18px;background:var(--track)}
+.glane i{position:absolute;top:0;bottom:0;background:var(--accent)}
+.glane i.own{background:var(--warn)}.glane i.after{background:var(--todo)}
+.glane .ms{position:absolute;top:-3px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:var(--fg);top:3px}
+.gaxis{position:relative;height:18px;font:500 11px var(--mono);color:var(--muted)}
+.gaxis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.range{position:relative;height:20px;margin-top:2px}
+.range .r{position:absolute;top:8px;height:4px;background:var(--warn);opacity:.55}
+.range .m{position:absolute;top:2px;bottom:2px;width:2px;background:var(--fg)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid2>*{min-width:0}
+pre.mermaid{background:var(--surface);border:1px solid var(--line);padding:12px;overflow-x:auto;margin:0}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:9px}
+.who{font:600 10.5px var(--mono);letter-spacing:.05em;padding:2px 6px;border:1px solid currentColor;border-radius:3px;margin-left:6px;white-space:nowrap}
+.who.eng{color:var(--accent)}.who.own{color:var(--warn)}
+.timeline{display:grid;gap:0;border:1px solid var(--line);background:var(--surface)}
+.timeline div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.timeline div:last-child{border-bottom:0}
+.timeline .d{font:600 12px var(--mono);color:var(--muted);padding-top:2px}
+tr.grp td{background:var(--accent-soft);font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.sub{font-size:12.5px;color:var(--muted)}
+td.lnk{font-size:13px;white-space:nowrap}
+.goal{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);padding:16px 18px;display:grid;gap:8px}
+.goal p{font-size:16px;margin:0}
+</style>
+
+<main>
+<header>
+ <div class="label">Management review · 2026-12-04 · replaces the 2026-11-21 version</div>
+ <h1>Albumify: path to production</h1>
+ <p class="meta">Albumify is a live photo-album curator: a signed-in user uploads a trip (up to 1,000 photos) and gets the best photos, why each was picked, and the people in them. Repo <span class="mono">jonathanhexner/albumify</span> · plan of record: productization plan 2026-11-22 (70 working days) · active spec: spec-120.</p>
+</header>
+
+<section>
+ <div class="label">Bottom line</div>
+ <div class="tiles">
+  <div class="tile"><span class="k ok">Ahead on the back end</span><b>Public API is about 70% built</b><span>Accounts, private albums, uploads with limits, monthly quota, $50 spend cap and a job queue on the cloud GPU. A 50-photo upload ran to an album in 2.4 min with no PC involved.</span></div>
+  <div class="tile"><span class="k bad">One launch blocker</span><b>Uploaded albums read back empty</b><span>Found by our own trial on 11-29 (SIGHTING-160). Fix written and 849 tests pass, but it is not yet proven on a real run and not yet committed.</span></div>
+  <div class="tile"><span class="k todo">Not started</span><b>The public website</b><span>Next.js site: upload, progress, album, people, sign-in. No spec yet. It is the largest block left: 21 of the 46 remaining days.</span></div>
+  <div class="tile"><span class="k warn">Schedule</span><b>Launch: week of 22 Feb 2027</b><span>24 of 70 planned days done (34%). Range late Jan to early Apr. No holidays deducted. Back-end pace ran about 3x the plan.</span></div>
+ </div>
+</section>
+
+<section>
+ <h2>The development goal and its PRDs</h2>
+ <div class="goal">
+  <div class="label" style="margin:0">One goal · every PRD serves it · source: <a href="ROADMAP.html">ROADMAP</a> (updated today)</div>
+  <p><b>Ship Albumify as a finished portfolio piece:</b> a public website where an invited, signed-in user uploads a trip (up to 1,000 photos) and gets back a private curated album (Best 30 by default, why each photo was picked, the people in it), live, from the real pipeline on a scale-to-zero GPU, with spend capped and face data handled with consent.</p>
+  <p class="meta" style="margin:0">Two kinds of done: it runs reliably, and the picks are good. Since 22 Nov: ship with the top 30 first, measure and tune picking after launch.</p>
+ </div>
+ <pre class="mermaid">
+flowchart TD
+  G(["GOAL: public site · signed-in upload → private album, Best 30, live on GPU"]):::goal
+  G --> E["Engine"]:::done
+  G --> S["Run path + cloud storage"]:::done
+  G --> W["GPU worker"]:::done
+  G --> P["Public API"]:::active
+  G --> WB["Website"]:::todo
+  G --> Q["Picks shown"]:::active
+  G --> L["After launch"]:::later
+  E --> E1["104 · 107 · 108 · 113"]:::done
+  S --> S1["115 · 116 · 117 · 112"]:::done
+  W --> W1["109 · 110"]:::done
+  P --> P1["120 (W6-W7 open)"]:::active
+  WB --> WB1["website spec (not written) · 106 AC1-AC10 ship gate"]:::todo
+  Q --> Q1["118 launch slice"]:::active
+  L --> L1["118 Gate 1 · 119 · 102 · 103 · 111"]:::later
+  classDef goal fill:#1f6f5c,stroke:#1f6f5c,color:#ffffff
+  classDef done fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  classDef active fill:#fbf0d9,stroke:#a86b00,stroke-width:2px,color:#1c2421
+  classDef todo fill:#f7e2e2,stroke:#b23a3a,stroke-dasharray:5 4,color:#1c2421
+  classDef later fill:#f1f3f2,stroke:#8a948f,color:#5d6a65
+ </pre>
+ <p class="note">Green: built. Amber: active. Red dashed: needed for launch, not started. Grey: after launch or parked. Every PRD below opens from this page.</p>
+</section>
+
+<section>
+ <h2>Where we are on the roadmap</h2>
+ <p>On 2026-11-22 the owner changed the order: <b>ship first with the top 30 picks, tune picking after launch.</b> The top of the list already meets the quality bar on the one trip reviewed; the long tail does not, so the site shows Best 30 by default. The formal Gate 1 verdict moved to after launch.</p>
+ <div class="track">
+  <div class="stage"><span class="tag" style="color:var(--ok)">DONE</span><b>B · Engine</b><div class="bar"><i style="width:100%;background:var(--ok)"></i></div><span class="gate">folder → album, one command; runs on this PC or the cloud GPU; cloud database + file store</span></div>
+  <div class="stage here"><span class="tag" style="color:var(--accent)">▶ ACTIVE</span><b>C · Public service</b><div class="bar"><i style="width:45%;background:var(--accent)"></i></div><span class="gate">public API ~70% · website 0% · showcase trips 0%</span></div>
+  <div class="stage"><span class="tag" style="color:var(--todo)">NEXT</span><b>D · Harden + ship</b><div class="bar"><i style="width:0"></i></div><span class="gate">odd uploads, 1,000-photo run, load and security pass, AC1-AC10 on the public URL</span></div>
+  <div class="stage"><span class="tag" style="color:var(--todo)">AFTER LAUNCH</span><b>A · Prove the picks</b><div class="bar"><i style="width:60%;background:var(--warn)"></i></div><span class="gate">evidence in (Best 30: 28/30 kept); formal verdict + quality backlog after launch</span></div>
+ </div>
+ <p class="note">Stage bars are a judgement of scope done, not a measurement. The measured number is the plan progress below.</p>
+</section>
+
+<section>
+ <h2>Progress against the plan</h2>
+ <p>Plan of 2026-11-22: 9 steps, 60 tasks, each with best / likely / worst days. Below, "done" counts a task's likely days only when its acceptance check passed; partly built tasks get half.</p>
+ <div class="chart" role="img" aria-label="Plan progress per step">
+  <div class="row"><span>Decisions</span><div class="b"><i style="width:83%"></i></div><span class="v">1.5 / 1.8 d</span></div>
+  <div class="row"><span>Picks slice</span><div class="b"><i style="width:20%"></i></div><span class="v">0.5 / 2.5 d</span></div>
+  <div class="row"><span>Accounts</span><div class="b"><i style="width:59%"></i></div><span class="v">8.0 / 13.5 d</span></div>
+  <div class="row"><span>New public API</span><div class="b"><i style="width:69%"></i></div><span class="v">12.8 / 18.5 d</span></div>
+  <div class="row"><span>Public website</span><div class="b"><i style="width:0"></i></div><span class="v">0 / 17.0 d</span></div>
+  <div class="row"><span>Showcase trips</span><div class="b"><i style="width:0"></i></div><span class="v">0 / 2.5 d</span></div>
+  <div class="row"><span>Harden</span><div class="b"><i style="width:0"></i></div><span class="v">0 / 7.5 d</span></div>
+  <div class="row"><span>Ship</span><div class="b"><i style="width:0"></i></div><span class="v">0 / 3.5 d</span></div>
+  <div class="row"><span>Buffer</span><div class="b"><u style="width:50%"></u></div><span class="v">1.5 / 3.0 d</span></div>
+  <div class="row total"><span>Total</span><div class="b"><i style="width:32.6%"></i><u style="left:32.6%;width:2.2%"></u></div><span class="v">24 / 70 d</span></div>
+ </div>
+ <div class="legend"><span><i style="background:var(--ok)"></i>done</span><span><i style="background:var(--warn)"></i>buffer used (the unplanned SIGHTING-160 fix)</span><span><i style="background:var(--track)"></i>remaining</span></div>
+ <p class="note">Accounts: the API side is done (token check, ownership, isolation, quota, consent, invite list); the website side (sign-in page, "My albums", privacy page) and delete-account are not. Picks slice: the API already serves Best 30; the reason fixes (SIGHTING-149/150) are not built.</p>
+</section>
+
+<section>
+ <h2>Schedule</h2>
+ <p>Remaining: <b>46 likely days</b> (best 29, worst 68), at the plan's 4 days a week from Mon 7 Dec. Dates are the likely case; holidays are not deducted (two weeks off moves launch to about 11 Mar).</p>
+ <div class="gantt">
+  <div class="gin" id="gantt"></div>
+ </div>
+ <div class="legend"><span><i style="background:var(--accent)"></i>engineering</span><span><i style="background:var(--warn)"></i>owner action</span><span><i style="background:var(--todo)"></i>after launch</span><span>◆ milestone</span><span><i style="background:var(--warn);opacity:.55"></i>launch range, best to worst</span></div>
+ <div class="tablewrap" style="margin-top:14px"><table>
+  <tr><th>Milestone</th><th>What is true then</th><th>Likely date</th></tr>
+  <tr><td>M1 Public API live</td><td>spec-120 closed: deployed on Modal at a public URL, uploads read back as albums, delete and retention work, code review clean</td><td class="num">Sun 20 Dec</td></tr>
+  <tr><td>M2 Ready to build the site</td><td>Website spec approved; Best 30 + correct reasons in the API; open decisions closed</td><td class="num">Thu 24 Dec</td></tr>
+  <tr><td>M3 Private beta</td><td>Website on Vercel, invite-only: sign in, upload, progress, album, people, delete</td><td class="num">Sat 30 Jan</td></tr>
+  <tr><td>M4 Showcase live</td><td>3 precomputed trips a recruiter can open without signing in</td><td class="num">Wed 3 Feb</td></tr>
+  <tr><td>M5 Hardened</td><td>Odd uploads, a real 1,000-photo run, load test, security pass, auto-delete and spend alert seen firing</td><td class="num">Tue 16 Feb</td></tr>
+  <tr><td>M6 Public launch</td><td>AC1-AC10 hold on the public URL from a device that is not the owner's</td><td class="num">Thu 25 Feb</td></tr>
+ </table></div>
+ <p class="note">Pace check: spec-120 W1-W5 covered about 21 plan-days of tasks between 22 and 29 Nov. If the website goes even 2x the plan, launch lands in mid to late January. We still plan on the likely number: the website is a new code base on a new stack, and there have been no commits since 29 Nov.</p>
+</section>
+
+<section>
+ <h2>Next steps</h2>
+ <ol class="steps">
+  <li><b>Prove and save the SIGHTING-160 fix.</b> Redeploy both cloud apps, run the 50-photo upload trial on Neon; it passes only if album, photos and people read back. Commit and push the W5 work (about 30 files sit uncommitted on one PC). <span class="who eng">ENG · 0.5 d · this week</span></li>
+  <li><b>Create the Clerk sign-in app</b> (Google + email link) and put its issuer in the cloud secret. Until then, sign-in is tested only with stand-in keys. <span class="who own">OWNER · 1 h · by 11 Dec</span></li>
+  <li><b>spec-120 W6:</b> album endpoints, rename a person, delete an album, delete my account with all photos and faces (a listing of storage must come back empty). <span class="who eng">ENG · ~3 d</span></li>
+  <li><b>spec-120 W7 + close-out:</b> daily auto-delete of originals after 7 days, report-a-photo button, deploy the public API, secret scan, a 200-photo run by an invited account, full test suite, code review. <span class="who eng">ENG · ~4 d</span></li>
+  <li><b>Close the open decisions</b> listed below, so the website spec can be written against a fixed API. <span class="who own">OWNER · by 18 Dec</span></li>
+  <li><b>Write the website spec</b> (Next.js on Vercel) during spec-120 review; approve it; then build. <span class="who eng">ENG</span> <span class="who own">OWNER APPROVES</span></li>
+  <li><b>Picks slice:</b> approve only spec-118's Best 30 + correct-reasons part for launch; park the rest. <span class="who own">OWNER</span></li>
+ </ol>
+</section>
+
+<section>
+ <h2>Decisions needed</h2>
+ <div class="tablewrap"><table>
+  <tr><th>Decision</th><th>Recommendation</th><th>Needed by</th></tr>
+  <tr><td>Make display copies for every photo, or only the best 30?</td><td>Every photo. "Show more" needs them; about 0.1 GB per 1,000-photo album, well inside the free storage tier.</td><td class="num">W6 start</td></tr>
+  <tr><td>Ask for a trip name at upload?</td><td>Yes, optional, defaulted from the photo dates.</td><td class="num">website spec</td></tr>
+  <tr><td>Domain name and content-safety terms text</td><td>Buy the domain now; short terms + report button + 7-day retention of originals (already built in).</td><td class="num">M3</td></tr>
+  <tr><td>spec-118: whole spec or launch slice only?</td><td>Launch slice only (Best 30, correct reasons). Quality backlog after launch, as the plan says.</td><td class="num">M2</td></tr>
+  <tr><td>Showcase trips: which 3, and consent from people in them</td><td>Pick trips whose top 30 are strong; replace any photo of a person without consent.</td><td class="num">M4</td></tr>
+  <tr><td>Days per week and holidays over Dec-Jan</td><td>Confirm; each lost week moves launch one week.</td><td class="num">now</td></tr>
+  <tr><td>Add a second person for the website?</td><td>Optional. The plan estimates it saves 3-4 weeks.</td><td class="num">M2</td></tr>
+  <tr><td>Old specs 102, 103, 107-111</td><td>Park them; close 109 and 110 (their goals were met by spec-115/117 runs).</td><td class="num">any time</td></tr>
+ </table></div>
+ <p class="note">Already decided on 22 Nov: accounts in v1 with an invite list; 3 albums and 3,000 photos per account a month; $50 a month spend cap with an alert at 80%; up to 1,000 photos per upload; originals kept 7 days, albums until deleted; face-grouping consent and delete-everything; US region; private albums; rename-person is the only edit; every upload runs on the GPU (28 Nov).</p>
+</section>
+
+<section>
+ <h2>Risks</h2>
+ <div class="tablewrap"><table>
+  <tr><th>Risk</th><th>Level</th><th>Mitigation</th></tr>
+  <tr><td>Website is the largest block (46% of what is left) and a new stack</td><td><span class="pill p-bad">high</span></td><td>Spec it before spec-120 closes; fixed API contract first; a second person would cut 3-4 weeks</td></tr>
+  <tr><td>No public album has yet been read back on real infrastructure</td><td><span class="pill p-bad">high</span></td><td>Step 1 above; the trial script now fails unless the album reads back</td></tr>
+  <tr><td>Uncommitted work: W5 lives on one PC; the remote branch is one commit behind</td><td><span class="pill p-warn">medium</span></td><td>Commit and push in step 1</td></tr>
+  <tr><td>Face groups are personal (biometric) data</td><td><span class="pill p-warn">medium</span></td><td>Consent before upload is built; delete-everything (W6) and a privacy policy page are launch items</td></tr>
+  <tr><td>Weak tail of picks (73% kept over all picks)</td><td><span class="pill p-warn">medium</span></td><td>Best 30 by default; showcase trips chosen for a strong top 30; quality work after launch</td></tr>
+  <tr><td>Cloud cost on a public endpoint</td><td><span class="pill p-ok">low</span></td><td>$50/month hard cap, quota per account, at most 2 GPU jobs at once, invite list</td></tr>
+  <tr><td>Schedule over the holidays, solo developer</td><td><span class="pill p-warn">medium</span></td><td>Confirm days per week; strict critical path; v1.5 ideas stay parked</td></tr>
+ </table></div>
+</section>
+
+<section>
+ <h2>What changed since the last review (21 Nov)</h2>
+ <div class="timeline">
+  <div><span class="d">22 Nov</span><span>Plan rebuilt (ship with top 30, accounts in v1, a new small public API, Next.js site); spec-120 approved. W1 sign-in and accounts; W2 ownership and fast reads (0.3-0.6 s per page on Neon).</span></div>
+  <div><span class="d">27 Nov</span><span>Every spec now gets a layered brief (CEO view on top, role tabs below). spec-119 repository layer parked until after launch.</span></div>
+  <div><span class="d">28 Nov</span><span>W3 uploads, limits, quota, spend cap. W4 job queue and staging on the cloud: first real 50-photo upload finished in 2.4 min. Product Desk (spec-121) moved to its own repo.</span></div>
+  <div><span class="d">29 Nov</span><span>Our own check found the trial album unreadable (SIGHTING-160). Owner chose one shared run record for every run plus a per-step log; W5 built, 849 tests pass. Real trial still pending.</span></div>
+  <div><span class="d">30 Nov-4 Dec</span><span>No commits. Nightly full test run on main green every day (last 3 Dec).</span></div>
+ </div>
+</section>
+
+<section>
+ <h2>System: built vs to build</h2>
+ <pre class="mermaid">
+flowchart LR
+  WEB["Website · Next.js on Vercel<br/>upload · progress · album · people"]:::todo
+  CLK["Clerk sign-in<br/>Google + email link"]:::own
+  PAPI["Public API (new)<br/>token · quota · limits · spend cap<br/>~10 endpoints"]:::part
+  Q["Job queue + dispatcher<br/>every 30 s, 2 at a time"]:::ok
+  STG["Upload staging<br/>R2 originals to 768 px"]:::ok
+  GPU["GPU worker on Modal<br/>28 pipeline steps"]:::ok
+  DB[("Neon Postgres<br/>jobs · runs · run_steps · accounts")]:::ok
+  R2[("Cloudflare R2<br/>photos · crops")]:::ok
+  OWN["Owner app (Streamlit)<br/>+ old API, frozen"]:::cur
+  WEB --> CLK
+  WEB -->|token| PAPI
+  WEB -->|signed upload| R2
+  PAPI --> DB
+  PAPI --> Q --> STG --> GPU
+  GPU -->|writes own results| DB
+  GPU --> R2
+  OWN --> DB
+  classDef ok fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  classDef part fill:#e2f0eb,stroke:#1f6f5c,stroke-width:2px,color:#1c2421
+  classDef cur fill:#fbf0d9,stroke:#a86b00,color:#1c2421
+  classDef own fill:#fbf0d9,stroke:#a86b00,stroke-dasharray:4 3,color:#1c2421
+  classDef todo fill:#f1f3f2,stroke:#8a948f,stroke-dasharray:5 4,color:#5d6a65
+ </pre>
+ <p class="note">Green: built and proven on real cloud services. Teal: mostly built (W6-W7 left). Dashed amber: owner sets up the account. Grey dashed: not started. Solid amber: owner-only tools, kept but frozen.</p>
+</section>
+
+<section>
+ <h2>Evidence</h2>
+ <div class="tablewrap"><table>
+  <tr><th>Claim</th><th>Evidence</th><th>Status</th></tr>
+  <tr><td>Public pages are fast on the cloud database</td><td>Real Neon, 715-photo trip, median of 5: list 0.31 s · album 0.30 s · best 30 0.46 s · all 659 photos 0.62 s · people 0.46 s (target under 1 s). The owner app takes 11.6 s for the same album.</td><td><span class="pill p-ok">proven</span></td></tr>
+  <tr><td>One user cannot see another's albums</td><td>Two-user tests on every read and the rename; also run on Postgres</td><td><span class="pill p-ok">proven</span></td></tr>
+  <tr><td>Bad uploads are refused before anything is stored</td><td>1,001 photos, a 30 MB photo, over 6 GB, .exe/.mp4/.gif, a lying file type: all refused. On the real bucket a signed upload rejects a different size or type.</td><td><span class="pill p-ok">proven</span></td></tr>
+  <tr><td>Quota and spend cap</td><td>4th album in a month refused with the reset date; an upload that would pass $50 refused; alert at $40</td><td><span class="pill p-ok">tested</span></td></tr>
+  <tr><td>Uploads run without the owner's PC</td><td>50 Slovakia photos (352 MB): upload 88 s, queued to album 2.4 min, 25 picks, 98 faces, 4 people</td><td><span class="pill p-ok">proven</span></td></tr>
+  <tr><td>An uploaded album reads back through the public API</td><td>Failed on the real trial (SIGHTING-160). Fixed in code; contract test runs the real result writer then the public reader</td><td><span class="pill p-warn">real run pending</span></td></tr>
+  <tr><td>Sign-in with the real provider</td><td>Forged, expired and wrong-issuer tokens get 401 with stand-in keys; Clerk account not created yet</td><td><span class="pill p-warn">partly</span></td></tr>
+  <tr><td>Nothing else broke</td><td>849 passed / 0 failed on the W5 suites; nightly full run on main green 3 Dec; public API suite on Postgres passed 2 of 3 runs (1 unexplained, SIGHTING-159)</td><td><span class="pill p-ok">green</span></td></tr>
+  <tr><td>Quality of the top picks</td><td>Owner reviewed every pick of a 715-photo trip: Best 10 10/10 · Best 30 28/30 · Best 100 82/100 · all 219/299. Bar: Best 30 at least 90%, Best 10 all kept. One trip only.</td><td><span class="pill p-ok">meets bar, N=1</span></td></tr>
+  <tr><td>Delete album or account removes everything; originals auto-deleted at 7 days</td><td>W6, W7</td><td><span class="pill p-todo">planned</span></td></tr>
+ </table></div>
+</section>
+
+<div class="grid2">
+<section>
+ <h2>Cost and capacity</h2>
+ <div class="tablewrap"><table>
+  <tr><th>Item</th><th>Figure</th></tr>
+  <tr><td>GPU cost per 1,000-photo album</td><td class="num">≈ $0.40-0.50 (estimate)</td></tr>
+  <tr><td>GPU time per 1,000 photos</td><td class="num">≈ 25 min, + 20-40 min upload</td></tr>
+  <tr><td>Monthly spend cap / alert</td><td class="num">$50 / $40</td></tr>
+  <tr><td>Per account per month</td><td class="num">3 albums, 3,000 photos</td></tr>
+  <tr><td>Neon database used / free tier</td><td class="num">89 MB / 0.5 GB</td></tr>
+  <tr><td>R2 storage used / free tier</td><td class="num">0.3 GB / 10 GB</td></tr>
+  <tr><td>Running at once</td><td class="num">2 GPU jobs</td></tr>
+ </table></div>
+ <p class="note">The $0.40-0.50 figure has not been measured on a real 1,000-photo run yet; that is an M5 task.</p>
+</section>
+
+<section>
+ <h2>Open issues</h2>
+ <div class="tablewrap"><table>
+  <tr><th>Issue</th><th>Impact</th></tr>
+  <tr><td>SIGHTING-160 uploaded album reads empty</td><td><span class="pill p-bad">blocks launch</span> fix built, real run pending</td></tr>
+  <tr><td>SIGHTING-149/150 wrong reason shown on some photos</td><td><span class="pill p-warn">launch item</span> in the picks slice</td></tr>
+  <tr><td>SIGHTING-159 one unexplained Postgres test failure</td><td><span class="pill p-todo">watching</span> full output now kept</td></tr>
+  <tr><td>SIGHTING-154 re-run picks differ (3 of ~330)</td><td><span class="pill p-todo">after launch</span></td></tr>
+  <tr><td>SIGHTING-152 owner app slow on Neon</td><td><span class="pill p-ok">not public</span> the website reads in under 1 s</td></tr>
+  <tr><td>SIGHTING-144 sharpness gate depends on resolution</td><td><span class="pill p-ok">accepted</span> owner 14 Nov; quality backlog</td></tr>
+ </table></div>
+</section>
+</div>
+
+<section id="prds">
+ <h2>PRD index</h2>
+ <p>Every PRD, grouped by how it serves the goal. All were checked against the roadmap today: stale status lines were corrected and each changed PRD got a dated 2026-12-04 entry in its updates log. spec-120 gained its layered brief (CEO view on top, role tabs below); spec-119 gained its missing updates log.</p>
+ <div class="tablewrap"><table>
+  <tr><th>Spec</th><th>What it is · how it serves the goal</th><th>Status (4 Dec)</th><th>Open</th></tr>
+<tr class="grp"><td colspan="4">Active and next: critical path to launch</td></tr>
+<tr><td class="num">120</td><td><b>Accounts and a public API</b><br><span class="sub">Public API for the website: sign-in, private albums, uploads, quota, spend cap, queue</span></td><td><span class="pill p-warn">In Progress · W1-W5 built, W6-W7 open</span></td><td class="lnk"><a href="specs/120-public-api-accounts/spec.html">PRD</a> · <a href="specs/120-public-api-accounts/brief.html">brief</a> · <a href="specs/120-public-api-accounts/updates.html">updates</a> · <a href="specs/120-public-api-accounts/tasks.html">tasks</a></td></tr>
+<tr><td class="num">new</td><td><b>Public website (Next.js on Vercel)</b><br><span class="sub">The product people see: sign-in, upload, progress, album, people</span></td><td><span class="pill p-bad">Not written yet</span></td><td class="lnk"><a href="productization_plan_2026-11-22.html">plan step</a></td></tr>
+<tr><td class="num">118</td><td><b>Album tiers + Gate 1</b><br><span class="sub">Best 30 shown at launch; quality verdict after launch</span></td><td><span class="pill p-todo">Draft · approve launch slice</span></td><td class="lnk"><a href="specs/118-album-tiers-gate1/spec.html">PRD</a> · <a href="specs/118-album-tiers-gate1/updates.html">updates</a> · <a href="specs/118-album-tiers-gate1/tasks.html">tasks</a></td></tr>
+<tr class="grp"><td colspan="4">Built: what the product stands on</td></tr>
+<tr><td class="num">117</td><td><b>One cloud database (Neon + R2)</b><br><span class="sub">All data in the cloud; GPU runs survive a dropped PC</span></td><td><span class="pill p-ok">Implemented 2026-11-20</span></td><td class="lnk"><a href="specs/117-neon-r2-one-database/spec.html">PRD</a> · <a href="specs/117-neon-r2-one-database/updates.html">updates</a> · <a href="specs/117-neon-r2-one-database/tasks.html">tasks</a> · <a href="specs/117-neon-r2-one-database/REVIEW.html">review</a></td></tr>
+<tr><td class="num">116</td><td><b>One run path</b><br><span class="sub">Every run, local or GPU, shows in the same album pages</span></td><td><span class="pill p-ok">Implemented 2026-11-20</span></td><td class="lnk"><a href="specs/116-one-run-path/spec.html">PRD</a> · <a href="specs/116-one-run-path/updates.html">updates</a> · <a href="specs/116-one-run-path/tasks.html">tasks</a> · <a href="specs/116-one-run-path/REVIEW.html">review</a></td></tr>
+<tr><td class="num">115</td><td><b>Album workbench</b><br><span class="sub">Run, re-run and examine albums on this PC or the GPU</span></td><td><span class="pill p-ok">Implemented 2026-10-23</span></td><td class="lnk"><a href="specs/115-album-workbench/spec.html">PRD</a> · <a href="specs/115-album-workbench/updates.html">updates</a> · <a href="specs/115-album-workbench/tasks.html">tasks</a> · <a href="specs/115-album-workbench/REVIEW.html">review</a></td></tr>
+<tr><td class="num">112</td><td><b>Live DB + storage, runner as config</b><br><span class="sub">Umbrella; delivered through 115 and 117</span></td><td><span class="pill p-ok">Implemented 2026-11-20</span></td><td class="lnk"><a href="specs/112-live-db-storage-runner/spec.html">PRD</a> · <a href="specs/112-live-db-storage-runner/updates.html">updates</a> · <a href="specs/112-live-db-storage-runner/tasks.html">tasks</a></td></tr>
+<tr><td class="num">114</td><td><b>Compare runs</b><br><span class="sub">Regression and before/after comparison</span></td><td><span class="pill p-ok">Implemented 2026-10-17</span></td><td class="lnk"><a href="specs/114-compare-jobs-view/spec.html">PRD</a> · <a href="specs/114-compare-jobs-view/updates.html">updates</a> · <a href="specs/114-compare-jobs-view/tasks.html">tasks</a> · <a href="specs/114-compare-jobs-view/REVIEW.html">review</a></td></tr>
+<tr><td class="num">113</td><td><b>Remove cluster_people step</b><br><span class="sub">One people-clustering path</span></td><td><span class="pill p-ok">Implemented 2026-10-18</span></td><td class="lnk"><a href="specs/113-remove-cluster-people/spec.html">PRD</a> · <a href="specs/113-remove-cluster-people/updates.html">updates</a> · <a href="specs/113-remove-cluster-people/tasks.html">tasks</a> · <a href="specs/113-remove-cluster-people/REVIEW.html">review</a></td></tr>
+<tr><td class="num">104</td><td><b>Staged process isolation</b><br><span class="sub">A crash or out-of-memory never takes the server down</span></td><td><span class="pill p-ok">Implemented 2026-09-28</span></td><td class="lnk"><a href="specs/104-staged-process-isolation/spec.html">PRD</a> · <a href="specs/104-staged-process-isolation/updates.html">updates</a> · <a href="specs/104-staged-process-isolation/tasks.html">tasks</a> · <a href="specs/104-staged-process-isolation/REVIEW.html">review</a></td></tr>
+<tr><td class="num">110</td><td><b>Containerized worker on Modal</b><br><span class="sub">The cloud worker every GPU job runs in</span></td><td><span class="pill p-warn">In use · recommend close</span></td><td class="lnk"><a href="specs/110-containerized-worker-modal-cpu/spec.html">PRD</a> · <a href="specs/110-containerized-worker-modal-cpu/updates.html">updates</a> · <a href="specs/110-containerized-worker-modal-cpu/tasks.html">tasks</a></td></tr>
+<tr><td class="num">109</td><td><b>GPU enablement</b><br><span class="sub">Pipeline on L4/A10 GPUs</span></td><td><span class="pill p-warn">In use · recommend close</span></td><td class="lnk"><a href="specs/109-parallel-gpu-execution/spec.html">PRD</a> · <a href="specs/109-parallel-gpu-execution/updates.html">updates</a> · <a href="specs/109-parallel-gpu-execution/tasks.html">tasks</a></td></tr>
+<tr><td class="num">107</td><td><b>Input triage</b><br><span class="sub">Drops screenshots, documents, blurry shots up front</span></td><td><span class="pill p-ok">P0-P2 done · park P3/P4</span></td><td class="lnk"><a href="specs/107-input-triage-discard-review/spec.html">PRD</a> · <a href="specs/107-input-triage-discard-review/updates.html">updates</a> · <a href="specs/107-input-triage-discard-review/tasks.html">tasks</a> · <a href="specs/107-input-triage-discard-review/REVIEW.html">review</a></td></tr>
+<tr><td class="num">108</td><td><b>Album semantic layer</b><br><span class="sub">Tags and album theme</span></td><td><span class="pill p-ok">P0-P1 done · park P2</span></td><td class="lnk"><a href="specs/108-album-semantic-layer/spec.html">PRD</a> · <a href="specs/108-album-semantic-layer/updates.html">updates</a> · <a href="specs/108-album-semantic-layer/tasks.html">tasks</a> · <a href="specs/108-album-semantic-layer/REVIEW.html">review</a></td></tr>
+<tr><td class="num">106</td><td><b>Albumify Live Curator (original product spec)</b><br><span class="sub">Album contract + AC1-AC10 ship gate; front end moves to the website spec</span></td><td><span class="pill p-warn">Partly superseded</span></td><td class="lnk"><a href="specs/106-albumify-web-showcase/spec.html">PRD</a> · <a href="specs/106-albumify-web-showcase/updates.html">updates</a> · <a href="specs/106-albumify-web-showcase/tasks.html">tasks</a></td></tr>
+<tr class="grp"><td colspan="4">After launch / parked</td></tr>
+<tr><td class="num">119</td><td><b>One repository layer</b><br><span class="sub">Retire the old API after launch</span></td><td><span class="pill p-todo">Proposal · parked</span></td><td class="lnk"><a href="specs/119-repository-layer/spec.html">PRD</a> · <a href="specs/119-repository-layer/brief.html">brief</a> · <a href="specs/119-repository-layer/updates.html">updates</a></td></tr>
+<tr><td class="num">102</td><td><b>Albumify vs VLM blind A/B</b><br><span class="sub">Honest vs-VLM story after launch</span></td><td><span class="pill p-todo">No verdict · after launch</span></td><td class="lnk"><a href="specs/102-albumify-vs-vlm/spec.html">PRD</a> · <a href="specs/102-albumify-vs-vlm/updates.html">updates</a> · <a href="specs/102-albumify-vs-vlm/tasks.html">tasks</a></td></tr>
+<tr><td class="num">111</td><td><b>AI verification layer</b><br><span class="sub">v1.5</span></td><td><span class="pill p-todo">Partly built · park</span></td><td class="lnk"><a href="specs/111-ai-verification-layer/spec.html">PRD</a> · <a href="specs/111-ai-verification-layer/updates.html">updates</a> · <a href="specs/111-ai-verification-layer/tasks.html">tasks</a></td></tr>
+<tr><td class="num">103</td><td><b>Scene clustering geo/time</b><br><span class="sub">Quality backlog</span></td><td><span class="pill p-todo">Gated off · park</span></td><td class="lnk"><a href="specs/103-scene-clustering-geo-time-fusion/spec.html">PRD</a> · <a href="specs/103-scene-clustering-geo-time-fusion/updates.html">updates</a> · <a href="specs/103-scene-clustering-geo-time-fusion/tasks.html">tasks</a> · <a href="specs/103-scene-clustering-geo-time-fusion/REVIEW.html">review</a></td></tr>
+<tr><td class="num">105</td><td><b>VLM merge arbiter</b><br><span class="sub">Folded into 111</span></td><td><span class="pill p-todo">Superseded</span></td><td class="lnk"><a href="specs/105-vlm-merge-arbiter/spec.html">PRD</a> · <a href="specs/105-vlm-merge-arbiter/updates.html">updates</a> · <a href="specs/105-vlm-merge-arbiter/tasks.html">tasks</a></td></tr>
+ </table></div>
+ <p class="note">Also: <a href="ROADMAP.html">ROADMAP</a> (goal, stages, decisions, all specs) · <a href="productization_plan_2026-11-22.html">productization plan 2026-11-22</a> (the 70-day estimate). Spec-121 Product Desk is tooling in its own repo, outside the product. Links to experiment reports inside the PRDs do not open from here (those reports hold photos and stay on the owner's drive).</p>
+</section>
+
+<section>
+ <h2>After launch (not in the 70 days)</h2>
+ <p>Gate 1 verdict on more trips and a script that scores any run against the owner's review · near-duplicates, dull photos, bad-face penalty, sharpness filter (59 of 60 removals were wrong in a 6 Nov study): 7-20 days · same picks on a re-run (SIGHTING-154) · retire the old API (spec-119) · paid tier if quotas are too tight · AI verification layer (v1.5).</p>
+</section>
+
+<section>
+ <h2>Housekeeping</h2>
+ <p><b>Done today:</b> the roadmap's goal, stage order, decisions (now 12, with the open ones listed), scope tiers and spec table were brought in line with the 22 Nov decisions (accounts moved from WON'T to MUST); 11 PRDs got status entries; spec-112's status line now says Implemented. These doc changes sit uncommitted on the spec-120 branch with the W5 code.</p>
+ <p><b>Still open:</b> SIGHTING-143 and 145 are fixed but still marked open. Old branches (<code>spec/116-one-run-path</code>, <code>spec/117-m3-fixes</code>, <code>spec/117-neon-r2</code>) and the extra worktree can be removed.</p>
+</section>
+</main>
+
+<script>
+(function(){
+ // Gantt: days from Mon 7 Dec 2026; axis runs to 12 Apr 2027 so the worst case fits
+ var START=Date.UTC(2026,11,7), SPAN=126;
+ function d(y,m,dd){return Math.round((Date.UTC(y,m-1,dd)-START)/864e5)}
+ function pct(x){return (x/SPAN*100).toFixed(2)+'%'}
+ var rows=[
+  ["SIGHTING-160 proof + commit",d(2026,12,7),d(2026,12,8),""],
+  ["Clerk sign-in account",d(2026,12,7),d(2026,12,11),"own"],
+  ["spec-120 W6-W7 + close-out",d(2026,12,8),d(2026,12,20),""],
+  ["Decisions closed",d(2026,12,14),d(2026,12,18),"own"],
+  ["Website spec + picks slice",d(2026,12,16),d(2026,12,24),""],
+  ["Public website build",d(2026,12,24),d(2027,1,30),""],
+  ["Showcase trips",d(2027,1,30),d(2027,2,3),""],
+  ["Harden",d(2027,2,3),d(2027,2,16),""],
+  ["Ship + buffer",d(2027,2,16),d(2027,2,25),""],
+  ["Gate 1 + quality backlog",d(2027,2,25),d(2027,4,12),"after"]
+ ];
+ var ms=[["M1",d(2026,12,20)],["M3",d(2027,1,30)],["M6",d(2027,2,25)]];
+ var g=document.getElementById('gantt'), h='';
+ var ticks=[["7 Dec",0],["1 Jan",d(2027,1,1)],["1 Feb",d(2027,2,1)],["1 Mar",d(2027,3,1)],["1 Apr",d(2027,4,1)]];
+ h+='<div class="grow"><span></span><div class="gaxis">'+ticks.map(function(t){return '<span style="left:'+pct(t[1])+'">'+t[0]+'</span>'}).join('')+'</div></div>';
+ rows.forEach(function(r){
+  h+='<div class="grow"><span>'+r[0]+'</span><div class="glane"><i class="'+r[3]+'" style="left:'+pct(r[1])+';width:'+pct(Math.max(r[2]-r[1],1))+'"></i>'+
+   ms.filter(function(m){return m[1]===r[2]&&!r[3]}).map(function(m){return '<span class="ms" title="'+m[0]+'" style="left:'+pct(m[1])+'"></span>'}).join('')+'</div></div>';
+ });
+ h+='<div class="grow"><span>Launch range</span><div class="range"><span class="r" style="left:'+pct(d(2027,1,27))+';width:'+pct(d(2027,4,5)-d(2027,1,27))+'"></span><span class="m" style="left:'+pct(d(2027,2,25))+'" title="likely 25 Feb"></span></div></div>';
+ g.innerHTML=h;
+})();
+</script>

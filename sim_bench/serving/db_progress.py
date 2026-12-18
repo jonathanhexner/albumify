@@ -1,8 +1,10 @@
 """A run's live state in its job row (spec-117 R5), written by the worker; replaces ``progress.json``.
 
     jobs.progress     {"stage": "running", "current_step": "triage_content", "step_fraction": 0.43,
-                       "photos_done": 307, "photos_total": 715, "completed_steps": [{step, duration_ms, ...}]}
+                       "photos_done": 307, "photos_total": 715}
     jobs.heartbeat_at  refreshed every ``heartbeat_s`` by a background thread, and with every write
+    run_steps         one row per step (spec-120 R17): the executed list when the run starts, then each step's
+                       start and end (status, duration, error). The only per-step record.
 
 The app reads only this row, whichever machine runs the job, so a run on the L4 shows the same in-step
 percentage as one on this PC. In-step fractions come from the steps' ``context.report_progress`` and are
@@ -19,6 +21,7 @@ from typing import Callable, Dict, List, Optional
 
 from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import JobRepo
+from sim_bench.control.run_steps import RunStepRepo
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +38,9 @@ class DbProgressWriter:
                  clock: Callable[[], float] = time.monotonic):
         self.job_id, self.db = job_id, db
         self._repo = JobRepo(db)
+        self._step_rows = RunStepRepo(db)
+        self._position: Optional[int] = None
+        self._planned = False
         self._steps, self._total = list(steps), int(total)
         self._min_interval, self._heartbeat_s, self._clock = min_interval_s, heartbeat_s, clock
         self._done: List[Dict] = []
@@ -51,7 +57,7 @@ class DbProgressWriter:
     def snapshot(self) -> Dict:
         names = {d["step"] for d in self._done}
         current = self._current_override or next((s for s in self._steps if s not in names), None)
-        out: Dict = {"stage": "running", "current_step": current, "completed_steps": list(self._done)}
+        out: Dict = {"stage": "running", "current_step": current}
         if self._fraction is not None:
             out["step_fraction"] = round(self._fraction, 4)
         if self._total:
@@ -62,9 +68,38 @@ class DbProgressWriter:
 
     # --- hooks ----------------------------------------------------------------
 
+    def on_start(self, position: int, step: str, steps: List[str]) -> None:
+        """``execute_spec(on_step_start=...)``: a step begins. The first call fixes the run's step rows to the
+        list that will execute (dependency resolution can add steps to the planned one)."""
+        with self._lock:
+            if not self._planned:
+                self._planned = True
+                self._steps = list(steps)
+                self._safely(self._replan, list(steps))
+            self._position = position
+            self._current_override = step
+            self._fraction = self._n_done = None
+            self._safely(self._step_rows.start, self.job_id, position, step)
+            self._write_locked()
+
+    def _replan(self, steps: List[str]) -> None:
+        if [r.step for r in self._step_rows.rows(self.job_id)] != steps:
+            self._step_rows.plan(self.job_id, steps)
+
+    def _safely(self, fn, *args, **kwargs) -> None:
+        try:
+            fn(*args, **kwargs)
+        except Exception as e:      # telemetry never stops the run
+            logger.warning("job %s: step row not written: %s", self.job_id, type(e).__name__)
+
     def on_step(self, step_result) -> None:
         """``execute_spec(on_step_complete=...)``: one finished step, always written."""
         with self._lock:
+            position = self._position if self._position is not None else len(self._done)
+            self._safely(self._step_rows.end, self.job_id, position, step_result.step_name,
+                         ok=bool(step_result.success), duration_ms=step_result.duration_ms,
+                         error=step_result.error_message)
+            self._position = None
             self._done.append({"step": step_result.step_name, "duration_ms": step_result.duration_ms,
                                "status": "completed" if step_result.success else "failed",
                                "error": step_result.error_message})
@@ -139,6 +174,9 @@ class DbProgressWriter:
 
 class NullProgress:
     """No database (unit tests, a worker without one): the same hooks, nothing written."""
+
+    def on_start(self, position: int, step: str, steps: List[str]) -> None:
+        pass
 
     def on_step(self, step_result) -> None:
         pass

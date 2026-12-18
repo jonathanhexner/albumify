@@ -163,12 +163,19 @@ class JobRepo:
         with self._db.read_session() as s:
             return list(s.scalars(select(Job).order_by(Job.created_at.desc()).limit(limit)))
 
-    def runners(self) -> Dict[str, Tuple[str, str]]:
+    def runners(self, *, owners_only: bool = False) -> Dict[str, Tuple[str, str]]:
         """job id -> (runner, status) for every job: the Albums page's runs table needs nothing else, and full rows
-        carry each job's pipeline and source (SIGHTING-152)."""
+        carry each job's pipeline and source (SIGHTING-152). ``owners_only``: leave out public accounts' jobs."""
+        q = select(Job.id, Job.runner, Job.status)
+        if owners_only:
+            q = q.where(Job.owner_id.is_(None))
         with self._db.read_session() as s:
-            rows = s.execute(select(Job.id, Job.runner, Job.status))
-            return {job_id: (runner, status) for job_id, runner, status in rows}
+            return {job_id: (runner, status) for job_id, runner, status in s.execute(q)}
+
+    def public_ids(self) -> set:
+        """Ids of jobs that belong to a public account (spec-120): never shown in the owner's app."""
+        with self._db.read_session() as s:
+            return set(s.scalars(select(Job.id).where(Job.owner_id.is_not(None))))
 
     def events(self, job_id: str) -> List[JobEvent]:
         with self._db.read_session() as s:

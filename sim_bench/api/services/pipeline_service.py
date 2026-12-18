@@ -28,6 +28,7 @@ from sim_bench.control.jobs import FAILED, SUCCEEDED, TERMINAL
 from sim_bench.pipeline.run_spec import RunSpec
 from sim_bench.pipeline.spec import validate_spec_or_raise
 from sim_bench.serving.job_service import Estimate, JobService, SubmitInputs
+from sim_bench.serving.run_record import RunInputs, RunRecords
 from sim_bench.serving.worker_persister import write_run_rows
 
 # No more hardcoded pipeline - loaded from config service
@@ -120,21 +121,14 @@ class PipelineService:
 
         run_id = str(uuid.uuid4())
         self._logger.info(f"Created pipeline run {run_id} with steps: {steps}")
+        pipeline = pipeline_name.removesuffix("_pipeline")
         inputs = SubmitInputs(source=Path(album.source_path), job_id=run_id, runner=runner,
-                              pipeline=pipeline_name.removesuffix("_pipeline"), run_spec=spec.to_dict())
-        self._service.create(inputs)     # the spend cap lives here
-
-        run = PipelineRun(
-            id=run_id,
-            album_id=album_id,
-            pipeline_name=pipeline_name,
-            steps=steps,
-            step_configs=step_configs or {},
-            fail_fast=fail_fast,
-            status="pending"
-        )
-        self._session.add(run)
-        self._session.commit()
+                              pipeline=pipeline, run_spec=spec.to_dict())
+        # spec-120 R16: the one place a run is made; JobService.create makes the job (the spend cap lives there)
+        RunRecords(self._service.db).create(
+            RunInputs(run_id=run_id, runner=runner, spec=spec, pipeline=pipeline, album_id=album_id,
+                      source=album.source_path, shown_step_configs=step_configs or {}),
+            self._session, create_job=lambda: self._service.create(inputs))
 
         _jobs[run_id] = JobState(run_id=run_id, album_id=album_id, inputs=inputs)
         return run_id
@@ -233,6 +227,22 @@ class PipelineService:
             self._session.commit()
         return {"run_id": run_id, "deleted_files": files, "deleted_run": run is not None}
 
+    def steps(self, run: PipelineRun) -> List[Dict]:
+        """The run's finished steps (step, duration_ms, status, error): from ``run_steps`` (spec-120 R17); runs
+        from before spec-116 have no job, so their steps stay where they were recorded."""
+        from sim_bench.control.run_steps import RunStepRepo
+
+        rows = RunStepRepo(self._service.db).done(run.id)
+        return rows if rows else list(run.completed_steps or [])
+
+    def n_steps(self, run: PipelineRun) -> Optional[int]:
+        """How many steps the run executes: its ``run_steps`` rows (the list after dependency resolution), else the
+        planned list."""
+        from sim_bench.control.run_steps import RunStepRepo
+
+        n = len(RunStepRepo(self._service.db).rows(run.id))
+        return n or (len(run.steps) if run.steps else None)
+
     def live(self, run: PipelineRun) -> Dict:
         """What the job row says about a run in flight (spec-117 R5): machine, stage, step, in-step fraction and
         photo n of N, heartbeat. The same for a run on this PC and on the L4."""
@@ -246,7 +256,7 @@ class PipelineService:
             progress = job.progress or {}
             out["stage"] = progress.get("stage") or job.status if job.status == "running" else job.status
             out["current_step"] = progress.get("current_step")
-            out["completed_steps"] = progress.get("completed_steps") or []
+            out["completed_steps"] = self.steps(run)
             out["started_at"] = job.started_at or run.started_at
             for key in ("step_fraction", "photos_done", "photos_total"):
                 if progress.get(key) is not None:
@@ -267,8 +277,11 @@ class PipelineService:
                 .outerjoin(people, people.c.run_id == PipelineRun.id)
                 .order_by(PipelineRun.created_at.desc()).all())
         jobs = self._service.repo.runners()
+        public = self._service.repo.public_ids()     # spec-120 R16: public accounts' albums stay off this page
         rows = []
         for run, photos, picks, n_people in runs:
+            if run.id in public:
+                continue
             runner, job_status = jobs.get(run.id, ("local", None))
             rows.append(RunRow(
                 run_id=run.id, album_id=run.album_id, album_name=run.album.name, folder=run.album.source_path,

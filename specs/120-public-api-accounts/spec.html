@@ -288,9 +288,10 @@ id="spec-120--accounts-and-a-public-api-signed-in-users-upload-a-trip-and-get-th
 — Accounts and a public API: signed-in users upload a trip and get their
 album</h1>
 <p><strong>Status:</strong> In Progress (W1-W2 done 2026-11-22, W3-W4
-done 2026-11-28; re-planned 2026-11-29: new W5 one run record) ·
-<strong>Created:</strong> 2026-11-22 · <strong>Roadmap:</strong> Stage
-C, next (productization plan steps 3-4) · <strong>Plan:</strong> <a
+done 2026-11-28; re-planned 2026-11-29: new W5 one run record, code and
+tests done 2026-11-29, real trial pending) · <strong>Created:</strong>
+2026-11-22 · <strong>Roadmap:</strong> Stage C, next (productization
+plan steps 3-4) · <strong>Plan:</strong> <a
 href="../../docs/project/productization_plan_2026-11-22.html">productization
 plan</a> · <strong>Continues:</strong> <a
 href="../106-albumify-web-showcase/spec.html">spec-106</a> (public
@@ -418,7 +419,7 @@ days)</td>
 </tr>
 <tr>
 <td>R16</td>
-<td>○ planned</td>
+<td>◐ partly</td>
 <td>Every run, the owner's or an upload, gets its run record when it is
 created, from one shared function: the job, its album and run rows, and
 its planned steps. An uploaded album is readable through the public API
@@ -432,13 +433,14 @@ and people read back</td>
 </tr>
 <tr>
 <td>R17</td>
-<td>○ planned</td>
+<td>◐ partly</td>
 <td>One table, <code>run_steps</code>, holds each run's steps: a row per
 planned step at creation, updated when the step starts and ends (status,
 start, end, duration, error). It is the only per-step record:
 <code>jobs.progress</code> keeps only the live in-step fraction,
 <code>pipeline_runs.completed_steps</code> is no longer written; older
-runs are copied in once</td>
+runs are copied in once (runs with no job, from before spec-116, keep
+theirs read-only)</td>
 <td><code>tests/serving/test_run_steps.py</code> (plan, success,
 failure, a crash leaves a started step); real GPU run: 38 rows, all
 completed</td>
@@ -467,7 +469,7 @@ photos from upload to album on the deployed API,
   S3 --&gt; C3{{&quot;check R5 R6 R7&quot;}}
   C3 --&gt; S4[&quot;&lt;b&gt;● W4: Job queue and staging on Modal&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/dispatcher.py, serving/upload_stager.py (new); serving/modal_app.py, serving/run_watchdog.py&lt;/i&gt;&quot;]
   S4 --&gt; C4{{&quot;check R9&quot;}}
-  C4 --&gt; S5[&quot;&lt;b&gt;○ W5: One run record and step telemetry&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/run_record.py (new); control/models.py (run_steps); serving/db_progress.py, serving/worker_persister.py, api/services/pipeline_service.py, public_api/uploads.py&lt;/i&gt;&quot;]
+  C4 --&gt; S5[&quot;&lt;b&gt;◐ W5: One run record and step telemetry&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/run_record.py (new); control/models.py (run_steps); serving/db_progress.py, serving/worker_persister.py, api/services/pipeline_service.py, public_api/uploads.py&lt;/i&gt;&quot;]
   S5 --&gt; C5{{&quot;check R16 R17&quot;}}
   C5 --&gt; S6[&quot;&lt;b&gt;○ W6: Album endpoints&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/app.py, public_api/schemas.py, public_api/album_repo.py&lt;/i&gt;&quot;]
   S6 --&gt; C6{{&quot;check R12 R13&quot;}}
@@ -546,9 +548,19 @@ photos from upload to album on the deployed API,
     create(job_id, runner) Job
   }
   class RunRecords {
-    ✚ create(inputs) str
+    ✚ create(inputs, api_session) str
+  }
+  class RunStepRepo {
+    ✚ plan(job_id, steps)
+    ✚ start(job_id, position, step)
+    ✚ end(job_id, position, step)
+    ✚ done(job_id) List
+  }
+  class PipelineExecutor {
+    ✎ execute(context, step_names)
   }
   class DbProgressWriter {
+    ✚ on_start(position, step, steps)
     ✎ on_step(step_result)
   }
   class WorkerPersister {
@@ -572,7 +584,9 @@ photos from upload to album on the deployed API,
   UploadService --&gt; RunRecords
   PipelineService --&gt; RunRecords
   RunRecords --&gt; JobRepo
-  DbProgressWriter --&gt; JobRepo
+  DbProgressWriter --&gt; RunStepRepo
+  RunRecords --&gt; RunStepRepo
+  PipelineExecutor --&gt; DbProgressWriter
   WorkerPersister --&gt; DbProgressWriter
   UploadService --&gt; R2ObjectStore
   PublicAlbumRepo --&gt; Job
@@ -600,6 +614,8 @@ photos from upload to album on the deployed API,
   style InputStore fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style JobRepo fill:#F2F0EC,stroke:#A89F92
   style RunRecords fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style RunStepRepo fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style PipelineExecutor fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style DbProgressWriter fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style WorkerPersister fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style DetachedModalRemote fill:#F2F0EC,stroke:#A89F92
@@ -720,8 +736,9 @@ files skipped; then mark running and start the GPU run</td>
 <td><code>scripts/public_upload_trial.py</code></td>
 <td>—</td>
 <td>Real trial: probe account, signed PUTs to R2, complete, wait for the
-deployed <code>dispatch</code></td>
-<td><code>main</code></td>
+deployed <code>dispatch</code>; passes only when the album, photos and
+people read back (W5)</td>
+<td><code>main</code>, <code>read_back</code></td>
 <td>—</td>
 <td>●</td>
 </tr>
@@ -729,12 +746,33 @@ deployed <code>dispatch</code></td>
 <td><code>sim_bench/serving/run_record.py</code></td>
 <td><code>RunRecords</code>, <code>RunInputs</code></td>
 <td>The one place a run is created, for every entry point: the
-<code>jobs</code> row, the <code>albums</code> +
-<code>pipeline_runs</code> rows, the fixed run spec, and one
-<code>run_steps</code> row per planned step, in one transaction</td>
-<td><code>create(RunInputs) -&gt; run id</code></td>
-<td><code>db</code>, <code>sessions</code>, <code>config</code></td>
-<td>○</td>
+<code>jobs</code> row (or the caller's own job checks), the fixed run
+spec, one <code>run_steps</code> row per planned step, the
+<code>albums</code> + <code>pipeline_runs</code> rows; undone if any
+part fails</td>
+<td><code>create(RunInputs, api_session, create_job=None) -&gt; run id</code></td>
+<td><code>db</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/run_steps.py</code></td>
+<td><code>RunStepRepo</code></td>
+<td>The <code>run_steps</code> rows: plan, step start and end, read
+back, copy older runs in</td>
+<td><code>plan</code>, <code>start</code>, <code>end</code>,
+<code>rows</code>, <code>done</code>, <code>has_rows</code>,
+<code>backfill</code></td>
+<td><code>db</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/backfill_run_steps.py</code></td>
+<td>—</td>
+<td>One-shot: older jobs' recorded steps into <code>run_steps</code>
+(dry run by default)</td>
+<td><code>backfill</code>, <code>main</code></td>
+<td>—</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/serving/retention.py</code></td>
@@ -776,10 +814,11 @@ deployed <code>dispatch</code></td>
 <code>jobs.progress</code> JSON</td>
 <td><code>Job.owner_id</code> (indexed); new tables
 (<code>uploads</code>: W3, quota and spend are counted over it);
-<code>run_steps</code> (job_id, position, step, status, started_at,
-ended_at, duration_ms, error), deleted with its job (W5)</td>
-<td>R2 R3 R4 R7 R15 R17</td>
-<td>◐</td>
+<code>Job.run_spec</code>; <code>run_steps</code> (job_id, position,
+step, status, started_at, ended_at, duration_ms, error), deleted with
+its job (W5)</td>
+<td>R2 R3 R4 R7 R15 R16 R17</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/control/jobs.py</code></td>
@@ -820,14 +859,53 @@ lazily</td>
 </tr>
 <tr>
 <td><code>sim_bench/serving/db_progress.py</code></td>
-<td><code>DbProgressWriter.on_step</code></td>
+<td><code>DbProgressWriter.on_step</code>, ✚ <code>on_start</code></td>
 <td>appends each finished step to the <code>jobs.progress</code>
 JSON</td>
-<td>writes the step's <code>run_steps</code> row when it starts and
-ends; <code>jobs.progress</code> keeps only the live fraction and
+<td>writes the step's <code>run_steps</code> row when it starts and ends
+(rows fixed to the executed list at the first start);
+<code>jobs.progress</code> keeps only the live fraction and
 heartbeat</td>
 <td>R17</td>
-<td>○</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/executor.py</code>,
+<code>sim_bench/pipeline/run.py</code>,
+<code>sim_bench/serving/curate_job.py</code></td>
+<td><code>PipelineExecutor.execute</code>, <code>execute_spec</code>,
+<code>run_pipeline</code>, <code>JobCurator.calc</code></td>
+<td>only a step-complete callback</td>
+<td>✚ <code>on_step_start(index, step, executed_steps)</code>, passed
+through to the worker's progress writer</td>
+<td>R17</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/pipeline_runner.py</code></td>
+<td><code>SpecBuilder.calc</code>, ✚ <code>spec</code></td>
+<td>reads <code>pipeline.yaml</code> and places devices in one call</td>
+<td><code>spec(pipeline)</code> reads the steps and parameters alone (no
+step imports), so a run is fixed when created</td>
+<td>R16</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/upload_stager.py</code></td>
+<td><code>launch_upload_job</code></td>
+<td>starts the GPU run with no spec (the worker reads
+<code>pipeline.yaml</code> itself)</td>
+<td>passes <code>jobs.run_spec</code>, fixed at creation</td>
+<td>R16</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/jobs.py</code></td>
+<td><code>JobRepo.runners</code>, ✚ <code>public_ids</code></td>
+<td>every job</td>
+<td><code>owners_only</code>; the ids of public jobs</td>
+<td>R16</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/serving/worker_persister.py</code></td>
@@ -837,7 +915,7 @@ step timings into <code>pipeline_runs.completed_steps</code></td>
 <td>a public job without its run record fails with the reason; step
 timings stay in <code>run_steps</code></td>
 <td>R16 R17</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/api/services/pipeline_service.py</code>,
@@ -848,19 +926,20 @@ timings stay in <code>run_steps</code></td>
 lists every run; steps from
 <code>pipeline_runs.completed_steps</code></td>
 <td>creates the run through <code>RunRecords.create</code>; lists only
-the owner's runs (<code>owner_id</code> NULL); steps from
-<code>run_steps</code></td>
+the owner's runs (<code>owner_id</code> NULL); steps and step count from
+<code>run_steps</code> (✚ <code>steps</code>, ✚
+<code>n_steps</code>)</td>
 <td>R16 R17</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/public_api/uploads.py</code></td>
 <td><code>UploadService.complete</code></td>
 <td>creates only the <code>jobs</code> row</td>
 <td>creates the run through <code>RunRecords.create</code> (album named
-from the upload)</td>
+"Upload, 29 Nov 2026" until the trip-name decision)</td>
 <td>R16</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/serving/run_watchdog.py</code></td>

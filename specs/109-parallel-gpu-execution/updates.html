@@ -234,6 +234,28 @@
   nav#TOC li{font-size:14px;margin:3px 0;}
   img{max-width:100%;}
   strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
 
   </style>
 </head>
@@ -245,6 +267,10 @@
 id="toc-spec-109--progress--verification-updates">spec-109 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2026-12-04--status-check-against-the-roadmap-management-review"
+id="toc-2026-12-04--status-check-against-the-roadmap-management-review">2026-12-04
+— Status check against the roadmap (management review)</a></li>
 <li><a
 href="#2026-10-09--follow-up-audit-trackers-reconciled-saved-outputs-compared-regressions-re-run"
 id="toc-2026-10-09--follow-up-audit-trackers-reconciled-saved-outputs-compared-regressions-re-run">2026-10-09
@@ -304,6 +330,49 @@ href="modal_q_and_a.html">modal_q_and_a.html</a> · roadmap stage:
 <strong>C</strong> · see <a href="../../ROADMAP.html">ROADMAP.md</a></p>
 <p><strong>Status:</strong> In Progress — re-scoped 2026-10-05 to GPU
 enablement + parallelism only (spec-110 proves the worker first).</p>
+<h2
+id="2026-12-04--status-check-against-the-roadmap-management-review">2026-12-04
+— Status check against the roadmap (management review)</h2>
+<p>Roadmap: <a href="../../ROADMAP.html">ROADMAP</a> · review: <a
+href="../../docs/project/productization_status_2026-12-04.html">status
+2026-12-04</a> · plan: <a
+href="../../docs/project/productization_plan_2026-11-22.html">productization
+plan 2026-11-22</a>.</p>
+<p>Evidence gathered since 2026-10-09, all from later specs:</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The full pipeline runs on the GPU from the app</td>
+<td>spec-115 L4 runs; spec-117 M2 run <code>f7d8ba85</code> (715
+Slovakia26 photos, 329 picks, 7 people)</td>
+</tr>
+<tr>
+<td>Uncached and cached time on 715 photos</td>
+<td>16.5 min of steps on the A10G uncached (<code>54b46cd0</code>);
+cached re-run 33 s (<code>fd52013c</code>) — spec-117 updates</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>spec-117 M2 about $1 for ~55 A10G minutes; plan estimate $0.40-0.50
+per 1,000-photo album (not yet measured)</td>
+</tr>
+<tr>
+<td>Uploads on the GPU</td>
+<td>spec-120 W4: 50 photos, queued to album 2.4 min; every public upload
+runs on the GPU (owner 2026-11-28)</td>
+</tr>
+</tbody>
+</table>
+<p>Not recorded: the 100/300-photo latency and cost table this spec
+asked for. The productization plan times a real 1,000-photo run in its
+Harden step. <strong>Recommendation:</strong> close this spec, with that
+timing tracked in the plan (owner call).</p>
 <h2
 id="2026-10-09--follow-up-audit-trackers-reconciled-saved-outputs-compared-regressions-re-run">2026-10-09
 — Follow-up audit: trackers reconciled, saved outputs compared,

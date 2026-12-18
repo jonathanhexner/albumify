@@ -4,6 +4,57 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-162: "near-duplicate" means "same scene as a pick", not "same moment"
+**Status**: OPEN 2026-12-05
+**Severity**: High for launch (the website's Left out stacks, "the shot we kept instead" and "swap in a similar shot" would show unrelated photos as duplicates)
+**Persona**: Pipeline / album contract
+
+**Problem**: in the album contract every photo that was not picked and sits in a scene that has a pick is
+labelled `near_dup` ("a stronger shot of this moment was kept"), with `beaten_by` = all picks of that scene.
+Nothing checks that the photo looks like the pick or was taken at the same moment.
+**Symptoms** (Slovakia26, job `52776cc5`, run 2026-11-07, read from `GET /jobs/{id}/album` + `/api/v1/results/{id}/subclusters`):
+- 241 `near_dup` photos; `beaten_by` holds up to 8 photos (12 photos list 8 winners);
+- 23 have their first winner on another day, 11 are more than a day away from it
+  (e.g. `20260819_104918` "beaten by" `20260818_160621`; `20260818_083208` "beaten by" two photos of 29 Aug);
+- 73 have their first winner in a different who's-in-it group (level 2) of the same scene, so a photo of
+  two people is "a weaker shot" of a photo of someone else;
+- all 612 `beaten_by` links stay inside one scene, so cross-day scenes (SIGHTING-161) make it worse.
+**Root cause**: `sim_bench/album/normalizer.py` lines 44-49: `cid in clusters_with_pick` → `NEAR_DUP` with
+`winners = all selected photos with the same scene label`. The real similarity check
+(`SelectBestStep._check_near_duplicate`, `pipeline/steps/select_best.py:596`) is defined but never called anywhere.
+**Planned fix**: spec-118 R14 / W7 (launch slice, owner 2026-12-06).
+**Why it was missed**: the album tests check statuses and counts, not that a near-duplicate resembles its winner;
+nobody looked at a near-duplicate next to its winner until the website mock showed them side by side.
+**Reproduction**: `GET /jobs/52776cc5-ced2-4c93-978f-af86236a88b6/album`; for each `dropped` row with reason `near_dup`
+compare its `taken_at` (from `/photos`) with each `beaten_by`; or open the mock's Left out tab (stacks with the kept photo first).
+**Prevention**: write `beaten_by` from the near-duplicate check itself (the pick it was compared with and lost to),
+label other scene members `not_selected`; a test that a `near_dup` and its winner are within N minutes and above
+the similarity threshold; Slovakia26 count of cross-day near-duplicates must be 0.
+
+---
+
+### SIGHTING-161: scenes merge photos from different days (20 of 95)
+**Status**: OPEN 2026-12-05
+**Severity**: Medium-high (scenes drive the per-scene cap for Best 30, the near-duplicate labels (SIGHTING-162) and the website's Scenes view)
+**Persona**: Pipeline / clustering
+
+**Problem**: `cluster_scenes` puts photos taken days apart into one scene. A scene should be one place and time.
+**Symptoms** (Slovakia26, job `52776cc5`): 20 of 95 scenes hold photos from 2-3 days, for example
+scene 7 (11 photos, 22-24 Aug), scene 0 (21, 23 and 25 Aug), scene 60 (20, 24, 28 Aug), scene 5 (18 and 29 Aug),
+scene 20 (19 and 25 Aug). In the mock's Scenes view they show as "spans 2 days" with titles like "19:37-09:02".
+**Suspicion**: scenes are HDBSCAN on image embeddings only (`configs/pipeline.yaml` `cluster_scenes`:
+hdbscan, min_cluster_size 2); time and GPS are not used. The time-aware distance (`build_scene_distance`, spec-103)
+exists but is opt-in and off in the default pipeline, so visually similar views (mountains, a hotel room, a car)
+from different days join. Not yet shown which photos pull scenes together.
+**Reproduction**: `GET /api/v1/results/52776cc5-ced2-4c93-978f-af86236a88b6/subclusters`; for each scene id other
+than -1 count the distinct `taken_at` days of its images (photo dates from `GET /jobs/{id}/photos`).
+**Prevention**: a time limit inside a scene (split a scene where the gap between consecutive photos exceeds a few
+hours, or turn on spec-103's time term); a regression check on Slovakia26 and Budapest that no scene spans days;
+re-check the Best 30 spread and SIGHTING-162 counts after the fix.
+**Planned fix**: spec-118 R13 / W7 (launch slice, owner 2026-12-06).
+
+---
+
 ### SIGHTING-160: an uploaded album is made but the public API reads it as empty
 **Status**: OPEN 2026-11-29 (fix planned: spec-120 W5, R16)
 **Severity**: High for launch (every public album would be empty); no users affected yet

@@ -4,6 +4,13 @@
 
 **Status:** In Progress since 2026-07-22 — `build_scene_distance` step wired, gated off by default. Labels (T1) and ARI metric (T4) open.
 
+## 2026-12-04 — Status check against the roadmap (management review)
+
+Roadmap: [ROADMAP](../../ROADMAP.html) · review: [status 2026-12-04](../../docs/project/productization_status_2026-12-04.html) · plan: [productization plan 2026-11-22](../../docs/project/productization_plan_2026-11-22.html).
+
+No work since 2026-07-22; the step stays gated off. Time/geo-aware scenes are listed in spec-118's after-launch
+quality backlog. Recommendation to the owner: park until after launch (no decision recorded yet).
+
 ## How it was verified
 - Three trips eyeballed: the additive time+visual blend over-merged (a 4-minute-apart pair wrongly glued) and a
   hand-rolled single-linkage clusterer chained a 49-photo "scene". Superseded by the one-sided short-range

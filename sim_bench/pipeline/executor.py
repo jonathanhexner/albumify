@@ -122,6 +122,7 @@ class PipelineExecutor:
         step_names: list[str],
         config: PipelineConfig = None,
         on_step_complete=None,
+        on_step_start=None,
     ) -> PipelineResult:
         """
         Execute a pipeline.
@@ -130,6 +131,9 @@ class PipelineExecutor:
             context: Pipeline context with input data
             step_names: List of step names to execute
             config: Pipeline configuration
+            on_step_complete: called with each step's ``StepResult`` when it ends
+            on_step_start: called as ``(index, step_name, all_step_names)`` before each step runs; the names are
+                the list after dependency resolution, i.e. exactly what will execute (spec-120 R17)
 
         Returns:
             PipelineResult with success status and timing info
@@ -147,6 +151,11 @@ class PipelineExecutor:
         start_time = time.time()
 
         for i, step in enumerate(steps):
+            if on_step_start:
+                try:
+                    on_step_start(i, step.metadata.name, resolved_names)
+                except Exception as e:
+                    logger.warning(f"on_step_start callback failed: {e}")
             step_result = self._execute_step(step, context, config)
             result.step_results.append(step_result)
 

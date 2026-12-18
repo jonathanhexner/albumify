@@ -275,6 +275,11 @@ and tiers</a></li>
 page</a></li>
 <li><a href="#w4--honest-reasons" id="toc-w4--honest-reasons">W4 —
 Honest reasons</a></li>
+<li><a
+href="#w7--scenes-by-time-and-true-near-duplicates-sighting-161-sighting-162-launch-slice-owner-2026-12-06"
+id="toc-w7--scenes-by-time-and-true-near-duplicates-sighting-161-sighting-162-launch-slice-owner-2026-12-06">W7
+— Scenes by time and true near-duplicates (SIGHTING-161, SIGHTING-162;
+launch slice, owner 2026-12-06)</a></li>
 <li><a href="#w5--review-yardstick" id="toc-w5--review-yardstick">W5 —
 Review yardstick</a></li>
 <li><a href="#w6--gate-1" id="toc-w6--gate-1">W6 — Gate 1</a></li>
@@ -338,6 +343,42 @@ over detection notes; <code>select_best</code> still last. Test
 <code>_select_from_cluster</code>: count rank over the sorted list. Test
 <code>tests/pipeline/test_select_best_reasons.py</code>.
 (R10)</label></li>
+</ul>
+<h2
+id="w7--scenes-by-time-and-true-near-duplicates-sighting-161-sighting-162-launch-slice-owner-2026-12-06">W7
+— Scenes by time and true near-duplicates (SIGHTING-161, SIGHTING-162;
+launch slice, owner 2026-12-06)</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />T7.1
+<code>sim_bench/album/scene_split.py</code>
+<code>SceneSplit.calc</code>: split scenes at gaps over
+<code>max_gap_hours</code>; undated photos stay; noise (-1) untouched.
+Test <code>tests/album/test_scene_split.py</code> (gap split, no split,
+undated). (R13)</label></li>
+<li><label><input type="checkbox" />T7.2
+<code>ClusterScenesStep.process</code> calls it (step stays thin);
+<code>configs/pipeline.yaml</code> <code>max_gap_hours: 3</code>.
+(R13)</label></li>
+<li><label><input type="checkbox" />T7.3
+<code>sim_bench/album/near_duplicates.py</code>
+<code>NearDuplicates.calc</code>: for each unpicked photo in a scene
+with picks, the most similar pick if similarity ≥ 0.85 and within
+<code>near_dup_minutes</code>. Test
+<code>tests/album/test_near_duplicates.py</code>. (R14)</label></li>
+<li><label><input type="checkbox" />T7.4
+<code>SelectBestStep.process</code> calls it and writes
+<code>near_dup_of</code>; remove the unused
+<code>_check_near_duplicate</code>. (R14)</label></li>
+<li><label><input type="checkbox" />T7.5
+<code>album/normalizer.py</code>
+<code>classify(..., near_dup_of)</code>: <code>near_dup</code> only from
+that map, one winner; others <code>not_selected</code>. Test
+<code>tests/album/test_normalizer.py::test_near_dup_only_from_similarity</code>.
+(R14)</label></li>
+<li><label><input type="checkbox" />T7.6 Real check: re-run Slovakia26
+and Budapest; record scenes spanning days (expect 0, was 20) and
+cross-day near-duplicates (expect 0, was 23) in updates.md; close
+SIGHTING-161/162 with a learning. (R13 R14)</label></li>
 </ul>
 <h2 id="w5--review-yardstick">W5 — Review yardstick</h2>
 <ul class="task-list">

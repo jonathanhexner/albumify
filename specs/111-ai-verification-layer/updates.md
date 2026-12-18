@@ -4,6 +4,13 @@
 
 **Status:** Draft (spec) — P0 + P1 core built 2026-10-05 ahead of the roadmap's v1.5 placement. Needs an explicit owner call (ROADMAP decision #4).
 
+## 2026-12-04 — Status check against the roadmap (management review)
+
+Roadmap: [ROADMAP](../../ROADMAP.html) · review: [status 2026-12-04](../../docs/project/productization_status_2026-12-04.html) · plan: [productization plan 2026-11-22](../../docs/project/productization_plan_2026-11-22.html).
+
+Roadmap decision #4 is now recorded as decided by the 2026-11-22 plan: the AI verification layer is v1.5, after
+launch. No work since 2026-10-05. The built P0/P1 code stays off the default pipeline.
+
 ## How it was verified so far
 | Increment | Evidence |
 |---|---|

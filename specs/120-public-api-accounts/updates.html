@@ -267,6 +267,21 @@
 id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2026-12-06--run_stepscheckpoint_key-added-for-spec-121"
+id="toc-2026-12-06--run_stepscheckpoint_key-added-for-spec-121">2026-12-06
+— <code>run_steps.checkpoint_key</code> added (for spec-121)</a></li>
+<li><a href="#2026-12-05--owner-decisions-from-the-website-mock-review"
+id="toc-2026-12-05--owner-decisions-from-the-website-mock-review">2026-12-05
+— Owner decisions from the website mock review</a></li>
+<li><a
+href="#2026-12-04--status-check-against-the-roadmap-management-review"
+id="toc-2026-12-04--status-check-against-the-roadmap-management-review">2026-12-04
+— Status check against the roadmap (management review)</a></li>
+<li><a
+href="#2026-11-29--w5-code-and-tests-done-one-run-record-run_steps-real-trial-pending"
+id="toc-2026-11-29--w5-code-and-tests-done-one-run-record-run_steps-real-trial-pending">2026-11-29
+— W5 code and tests done: one run record, <code>run_steps</code> (real
+trial pending)</a></li>
 <li><a
 href="#2026-11-29--w4-correction-re-planned-one-run-record-new-w5"
 id="toc-2026-11-29--w4-correction-re-planned-one-run-record-new-w5">2026-11-29
@@ -294,7 +309,185 @@ id="toc-2026-11-22--drafted">2026-11-22 — drafted</a></li>
 href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
 <p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
-W1-W4 done; W4 album gap found 2026-11-29, new W5)</p>
+W1-W4 done; W5 code done 2026-11-29, real trial pending)</p>
+<h2
+id="2026-12-06--run_stepscheckpoint_key-added-for-spec-121">2026-12-06 —
+<code>run_steps.checkpoint_key</code> added (for spec-121)</h2>
+<p>Owner asked for runs that continue from where they broke; decided "do
+both": the column now, resume before launch (<a
+href="../121-resume-from-checkpoints/spec.html">spec-121</a>).
+<code>RunStep.checkpoint_key</code> (nullable String 512) is part of W5;
+<code>ControlDB._add_missing_columns</code> adds it to any
+<code>run_steps</code> table already created (Neon included) at
+startup.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New rows have no checkpoint</td>
+<td><code>tests/serving/test_run_steps.py::test_a_new_step_has_no_checkpoint_yet</code></td>
+</tr>
+<tr>
+<td>An older <code>run_steps</code> table gains the column</td>
+<td><code>tests/serving/test_run_steps.py::test_a_run_steps_table_from_before_checkpoints_gains_the_column</code></td>
+</tr>
+<tr>
+<td>Nothing else in run steps / control DB broke</td>
+<td><code>tests/serving/test_run_steps.py tests/control</code>: 93
+passed</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-05--owner-decisions-from-the-website-mock-review">2026-12-05
+— Owner decisions from the website mock review</h2>
+<p>Source: <a href="../../docs/project/website_mock.html">website
+mock</a> (private artifact v3) · <a href="../../ROADMAP.html">ROADMAP
+decisions 13-16</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Effect on this spec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Users can fix face groups and edit everything in the album</td>
+<td><strong>R12 is superseded.</strong> The public API needs merge,
+split, move-a-face, "not a person" and undo, plus promote/demote picks.
+The old API has these (<code>/api/v1/people/{album}/merge</code>,
+<code>/split</code>,
+<code>/events/.../assign|reassign|split|undo</code>,
+<code>/jobs/{id}/edits</code>). Re-plan of W6 needed before it
+starts</td>
+</tr>
+<tr>
+<td>Re-run with a different style uses a monthly album</td>
+<td>R7 quota counts a re-run as an album; a re-run is refused after the
+7-day originals window (R14)</td>
+</tr>
+<tr>
+<td>Anyone can switch on the developer view</td>
+<td>The public API must expose scores and per-step decisions for the
+user's own albums (today only the old API's
+<code>/jobs/{id}/photos</code> does)</td>
+</tr>
+<tr>
+<td>Small people groups are shown</td>
+<td>No filter on group size in the people endpoint</td>
+</tr>
+</tbody>
+</table>
+<p>Not yet done: spec.md requirements table not edited; this is the
+record until the re-plan.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decisions are the owner's</td>
+<td>owner message 2026-12-05 in the mock review session</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-04--status-check-against-the-roadmap-management-review">2026-12-04
+— Status check against the roadmap (management review)</h2>
+<p>Roadmap: <a href="../../ROADMAP.html">ROADMAP</a> · review: <a
+href="../../docs/project/productization_status_2026-12-04.html">status
+2026-12-04</a> · plan: <a
+href="../../docs/project/productization_plan_2026-11-22.html">productization
+plan 2026-11-22</a>.</p>
+<p>No commits since 2026-11-29. W5 (one run record,
+<code>run_steps</code>) is code-complete with 849 tests green but is
+<strong>uncommitted</strong> on this worktree, and the remote branch is
+one commit behind (<code>dcc76cb</code> not pushed). R16/R17 stay ◐
+until the real 50-photo trial reads the album back (SIGHTING-160). Owner
+action still open: create the Clerk app. Added the layered <a
+href="brief.html">brief</a> the 2026-11-27 rule asks of a re-planned
+spec. Plan progress: about 21 of the plan's likely days delivered by
+W1-W5.</p>
+<h2
+id="2026-11-29--w5-code-and-tests-done-one-run-record-run_steps-real-trial-pending">2026-11-29
+— W5 code and tests done: one run record, <code>run_steps</code> (real
+trial pending)</h2>
+<p>Every run is now created by <code>RunRecords.create</code> (owner's
+Run button and public upload): the job, the fixed run spec
+(<code>jobs.run_spec</code>), one <code>run_steps</code> row per planned
+step, and the <code>albums</code> + <code>pipeline_runs</code> rows;
+undone if any part fails. The executor calls a new
+<code>on_step_start(index, step, executed_steps)</code> hook; the
+worker's <code>DbProgressWriter</code> fixes the rows to the executed
+list at the first step, then writes each step's start and end. A public
+job that reaches the end without its run rows now fails ("no run
+record") instead of being called succeeded.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R16 an uploaded album reads back through the public API: title,
+picks, the user's file names, people</td>
+<td><code>tests/serving/test_run_record.py::ut_UploadedAlbumReadsBack::test_an_uploaded_album_reads_back_through_the_public_api</code>
+(real <code>UploadService.complete</code> → real <code>JobCurator</code>
++ <code>WorkerPersister</code>, pipeline faked → real
+<code>PublicAlbumRepo</code>, one database)</td>
+</tr>
+<tr>
+<td>R16 the SIGHTING-160 shape (public job, no run rows) fails
+loudly</td>
+<td><code>test_a_public_job_without_its_run_record_fails_loudly</code></td>
+</tr>
+<tr>
+<td>R16 a run is created whole or not at all; the owner's job checks
+(spend cap) still run first; public jobs are not listed in the owner's
+app</td>
+<td><code>ut_RunRecords</code> (5 tests)</td>
+</tr>
+<tr>
+<td>R17 steps the plan left out (dependency resolution) get rows; each
+step's start, end, duration and error; a failed step; a run killed
+mid-step leaves that step <code>running</code>; a failed telemetry write
+never stops the run</td>
+<td><code>tests/serving/test_run_steps.py</code> (10 tests, real
+<code>PipelineExecutor</code> with test steps)</td>
+</tr>
+<tr>
+<td>R17 the app's status route shows the steps from
+<code>run_steps</code></td>
+<td><code>tests/api/test_pipeline_router.py::test_the_default_is_this_pc</code>;
+<code>test_db_progress.py</code>, <code>test_worker_persister.py</code>
+updated</td>
+</tr>
+<tr>
+<td>R17 older runs' steps copied once, dry run by default</td>
+<td><code>tests/scripts/test_backfill_run_steps.py</code></td>
+</tr>
+<tr>
+<td>Nothing else broke</td>
+<td><code>tests/public_api tests/api tests/control tests/serving tests/storage tests/architecture tests/streamlit tests/pipeline tests/scripts</code>:
+849 passed, 0 failed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not yet:</strong> the real 50-photo trial on Neon with both
+Modal apps redeployed (the trial now passes only if the album reads
+back), and the backfill on Neon. R16 and R17 stay ◐ until both are
+done.</p>
 <h2
 id="2026-11-29--w4-correction-re-planned-one-run-record-new-w5">2026-11-29
 — W4 correction; re-planned: one run record (new W5)</h2>

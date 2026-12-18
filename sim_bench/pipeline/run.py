@@ -36,6 +36,7 @@ def execute_spec(
     fail_fast: bool = True,
     progress_cb: Optional[Callable[[str, float, str], None]] = None,
     on_step_complete: Optional[Callable[[Any], None]] = None,
+    on_step_start: Optional[Callable[[int, str, list], None]] = None,
 ) -> PipelineResult:
     """The shared execution primitive: validate a spec, then run it once.
 
@@ -58,7 +59,8 @@ def execute_spec(
         step_configs=spec.step_configs, fail_fast=fail_fast, progress_callback=progress_cb,
     )
     executor = PipelineExecutor(get_registry())
-    return executor.execute(context, spec.steps, config, on_step_complete=on_step_complete)
+    return executor.execute(context, spec.steps, config, on_step_complete=on_step_complete,
+                            on_step_start=on_step_start)
 
 
 @dataclass

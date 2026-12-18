@@ -71,6 +71,7 @@ def feature_cache_config():
 
 
 def run_pipeline(images: List[Path], plan: SpecResult, *, on_step: Optional[Callable] = None,
+                 on_step_start: Optional[Callable] = None,
                  on_progress: Optional[Callable[[str, float, str], None]] = None,
                  fail_fast: bool = True, album_name: Optional[str] = None,
                  inputs_root: Optional[Path] = None) -> Tuple[object, object]:
@@ -95,7 +96,8 @@ def run_pipeline(images: List[Path], plan: SpecResult, *, on_step: Optional[Call
                                       session, inputs_root=str(inputs_root) if inputs_root else None))
         context.album_name = album_name   # spec-088: names the export folder
         return context, execute_spec(plan.as_pipeline_spec(), context, fail_fast=fail_fast,
-                                     progress_cb=on_progress, on_step_complete=on_step)
+                                     progress_cb=on_progress, on_step_complete=on_step,
+                                     on_step_start=on_step_start)
     finally:
         session.close()
         engine.dispose()
@@ -181,6 +183,7 @@ class JobCurator:
         try:
             with progress:
                 context, result = self._runner(sources, plan, on_step=progress.on_step,
+                                               on_step_start=progress.on_start,
                                                on_progress=progress.on_fraction,
                                                inputs_root=store.inputs.root,
                                                fail_fast=spec.fail_fast if spec else True,

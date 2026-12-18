@@ -2,6 +2,66 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-06 [FEATURE] run_steps.checkpoint_key (spec-120 W5) + [DOCS] spec-121 resume from checkpoints drafted
+**Files**: `sim_bench/control/models.py` (`RunStep.checkpoint_key`, docstring), `tests/serving/test_run_steps.py` (+2 tests), `specs/121-resume-from-checkpoints/{spec,tasks,updates}.md` (new, + HTML), `specs/120-public-api-accounts/updates.md`, `ROADMAP.md` (+ HTML), `docs/architecture/db_schemas.html`.
+**Change**: nullable `checkpoint_key` on `run_steps` (added to existing tables by `_add_missing_columns`); spec-121 drafted: save the run state to R2 after slow stages, fingerprint by run spec + code version, resume from the latest matching checkpoint, owner Resume button + one automatic retry for vanished workers, checkpoints deleted on success / delete / 7-day sweep. prd_lint 0 errors. 93 tests passed (run_steps + control).
+**Reason**: owner: write state per step so a broken run can continue; "do both".
+
+### 2026-12-06 [DOCS] spec-118 launch slice takes SIGHTING-161 and SIGHTING-162
+**Files**: `specs/118-album-tiers-gate1/{spec,tasks,updates}.md` (+ HTML), `docs/project/SIGHTINGS.md`, `ROADMAP.md` (+ HTML).
+**Change**: new R13 (split scenes at gaps over 3 h; Slovakia26 must have 0 cross-day scenes, was 20) and R14 (near_dup only from an embedding-similarity + 10-minute check, one winner; 0 cross-day near-duplicates, was 23); work step W7 with tasks T7.1-T7.6; plan, class diagram and file tables updated; the "scenes by time and place" backlog row moved in. Found that `SelectBestStep._check_near_duplicate` is never called; added to SIGHTING-162. prd_lint: 0 errors.
+**Reason**: owner asked to add the scene and near-duplicate bugs to the spec-118 launch slice.
+
+### 2026-12-05 [DOCS] SIGHTING-161 (scenes merge days) and SIGHTING-162 (near-duplicate = same scene as a pick)
+**Files**: `docs/project/SIGHTINGS.md`.
+**Change**: filed two sightings found while building the website mock on the Slovakia26 run (job 52776cc5): 20 of 95 scenes span 2-3 days (scenes use image embeddings only; spec-103 time term is off); album normalizer labels every unpicked photo in a scene with a pick as near_dup and lists all the scene's picks as beaten_by (normalizer.py 44-49), giving 23 cross-day and 73 cross-person near-duplicates.
+**Reason**: owner asked to file sightings for the scene and near-duplicate bugs.
+
+### 2026-12-05 [DOCS] Website mock v6-v7: back/forward, face boxes, edit options everywhere
+**Files**: `docs/project/website_mock.html` (artifact data file now carries face boxes read from the faces table, normalised to the upright photo).
+**Change**: v6: every screen change is a history entry; browser Back/Forward, in-page arrows and Alt+Left/Right replay it; album header shows an Albums / breadcrumb. v7: photo viewer draws face boxes (colour per person, dashed = unplaced, dotted = skipped), highlights the person you came from; clicking a box fixes it (this is..., someone new, not a face). Avatars and fix-mode tiles are face crops cut from the boxes. Options menu on every photo (add/remove, move to scene, fix faces, cover, hide), scene (rename, merge prev/next/any, split by day, leave out), and who's-in-it group (move, add all, leave out, hide); all with Undo. Gap G14: boxes not in the API; staged copies keep camera rotation while boxes are upright. Playwright: no console errors at 1300 and 400 px.
+**Reason**: owner: navigation needed back/forward; boxes to see which person is meant; every item needs simple edit options.
+
+### 2026-12-05 [DOCS] Website mock v5: the engine's grouping levels in the album rail
+**Files**: `docs/project/website_mock.html` (artifact data file now carries scenes and identity sub-clusters from GET /api/v1/results/{job}/clusters and /subclusters).
+**Change**: new album rail item Scenes with a tree by day (gold dot = has kept photos, warning = scene spans days). Scenes page: level 1 scene cards per day. Scene page: level 2 groups by who is in the photos, each with level 3 similar-shot stacks (kept first, + Add back), previous/next scene; developer view adds scene ids, identity strings and scores. Gap G13 added: 20 of 95 scenes mix photos from 2-3 days. Playwright: no console errors at 1300 and 400 px.
+**Reason**: owner: the album rail was oversimplified; it must show the first-level and second-level clustering.
+
+### 2026-12-05 [DOCS] Website mock v4: album mode, from a senior UI review
+**Files**: `docs/project/website_mock.html`, `docs/project/website_ui_review_2026-12-05.md` (new; the review, 15 ranked issues + layout spec).
+**Change**: inside an album the frame belongs to the album: header bar (back, title, dates, 10/30/60/All, Reasons, Adjust, album menu, avatar), album-only rail (Photos, People, Left out, Developer) or bottom bar on phone; global items reduced to the avatar menu. Adjust is a right drawer beside a live grid (bottom sheet on phone) with Undo toasts; one size switch. Full-screen photo viewer with info panel and collapsible developer details. People: Select mode to merge or mark "not a person", "Needs a look" group, inline rename, Fix photos mode. Left out: filter chips, near-duplicate stacks with the kept photo first, "+ Add back". Developer page as cards. Job page shown in album mode. The mock toolbar is now one floating "M" button. UTF-8 meta added. Playwright: full flow at 1300 and 400 px, no console errors, no sideways scroll.
+**Reason**: owner: the screen switching was too complicated; album work needs album-specific controls with little overhead from other sections.
+
+### 2026-12-05 [DOCS] Owner decisions 13-16 (developer view, re-run quota, user edits, small groups); website mock v3
+**Files**: `ROADMAP.md` (+ HTML, decisions 13-16), `specs/120-public-api-accounts/updates.md` (+ HTML), `docs/project/website_mock.html`.
+**Change**: recorded four owner decisions; spec-120 R12 ("rename only") marked superseded pending re-plan. Mock v3: People shows all groups (small ones under "Smaller groups"), merge, fix wrong photos (not this person / move to / someone new), "not a person", undo, album rename; decided items listed in Open questions.
+**Reason**: owner answered the mock's open questions.
+
+### 2026-12-05 [DOCS] Website mock v2: a real run, adjust levels, developer view, API gaps
+**Files**: `docs/project/website_mock.html` (same artifact URL, version 2). Real data (Slovakia26 job 52776cc5: data file + 12 thumbnail contact sheets) is published only to the private artifact, never to the repo.
+**Change**: the Slovakia album is built from the real run (scores, decisions, faces); Best 10/30/60/all ranked in the browser with spec-118's per-scene cap; "Not quite right? Adjust" with 5 levels (how many; taste: people/places, sharp/atmosphere, variety, more of a person; pick by hand: add, remove, swap; re-run with a style; describe it, after launch); Left out tab by reason; developer view (scores and per-step decisions on each photo, run events, funnel, score histogram, theme, people); "API vs mock" page: 12 data gaps found in the real run, and where each FastAPI feature lands. Playwright: no console errors, no sideways scroll at 1300 and 400 px.
+**Reason**: owner asked to compare the mock against the FastAPI app, add a developer option and levels for when the picks miss, and to show a real album.
+
+### 2026-12-04 [DOCS] Website mock v1 (Lane B, before the website spec)
+**Files**: `docs/project/website_mock.html` (new); published privately at https://claude.ai/artifact/4NZ6oSRCnhEwQDjSTs7hsx with comments + Ask.
+**Change**: clickable, responsive mock of the public website: welcome + example albums, sign in, waiting list, consent, albums, upload with file checks and wait estimate, job progress (running/failed/finished), album Best 10/30/all by scene with reasons, photo view, people + rename, account (limits, retention, delete). Pictures are drawn in the browser (no photos). 7 open questions marked on the screens. Playwright: 13 screens at 1300 and 400 px, no console errors, no sideways scroll.
+**Reason**: owner asked for a mock to give feedback on before the website spec is written.
+
+### 2026-12-04 [DOCS] Roadmap explorer: one local page tying the roadmap to its original version
+**Files**: `docs/project/roadmap_explorer.html` (new), `ROADMAP.md` (+ HTML, link).
+**Change**: tabbed local page: overview, original (2026-10-09 / spec-106 plan 2026-10-01) vs now with 16 deviations, schedule (original, actual, one-agent and parallel forecasts), feature matrix by layer, PRD index, system design (original vs target, upload sequence, data model, ownership), parallel-agent lanes with file ownership and merge rules, decisions, open issues. Checked in Playwright: all 7 diagrams render, no console errors.
+**Reason**: owner asked for a clear, comprehensive local roadmap showing deviations and parallel development.
+
+### 2026-12-04 [DOCS] Management review; roadmap goal and every PRD reconciled to the 2026-11-22 plan
+**Files**: `ROADMAP.md` (+ HTML), `docs/project/productization_status_2026-12-04.html` (new), `specs/{102,103,106,107,108,109,110,111,112,118,120}/updates.md` (+ HTML), `specs/{102,106,109,110,112,118,119}/spec.md` status lines (+ HTML), `specs/119-repository-layer/updates.md` (new), `specs/120-public-api-accounts/brief.html` (new).
+**Change**: roadmap goal restated as the one development goal (signed-in upload, private album, Best 30) with a goal-to-PRD map; stages re-ordered (Gate 1 after launch); decisions 3-5 recorded as decided 2026-11-22 plus new 8-12; scope tiers (accounts WON'T -> MUST); spec table grouped by role, website-spec row added. Each stale PRD got a dated status entry; spec-112 status corrected to Implemented; spec-120 got its layered brief; spec-119 its missing updates.md. No code change; no owner decision taken (close/park items are recommendations).
+**Reason**: owner asked for a CEO/staff review with every PRD referenced and up to date, tied to the central development goal.
+
+### 2026-11-29 [FEATURE] spec-120 W5: one run record for every run; per-step telemetry in `run_steps`
+**Files**: `sim_bench/serving/run_record.py`, `sim_bench/control/run_steps.py`, `scripts/backfill_run_steps.py` (new); `sim_bench/control/{models,jobs}.py`, `sim_bench/pipeline/{executor,run}.py`, `sim_bench/serving/{db_progress,curate_job,pipeline_runner,worker_persister,upload_stager}.py`, `sim_bench/api/services/pipeline_service.py`, `sim_bench/api/routers/pipeline.py`, `sim_bench/public_api/uploads.py`, `scripts/public_upload_trial.py`; tests `tests/serving/{test_run_record,test_run_steps}.py`, `tests/scripts/test_backfill_run_steps.py` (new), `tests/control/fakes.py`, `tests/serving/{test_db_progress,test_worker_persister}.py`, `tests/api/{test_pipeline_router,test_pipeline_service_runners}.py`, `tests/public_api/{test_limits,test_uploads}.py`; `docs/architecture/{db_schemas,classes}.html`; spec-120 docs.
+**Change**: `RunRecords.create` makes every run whole (job, `jobs.run_spec`, planned `run_steps`, album + run rows), used by the owner's Run button and by upload completion. New `run_steps` table written at each step's start and end via a new executor hook; `jobs.progress` no longer carries `completed_steps`, `pipeline_runs.completed_steps` no longer written. A public job without run rows fails. The owner's Albums page hides public albums.
+**Reason**: SIGHTING-160 (uploaded albums read back empty); owner decision 2026-11-29 (one run record, per-step telemetry table).
+
 ### 2026-11-29 [DOCS] spec-120 re-planned: one run record and step telemetry (new W5); SIGHTING-160
 **Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `specs/120-public-api-accounts/w4_gap_review.html` (new), `docs/project/SIGHTINGS.md`, `ROADMAP.md` (+ HTML).
 **Change**: W4's trial album is not readable through the public API (run tables never written for uploads; SIGHTING-160). Owner decided every run gets its run record when created, from one place, with per-step telemetry in a `run_steps` table; new R16, R17 and W5; album endpoints move to W6, deploy to W7; R8 merged into R7, R10 into R9.

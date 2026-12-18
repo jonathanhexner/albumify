@@ -1,6 +1,6 @@
 # spec-119 — One repository layer: every database read and write goes through a repository
 
-**Status:** Proposal (not approved; number provisional) · **Created:** 2026-11-14 · **Roadmap:** Stage C, after spec-117 merges · **Continues:** [spec-086](../086-image-repository-over-rundb/spec.md) (slice 1) · **Resolves:** spec-117 review M3
+**Status:** Proposal (not approved; number provisional) · **Created:** 2026-11-14 · **Roadmap:** Stage C, parked until after launch (owner 2026-11-27) · **Continues:** [spec-086](../086-image-repository-over-rundb/spec.md) (slice 1) · **Resolves:** spec-117 review M3
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 

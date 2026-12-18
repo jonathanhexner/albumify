@@ -1,0 +1,487 @@
+<title>Albumify Path to Production</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one column. 1) what is waiting on you, 2) road to launch as 6 features in order, each opening to its steps,
+   owner actions and decisions (answerable in place), 3) background status, collapsed */
+:root{
+ --bg:#f7f8f6;--surface:#ffffff;--fg:#1c2421;--muted:#5d6a65;--line:#d9dfdb;
+ --accent:#1f6f5c;--accent-soft:#e2f0eb;
+ --ok:#2f7d4f;--warn:#a86b00;--bad:#b23a3a;--todo:#8a948f;--track:#e7ebe8;--add:#b4572a;--ask:#fff6e0;
+ --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#141917;--surface:#1c2320;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+ --accent:#5cc2a4;--accent-soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#6f7a75;--track:#26302c;--add:#e08a5c;--ask:#2b2618;color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#141917;--surface:#1c2320;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+ --accent:#5cc2a4;--accent-soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#6f7a75;--track:#26302c;--add:#e08a5c;--ask:#2b2618;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding-inline:16px;padding-block:0 56px}
+main{max-width:1000px;margin:0 auto;display:grid;gap:28px}
+header{padding-block:28px 12px;border-bottom:2px solid var(--fg);display:grid;gap:6px}
+h1{font-size:28px;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:20px;margin:0;text-wrap:balance}
+h3{font-size:14px;margin:0;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+p{margin:0;max-width:78ch}
+.meta{color:var(--muted);font-size:13px}
+.label{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--mono);font-size:.86em}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sec{display:grid;gap:12px}
+.sec>.lead{display:grid;gap:4px}
+/* waiting-on-you */
+.waiting{background:var(--ask);border:1px solid var(--warn);padding:14px 16px;display:grid;gap:10px}
+.waiting ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.count{font:700 13px var(--mono);color:var(--warn)}
+/* road strip */
+.road{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);background:var(--surface)}
+.road a{display:grid;gap:3px;padding:10px 12px;border-right:1px solid var(--line);text-decoration:none;color:var(--fg);min-width:0}
+.road a:last-child{border-right:0}
+.road a:hover{background:var(--accent-soft)}
+.road .n{font:700 11px var(--mono);color:var(--muted)}
+.road b{font-size:13.5px;line-height:1.25}
+.road .eta{font:600 11.5px var(--mono);color:var(--muted)}
+.road a.now{background:var(--accent-soft)}
+@media (max-width:760px){.road{grid-template-columns:1fr 1fr}.road a{border-bottom:1px solid var(--line)}}
+/* collapsible blocks: marker + text in a flex row so the title gets the full width */
+details.feat,details.bg{background:var(--surface);border:1px solid var(--line)}
+details.feat>summary,details.bg>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+details.feat>summary::-webkit-details-marker,details.bg>summary::-webkit-details-marker{display:none}
+.chev{flex:0 0 auto;width:14px;color:var(--muted);transition:transform .15s;margin-top:4px;font-size:12px}
+details[open]>summary .chev{transform:rotate(90deg)}
+.sumtext{flex:1 1 auto;min-width:0;display:grid;gap:4px}
+.sumtext .t{font-size:18px;font-weight:700;text-wrap:balance}
+.sumtext .h{font-size:14px;color:var(--muted)}
+.sumtext .chips{display:flex;flex-wrap:wrap;gap:6px}
+.fnum{flex:0 0 auto;font:700 20px var(--mono);color:var(--accent);min-width:22px}
+.fbody{padding:0 16px 18px 16px;display:grid;gap:16px;min-width:0;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+.done-when{border-left:4px solid var(--accent);padding:2px 0 2px 12px}
+.pill{display:inline-block;font:600 11px/1 var(--mono);padding:4px 7px;border-radius:3px;white-space:nowrap;border:1px solid currentColor}
+.p-ok{color:var(--ok)}.p-warn{color:var(--warn)}.p-bad{color:var(--bad)}.p-todo{color:var(--todo)}.p-add{color:var(--add)}.p-acc{color:var(--accent)}
+/* steps table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+td.step{font:600 12px var(--mono);color:var(--muted);white-space:nowrap}
+tr.later td{color:var(--muted)}
+.sub{font-size:12.5px;color:var(--muted)}
+.who{font:600 10.5px var(--mono);letter-spacing:.04em;padding:2px 6px;border:1px solid currentColor;border-radius:3px;white-space:nowrap}
+.who.cl{color:var(--accent)}.who.you{color:var(--warn)}
+/* owner actions */
+.action{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);background:var(--bg)}
+.action ol{margin:4px 0 0;padding-left:20px;font-size:14px}
+.action input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+/* decision cards */
+.dq{border:1px solid var(--warn);background:var(--ask);padding:12px 14px;display:grid;gap:8px;scroll-margin-top:16px}
+.dq.answered{border-color:var(--ok);background:var(--surface)}
+.dq .q{font-weight:700;font-size:15px}
+.dq .ctx{font-size:13.5px;color:var(--muted)}
+.dq .opts{display:grid;gap:6px}
+.dq label.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;font-size:14px;cursor:pointer;padding:6px 8px;border:1px solid var(--line);background:var(--surface)}
+.dq label.opt:hover{border-color:var(--accent)}
+.dq label.opt input{margin-top:3px;accent-color:var(--accent)}
+.dq .rec{font:600 10.5px var(--mono);color:var(--ok);margin-left:6px;white-space:nowrap}
+.dq textarea{width:100%;min-height:38px;font:14px var(--body);padding:6px 8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);resize:vertical}
+.dq .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-size:12px;color:var(--muted)}
+.dq .state{font:600 11px var(--mono)}
+.dq .state.ok{color:var(--ok)}.dq .state.open{color:var(--warn)}
+.savebar{font-size:13px;color:var(--muted)}
+/* background */
+.bgbody{padding:0 16px 16px;display:grid;gap:14px;min-width:0}
+.timeline{display:grid;border:1px solid var(--line)}
+.timeline div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.timeline div:last-child{border-bottom:0}
+.timeline .d{font:600 12px var(--mono);color:var(--muted)}
+s{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px}
+.toolbar button{font:600 12px var(--mono);background:var(--surface);color:var(--fg);border:1px solid var(--line);padding:6px 10px;cursor:pointer}
+.toolbar button:hover{border-color:var(--accent)}
+</style>
+
+<main>
+<header>
+ <div class="label">Management review · 2026-12-18 · replaces 2026-12-04</div>
+ <h1>Albumify: path to production</h1>
+ <p class="meta">Goal: an invited, signed-in user uploads a trip (up to 1,000 photos) and gets a private album: Best 30, why each was picked, the people in it, live on the cloud GPU. Work lives in two worktrees: <span class="mono">D:/sim-bench-117</span> (spec-120, public API) and <span class="mono">D:/sim-bench-118</span> (spec-118, picks).</p>
+ <p class="meta">Bottom line: <b>no work since 6 Dec</b>, and <b>109 changed files across two worktrees are not committed</b> (spec-120 W5 and the finished spec-118 slice). Launch forecast: <b>week of 15 Mar 2027</b> (was 25 Feb). The next feature is the public API (spec-120), about 11.5 days from done.</p>
+</header>
+
+<!-- WAITING ON YOU -->
+<section class="sec" aria-labelledby="w-h">
+ <div class="waiting">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between">
+   <h2 id="w-h">Waiting on you</h2><span class="count" id="openCount">13 decisions open</span>
+  </div>
+  <p>Answer in the cards below: pick an option, add a note if you want. Answers save on this page. When you're done, tell Claude in chat <b>"read my answers"</b> and it continues from there.</p>
+  <ol>
+   <li><b>Today, 1 minute:</b> <a href="#D1">D1 save the uncommitted work</a> and <a href="#D2">D2 your days per week</a>.</li>
+   <li><b>This week, 1 hour:</b> <a href="#A1">create the Clerk sign-in app</a> (links and steps inside).</li>
+   <li><b>Before the next build step (W6):</b> <a href="#D3">D3 which edits ship at launch</a>, <a href="#D4">D4 display copies</a>, <a href="#D5">D5 accept the built picks slice</a>.</li>
+   <li><b>Before the website PRD:</b> <a href="#D6">D6</a>, <a href="#D7">D7</a>, <a href="#D8">D8</a>, <a href="#D9">D9</a>.</li>
+   <li><b>Any time before launch:</b> <a href="#D10">D10</a>, <a href="#D11">D11</a>, <a href="#D12">D12</a>, <a href="#D13">D13</a>.</li>
+  </ol>
+  <p class="savebar" id="saveState">Connecting to saved answers…</p>
+ </div>
+</section>
+
+<!-- ROAD -->
+<section class="sec" aria-labelledby="r-h">
+ <div class="lead"><h2 id="r-h">Road to launch: 6 features, in order</h2><p class="meta">~48 working days left at 4 days a week from Mon 21 Dec. Click a feature to see its steps, who does each, and the decisions it needs.</p></div>
+ <nav class="road" aria-label="Features in order">
+  <a href="#f1" class="now"><span class="n">1 · NOW</span><b>Public API</b><span class="eta">spec-120 · ~10 Jan</span></a>
+  <a href="#f2"><span class="n">2 · BUILT</span><b>Best 30 done right</b><span class="eta">spec-118 slice · unsaved</span></a>
+  <a href="#f3"><span class="n">3</span><b>Website</b><span class="eta">spec-122 (to write) · ~12 Feb</span></a>
+  <a href="#f4"><span class="n">4</span><b>Showcase trips</b><span class="eta">no PRD · ~16 Feb</span></a>
+  <a href="#f5"><span class="n">5</span><b>Resume crashed runs</b><span class="eta">spec-121 · ~18 Feb</span></a>
+  <a href="#f6"><span class="n">6</span><b>Harden + ship</b><span class="eta">ship gate · ~15 Mar</span></a>
+ </nav>
+ <div class="toolbar"><button type="button" id="openAll">Expand all</button><button type="button" id="closeAll">Collapse all</button></div>
+
+ <!-- F1 -->
+ <details class="feat" id="f1" open>
+  <summary><span class="chev">▶</span><span class="fnum">1</span><span class="sumtext"><span class="t">Public API: accounts, uploads, albums</span><span class="h">The small API the website talks to. W1-W5 built; W5 unproven and unsaved; W6-W7 left.</span><span class="chips"><span class="pill p-warn">in progress · ~70%</span><span class="pill p-acc">~11.5 days left</span><span class="pill p-todo">done ~10 Jan</span><a class="pill p-acc" href="prd/120.html" data-local="../../specs/120-public-api-accounts/spec.html">PRD spec-120 ↗</a></span></span></summary>
+  <div class="fbody">
+   <p class="done-when"><b>Done when:</b> the public API runs on Modal at a public URL; an invited account takes 200 photos from upload to album; deleting an album or account leaves nothing in storage; full test suite, Budapest gate 11/11 and code review (REVIEW.md) are clean.</p>
+   <h3>Steps</h3>
+   <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>What</th><th>Who</th><th>Days</th><th>Blocked by</th></tr></thead>
+    <tbody>
+     <tr><td class="step">1.1</td><td><b>Save the work.</b> Commit and push spec-120 W5 (72 files, +2,278 / −392 lines) and the spec-118 slice (37 files, +1,541 / −377); merge the slice into the spec-120 branch. Both start from the same commit (<span class="mono">dcc76cb</span>), so the merge should be small.</td><td><span class="who cl">Claude</span></td><td class="num">2 h</td><td><a href="#D1">D1</a></td></tr>
+     <tr><td class="step">1.2</td><td><b>Prove W5 on real cloud.</b> Redeploy both Modal apps, run <span class="mono">scripts/public_upload_trial.py --n 50</span> on Neon. Passes only if album, photos and people read back. Closes SIGHTING-160, the launch blocker.</td><td><span class="who cl">Claude</span></td><td class="num">0.5</td><td>1.1</td></tr>
+     <tr><td class="step">1.3</td><td><b>Re-plan W6</b> with <span class="mono">/prd</span>: your 5 Dec decisions (users fix face groups, developer view for anyone, re-run costs an album) replace "rename only" (R12).</td><td><span class="who cl">Claude</span> <span class="who you">you approve</span></td><td class="num">0.5</td><td><a href="#D3">D3</a> <a href="#D4">D4</a></td></tr>
+     <tr><td class="step">1.4</td><td><b>W6 album endpoints:</b> album, photos (Best 30 / all, using the new spec-118 ranking), people, developer data; rename, merge, "not a person" (scope per D3); delete album; delete account. Tests, plus a real R2 listing that comes back empty after delete.</td><td><span class="who cl">Claude</span></td><td class="num">~7.5</td><td>1.3</td></tr>
+     <tr><td class="step">1.5</td><td><b>W7:</b> daily delete of originals after 7 days; report-a-photo; deploy the API on Modal with <span class="mono">/health</span>; secret scan. Deploy GPU workers <i>before</i> the API (spec-118 review M1: older workers reject the two new settings).</td><td><span class="who cl">Claude</span></td><td class="num">~3</td><td>1.4, <a href="#A1">A1</a></td></tr>
+     <tr><td class="step">1.6</td><td><b>Close-out:</b> 200-photo run by an invited account on the deployed API; full suite, Neon parity, Budapest gate, <span class="mono">/code-review</span>.</td><td><span class="who cl">Claude</span> <span class="who you">you sign in</span></td><td class="num">~1</td><td>1.5</td></tr>
+    </tbody></table></div>
+   <h3>Your actions</h3>
+   <div class="action" id="A1"><input type="checkbox" id="act-A1" aria-label="Clerk app created"><div><b>A1 · Create the Clerk sign-in app</b> <span class="sub">(~1 hour; needed before step 1.5)</span>
+    <ol>
+     <li>Open <a href="https://dashboard.clerk.com/" target="_blank" rel="noopener">dashboard.clerk.com</a> → <i>Create application</i> → name it "Albumify" → turn on <b>Google</b> and <b>Email link</b>.</li>
+     <li>In the app: <i>Configure → API keys</i> → copy the <b>Frontend API URL</b> (looks like <span class="mono">https://xxxx.clerk.accounts.dev</span>). That is the issuer.</li>
+     <li>Open <a href="https://modal.com/secrets" target="_blank" rel="noopener">modal.com/secrets</a> → secret <span class="mono">albumify-cloud</span> → add <span class="mono">CLERK_ISSUER</span> = that URL.</li>
+     <li>Tick this box. No secret goes in chat or in git.</li>
+    </ol></div></div>
+   <h3>Decisions for this feature</h3>
+   <div class="dslot" data-ids="D1,D2,D3,D4"></div>
+  </div>
+ </details>
+
+ <!-- F2 -->
+ <details class="feat" id="f2">
+  <summary><span class="chev">▶</span><span class="fnum">2</span><span class="sumtext"><span class="t">Best 30 done right (spec-118 launch slice)</span><span class="h">Built, tested and code-reviewed on 6 Dec in <span class="mono">D:/sim-bench-118</span>, but not committed. Left: save it, hook the ranking into the public API, your sign-off.</span><span class="chips"><span class="pill p-ok">built · review: accept, 0 High</span><span class="pill p-bad">not committed</span><span class="pill p-acc">~1 day left</span><a class="pill p-acc" href="prd/118.html" data-local="../../specs/118-album-tiers-gate1/spec.html">PRD spec-118 ↗</a></span></span></summary>
+  <div class="fbody">
+   <p class="done-when"><b>Done when:</b> the public album's Best 30 is ranked across scenes (at most 2 per scene), every "why picked / left out" reason is true, no scene spans days and every near-duplicate is real. <b>Met on real re-runs except the public API hook.</b></p>
+   <h3>Measured on real re-runs (6 Dec)</h3>
+   <div class="tablewrap"><table>
+    <thead><tr><th>Slovakia26</th><th>Before (52776cc5)</th><th>After (0b8599f6)</th></tr></thead>
+    <tbody>
+     <tr><td>Scenes spanning days</td><td class="num">20 of 95</td><td class="num">0 of 100</td></tr>
+     <tr><td>Near-duplicates whose winner is on another day</td><td class="num">23</td><td class="num">0</td></tr>
+     <tr><td>Near-duplicate "beaten by" photos</td><td class="num">1-8 each</td><td class="num">always 1</td></tr>
+     <tr><td>Wrong "Person detected" reasons · wrong "Rank N" labels</td><td class="num">89 · 41</td><td class="num">0 · 0</td></tr>
+     <tr><td>Best 30 spread</td><td class="num">27 scenes</td><td class="num">29 scenes</td></tr>
+    </tbody></table></div>
+   <p class="sub">Budapest: near-duplicates 46 → 20, always one winner; Budapest gate 11/11. Full suite 1,973 passed, 1 failed: a test-only failure that also fails before this work (SIGHTING-163, fix proposed). Picks on Slovakia26 rose 302 → 337, so your 13 Nov review numbers won't reproduce exactly on the new run.</p>
+   <h3>Steps left</h3>
+   <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>What</th><th>Who</th><th>Days</th><th>Status</th></tr></thead>
+    <tbody>
+     <tr><td class="step">2.1</td><td>Ranking, honest reasons, scenes by time, true near-duplicates (W1, W4, W7)</td><td><span class="who cl">Claude</span></td><td class="num">—</td><td><span class="pill p-ok">done 6 Dec</span></td></tr>
+     <tr><td class="step">2.2</td><td><b>Save it</b> (part of step 1.1)</td><td><span class="who cl">Claude</span></td><td class="num">—</td><td><a href="#D1">D1</a></td></tr>
+     <tr><td class="step">2.3</td><td><b>Fix SIGHTING-163</b> so the full suite is green (one test setting in the alembic test)</td><td><span class="who cl">Claude</span></td><td class="num">0.2</td><td>open</td></tr>
+     <tr><td class="step">2.4</td><td><b>Public Best 30 uses the ranking.</b> The PRD's W2 wires it into the old owner API; the website reads the public API, so it goes into spec-120 W6 instead (step 1.4)</td><td><span class="who cl">Claude</span></td><td class="num">0.5</td><td>in 1.4</td></tr>
+     <tr><td class="step">2.5</td><td><b>Accept the slice</b>: review the numbers above, decide the slice is done for launch</td><td><span class="who you">you</span></td><td class="num">—</td><td><a href="#D5">D5</a></td></tr>
+     <tr class="later"><td class="step">later</td><td>Owner-app tiers page, review yardstick, Gate 1 verdict</td><td>—</td><td class="num">—</td><td>W3, W5, W6 after launch</td></tr>
+    </tbody></table></div>
+   <h3>Decisions for this feature</h3>
+   <div class="dslot" data-ids="D5"></div>
+  </div>
+ </details>
+
+ <!-- F3 -->
+ <details class="feat" id="f3">
+  <summary><span class="chev">▶</span><span class="fnum">3</span><span class="sumtext"><span class="t">Website (Next.js on Vercel)</span><span class="h">What people see. Design done as a clickable mock (v7) on a real run; the PRD is not written yet. Largest block left.</span><span class="chips"><span class="pill p-bad">PRD not written</span><span class="pill p-acc">~16 days + PRD</span><span class="pill p-todo">private beta ~18 Feb</span><a class="pill p-acc" href="https://claude.ai/artifact/4NZ6oSRCnhEwQDjSTs7hsx" target="_blank" rel="noopener">Mock v7 ↗</a></span></span></summary>
+  <div class="fbody">
+   <p class="done-when"><b>Done when (private beta):</b> an invited user on the deployed site signs in, uploads with file checks and a wait estimate, watches progress, opens the album (Best 10 / 30 / All with reasons), opens photos full screen, fixes people, sees what was left out, and can delete everything. Playwright tests pass against the deployed site.</p>
+   <h3>Steps <span class="sub" style="text-transform:none;letter-spacing:0;font-family:var(--body)">(my proposed breakdown; the PRD fixes it)</span></h3>
+   <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>What</th><th>Who</th><th>Days</th></tr></thead>
+    <tbody>
+     <tr><td class="step">3.1</td><td>Answer the website decisions</td><td><span class="who you">you</span></td><td class="num">—</td></tr>
+     <tr><td class="step">3.2</td><td><b>Write the PRD (spec-122)</b> with <span class="mono">/prd</span>, from mock v7 and the 15-issue UI review; you approve</td><td><span class="who cl">Claude</span> <span class="who you">you approve</span></td><td class="num">1</td></tr>
+     <tr><td class="step">3.3</td><td><b>Skeleton:</b> Next.js app on Vercel, Clerk sign-in, typed client for the public API</td><td><span class="who cl">Claude</span></td><td class="num">2</td></tr>
+     <tr><td class="step">3.4</td><td><b>Albums, upload, progress:</b> signed uploads straight to storage, file checks, wait estimate, live progress, failed / finished states</td><td><span class="who cl">Claude</span></td><td class="num">3.5</td></tr>
+     <tr><td class="step">3.5</td><td><b>Album view:</b> 10 / 30 / All switch, reasons, scenes, full-screen photo viewer</td><td><span class="who cl">Claude</span></td><td class="num">4</td></tr>
+     <tr><td class="step">3.6</td><td><b>People:</b> list, rename, merge, "not a person" (per D3), smaller groups</td><td><span class="who cl">Claude</span></td><td class="num">2.5</td></tr>
+     <tr><td class="step">3.7</td><td><b>Left out + developer view</b></td><td><span class="who cl">Claude</span></td><td class="num">1.5</td></tr>
+     <tr><td class="step">3.8</td><td><b>Account:</b> consent, limits, delete everything, privacy page, how it works</td><td><span class="who cl">Claude</span></td><td class="num">1.5</td></tr>
+     <tr><td class="step">3.9</td><td><b>Tests + review</b> on the deployed site</td><td><span class="who cl">Claude</span></td><td class="num">1</td></tr>
+    </tbody></table></div>
+   <h3>Decisions for this feature</h3>
+   <div class="dslot" data-ids="D6,D7,D8,D9"></div>
+  </div>
+ </details>
+
+ <!-- F4 -->
+ <details class="feat" id="f4">
+  <summary><span class="chev">▶</span><span class="fnum">4</span><span class="sumtext"><span class="t">Showcase trips</span><span class="h">Three ready-made albums a recruiter can open without signing in.</span><span class="chips"><span class="pill p-todo">not started · no PRD (goes in spec-122)</span><span class="pill p-acc">~2.5 days</span><span class="pill p-todo">~23 Feb</span></span></span></summary>
+  <div class="fbody">
+   <p class="done-when"><b>Done when:</b> three albums open from the home page without sign-in, read-only, and every visible person has agreed to be shown.</p>
+   <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>What</th><th>Who</th><th>Days</th></tr></thead>
+    <tbody>
+     <tr><td class="step">4.1</td><td>Pick 3 trips; get consent or swap out photos of people who did not agree</td><td><span class="who you">you</span></td><td class="num">—</td></tr>
+     <tr><td class="step">4.2</td><td>Run them on the GPU, mark them public read-only, link them from the home page</td><td><span class="who cl">Claude</span></td><td class="num">2.5</td></tr>
+    </tbody></table></div>
+   <h3>Decisions for this feature</h3>
+   <div class="dslot" data-ids="D12"></div>
+  </div>
+ </details>
+
+ <!-- F5 -->
+ <details class="feat" id="f5">
+  <summary><span class="chev">▶</span><span class="fnum">5</span><span class="sumtext"><span class="t">Resume crashed runs (spec-121)</span><span class="h">A run that dies at minute 12 continues from its last saved step instead of starting over.</span><span class="chips"><span class="pill p-todo">PRD draft · needs approval</span><span class="pill p-acc">~1.5 days</span><span class="pill p-todo">~26 Feb</span><a class="pill p-acc" href="prd/121.html" data-local="../../specs/121-resume-from-checkpoints/spec.html">PRD spec-121 ↗</a></span></span></summary>
+  <div class="fbody">
+   <p class="done-when"><b>Done when:</b> a GPU run stopped mid-way resumes and finishes with the same album as an uninterrupted run, and saving state adds at most 5% to run time.</p>
+   <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>What</th><th>Who</th><th>PRD</th></tr></thead>
+    <tbody>
+     <tr><td class="step">5.1</td><td>Save and load run state after slow steps</td><td><span class="who cl">Claude</span></td><td>W1</td></tr>
+     <tr><td class="step">5.2</td><td>Pipeline starts after the saved step</td><td><span class="who cl">Claude</span></td><td>W2</td></tr>
+     <tr><td class="step">5.3</td><td>Who resumes: your Resume button; one automatic retry for public uploads</td><td><span class="who cl">Claude</span></td><td>W3</td></tr>
+     <tr><td class="step">5.4</td><td>Delete saved state on success, delete, and after 7 days (it holds face data)</td><td><span class="who cl">Claude</span></td><td>W4</td></tr>
+     <tr><td class="step">5.5</td><td>Kill tests on this PC and on the GPU</td><td><span class="who cl">Claude</span></td><td>W5</td></tr>
+    </tbody></table></div>
+   <h3>Decisions for this feature</h3>
+   <div class="dslot" data-ids="D10"></div>
+  </div>
+ </details>
+
+ <!-- F6 -->
+ <details class="feat" id="f6">
+  <summary><span class="chev">▶</span><span class="fnum">6</span><span class="sumtext"><span class="t">Harden and ship</span><span class="h">Make it survive strangers, then open it: the ship gate is AC1-AC10 holding on the public URL.</span><span class="chips"><span class="pill p-todo">not started</span><span class="pill p-acc">~11 days incl. buffer</span><span class="pill p-todo">launch ~22 Mar</span></span></span></summary>
+  <div class="fbody">
+   <p class="done-when"><b>Done when:</b> the public URL loads cold and works first time on a device that isn't yours; AC1-AC10 hold; spend alert and 7-day delete have been seen firing.</p>
+   <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>What</th><th>Who</th><th>Days</th></tr></thead>
+    <tbody>
+     <tr><td class="step">6.1</td><td>Odd uploads: HEIC, huge files, corrupt files, no faces, 1 photo</td><td><span class="who cl">Claude</span></td><td class="num">1.5</td></tr>
+     <tr><td class="step">6.2</td><td>A real 1,000-photo run; measure time and cost (estimate today $0.40-0.50)</td><td><span class="who cl">Claude</span></td><td class="num">1</td></tr>
+     <tr><td class="step">6.3</td><td>Load (2 jobs at once, many readers) and a security pass (sign-in, signed URLs, secrets)</td><td><span class="who cl">Claude</span></td><td class="num">2.5</td></tr>
+     <tr><td class="step">6.4</td><td>See the spend alert and 7-day delete fire for real</td><td><span class="who cl">Claude</span></td><td class="num">1</td></tr>
+     <tr><td class="step">6.5</td><td>Domain, terms, README, short write-up; AC1-AC10 from another device</td><td><span class="who cl">Claude</span> <span class="who you">you test</span></td><td class="num">3.5</td></tr>
+     <tr><td class="step">6.6</td><td>Buffer</td><td>—</td><td class="num">1.5</td></tr>
+    </tbody></table></div>
+   <h3>Decisions for this feature</h3>
+   <div class="dslot" data-ids="D11,D13"></div>
+  </div>
+ </details>
+</section>
+
+<!-- BACKGROUND -->
+<section class="sec" aria-labelledby="b-h">
+ <div class="lead"><h2 id="b-h">Background</h2><p class="meta">What changed, the schedule, risks and evidence. Collapsed by default.</p></div>
+
+ <details class="bg">
+  <summary><span class="chev">▶</span><span class="sumtext"><span class="t">What changed since 4 Dec</span><span class="h">Three productive days (mock, decisions, spec-118 slice built), then nothing for 12 days.</span></span></summary>
+  <div class="bgbody"><div class="timeline">
+   <div><span class="d">4-5 Dec</span><span>Website mock v1 → v7 on the real Slovakia26 run (private, no photos in git), plus a senior UI review (15 issues, folded in). Roadmap explorer page.</span></div>
+   <div><span class="d">5 Dec</span><span>Your decisions 13-16: developer view for anyone; a re-run costs an album; users fix face groups and edit everything (reverses spec-120 R12); small people groups shown. Filed SIGHTING-161 (20 of 95 scenes span days) and SIGHTING-162 (near-duplicate means "same scene as a pick").</span></div>
+   <div><span class="d">6 Dec</span><span><b>spec-118 launch slice built</b> in <span class="mono">D:/sim-bench-118</span>: ranking, honest reasons, scenes by time, true near-duplicates; real re-runs on Slovakia26 and Budapest; code review accept (0 High). SIGHTING-163 filed (a test-only full-suite failure). spec-121 drafted (resume crashed runs); checkpoint column added. All uncommitted.</span></div>
+   <div><span class="d">7-18 Dec</span><span>No project activity. Nightly tests on <span class="mono">main</span> green through 17 Dec (main has none of spec-120).</span></div>
+  </div></div>
+ </details>
+
+ <details class="bg">
+  <summary><span class="chev">▶</span><span class="sumtext"><span class="t">Schedule</span><span class="h">29 of ~77 plan days done (38%). Launch ~15 Mar 2027 (was 25 Feb); range mid-Feb to end of April.</span></span></summary>
+  <div class="bgbody">
+   <div class="tablewrap"><table>
+    <thead><tr><th>Milestone</th><th>4 Dec forecast</th><th>Now (likely)</th></tr></thead>
+    <tbody>
+     <tr><td>M1 Public API live (feature 1, includes the Best 30 hook)</td><td class="num"><s>20 Dec</s></td><td class="num">~10 Jan</td></tr>
+     <tr><td>M2 Ready to build the site (website PRD approved)</td><td class="num"><s>24 Dec</s></td><td class="num">~14 Jan</td></tr>
+     <tr><td>M3 Private beta (feature 3)</td><td class="num"><s>30 Jan</s></td><td class="num">~12 Feb</td></tr>
+     <tr><td>M4 Showcase live (feature 4)</td><td class="num"><s>3 Feb</s></td><td class="num">~16 Feb</td></tr>
+     <tr><td>M5 Hardened (features 5-6)</td><td class="num"><s>16 Feb</s></td><td class="num">~4 Mar</td></tr>
+     <tr><td>M6 Public launch</td><td class="num"><s>25 Feb</s></td><td class="num">~15 Mar</td></tr>
+    </tbody></table></div>
+   <p class="sub">Why it moved: start slips from 7 to 21 Dec (+2 weeks); added scope +7.5 days (W6 edits ~4, my estimate; spec-118 R13/R14 +2; spec-121 +1.5); done since 4 Dec −4.5 days (spec-118 slice built, mock). Holidays not deducted: each week off moves launch a week (D2). Back-end work has run ~3x faster than plan, so the API dates may come in early; the website is a new stack and stays on the likely number.</p>
+  </div>
+ </details>
+
+ <details class="bg">
+  <summary><span class="chev">▶</span><span class="sumtext"><span class="t">Risks</span><span class="h">Two high: unsaved work on one disk; no public album proven on real infrastructure.</span></span></summary>
+  <div class="bgbody"><div class="tablewrap"><table>
+   <thead><tr><th>Risk</th><th>Level</th><th>Handled by</th></tr></thead>
+   <tbody>
+    <tr><td>109 files in two worktrees on one PC, unsaved for 12-19 days</td><td><span class="pill p-bad">high</span></td><td>Step 1.1 (D1)</td></tr>
+    <tr><td>Deploy order: older GPU workers reject the two new spec-118 settings</td><td><span class="pill p-warn">medium</span></td><td>Step 1.5: deploy workers before the API</td></tr>
+    <tr><td>Uploaded albums read back empty (SIGHTING-160); fix not proven on real cloud</td><td><span class="pill p-bad">high</span></td><td>Step 1.2</td></tr>
+    <tr><td>Momentum: 12 idle days going into the holidays</td><td><span class="pill p-warn">medium</span></td><td>D2; two short steps restart it</td></tr>
+    <tr><td>Scope creep from the mock (edits, developer view, Adjust)</td><td><span class="pill p-warn">medium</span></td><td>D3 launch cut</td></tr>
+    <tr><td>Website is the largest block and a new stack</td><td><span class="pill p-warn">medium</span></td><td>Mock answers design questions; PRD written during W6-W7 (D9); D8</td></tr>
+    <tr><td>Face groups are biometric data</td><td><span class="pill p-warn">medium</span></td><td>Consent built; delete-everything (1.4), privacy page (3.8)</td></tr>
+    <tr><td>Cloud cost on a public endpoint</td><td><span class="pill p-ok">low</span></td><td>$50/month cap, quota, 2 GPU jobs at once, invite list</td></tr>
+   </tbody></table></div></div>
+ </details>
+
+ <details class="bg">
+  <summary><span class="chev">▶</span><span class="sumtext"><span class="t">Evidence and open issues</span><span class="h">Back end proven on real cloud services except the album read-back.</span></span></summary>
+  <div class="bgbody">
+   <div class="tablewrap"><table>
+    <thead><tr><th>Claim</th><th>Evidence</th><th>Status</th></tr></thead>
+    <tbody>
+     <tr><td>Public pages fast on the cloud database</td><td>715-photo trip on Neon: album 0.30 s, Best 30 0.46 s, all 659 photos 0.62 s, people 0.46 s</td><td><span class="pill p-ok">proven</span></td></tr>
+     <tr><td>Users can't see each other's albums</td><td>Two-user tests on every read, also on Postgres</td><td><span class="pill p-ok">proven</span></td></tr>
+     <tr><td>Bad uploads refused before storage; quota and $50 cap</td><td>1,001 photos, 30 MB file, .exe refused; 4th album refused; $40 alert tested</td><td><span class="pill p-ok">proven</span></td></tr>
+     <tr><td>Uploads run without your PC</td><td>50 photos: upload 88 s, album in 2.4 min, 25 picks, 4 people</td><td><span class="pill p-ok">proven</span></td></tr>
+     <tr><td>Uploaded album reads back through the public API</td><td>Failed 29 Nov; fixed in code, contract test passes</td><td><span class="pill p-bad">real run pending</span></td></tr>
+     <tr><td>Top picks good enough</td><td>Your review of Slovakia26: Best 10 10/10, Best 30 28/30, all 219/299 (one trip)</td><td><span class="pill p-warn">meets bar, N=1</span></td></tr>
+    </tbody></table></div>
+   <div class="tablewrap"><table>
+    <thead><tr><th>Open issue</th><th>Impact</th><th>Fixed in</th></tr></thead>
+    <tbody>
+     <tr><td>SIGHTING-160 uploaded album reads empty</td><td><span class="pill p-bad">blocks launch</span></td><td>Step 1.2</td></tr>
+     <tr><td>SIGHTING-149/150/161/162 reasons, scenes, near-duplicates</td><td><span class="pill p-ok">fixed, unsaved</span></td><td>Feature 2 (built 6 Dec)</td></tr>
+     <tr><td>SIGHTING-163 one test fails only in the full suite</td><td><span class="pill p-todo">test-only</span></td><td>Step 2.3</td></tr>
+     <tr><td>SIGHTING-159 one unexplained Postgres test failure</td><td><span class="pill p-todo">watching</span></td><td>—</td></tr>
+     <tr><td>SIGHTING-154 re-run picks differ (3 of ~330)</td><td><span class="pill p-todo">after launch</span></td><td>—</td></tr>
+    </tbody></table></div>
+  </div>
+ </details>
+</section>
+
+<p class="meta">Sources: ROADMAP.md, CHANGES_LOG.md, specs 118/120/121 (spec, tasks, updates), SIGHTINGS.md, git state of <span class="mono">D:/sim-bench-117</span>, CI runs on main. Day estimates marked "my estimate" or "proposed" are not yet in any PRD.</p>
+</main>
+
+<script>
+(function(){
+ /* ---- decisions: one list, rendered into the feature that needs each ---- */
+ var D = {
+  D1:{need:"Today",q:"Commit and push the unsaved work in both worktrees?",ctx:"spec-120 W5: 72 files (+2,278 / −392) in D:/sim-bench-117. spec-118 slice: 37 files (+1,541 / −377) in D:/sim-bench-118. Last push 28 Nov. If this disk fails, about 8 days of work is gone. Claude would commit each on its own branch, push both, then merge the slice into the spec-120 branch.",
+   opts:[["claude","Yes: Claude commits, pushes and merges today",1],["review","Yes, but show me a summary of each commit first"],["no","Not yet"]]},
+  D2:{need:"Today",q:"How many days a week until launch, and any time off over Dec-Jan?",ctx:"Every date here assumes 4 days a week from Mon 21 Dec with no time off. Each week off moves launch a week.",
+   opts:[["4-0","4 days a week, no time off"],["4-1","4 days a week, 1 week off"],["4-2","4 days a week, 2 weeks off"],["other","Something else (write it in the note)"]]},
+  D3:{need:"Before W6 (step 1.3)",q:"Which face-group edits ship at launch?",ctx:"On 5 Dec you decided users can merge, split off, move a photo, mark \"not a person\" and undo. All of it adds ~4 days to the API plus website work.",
+   opts:[["core","Rename, merge and \"not a person\" at launch; split, move-a-photo and undo right after (saves ~2-3 days)",1],["all","Everything from decision 15 at launch"],["rename","Rename only (the original plan)"]]},
+  D4:{need:"Before W6 (step 1.3)",q:"Make display copies for every photo, or only the Best 30?",ctx:"The mock's Best 60 / All and Left-out views need every photo. About 0.1 GB per 1,000-photo album, well inside free storage.",
+   opts:[["all","Every photo",1],["best30","Only the Best 30"]]},
+  D5:{need:"Before W6 (step 1.3)",q:"Accept the built spec-118 slice as done for launch?",ctx:"Built and reviewed 6 Dec (see the numbers in feature 2). Choices made while building, which you can overrule: a photo without a capture time counts as a near-duplicate on similarity alone; a lone photo split off by time becomes \"in no scene\". The ranking goes into the public API in W6, not the old API. Owner-app tiers, review yardstick and Gate 1 wait until after launch.",
+   opts:[["accept","Accept the slice; wire the ranking into the public API in W6",1],["look","I want to look at the re-run album in the app first"],["change","Change a choice made while building (say which in the note)"]]},
+  D6:{need:"Before the website PRD",q:"May Claude write the website PRD (spec-122) now, while the API steps run?",ctx:"Built from mock v7 and the UI review. Writing it in parallel saves about a week; it may need small edits if W6 changes.",
+   opts:[["now","Yes, write it now; I review it",1],["after","Wait until the public API is done"]]},
+  D7:{need:"Before the website PRD",q:"Ask for a trip name at upload?",ctx:"Today an uploaded album is called \"Upload, 29 Nov 2026\".",
+   opts:[["opt","Optional field, defaulted from the photo dates",1],["req","Required"],["none","No, rename later only"]]},
+  D8:{need:"Before website build",q:"Who builds the website?",ctx:"The plan estimates a second person saves 3-4 weeks on the website.",
+   opts:[["solo","Me with Claude, as planned"],["second","I'll look for a second person"]]},
+  D9:{need:"Before the website PRD",q:"Developer view at launch: how visible?",ctx:"Decision 13 says anyone can switch it on (scores, per-step decisions). Choose where the switch lives.",
+   opts:[["menu","A switch in the account menu, off by default",1],["tab","A Developer tab always visible on every album"]]},
+  D10:{need:"Before feature 5",q:"Approve spec-121 and its retry rule?",ctx:"Rule: a public upload is retried once automatically, only when the GPU worker vanished, never after a step error. Your Resume button handles the rest.",
+   opts:[["as","Approve as written",1],["noauto","Approve, but no automatic retry (Resume button only)"],["later","Move to after launch"]]},
+  D11:{need:"Before launch",q:"Domain name and terms text",ctx:"Write the domain you want in the note. Terms: short terms, a report button and 7-day deletion of originals are already planned.",
+   opts:[["draft","Claude drafts terms + privacy page; I buy the domain (name in note)",1],["mine","I write the terms myself"],["later","Decide later"]]},
+  D12:{need:"Before feature 4",q:"Which 3 trips for the public showcase?",ctx:"Pick trips whose top 30 is strong. Anyone visible must agree, or their photos are swapped out.",multi:true,
+   opts:[["slovakia","Slovakia26 (reviewed: Best 30 28/30)"],["budapest","Budapest"],["austria","Austria"],["germany","Germany"]]},
+  D13:{need:"Any time",q:"Tidy the old specs?",ctx:"Close 109 and 110 (their goals were met by real GPU runs). Park 102, 103, 107 P3-P4, 108 P2 and 111 until after launch.",
+   opts:[["yes","Yes, close and park as listed",1],["no","No, keep them open"]]}
+ };
+ var ORDER=["D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","D11","D12","D13"];
+ var answers={}, db=null, coll=null;
+
+ function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+ function card(id){
+  var d=D[id], c=el("div","dq"); c.id=id;
+  var top=el("div","foot"); top.appendChild(el("span","state open","OPEN · "+id)); top.appendChild(el("span",null,"Needed: "+d.need)); c.appendChild(top);
+  c.appendChild(el("div","q",d.q)); c.appendChild(el("div","ctx",d.ctx));
+  var box=el("div","opts");
+  d.opts.forEach(function(o){
+   var l=el("label","opt"), i=document.createElement("input");
+   i.type=d.multi?"checkbox":"radio"; i.name="ans-"+id; i.value=o[0]; i.id="ans-"+id+"-"+o[0];
+   i.addEventListener("change",function(){save(id)});
+   var s=el("span",null,o[1]); if(o[2]){s.appendChild(el("span","rec","RECOMMENDED"));}
+   l.appendChild(i); l.appendChild(s); box.appendChild(l);
+  });
+  c.appendChild(box);
+  var ta=document.createElement("textarea"); ta.id="note-"+id; ta.placeholder="Note (optional)"; ta.setAttribute("aria-label","Note for "+id);
+  ta.addEventListener("change",function(){save(id)}); c.appendChild(ta);
+  return c;
+ }
+ document.querySelectorAll(".dslot").forEach(function(slot){
+  slot.style.display="grid"; slot.style.gap="10px";
+  slot.getAttribute("data-ids").split(",").forEach(function(id){slot.appendChild(card(id))});
+ });
+
+ function collect(id){
+  var ch=[].slice.call(document.querySelectorAll('input[name="ans-'+id+'"]:checked')).map(function(i){return i.value});
+  return {choice:ch, note:(document.getElementById("note-"+id).value||"").slice(0,2000)};
+ }
+ function paint(id){
+  var a=answers[id], c=document.getElementById(id); if(!c)return;
+  var done=a&&a.choice&&a.choice.length>0;
+  c.classList.toggle("answered",!!done);
+  var st=c.querySelector(".state"); st.textContent=(done?"ANSWERED · ":"OPEN · ")+id; st.className="state "+(done?"ok":"open");
+ }
+ function fill(id){
+  var a=answers[id]||{choice:[],note:""};
+  document.querySelectorAll('input[name="ans-'+id+'"]').forEach(function(i){i.checked=(a.choice||[]).indexOf(i.value)>=0});
+  var ta=document.getElementById("note-"+id); if(document.activeElement!==ta)ta.value=a.note||"";
+  paint(id);
+ }
+ function count(){
+  var open=ORDER.filter(function(id){var a=answers[id];return !(a&&a.choice&&a.choice.length)}).length;
+  document.getElementById("openCount").textContent=open+" of "+ORDER.length+" decisions open";
+ }
+ function save(id){
+  var a=collect(id); a.at=new Date().toISOString(); answers[id]=a; paint(id); count();
+  if(!coll){setState("Not saved: open this page on claude.ai while signed in, or tell Claude your answers in chat.");return;}
+  setState("Saving…");
+  coll.doc(id).set(a).then(function(){setState("Saved. Tell Claude \"read my answers\" when you're done.")})
+   .catch(function(e){setState("Could not save ("+(e&&e.code||"error")+"). Tell Claude your answers in chat instead.")});
+ }
+ function setState(t){document.getElementById("saveState").textContent=t;}
+
+ /* owner action checkbox, stored the same way */
+ var act=document.getElementById("act-A1");
+ act.addEventListener("change",function(){
+  answers.A1={choice:act.checked?["done"]:[],note:"",at:new Date().toISOString()};
+  if(coll)coll.doc("A1").set(answers.A1).catch(function(){});
+ });
+
+ ORDER.forEach(fill); count();
+
+ var timer=setTimeout(function(){if(!coll)setState("Saved answers did not load. You can still choose here and tell Claude in chat.")},10000);
+ if(window.claude&&window.claude.use){
+  window.claude.use("db").then(function(x){
+   if(!x){clearTimeout(timer);setState("Answers can't be saved in this view. Choose here and tell Claude in chat.");return;}
+   db=x; coll=db.collection("answers");
+   coll.onSnapshot(function(snap){
+    clearTimeout(timer);
+    snap.docs.forEach(function(s){
+     if(!s.exists)return; var v=s.data(); answers[s.id]={choice:(v.choice||[]).slice(),note:v.note||"",at:v.at};
+     if(s.id==="A1"){act.checked=(v.choice||[]).indexOf("done")>=0;} else if(D[s.id]){fill(s.id);}
+    });
+    count(); setState("Answers save automatically. Tell Claude \"read my answers\" when you're done.");
+   },function(e){clearTimeout(timer);setState("Saved answers unavailable ("+(e&&e.code||"error")+"). Tell Claude in chat.")});
+  });
+ } else { clearTimeout(timer); setState("Opened as a local file: answers are not saved here. Use the claude.ai link to answer."); }
+
+ /* expand / collapse */
+ document.getElementById("openAll").addEventListener("click",function(){document.querySelectorAll("details").forEach(function(d){d.open=true})});
+ document.getElementById("closeAll").addEventListener("click",function(){document.querySelectorAll("details").forEach(function(d){d.open=false})});
+ /* jump links open the feature that holds the target */
+ document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener("click",function(){var t=document.getElementById(a.getAttribute("href").slice(1));var p=t&&t.closest("details");if(p)p.open=true;if(t&&t.tagName==="DETAILS")t.open=true;});
+ });
+ /* local file: PRD links point at the repo copies; mermaid needs its library */
+ if(location.protocol==="file:"){
+  document.querySelectorAll("a[data-local]").forEach(function(a){a.href=a.getAttribute("data-local")});
+ }
+})();
+</script>

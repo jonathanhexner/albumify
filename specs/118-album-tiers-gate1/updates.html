@@ -267,6 +267,14 @@
 id="toc-spec-118--progress--verification-updates">spec-118 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2026-12-06--sighting-161-and-sighting-162-join-the-launch-slice"
+id="toc-2026-12-06--sighting-161-and-sighting-162-join-the-launch-slice">2026-12-06
+— SIGHTING-161 and SIGHTING-162 join the launch slice</a></li>
+<li><a
+href="#2026-12-04--status-check-against-the-roadmap-management-review"
+id="toc-2026-12-04--status-check-against-the-roadmap-management-review">2026-12-04
+— Status check against the roadmap (management review)</a></li>
 <li><a href="#2026-11-13--decisions"
 id="toc-2026-11-13--decisions">2026-11-13 — Decisions</a></li>
 <li><a href="#2026-11-13--drafted-from-the-slovakia26-picks-review"
@@ -282,6 +290,82 @@ href="tasks.html">tasks.md</a> · roadmap <strong>Gate 1</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
 <p><strong>Status:</strong> Draft 2026-11-13 — awaiting owner
 approval</p>
+<h2
+id="2026-12-06--sighting-161-and-sighting-162-join-the-launch-slice">2026-12-06
+— SIGHTING-161 and SIGHTING-162 join the launch slice</h2>
+<p>Owner: add the scene and near-duplicate bugs to the launch slice.
+Found while building the website mock on Slovakia26 (job
+<code>52776cc5</code>): 20 of 95 scenes span 2-3 days;
+<code>near_dup</code> is assigned to every unpicked photo in a scene
+that has a pick, with all its picks as <code>beaten_by</code> (23
+cross-day, 73 across who's-in-it groups), and
+<code>SelectBestStep._check_near_duplicate</code> is never called. New
+R13, R14 and work step W7 (before the review yardstick). The "scenes by
+time and place" backlog row moved into R13. Estimate for the slice grows
+from about 2.5 to about 4.5 days.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 of 95 scenes span days</td>
+<td><code>GET /api/v1/results/52776cc5-.../subclusters</code> + photo
+dates; SIGHTING-161</td>
+</tr>
+<tr>
+<td>near_dup = same scene as a pick</td>
+<td><code>sim_bench/album/normalizer.py</code> lines 44-49;
+SIGHTING-162</td>
+</tr>
+<tr>
+<td>the similarity check is unused</td>
+<td><code>grep _check_near_duplicate sim_bench/</code> finds only its
+definition (<code>select_best.py:596</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-04--status-check-against-the-roadmap-management-review">2026-12-04
+— Status check against the roadmap (management review)</h2>
+<p>Roadmap: <a href="../../ROADMAP.html">ROADMAP</a> · review: <a
+href="../../docs/project/productization_status_2026-12-04.html">status
+2026-12-04</a> · plan: <a
+href="../../docs/project/productization_plan_2026-11-22.html">productization
+plan 2026-11-22</a>.</p>
+<p>The productization plan (2026-11-22, owner accepted) splits this spec
+in two:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>When</th>
+<th>Plan step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Best 30 by default + "show more"; correct reason on every photo
+(SIGHTING-149/150)</td>
+<td>before launch</td>
+<td>"Picks slice", 2.5 days</td>
+</tr>
+<tr>
+<td>Gate 1 verdict on more trips, review-scoring script, quality backlog
+(near-duplicates, dull photos, bad faces, time/geo scenes, sharpness
+filter)</td>
+<td>after launch</td>
+<td>7-20 days</td>
+</tr>
+</tbody>
+</table>
+<p>Already built elsewhere: the public API serves Best 30
+(<code>PublicAlbumRepo.photos</code>, tier <code>best30</code> /
+<code>all</code>, spec-120 W2). Still a Draft: the owner has not
+approved it. Recommendation: approve the launch slice only.</p>
 <h2 id="2026-11-13--decisions">2026-11-13 — Decisions</h2>
 <p>Owner: "bar is fine, park the sharpness filter". Gate 1 passes at
 Best 30 ≥ 90% kept and Best 10 all kept; the sharpness filter stays as

@@ -63,7 +63,13 @@ def stage_fake_album(store, job_id: str) -> None:
     store.write_input_manifest(job_id, keys)
 
 
-def fake_pipeline(images, plan, **_):
+def fake_pipeline(images, plan, on_step_start=None, on_step=None, **_):
+    """Runs no step, but reports each planned step through the executor's hooks, as a real run does."""
+    for i, name in enumerate(plan.steps):
+        if on_step_start:
+            on_step_start(i, name, list(plan.steps))
+        if on_step:
+            on_step(SimpleNamespace(step_name=name, success=True, duration_ms=1, error_message=None))
     return _context(images), SimpleNamespace(success=True, total_duration_ms=1.0, failed_step=None,
                                            error_message=None, step_results=[])
 

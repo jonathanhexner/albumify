@@ -12,6 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
+from sim_bench.api.database.models import Base
 from sim_bench.control.db import ControlDB
 from sim_bench.control.models import Job, Upload
 from sim_bench.public_api.accounts import AccountRepo, ConsentRequired
@@ -41,6 +42,7 @@ class SigningStore(LocalObjectStore):
 class World:
     def __init__(self, url, tmp_path):
         self.db = ControlDB(url)
+        Base.metadata.create_all(self.db.engine)      # the API tables: one database, as on Neon (spec-117 R2)
         self.accounts = AccountRepo(self.db)
         self.store = SigningStore(tmp_path / "uploads")
         self.clock = NOW

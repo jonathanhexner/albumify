@@ -4,6 +4,13 @@
 
 **Status:** In Progress — Phase A proven on Slovakia26 via Modal for AC1–AC4 (AC5 by tests); SIGHTING-132 fixed by spec-113, the re-run is folded into Phase A2's proof. Phase A2 (album workbench) moved to [spec-115](../115-album-workbench/spec.html) on 2026-10-23.
 
+## 2026-12-04 — Status check against the roadmap (management review)
+
+Roadmap: [ROADMAP](../../ROADMAP.html) · review: [status 2026-12-04](../../docs/project/productization_status_2026-12-04.html) · plan: [productization plan 2026-11-22](../../docs/project/productization_plan_2026-11-22.html).
+
+Status line corrected to Implemented (the roadmap has said so since 2026-11-20): Phase A built and proven on the
+L4, Phase A2 delivered as spec-115, Phase B delivered as spec-117 (PR #5, `7ddfada`). No open tasks remain here.
+
 ## 2026-10-23 — Phase A2 moved to its own spec
 
 Owner asked for the album workbench as its own PRD in the new format: [spec-115](../115-album-workbench/spec.html). The two A2 entries below

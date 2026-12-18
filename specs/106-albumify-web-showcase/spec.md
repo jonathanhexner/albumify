@@ -1,6 +1,6 @@
 # spec-106 — Albumify Live Curator (the launchable product)
 
-**Status:** In Progress — build started 2026-10-04. **System architecture = `architecture.html`**
+**Status:** In Progress — build started 2026-10-04. **System architecture = `architecture.html`** **2026-12-04:** partly superseded — control plane delivered by specs 115-117 + 120; anonymous upload replaced by accounts (spec-120); front end moves to the website spec; AC1-AC10 remain the ship gate ([updates](updates.html)).
 (design of record: four planes, warm-up∥upload lifecycle, resolution tiers, show-everything principle,
 secrets/keys, data contract, build order). Supersedes the Direction-A draft; `plan.html` has the phase detail.
 **Owner:** Jonathan / Claude

@@ -44,12 +44,12 @@
 **Checkpoint:** three queued jobs start in order, two at a time; killing the API mid-run loses nothing.
 
 ## W5: One run record and step telemetry (added 2026-11-29, [review](w4_gap_review.html))
-- [ ] T5.1 `RunStep` table `run_steps` in `sim_bench/control/models.py` (job_id, position, step, status, started_at, ended_at, duration_ms, error; deleted with its job); migration for SQLite + Neon; older runs' recorded steps copied in once
-- [ ] T5.2 `RunRecords.create(RunInputs)` in `sim_bench/serving/run_record.py`: job + album + run rows + fixed run spec + planned `run_steps` rows, one transaction
-- [ ] T5.3 `PipelineService.start_pipeline` and `UploadService.complete` create runs only through `RunRecords.create`; the Albums page lists only the owner's runs (`owner_id` NULL)
-- [ ] T5.4 `DbProgressWriter` writes `run_steps` at each step's start and end; `jobs.progress` keeps the live fraction and heartbeat; `pipeline_runs.completed_steps` no longer written; status route and `live()` read `run_steps`
-- [ ] T5.5 `WorkerPersister`: a public job without its run record fails with the reason (no silent skip)
-- [ ] T5.6 Tests `tests/serving/test_run_record.py` (real `WorkerPersister` on a saved run output, then `PublicAlbumRepo`), `tests/serving/test_run_steps.py`; `scripts/public_upload_trial.py` passes only when album, photos and people read back; real 50-photo trial on Neon — R16 R17
+- [x] T5.1 `RunStep` table `run_steps` in `sim_bench/control/models.py` (job_id, position, step, status, started_at, ended_at, duration_ms, error; deleted with its job); migration for SQLite + Neon; older runs' recorded steps copied in once (`scripts/backfill_run_steps.py`; Neon run pending)
+- [x] T5.2 `RunRecords.create(RunInputs)` in `sim_bench/serving/run_record.py`: job + album + run rows + fixed run spec + planned `run_steps` rows, one transaction
+- [x] T5.3 `PipelineService.start_pipeline` and `UploadService.complete` create runs only through `RunRecords.create`; the Albums page lists only the owner's runs (`owner_id` NULL)
+- [x] T5.4 `DbProgressWriter` writes `run_steps` at each step's start and end; `jobs.progress` keeps the live fraction and heartbeat; `pipeline_runs.completed_steps` no longer written; status route and `live()` read `run_steps`
+- [x] T5.5 `WorkerPersister`: a public job without its run record fails with the reason (no silent skip)
+- [~] T5.6 Tests `tests/serving/test_run_record.py` (real `WorkerPersister` on a saved run output, then `PublicAlbumRepo`), `tests/serving/test_run_steps.py`; `scripts/public_upload_trial.py` passes only when album, photos and people read back; real 50-photo trial on Neon (tests done; trial pending) — R16 R17
 
 **Checkpoint:** the trial album reads back through the public API (25 picks, 4 people); its run has 38 `run_steps` rows; your own Streamlit run looks the same as before.
 

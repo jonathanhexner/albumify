@@ -4,6 +4,13 @@
 
 **Status:** In Progress — P0 + P1 Implemented; P2 code-complete, awaiting live VLM on the GPU worker.
 
+## 2026-12-04 — Status check against the roadmap (management review)
+
+Roadmap: [ROADMAP](../../ROADMAP.html) · review: [status 2026-12-04](../../docs/project/productization_status_2026-12-04.html) · plan: [productization plan 2026-11-22](../../docs/project/productization_plan_2026-11-22.html).
+
+P0-P1 (tags, theme) are in every run. P2 (captions) is COULD / v1.5 in the roadmap scope tiers. Recommendation:
+park P2 until after launch (owner decision pending).
+
 ## How it was verified
 | Increment | Evidence |
 |---|---|

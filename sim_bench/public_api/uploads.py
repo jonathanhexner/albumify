@@ -93,9 +93,19 @@ def new_upload_id() -> str:
 class UploadService:
     def __init__(self, db: ControlDB, store: ObjectStore, limits: Optional[Limits] = None,
                  serving: Optional[ServingConfig] = None, *, clock: Callable[[], datetime] = _now,
-                 new_id: Callable[[], str] = new_upload_id):
-        """``store`` holds the uploads (R2 ``uploads/``: ``R2ObjectStore.from_env().under("uploads/")``)."""
+                 new_id: Callable[[], str] = new_upload_id, api_sessions: Optional[Callable[[], object]] = None,
+                 pipeline_spec: Optional[Callable[[], object]] = None):
+        """``store`` holds the uploads (R2 ``uploads/``: ``R2ObjectStore.from_env().under("uploads/")``).
+        ``api_sessions``: sessions on the API tables, by default the same database as ``db`` (spec-117 R2).
+        ``pipeline_spec``: the run spec an upload runs, by default ``configs/pipeline.yaml``'s default pipeline."""
+        from sqlalchemy.orm import sessionmaker
+
+        from sim_bench.serving.run_record import RunRecords
+
         self.db, self.store = db, store
+        self._api_sessions = api_sessions or sessionmaker(bind=db.engine, expire_on_commit=False)
+        self._pipeline_spec = pipeline_spec or _default_spec
+        self.runs = RunRecords(db)
         self.limits = limits or load_limits()
         self.serving = serving or load_serving_config()
         self.quota = QuotaGuard(db, self.limits, clock=clock)
@@ -192,10 +202,32 @@ class UploadService:
         # checked again: another upload may have finished since this one was created
         self.quota.check(account.id, upload.n_photos, exclude=upload.id)
         self.spend.check(upload.estimated_dollars, exclude=upload.id)
-        if self.jobs.get(upload.id) is None:      # a retry after the job was made but before completed_at
-            self.jobs.create(upload.id, runner=upload.runner, source=f"upload:{upload.id}",
-                             owner_id=account.id, n_inputs=upload.n_photos)
+        if self.jobs.get(upload.id) is None:      # a retry after the run was made but before completed_at
+            self._create_run(account, upload)
         with self.db.session() as s:
             s.get(Upload, upload.id).completed_at = self._clock()
         logger.info("upload %s complete: job queued (%d photos, %s)", upload.id, upload.n_photos, upload.runner)
         return upload.id
+
+    def _create_run(self, account: Account, upload: Upload) -> None:
+        """The upload's run, whole (spec-120 R16): job, fixed run spec, planned steps, album and run rows."""
+        from sim_bench.serving.run_record import RunInputs
+
+        session = self._api_sessions()
+        try:
+            self.runs.create(RunInputs(run_id=upload.id, runner=upload.runner, spec=self._pipeline_spec(),
+                                       album_name=album_name(upload.created_at),
+                                       album_source=f"upload:{upload.id}", owner_id=account.id,
+                                       n_inputs=upload.n_photos, source=f"upload:{upload.id}"), session)
+        finally:
+            session.close()
+
+
+def album_name(created_at: datetime) -> str:
+    """Until the site asks for a trip name (open decision, spec-120): the upload's date, e.g. "Upload, 28 Nov 2026"."""
+    return f"Upload, {created_at.day} {created_at.strftime('%b %Y')}"
+
+
+def _default_spec():
+    from sim_bench.serving.pipeline_runner import SpecBuilder
+    return SpecBuilder().spec("default")

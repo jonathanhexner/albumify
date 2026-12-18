@@ -13,6 +13,7 @@ from datetime import date, datetime, timezone
 import pytest
 from fastapi.testclient import TestClient
 
+from sim_bench.api.database.models import Base
 from sim_bench.control.db import ControlDB
 from sim_bench.control.models import Upload
 from sim_bench.public_api.accounts import AccountRepo
@@ -31,6 +32,7 @@ NOV = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
 class World:
     def __init__(self, url, tmp_path, limits=None):
         self.db = ControlDB(url)
+        Base.metadata.create_all(self.db.engine)      # the API tables: one database, as on Neon (spec-117 R2)
         self.accounts = AccountRepo(self.db)
         self.store = SigningStore(tmp_path / "uploads")
         self.clock = NOV

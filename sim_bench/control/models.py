@@ -20,7 +20,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 __all__ = ["ControlBase", "Job", "JobEvent", "Photo", "Face", "Person", "Scene", "UserEdit",
-           "Account", "Invite", "ContentReport", "Upload"]
+           "Account", "Invite", "ContentReport", "Upload", "RunStep"]
 
 
 class ControlBase(DeclarativeBase):
@@ -49,6 +49,8 @@ class Job(ControlBase):
     gpu: Mapped[Optional[str]] = mapped_column(String(32))       # the GPU the run got (L4, A10G)
     # spec-120 R4: the public account that owns the job; NULL = the owner's own runs (Streamlit app, regression)
     owner_id: Mapped[Optional[str]] = mapped_column(String(128), index=True)
+    # spec-120 R16: the run spec (steps + step configs) fixed when the run is created; the worker runs exactly this
+    run_spec: Mapped[Optional[dict]] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
@@ -211,3 +213,22 @@ class Upload(ControlBase):
 
     __table_args__ = (Index("ix_uploads_account_completed", "account_id", "completed_at"),
                       Index("ix_uploads_completed", "completed_at"))
+
+
+class RunStep(ControlBase):
+    """One planned step of a run (spec-120 R17): written as ``pending`` when the run is created, then by the worker
+    when the step starts and ends. The one per-step record; ``jobs.progress`` keeps only the live in-step state.
+    ``checkpoint_key`` is where the run's state after this step is stored (R2), for resuming a crashed run from its
+    last completed step; empty until checkpoints are written (spec-121)."""
+
+    __tablename__ = "run_steps"
+
+    job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), primary_key=True)
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)            # 0-based order of execution
+    step: Mapped[str] = mapped_column(String(80), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")  # pending|running|completed|failed
+    started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    duration_ms: Mapped[Optional[int]] = mapped_column(Integer)
+    error: Mapped[Optional[str]] = mapped_column(Text)
+    checkpoint_key: Mapped[Optional[str]] = mapped_column(String(512))   # where the state after this step is saved (spec-121)

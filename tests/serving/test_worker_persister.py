@@ -21,6 +21,7 @@ from sim_bench.api.services.people_service import PeopleService
 from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import FAILED, RUNNING, STAGING, SUCCEEDED, JobRepo
 from sim_bench.control.models import Face, Photo
+from sim_bench.control.run_steps import RunStepRepo
 from sim_bench.serving.curate_job import CurateJobInputs, JobCurator
 from sim_bench.serving.job_store import JobStore
 from sim_bench.serving.pipeline_runner import SpecBuilder
@@ -107,9 +108,11 @@ class ut_WorkerPersister:
             assert s.query(Face).filter_by(job_id=RUN).count() == 3
         with world.sessions() as s:
             run = s.get(PipelineRun, RUN)
-            assert run.status == "completed" and run.progress == 1.0 and run.completed_steps
+            assert run.status == "completed" and run.progress == 1.0
             assert s.query(PipelineResult).filter_by(run_id=RUN).count() == 1
             assert s.query(Person).filter_by(run_id=RUN).count() == 1
+        steps = RunStepRepo(world.db).done(RUN)                       # spec-120 R17: written as each step ended
+        assert steps and all(d["status"] == "completed" for d in steps)
 
     def test_rows_name_the_originals_and_no_staged_path_is_stored(self, world):
         world.run()

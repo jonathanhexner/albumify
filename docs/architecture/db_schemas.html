@@ -421,6 +421,25 @@ UTC calendar month.</p>
   </tbody>
 </table>
 
+<h3 id="control-run-steps">jobs.run_spec and run_steps <span class="src">spec-120 W5 (R16, R17) · ORM: sim_bench/control/models.py::Job.run_spec, RunStep · writers: <code>RunRecords.create</code>, <code>DbProgressWriter</code> · reader: <code>RunStepRepo</code></span></h3>
+<p>Every run is created in one place, <code>RunRecords.create</code> (owner's Run button and public upload alike): the job, its fixed
+run spec, one <code>run_steps</code> row per planned step, and the <code>albums</code> + <code>pipeline_runs</code> rows. When the run starts the
+worker rewrites the rows to the list the executor will actually run (dependency resolution adds steps), then writes each
+step's start and end. <code>run_steps</code> is the only per-step record: <code>jobs.progress</code> keeps only the live in-step
+state and <code>pipeline_runs.completed_steps</code> is no longer written (older runs: copied in by
+<code>scripts/backfill_run_steps.py</code>; runs with no job keep theirs, read-only). A run that dies mid-step leaves that step
+<code>running</code>: the starting point for a future resume.</p>
+<table>
+  <thead><tr><th>Table . column</th><th>Type</th><th>Description</th><th>Producer (upstream value)</th></tr></thead>
+  <tbody>
+    <tr><td><code>jobs.run_spec</code></td><td>JSON, nullable</td><td><code>RunSpec.to_dict()</code>: steps, step configs, fail_fast, album name. The worker runs exactly this.</td><td><code>RunRecords.create</code>; the upload's GPU run gets it from <code>launch_upload_job</code>.</td></tr>
+    <tr><td><code>run_steps.job_id</code> FK (cascade) + <code>position</code> <span class="pill pk">PK</span></td><td>VARCHAR(64) / INT</td><td>The run and the step's 0-based place in execution order.</td><td><code>RunStepRepo.plan</code> (creation; again at run start if the executed list differs).</td></tr>
+    <tr><td><code>run_steps.step</code>, <code>status</code></td><td>VARCHAR(80) / VARCHAR(16)</td><td>Step name; <code>pending</code> → <code>running</code> → <code>completed</code> | <code>failed</code>.</td><td><code>DbProgressWriter.on_start</code> / <code>on_step</code> via the executor's <code>on_step_start</code> / <code>on_step_complete</code>.</td></tr>
+    <tr><td><code>run_steps.started_at</code>, <code>ended_at</code>, <code>duration_ms</code>, <code>error</code></td><td>TIMESTAMPTZ / INT / TEXT</td><td>When the step ran, how long, and why it failed.</td><td>Same; read by <code>PipelineService.steps</code> / <code>n_steps</code> for the status route.</td></tr>
+    <tr><td><code>run_steps.checkpoint_key</code> (nullable)</td><td>VARCHAR(512)</td><td>Object-store key of the run state saved after this step (<code>&lt;job_id&gt;/checkpoints/&lt;position&gt;.pkl</code>); empty until spec-121 writes checkpoints. Added to older tables by <code>ControlDB._add_missing_columns</code>.</td><td>spec-121 <code>CheckpointStore.save</code> via <code>RunStepRepo.set_checkpoint</code> (planned).</td></tr>
+  </tbody>
+</table>
+
 <h2 style="border-color:#1d3a8a;">Schema v5 tables — added in spec-040 Phase 4, writers shipped 2026-05-20 (T2)</h2>
 
 <div class="callout" style="background:#eef2ff; border-left-color:#1d3a8a;">

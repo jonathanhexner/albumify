@@ -36,7 +36,8 @@ class ut_PipelineRouter:
         job_id = r.json()["job_id"]
         status = client.get(f"/api/v1/pipeline/{job_id}").json()
         assert status["status"] == "completed" and status["runner"] == "local"
-        assert [s["step"] for s in status["completed_steps"]] == ["select_best"]
+        assert [s["step"] for s in status["completed_steps"]] == STEPS          # from run_steps (spec-120 R17)
+        assert status["total_steps"] == len(STEPS)
 
     def test_l4_estimate_comes_from_the_album(self, client):
         est = client.get("/api/v1/pipeline/estimate", params={"album_id": "alb", "runner": "modal_gpu"}).json()

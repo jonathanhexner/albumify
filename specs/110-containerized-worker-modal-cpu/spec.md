@@ -1,6 +1,6 @@
 # spec-110 — Containerized curation worker on Modal (CPU)
 
-**Status:** In Progress — account and image imports proven; storage result/idempotence/model-cache gates pending
+**Status:** In Progress — account and image imports proven; storage result/idempotence/model-cache gates pending **2026-12-04:** worker in use for every cloud job; AC4 open as SIGHTING-154; recommend close ([updates](updates.html)).
 **Owner:** Jonathan / Claude
 **Priority:** P1 (proves the serving data plane before the GPU optimization)
 **Relation:** the worker [[spec-106]]'s control plane calls; [[spec-109]] later makes it fast on GPU.

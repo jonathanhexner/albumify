@@ -1,6 +1,6 @@
 # spec-120 — Accounts and a public API: signed-in users upload a trip and get their album
 
-**Status:** In Progress (W1-W2 done 2026-11-22, W3-W4 done 2026-11-28; re-planned 2026-11-29: new W5 one run record) · **Created:** 2026-11-22 · **Roadmap:** Stage C, next (productization plan steps 3-4) · **Plan:** [productization plan](../../docs/project/productization_plan_2026-11-22.html) · **Continues:** [spec-106](../106-albumify-web-showcase/spec.html) (public service), [spec-119](../119-repository-layer/spec.md) (repository slice)
+**Status:** In Progress (W1-W2 done 2026-11-22, W3-W4 done 2026-11-28; re-planned 2026-11-29: new W5 one run record, code and tests done 2026-11-29, real trial pending) · **Created:** 2026-11-22 · **Roadmap:** Stage C, next (productization plan steps 3-4) · **Plan:** [productization plan](../../docs/project/productization_plan_2026-11-22.html) · **Continues:** [spec-106](../106-albumify-web-showcase/spec.html) (public service), [spec-119](../119-repository-layer/spec.md) (repository slice)
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -26,8 +26,8 @@ stays frozen for the owner's Streamlit app. Costs are capped per account and in 
 | R12 | ○ planned | The only edit is renaming a person | `tests/public_api/test_people.py::test_rename_person_only` |
 | R13 | ○ planned | Deleting an album or the whole account removes every row, face crop and stored file; a listing finds nothing left | `tests/public_api/test_delete.py`; real R2 listing after delete |
 | R14 | ○ planned | Original uploads are deleted 7 days after upload; albums and 768 px copies stay until the user deletes them | `tests/serving/test_retention.py` (clock moved 8 days) |
-| R16 | ○ planned | Every run, the owner's or an upload, gets its run record when it is created, from one shared function: the job, its album and run rows, and its planned steps. An uploaded album is readable through the public API once the worker ends; a public job without its run record fails loudly; public albums never appear in the owner's Albums page | `tests/serving/test_run_record.py` (the real `WorkerPersister` on a saved run output, then `PublicAlbumRepo`); real: `scripts/public_upload_trial.py` passes only if album, photos and people read back |
-| R17 | ○ planned | One table, `run_steps`, holds each run's steps: a row per planned step at creation, updated when the step starts and ends (status, start, end, duration, error). It is the only per-step record: `jobs.progress` keeps only the live in-step fraction, `pipeline_runs.completed_steps` is no longer written; older runs are copied in once | `tests/serving/test_run_steps.py` (plan, success, failure, a crash leaves a started step); real GPU run: 38 rows, all completed |
+| R16 | ◐ partly | Every run, the owner's or an upload, gets its run record when it is created, from one shared function: the job, its album and run rows, and its planned steps. An uploaded album is readable through the public API once the worker ends; a public job without its run record fails loudly; public albums never appear in the owner's Albums page | `tests/serving/test_run_record.py` (the real `WorkerPersister` on a saved run output, then `PublicAlbumRepo`); real: `scripts/public_upload_trial.py` passes only if album, photos and people read back |
+| R17 | ◐ partly | One table, `run_steps`, holds each run's steps: a row per planned step at creation, updated when the step starts and ends (status, start, end, duration, error). It is the only per-step record: `jobs.progress` keeps only the live in-step fraction, `pipeline_runs.completed_steps` is no longer written; older runs are copied in once (runs with no job, from before spec-116, keep theirs read-only) | `tests/serving/test_run_steps.py` (plan, success, failure, a crash leaves a started step); real GPU run: 38 rows, all completed |
 | R15 | ○ planned | A user can report an album photo; the public API runs on Modal at a public URL with a health check, keys only from the Modal secret | `tests/public_api/test_reports.py`; real deploy: `/health` 200, secret scan 0 hits |
 
 **Definition of done:** every requirement ● with their checks green on SQLite and Neon, one real invited account takes 200 photos
@@ -44,7 +44,7 @@ flowchart TD
   S3 --> C3{{"check R5 R6 R7"}}
   C3 --> S4["<b>● W4: Job queue and staging on Modal</b><br/><i>serving/dispatcher.py, serving/upload_stager.py (new); serving/modal_app.py, serving/run_watchdog.py</i>"]
   S4 --> C4{{"check R9"}}
-  C4 --> S5["<b>○ W5: One run record and step telemetry</b><br/><i>serving/run_record.py (new); control/models.py (run_steps); serving/db_progress.py, serving/worker_persister.py, api/services/pipeline_service.py, public_api/uploads.py</i>"]
+  C4 --> S5["<b>◐ W5: One run record and step telemetry</b><br/><i>serving/run_record.py (new); control/models.py (run_steps); serving/db_progress.py, serving/worker_persister.py, api/services/pipeline_service.py, public_api/uploads.py</i>"]
   S5 --> C5{{"check R16 R17"}}
   C5 --> S6["<b>○ W6: Album endpoints</b><br/><i>public_api/app.py, public_api/schemas.py, public_api/album_repo.py</i>"]
   S6 --> C6{{"check R12 R13"}}
@@ -127,9 +127,19 @@ classDiagram
     create(job_id, runner) Job
   }
   class RunRecords {
-    ✚ create(inputs) str
+    ✚ create(inputs, api_session) str
+  }
+  class RunStepRepo {
+    ✚ plan(job_id, steps)
+    ✚ start(job_id, position, step)
+    ✚ end(job_id, position, step)
+    ✚ done(job_id) List
+  }
+  class PipelineExecutor {
+    ✎ execute(context, step_names)
   }
   class DbProgressWriter {
+    ✚ on_start(position, step, steps)
     ✎ on_step(step_result)
   }
   class WorkerPersister {
@@ -153,7 +163,9 @@ classDiagram
   UploadService --> RunRecords
   PipelineService --> RunRecords
   RunRecords --> JobRepo
-  DbProgressWriter --> JobRepo
+  DbProgressWriter --> RunStepRepo
+  RunRecords --> RunStepRepo
+  PipelineExecutor --> DbProgressWriter
   WorkerPersister --> DbProgressWriter
   UploadService --> R2ObjectStore
   PublicAlbumRepo --> Job
@@ -181,6 +193,8 @@ classDiagram
   style InputStore fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style JobRepo fill:#F2F0EC,stroke:#A89F92
   style RunRecords fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style RunStepRepo fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style PipelineExecutor fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style DbProgressWriter fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style WorkerPersister fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style DetachedModalRemote fill:#F2F0EC,stroke:#A89F92
@@ -203,8 +217,10 @@ Also new, not drawn: tables `Account`, `Invite`, `ContentReport`, `Upload`, `Run
 | `sim_bench/public_api/schemas.py` | response models | What the website receives: account, upload ticket, album, photo, person (built: account, upload ticket) | — | — | ● |
 | `sim_bench/serving/dispatcher.py` | `JobDispatcher` | Start queued public jobs in order, at most `max_running`, within the spend cap; one atomic claim per job; watchdog first | `tick`, `live`, `queued` | `max_running`, `spend`, `watchdog` | ● |
 | `sim_bench/serving/upload_stager.py` | `UploadStager`, `launch_upload_job` | Originals in R2 → 768 px inputs + manifest, EXIF kept; unreadable files skipped; then mark running and start the GPU run | `calc(StageInputs)`, `launch_upload_job` | `uploads`, `inputs` | ● |
-| `scripts/public_upload_trial.py` | — | Real trial: probe account, signed PUTs to R2, complete, wait for the deployed `dispatch` | `main` | — | ● |
-| `sim_bench/serving/run_record.py` | `RunRecords`, `RunInputs` | The one place a run is created, for every entry point: the `jobs` row, the `albums` + `pipeline_runs` rows, the fixed run spec, and one `run_steps` row per planned step, in one transaction | `create(RunInputs) -> run id` | `db`, `sessions`, `config` | ○ |
+| `scripts/public_upload_trial.py` | — | Real trial: probe account, signed PUTs to R2, complete, wait for the deployed `dispatch`; passes only when the album, photos and people read back (W5) | `main`, `read_back` | — | ● |
+| `sim_bench/serving/run_record.py` | `RunRecords`, `RunInputs` | The one place a run is created, for every entry point: the `jobs` row (or the caller's own job checks), the fixed run spec, one `run_steps` row per planned step, the `albums` + `pipeline_runs` rows; undone if any part fails | `create(RunInputs, api_session, create_job=None) -> run id` | `db` | ● |
+| `sim_bench/control/run_steps.py` | `RunStepRepo` | The `run_steps` rows: plan, step start and end, read back, copy older runs in | `plan`, `start`, `end`, `rows`, `done`, `has_rows`, `backfill` | `db` | ● |
+| `scripts/backfill_run_steps.py` | — | One-shot: older jobs' recorded steps into `run_steps` (dry run by default) | `backfill`, `main` | — | ● |
 | `sim_bench/serving/retention.py` | `RetentionSweeper` | Delete originals older than 7 days | `calc(SweepInputs)` | `store`, `clock` | ○ |
 | `configs/public.yaml` | — | Limits, quota, spend cap, concurrency, retention days | — | — | ● |
 
@@ -212,15 +228,19 @@ Also new, not drawn: tables `Account`, `Invite`, `ContentReport`, `Upload`, `Run
 
 | File | Class / function | Today | After this spec | Req | Status |
 |---|---|---|---|---|---|
-| `sim_bench/control/models.py` | `Job`; new `Account`, `Invite`, `ContentReport`, `Upload`, `RunStep` | jobs have no owner; no account tables; steps only in `jobs.progress` JSON | `Job.owner_id` (indexed); new tables (`uploads`: W3, quota and spend are counted over it); `run_steps` (job_id, position, step, status, started_at, ended_at, duration_ms, error), deleted with its job (W5) | R2 R3 R4 R7 R15 R17 | ◐ |
+| `sim_bench/control/models.py` | `Job`; new `Account`, `Invite`, `ContentReport`, `Upload`, `RunStep` | jobs have no owner; no account tables; steps only in `jobs.progress` JSON | `Job.owner_id` (indexed); new tables (`uploads`: W3, quota and spend are counted over it); `Job.run_spec`; `run_steps` (job_id, position, step, status, started_at, ended_at, duration_ms, error), deleted with its job (W5) | R2 R3 R4 R7 R15 R16 R17 | ● |
 | `sim_bench/control/jobs.py` | `JobRepo.create` | job made without an owner | ✚ `owner_id`, `n_inputs`, set in the same transaction as the row | R4 | ● |
 | `sim_bench/storage/object_store.py` | `R2ObjectStore`, `ObjectStore` | put / get / list / delete only | ✚ `presigned_put`, ✚ `presigned_get` (size and type fixed in the signature; SigV4 only, refused otherwise), ✚ `sizes`, ✚ `under` | R5 R11 | ● |
 | `sim_bench/serving/staging.py` | `downsample`, ✚ `downsample_bytes`, ✚ `pixel_size` | resizes a file on disk | the same resize from bytes in memory (an upload); HEIC registered lazily | R9 | ● |
 | `sim_bench/serving/input_store.py` | `InputStore` | key from a file on disk | ✚ `key_for_bytes`: the same key for the same bytes | R9 | ● |
-| `sim_bench/serving/db_progress.py` | `DbProgressWriter.on_step` | appends each finished step to the `jobs.progress` JSON | writes the step's `run_steps` row when it starts and ends; `jobs.progress` keeps only the live fraction and heartbeat | R17 | ○ |
-| `sim_bench/serving/worker_persister.py` | `write_run_rows`, `WorkerPersister.calc` | no `pipeline_runs` row: returns False silently; copies step timings into `pipeline_runs.completed_steps` | a public job without its run record fails with the reason; step timings stay in `run_steps` | R16 R17 | ○ |
-| `sim_bench/api/services/pipeline_service.py`, `sim_bench/api/routers/pipeline.py` | `start_pipeline`, `list_runs`, `live`, run status route | creates `jobs` and `pipeline_runs` itself; lists every run; steps from `pipeline_runs.completed_steps` | creates the run through `RunRecords.create`; lists only the owner's runs (`owner_id` NULL); steps from `run_steps` | R16 R17 | ○ |
-| `sim_bench/public_api/uploads.py` | `UploadService.complete` | creates only the `jobs` row | creates the run through `RunRecords.create` (album named from the upload) | R16 | ○ |
+| `sim_bench/serving/db_progress.py` | `DbProgressWriter.on_step`, ✚ `on_start` | appends each finished step to the `jobs.progress` JSON | writes the step's `run_steps` row when it starts and ends (rows fixed to the executed list at the first start); `jobs.progress` keeps only the live fraction and heartbeat | R17 | ● |
+| `sim_bench/pipeline/executor.py`, `sim_bench/pipeline/run.py`, `sim_bench/serving/curate_job.py` | `PipelineExecutor.execute`, `execute_spec`, `run_pipeline`, `JobCurator.calc` | only a step-complete callback | ✚ `on_step_start(index, step, executed_steps)`, passed through to the worker's progress writer | R17 | ● |
+| `sim_bench/serving/pipeline_runner.py` | `SpecBuilder.calc`, ✚ `spec` | reads `pipeline.yaml` and places devices in one call | `spec(pipeline)` reads the steps and parameters alone (no step imports), so a run is fixed when created | R16 | ● |
+| `sim_bench/serving/upload_stager.py` | `launch_upload_job` | starts the GPU run with no spec (the worker reads `pipeline.yaml` itself) | passes `jobs.run_spec`, fixed at creation | R16 | ● |
+| `sim_bench/control/jobs.py` | `JobRepo.runners`, ✚ `public_ids` | every job | `owners_only`; the ids of public jobs | R16 | ● |
+| `sim_bench/serving/worker_persister.py` | `write_run_rows`, `WorkerPersister.calc` | no `pipeline_runs` row: returns False silently; copies step timings into `pipeline_runs.completed_steps` | a public job without its run record fails with the reason; step timings stay in `run_steps` | R16 R17 | ● |
+| `sim_bench/api/services/pipeline_service.py`, `sim_bench/api/routers/pipeline.py` | `start_pipeline`, `list_runs`, `live`, run status route | creates `jobs` and `pipeline_runs` itself; lists every run; steps from `pipeline_runs.completed_steps` | creates the run through `RunRecords.create`; lists only the owner's runs (`owner_id` NULL); steps and step count from `run_steps` (✚ `steps`, ✚ `n_steps`) | R16 R17 | ● |
+| `sim_bench/public_api/uploads.py` | `UploadService.complete` | creates only the `jobs` row | creates the run through `RunRecords.create` (album named "Upload, 29 Nov 2026" until the trip-name decision) | R16 | ● |
 | `sim_bench/serving/run_watchdog.py` | `RunWatchdog.reconcile` | fails a live job whose call is dead | skips a job whose call id changed meanwhile (staging handed it to the GPU run) | R9 | ● |
 | `sim_bench/serving/modal_app.py` | Modal functions | `curate_job`, `stage_job` (photos sent from this PC), `purge_inputs` | ✚ `stage_upload`, ✚ `dispatch` every 30 s (W4); ✚ `public_api` web endpoint, ✚ `sweep` daily (W7) | R9 R14 R15 | ◐ |
 | `configs/public.yaml`, `sim_bench/public_api/limits.py` | `Limits` | GPU from 300 photos; CPU 3 s a photo (a guess) | `gpu_min_photos: 0` (owner decision); `cpu_seconds_per_photo: 16.8` (measured, spec-110) | R6 | ● |

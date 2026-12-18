@@ -2,7 +2,67 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W4 album gap found 2026-11-29, new W5)
+**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending)
+
+## 2026-12-06 — `run_steps.checkpoint_key` added (for spec-121)
+
+Owner asked for runs that continue from where they broke; decided "do both": the column now, resume before launch
+([spec-121](../121-resume-from-checkpoints/spec.html)). `RunStep.checkpoint_key` (nullable String 512) is part of W5;
+`ControlDB._add_missing_columns` adds it to any `run_steps` table already created (Neon included) at startup.
+
+| Claim | Evidence |
+|---|---|
+| New rows have no checkpoint | `tests/serving/test_run_steps.py::test_a_new_step_has_no_checkpoint_yet` |
+| An older `run_steps` table gains the column | `tests/serving/test_run_steps.py::test_a_run_steps_table_from_before_checkpoints_gains_the_column` |
+| Nothing else in run steps / control DB broke | `tests/serving/test_run_steps.py tests/control`: 93 passed |
+
+## 2026-12-05 — Owner decisions from the website mock review
+
+Source: [website mock](../../docs/project/website_mock.html) (private artifact v3) · [ROADMAP decisions 13-16](../../ROADMAP.html).
+
+| Decision | Effect on this spec |
+|---|---|
+| Users can fix face groups and edit everything in the album | **R12 is superseded.** The public API needs merge, split, move-a-face, "not a person" and undo, plus promote/demote picks. The old API has these (`/api/v1/people/{album}/merge`, `/split`, `/events/.../assign\|reassign\|split\|undo`, `/jobs/{id}/edits`). Re-plan of W6 needed before it starts |
+| Re-run with a different style uses a monthly album | R7 quota counts a re-run as an album; a re-run is refused after the 7-day originals window (R14) |
+| Anyone can switch on the developer view | The public API must expose scores and per-step decisions for the user's own albums (today only the old API's `/jobs/{id}/photos` does) |
+| Small people groups are shown | No filter on group size in the people endpoint |
+
+Not yet done: spec.md requirements table not edited; this is the record until the re-plan.
+
+| Claim | Evidence |
+|---|---|
+| Decisions are the owner's | owner message 2026-12-05 in the mock review session |
+
+## 2026-12-04 — Status check against the roadmap (management review)
+
+Roadmap: [ROADMAP](../../ROADMAP.html) · review: [status 2026-12-04](../../docs/project/productization_status_2026-12-04.html) · plan: [productization plan 2026-11-22](../../docs/project/productization_plan_2026-11-22.html).
+
+No commits since 2026-11-29. W5 (one run record, `run_steps`) is code-complete with 849 tests green but is
+**uncommitted** on this worktree, and the remote branch is one commit behind (`dcc76cb` not pushed). R16/R17 stay ◐
+until the real 50-photo trial reads the album back (SIGHTING-160). Owner action still open: create the Clerk app.
+Added the layered [brief](brief.html) the 2026-11-27 rule asks of a re-planned spec. Plan progress: about 21 of the
+plan's likely days delivered by W1-W5.
+
+## 2026-11-29 — W5 code and tests done: one run record, `run_steps` (real trial pending)
+
+Every run is now created by `RunRecords.create` (owner's Run button and public upload): the job, the fixed run spec
+(`jobs.run_spec`), one `run_steps` row per planned step, and the `albums` + `pipeline_runs` rows; undone if any part
+fails. The executor calls a new `on_step_start(index, step, executed_steps)` hook; the worker's `DbProgressWriter`
+fixes the rows to the executed list at the first step, then writes each step's start and end. A public job that
+reaches the end without its run rows now fails ("no run record") instead of being called succeeded.
+
+| Claim | Evidence |
+|---|---|
+| R16 an uploaded album reads back through the public API: title, picks, the user's file names, people | `tests/serving/test_run_record.py::ut_UploadedAlbumReadsBack::test_an_uploaded_album_reads_back_through_the_public_api` (real `UploadService.complete` → real `JobCurator` + `WorkerPersister`, pipeline faked → real `PublicAlbumRepo`, one database) |
+| R16 the SIGHTING-160 shape (public job, no run rows) fails loudly | `test_a_public_job_without_its_run_record_fails_loudly` |
+| R16 a run is created whole or not at all; the owner's job checks (spend cap) still run first; public jobs are not listed in the owner's app | `ut_RunRecords` (5 tests) |
+| R17 steps the plan left out (dependency resolution) get rows; each step's start, end, duration and error; a failed step; a run killed mid-step leaves that step `running`; a failed telemetry write never stops the run | `tests/serving/test_run_steps.py` (10 tests, real `PipelineExecutor` with test steps) |
+| R17 the app's status route shows the steps from `run_steps` | `tests/api/test_pipeline_router.py::test_the_default_is_this_pc`; `test_db_progress.py`, `test_worker_persister.py` updated |
+| R17 older runs' steps copied once, dry run by default | `tests/scripts/test_backfill_run_steps.py` |
+| Nothing else broke | `tests/public_api tests/api tests/control tests/serving tests/storage tests/architecture tests/streamlit tests/pipeline tests/scripts`: 849 passed, 0 failed |
+
+**Not yet:** the real 50-photo trial on Neon with both Modal apps redeployed (the trial now passes only if the album
+reads back), and the backfill on Neon. R16 and R17 stay ◐ until both are done.
 
 ## 2026-11-29 — W4 correction; re-planned: one run record (new W5)
 
