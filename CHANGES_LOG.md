@@ -2,6 +2,15 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-06 [FEATURE] spec-118 launch slice: Best N tiers, honest reasons, scenes by time, true near-duplicates
+**Files**: `sim_bench/album/{tiers,scene_split,near_duplicates}.py` (new), `sim_bench/album/normalizer.py`, `sim_bench/pipeline/steps/{cluster_scenes,select_best}.py`, `sim_bench/pipeline/steps/configs/cluster_scenes.py`, `sim_bench/pipeline/context.py` (`near_dup_of`), `sim_bench/serving/run_output.py`, `configs/pipeline.yaml`, `tests/album/{test_tiers,test_scene_split,test_near_duplicates}.py` (new), `tests/pipeline/test_select_best_reasons.py` (new), `tests/album/test_normalizer.py`, `tests/serving/{test_run_output,test_curate_job}.py`, `tests/control/fakes.py`, `specs/034-pipeline-context-contract/spec.md`, `docs/architecture/{classes,data_flow}.html`, `docs/project/SIGHTINGS.md`, `specs/118-album-tiers-gate1/*`.
+**Change**: `AlbumTiers` ranks picks by score across scenes and cuts Best N (2 per scene, then by score; not wired yet, W2). A filter's rejection reason now wins over detection notes (SIGHTING-149); select_best's "Best in cluster" / "Rank N" follow score order (SIGHTING-150). `cluster_scenes` splits a scene at gaps over `max_gap_hours` (3) via `SceneSplit` (SIGHTING-161). `select_best` writes `context.near_dup_of` from `NearDuplicates` (similarity >= 0.85 and within `near_dup_minutes` 10); the album's `near_dup` / `beaten_by` come only from it, one winner, the rest `not_selected` (SIGHTING-162). Removed the never-called `SelectBestStep._check_near_duplicate`.
+**Reason**: spec-118 launch slice (owner 2026-12-06): R1 R2 R6 R9 R10 R13 R14.
+
+### 2026-12-06 [DOCS] SIGHTING-163: alembic test silences loggers for later tests
+**Files**: `docs/project/SIGHTINGS.md`.
+**Change**: filed the root cause of the full-suite-only failure of `tests/public_api/test_limits.py::ut_SpendCap::test_spend_cap_and_alert` (fails on the base commit too); fix proposed, not applied.
+**Reason**: found during spec-118's full-suite check; never dismiss a failing test.
 ### 2026-12-06 [FEATURE] run_steps.checkpoint_key (spec-120 W5) + [DOCS] spec-121 resume from checkpoints drafted
 **Files**: `sim_bench/control/models.py` (`RunStep.checkpoint_key`, docstring), `tests/serving/test_run_steps.py` (+2 tests), `specs/121-resume-from-checkpoints/{spec,tasks,updates}.md` (new, + HTML), `specs/120-public-api-accounts/updates.md`, `ROADMAP.md` (+ HTML), `docs/architecture/db_schemas.html`.
 **Change**: nullable `checkpoint_key` on `run_steps` (added to existing tables by `_add_missing_columns`); spec-121 drafted: save the run state to R2 after slow stages, fingerprint by run spec + code version, resume from the latest matching checkpoint, owner Resume button + one automatic retry for vanished workers, checkpoints deleted on success / delete / 7-day sweep. prd_lint 0 errors. 93 tests passed (run_steps + control).

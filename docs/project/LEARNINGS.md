@@ -6,6 +6,11 @@ This file tracks lessons learned from bugs and issues to prevent repeating past 
 
 <!-- Add new entries at the top, newest first -->
 
+### 2026-12-06: a label that claims a relation must be produced by the check for that relation (SIGHTING-161/162)
+**What happened**: the album called every unpicked photo in a scene with a pick a "near-duplicate" of all its picks, while the real similarity check (`_check_near_duplicate`) was never called; scenes were visual-only, so look-alike rooms days apart shared one scene. Slovakia26: 241 near-duplicates, 23 with a winner on another day, `beaten_by` up to 8.
+**Prevention**: `near_dup` / `beaten_by` now come only from `NearDuplicates` (similarity AND time, one winner), and scenes are cut at 3 h gaps. Tests assert the relation itself (a near-dup is similar and close to its winner), not counts; the real-run check counts cross-day pairs (must be 0). Dead helper methods are a smell: grep for callers when a label looks too generous.
+**Also**: running a second API against a shared DB re-syncs the shared `default` config profile from that checkout's yaml at startup; a new key in an `extra="forbid"` step config then breaks runs on older servers/workers. Restore the profile after, and deploy workers before the API that adds a key.
+
 ### 2026-11-20: two records for one run need one owner for the end states (SIGHTING-157/158)
 **What happened**: a run has a job row (serving/control) and a run row (API, what Albums shows). The background watchdog failed the job and the job delete removed the job, but neither touched the run row, because `serving/` cannot import the API tables. Both gaps passed every test: the tests read status through `get_status`, which syncs, not through the Albums list.
 **Prevention**: every background end state (fail, delete) goes through one API-side service that updates both records (`PipelineService.fail_runs_whose_job_failed`, `delete_run`); tests assert on `list_runs()`, what the user sees. Spec-119 (one repository layer) would remove the split.

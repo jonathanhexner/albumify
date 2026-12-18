@@ -110,7 +110,7 @@ return type must update this document in the same PR</b> (CODE_REVIEW_CHECKLIST 
     detect_persons (YOLOv8) → insightface_detect_faces (SCRFD) → filter_faces<br>
     score_iqa, score_ava, <b>score_occlusion</b> (spec-097), <b>score_tilt</b> (spec-099/100) → detect_persons → insightface_detect_faces<br>
     align_faces → insightface_score_{expression,eyes,pose} → … → select_best → <b>straighten_images</b> (spec-101 A, TERMINAL: straightens the winners)<br>
-    filter_quality → cluster_scenes → extract_face_embeddings → <b>quality_gate … assign_people_clusters</b> (8-step people-clustering chain, spec-079) → identity_refinement → cluster_by_identity → select_best<br>
+    filter_quality → cluster_scenes (HDBSCAN, then <b>SceneSplit</b> at gaps over 3 h, spec-118 R13) → extract_face_embeddings → <b>quality_gate … assign_people_clusters</b> (8-step people-clustering chain, spec-079) → identity_refinement → cluster_by_identity → select_best (then <b>NearDuplicates</b> → <code>context.near_dup_of</code>, spec-118 R14; the album's <code>near_dup</code>/<code>beaten_by</code> come only from it)<br>
     <span style="opacity:.8">scene distance (spec-103, OPT-IN, NOT in default_pipeline): <code>build_scene_distance</code>
     — inserted between <code>extract_scene_embedding</code> and <code>cluster_scenes</code>, fuses DINOv2
     visual distance with a one-sided SHORT-RANGE capture-time boost (Path A: <code>d = visual·(1−boost·exp(−dt/τ))</code>)

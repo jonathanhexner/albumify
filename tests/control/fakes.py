@@ -35,6 +35,7 @@ def _context(images):
         geo_metadata={img["a.jpg"]: t(12), img["b.jpg"]: t(13), img["c.jpg"]: t(9),
                       img["d.jpg"]: t(15)},
         selected_images=[img["a.jpg"], img["c.jpg"]],
+        near_dup_of={img["b.jpg"]: img["a.jpg"]},          # select_best's similarity check (spec-118 R14)
         scene_cluster_labels={img["a.jpg"]: 4, img["b.jpg"]: 4, img["c.jpg"]: 1, img["d.jpg"]: 2},
         set_aside=[{"image": img["s.jpg"], "reason": "screenshot (filename)"}],
         composite_scores={img["a.jpg"]: 0.8, img["b.jpg"]: 0.5, img["c.jpg"]: 0.7,

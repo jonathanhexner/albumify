@@ -8,6 +8,12 @@
 - `[x]` DONE - Completed
 - `[!]` BLOCKED - Waiting on something
 
+## spec-118 launch slice — REVIEW.md follow-ups (2026-12-06)
+- [ ] spec-118 F1: split `sim_bench/pipeline/steps/select_best.py` (635 lines) into a thin step + a `face_cluster`-style selection helper with `calc()` (spec-053 convention; pre-existing size). | 2026-12-06 | Claude
+- [ ] spec-118 F2: release note — deploy the Modal worker before an API whose `pipeline.yaml` adds `cluster_scenes.max_gap_hours` (`extra="forbid"` in older workers); never start a second-branch API against the shared DB without restoring the `default` profile after. | 2026-12-06 | Claude
+- [ ] spec-118 F3: decide whether a near-duplicate must also share the pick's who's-in-it group (level-2 face subcluster); today only same scene + similarity + time. | 2026-12-06 | Owner
+- [ ] spec-118 F4: wire `AlbumTiers` into `PublicAlbumRepo.photos(tier="best30")` (spec-120) and into W2 `top=N`. | 2026-12-06 | Claude
+
 ## spec-115 album workbench — REVIEW.md follow-ups (2026-10-23)
 - [ ] spec-115 F1: split `sim_bench/serving/modal_app.py` (worker functions vs retention) and `app/streamlit/pages/jobs.py` (run tools vs album view); both > 300 lines. | 2026-10-23 | Claude
 - [ ] spec-115 F2: serve the settings diff from the API (`GET /jobs/{b}/compare` or a settings route) instead of importing `run_settings` in the Compare page. | 2026-10-23 | Claude

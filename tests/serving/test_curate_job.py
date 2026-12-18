@@ -26,6 +26,7 @@ def _context(images):
     return SimpleNamespace(
         source_directory=None,
         selected_images=[img["a.jpg"], img["c.jpg"]],
+        near_dup_of={img["b.jpg"]: img["a.jpg"]},          # select_best's similarity check (spec-118 R14)
         scene_cluster_labels={img["a.jpg"]: 0, img["b.jpg"]: 0, img["c.jpg"]: 1},
         set_aside=[{"image": img["s.jpg"], "reason": "screenshot (filename)"}],
         composite_scores={img["a.jpg"]: 0.8, img["b.jpg"]: 0.5, img["c.jpg"]: 0.7},
