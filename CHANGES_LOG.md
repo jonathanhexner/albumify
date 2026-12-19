@@ -2,6 +2,16 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-19 [DOCS] spec-120 W6 approved with the owner's answers (30-day delete copy, Best 5-50, re-run at launch)
+**Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `ROADMAP.md` (+ HTML)
+**Change**: R13 delete hides the album and keeps it 30 days (user restores; daily sweep purges; still counts against quota); R11 `?best=N` for 5/10/20/30/50, default 30 (D5 overruled); R12 adds re-run with another style at launch (roadmap 14, T6.7b). Class diagram: `AlbumDeleter` restore/purge, `UploadService.rerun`, `Job.deleted_at`. W6 ~9 days. prd_lint 0 errors, 1 warning (page 10,122 px: the PRD covers W1-W7).
+**Reason**: owner answers on the W6 sign-off page (Q1-Q3), confirmed in session.
+
+### 2026-12-19 [DOCS] spec-120 W6 re-planned (owner D3, D4, roadmap 13 + 16)
+**Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `ROADMAP.md` (+ HTML).
+**Change**: R12 "rename only" reversed: launch edits are rename, merge, "not a person" (D3 core; split, move, undo after launch). New R10: display copies for every photo + signed links (D4). R11: Best 30 from spec-118 `AlbumTiers`, small groups shown, developer data. R13: delete covers uploads and Modal inputs, 409 while running. R2 + R3 merged. W6 split into W6a/b/c; public reads and edits move to the job tables (`photos`, `faces`, `job_people`). prd_lint 0 errors.
+**Reason**: step 1.3 of the productization plan; owner answers 2026-12-18.
+
 ### 2026-12-19 [BUGFIX] SIGHTING-164: the public job queue is started by uploads, not a 30 s clock (spec-120 T7.5)
 **Files**: `sim_bench/serving/queue_kick.py`, `sim_bench/serving/queue_watcher.py` (new), `sim_bench/serving/modal_app.py`, `sim_bench/public_api/uploads.py`, `sim_bench/public_api/app.py`, `sim_bench/serving/dispatcher.py` (docstring), `scripts/public_upload_trial.py`, `tests/serving/test_queue_watcher.py`, `tests/serving/test_no_fast_db_schedule.py` (new), `tests/public_api/test_uploads.py`, `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `docs/architecture/classes.html`, `docs/project/SIGHTINGS.md`.
 **Change**: Modal `dispatch` (every 30 s) is replaced by `watch_queue` (no schedule, one at a time) and a daily `sweep_queue`. `UploadService.complete` kicks the queue (`ModalQueueKick` in the API and trial script, `NoKick` by default); a failed kick is logged and never fails the upload. `QueueWatcher` ticks the unchanged `JobDispatcher` every 60 s while public jobs are queued or live, stops when the queue is empty, hands off before Modal's 3600 s timeout. A guard test fails on any Modal schedule faster than 10 min (fails on the old code). Not deployed: Neon is locked until ~2026-12-31.

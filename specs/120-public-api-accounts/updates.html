@@ -268,6 +268,15 @@ id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
 <li><a
+href="#2026-12-19--w6-plan-approved-with-the-owners-answers-sign-off-page"
+id="toc-2026-12-19--w6-plan-approved-with-the-owners-answers-sign-off-page">2026-12-19
+— W6 plan approved with the owner's answers (sign-off page)</a></li>
+<li><a
+href="#2026-12-19--w6-re-planned-step-13-owner-decisions-d3-d4-roadmap-13-and-16"
+id="toc-2026-12-19--w6-re-planned-step-13-owner-decisions-d3-d4-roadmap-13-and-16">2026-12-19
+— W6 re-planned (step 1.3): owner decisions D3, D4, roadmap 13 and
+16</a></li>
+<li><a
 href="#2026-12-1819--sighting-164-the-30-s-dispatcher-used-up-neons-free-quota-queue-now-started-by-events"
 id="toc-2026-12-1819--sighting-164-the-30-s-dispatcher-used-up-neons-free-quota-queue-now-started-by-events">2026-12-18/19
 — SIGHTING-164: the 30 s dispatcher used up Neon's free quota; queue now
@@ -315,6 +324,80 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
 <p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
 W1-W4 done; W5 code done 2026-11-29, real trial pending)</p>
+<h2
+id="2026-12-19--w6-plan-approved-with-the-owners-answers-sign-off-page">2026-12-19
+— W6 plan approved with the owner's answers (sign-off page)</h2>
+<p>Owner answers, read back from the <a
+href="https://claude.ai/artifact/HHYJTTZM41XviPrk2ei2ja">sign-off
+page</a> (Q1-Q3, saved 2026-12-18 23:34-23:36 UTC) and confirmed in
+session ("sounds okay": 30 days, the user restores): Q1 approved with a
+change, delete keeps a copy for 30 days that the user can restore, then
+the daily sweep purges it; Q2 D5 overruled, Best 5, 10, 20, 30 or 50
+(one button each, default 30) on spec-118's ranking; Q3 re-run with
+another style at launch. R11, R12 and R13 reworded (still 15 rows); W6b
+gains re-run (T6.7b, ~3 days), W6c becomes hide, restore, purge (~3
+days). W6 is now ~9 days (was 7.5).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spec format holds</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>:
+see CHANGES_LOG 2026-12-19</td>
+</tr>
+<tr>
+<td>Re-run can reuse the inputs</td>
+<td>the owner API already re-runs with <code>rerun_of</code>
+(<code>serving/job_service.py:131-135</code>, <code>:239</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-19--w6-re-planned-step-13-owner-decisions-d3-d4-roadmap-13-and-16">2026-12-19
+— W6 re-planned (step 1.3): owner decisions D3, D4, roadmap 13 and
+16</h2>
+<p>Owner answers (status page, 2026-12-18): D3 "core" (rename, merge,
+"not a person" at launch; split, move a photo and undo after), D4
+display copies for every photo. Roadmap 13 (developer view for anyone)
+and 16 (small groups shown) join W6; 14 (re-run) stays out unless the
+owner asks. R12 "rename only" is reversed; R2 + R3 merged (both done) to
+keep 15 rows; new R10 (display copies + signed links); R11 and R13
+rewritten. W6 split into W6a reads and links, W6b edits, W6c delete
+(~7.5 days, as planned). Design choice: public reads and edits move to
+the job's own tables (<code>photos</code>, <code>faces</code>,
+<code>job_people</code>), which already carry display and crop keys,
+capture time, canonical scene, reasons and per-face people. Best 30 =
+spec-118 <code>AlbumTiers</code> (spec-118 W2 moved here). Approved
+2026-12-19 with changes (entry above).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spec format holds</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>:
+0 errors, 1 warning (page 9,544 px: the PRD covers W1-W7)</td>
+</tr>
+<tr>
+<td>Plan grounded in the code</td>
+<td>display copies picks-only at
+<code>control/local_renders.py:78-90</code>; per-face
+<code>faces.person_id</code>, <code>job_people</code>,
+<code>user_edits</code> in <code>control/models.py</code>;
+<code>JobService.delete_job</code> refuses unfinished jobs and leaves
+<code>uploads/</code> and Modal inputs</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-12-1819--sighting-164-the-30-s-dispatcher-used-up-neons-free-quota-queue-now-started-by-events">2026-12-18/19
 — SIGHTING-164: the 30 s dispatcher used up Neon's free quota; queue now

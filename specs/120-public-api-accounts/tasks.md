@@ -53,10 +53,24 @@
 
 **Checkpoint:** the trial album reads back through the public API (25 picks, 4 people); its run has 38 `run_steps` rows; your own Streamlit run looks the same as before.
 
-## W6: Album endpoints
-- [ ] T6.1 Routes in `sim_bench/public_api/app.py`, response models in `sim_bench/public_api/schemas.py`
-- [ ] T6.2 Rename person; delete album (`PipelineService.delete_run` + R2 prefixes `jobs/` and `uploads/` + Modal inputs); delete account (`AccountRepo.delete_everything`)
-- [ ] T6.3 Tests `tests/public_api/test_people.py`, `tests/public_api/test_delete.py`; real R2 listing empty after delete — R12 R13
+## W6: Album endpoints (re-planned 2026-12-19: D3 core, D4 every photo, roadmap 13 + 16; owner answers: 30-day delete copy, Best 5-50, re-run at launch)
+
+### W6a: Album reads and photo links (~3 days)
+- [ ] T6.1 `LocalRenders.calc` makes a display copy for every photo, not only picks (D4) — `tests/control/test_local_renders.py::test_every_photo_gets_a_display_copy` — R10
+- [ ] T6.2 `PublicAlbumRepo` reads the job's own tables (`photos`, `faces`, `job_people`) joined to `jobs` for the owner; `photos(best=5|10|20|30|50, default 30)` or all: Best N from `AlbumTiers(max_per_scene=2)` over picks (a size not in `best_sizes` is 422) (composite, canonical `scene_id`, `taken_at`), every photo with reason, scene, time and a signed link (`presigned_get`, `link_minutes` 60); `people()` flags groups under `small_group_faces` (3) and leaves out "not a person"; deleted albums left out; `developer()` returns scores, `decisions`, `reason_detail`, `beaten_by` per photo and `run_steps` timings. At most 2 queries each — R10 R11
+- [ ] T6.3 Routes `GET /v1/albums`, `/v1/albums/{id}`, `/photos?best=`, `/people`, `/developer`; response models in `schemas.py` — R11
+- [ ] T6.4 Tests `tests/public_api/test_album_reads.py` (each Best size, fewer picks than N, small groups, links signed and expiring, developer data), `tests/public_api/test_query_counts.py` (2 queries each), `tests/public_api/test_isolation.py` (new routes, another user 404) — R4 R10 R11
+
+### W6b: Launch edits and re-run (~3 days)
+- [ ] T6.5 `Person.not_a_person` (job_people) + `_add_missing_columns`; `UserEdit` kinds merge, not_a_person — R12
+- [ ] T6.6 `PublicAlbumRepo.rename_person` (job_people.label), `merge_people` (faces.person_id moved, counts and samples rebuilt, the others deleted), `mark_not_a_person`; each writes a `user_edits` row in the same transaction — R12
+- [ ] T6.7 Routes `PATCH /v1/albums/{id}/people/{pid}` (name), `POST .../people/merge`, `POST .../people/{pid}/not-a-person`; tests `tests/public_api/test_people.py` — R4 R12
+- [ ] T6.7b `UploadService.rerun(account, job_id, style)`: the owner's finished album, originals still kept (`rerun_days` 7), quota and spend checked, a new job with `rerun_of` through `RunRecords.create`, then a queue kick; route `POST /v1/albums/{id}/rerun`; tests `tests/public_api/test_rerun.py` (new album from the same inputs, quota counted, refused after 7 days, another user's album 404) — R4 R12
+
+### W6c: Delete with a 30-day copy, restore, purge (~3 days)
+- [ ] T6.8 `Job.deleted_at`, `Account.deleted_at`; `AlbumDeleter.delete_album` sets it (409 while running), `restore_album` clears it within `restore_days` (30); every read skips deleted albums; the quota still counts them. `purge_expired(now)`, run by the daily sweep, removes albums deleted over 30 days ago: `JobService.delete_job` (rows + `<job_id>/` in R2), run rows (`PipelineService.delete_run` parts), `uploads/<id>/`, the `albums` row, the Modal inputs claim (`delete_inputs` spawned; a failure is logged and swept by `purge_inputs`) — R13
+- [ ] T6.9 `AlbumDeleter.delete_account` + `AccountRepo.delete_everything`: hides every album and marks the account; signing in within 30 days offers restore; `purge_expired` then removes the albums, `uploads` rows and the account; routes `DELETE /v1/albums/{id}`, `POST /v1/albums/{id}/restore`, `DELETE /v1/me` — R13
+- [ ] T6.10 Tests `tests/public_api/test_delete.py` (hidden at once; restored on day 29; purged on day 31 with nothing left in any table or the store; running album 409; another user's 404; quota still counts a deleted album); real: R2 listing empty after purging the trial album — R13
 
 ## W7: Retention, reports, deploy
 - [ ] T7.1 `RetentionSweeper` in `sim_bench/serving/retention.py`; Modal `sweep` daily

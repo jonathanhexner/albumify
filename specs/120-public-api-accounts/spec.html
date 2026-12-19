@@ -289,9 +289,12 @@ id="spec-120--accounts-and-a-public-api-signed-in-users-upload-a-trip-and-get-th
 album</h1>
 <p><strong>Status:</strong> In Progress (W1-W2 done 2026-11-22, W3-W4
 done 2026-11-28; re-planned 2026-11-29: new W5 one run record, code and
-tests done 2026-11-29, real trial pending) · <strong>Created:</strong>
-2026-11-22 · <strong>Roadmap:</strong> Stage C, next (productization
-plan steps 3-4) · <strong>Plan:</strong> <a
+tests done 2026-11-29, real trial pending; W6 re-planned 2026-12-19 for
+owner decisions D3, D4 and roadmap 13-16, then for the owner's W6
+answers: delete keeps a 30-day copy, Best 5/10/20/30/50, re-run at
+launch) · <strong>Created:</strong> 2026-11-22 ·
+<strong>Roadmap:</strong> Stage C, next (productization plan steps 3-4)
+· <strong>Plan:</strong> <a
 href="../../docs/project/productization_plan_2026-11-22.html">productization
 plan</a> · <strong>Continues:</strong> <a
 href="../106-albumify-web-showcase/spec.html">spec-106</a> (public
@@ -328,25 +331,21 @@ expired, wrong issuer, tampered)</td>
 <tr>
 <td>R2</td>
 <td>● done</td>
-<td>Only invited emails get an account; anyone else gets 403 "on the
-waiting list"</td>
-<td><code>tests/public_api/test_accounts.py::test_uninvited_email_is_waitlisted</code></td>
-</tr>
-<tr>
-<td>R3</td>
-<td>● done</td>
-<td>No upload is accepted until the account has recorded face-grouping
-consent</td>
-<td><code>tests/public_api/test_accounts.py::test_upload_needs_face_consent</code>,
+<td>Only invited emails get an account (anyone else 403 "on the waiting
+list"), and no upload is accepted until the account has recorded
+face-grouping consent (was R2 + R3)</td>
+<td><code>tests/public_api/test_accounts.py::test_uninvited_email_is_waitlisted</code>,
+<code>test_upload_needs_face_consent</code>,
 <code>tests/public_api/test_uploads.py::test_no_upload_without_face_consent</code></td>
 </tr>
 <tr>
 <td>R4</td>
-<td>● done</td>
-<td>A user sees, renames and deletes only their own albums; another
-user's album answers 404</td>
+<td>◐ partly</td>
+<td>A user sees, edits and deletes only their own albums, people and
+photos; another user's answers 404</td>
 <td><code>tests/public_api/test_isolation.py</code> (two users, every
-endpoint), also in the <code>needs_neon</code> parity run</td>
+endpoint, W6 routes added), also in the <code>needs_neon</code> parity
+run</td>
 </tr>
 <tr>
 <td>R5</td>
@@ -391,27 +390,61 @@ before the GPU run (was R9 + R10)</td>
 photos staged and run to a succeeded job (album not readable: R16)</td>
 </tr>
 <tr>
+<td>R10</td>
+<td>○ planned</td>
+<td>Every photo of a finished album has a 768 px display copy and every
+face in a person a crop, in R2 under the job; the API hands out signed
+links that expire after 1 hour, never a public URL (owner D4: every
+photo, not only the Best 30)</td>
+<td><code>tests/control/test_local_renders.py::test_every_photo_gets_a_display_copy</code>,
+<code>tests/public_api/test_album_reads.py::test_photo_links_are_signed_and_expire</code>;
+real: the 50-photo trial finds 50 display copies in R2</td>
+</tr>
+<tr>
 <td>R11</td>
 <td>◐ partly</td>
-<td>Album, photos (best 30 by default, <code>?tier=all</code>) and
-people each take at most 2 database queries; under 1 s on Neon for 1,000
-photos</td>
-<td><code>tests/public_api/test_query_counts.py</code>; real Neon timing
-on Slovakia26</td>
+<td>Reads: album list and one album; photos <code>?best=N</code>, N one
+of 5, 10, 20, 30, 50 (default 30: the spec-118 ranking across scenes, at
+most 2 per scene; the website shows one button per size, owner
+2026-12-19) or <code>all</code>, each with its reason, scene and capture
+time; people, with small groups listed under "Smaller groups" (never
+hidden) and "not a person" groups left out; developer data (scores,
+per-photo decisions, step timings) for any album the user owns (roadmap
+13, 16). Each takes at most 2 database queries; under 1 s on Neon for
+1,000 photos</td>
+<td><code>tests/public_api/test_album_reads.py</code>,
+<code>tests/public_api/test_query_counts.py</code>; real Neon timing on
+Slovakia26</td>
 </tr>
 <tr>
 <td>R12</td>
 <td>○ planned</td>
-<td>The only edit is renaming a person</td>
-<td><code>tests/public_api/test_people.py::test_rename_person_only</code></td>
+<td>Launch edits (owner D3, reverses "rename only"): rename a person,
+merge people, mark a group "not a person"; each changes the rows at once
+and is logged in <code>user_edits</code>. Re-run an album with another
+style (roadmap 14, at launch per owner 2026-12-19): same photos, a new
+album, counts against the quota, allowed while the originals are kept (7
+days). Split off, move a photo and undo come after launch</td>
+<td><code>tests/public_api/test_people.py</code> (rename, merge, not a
+person, another user's person 404, every edit logged),
+<code>tests/public_api/test_rerun.py</code> (new album from the same
+inputs, quota counted, refused after 7 days, another user's album
+404)</td>
 </tr>
 <tr>
 <td>R13</td>
 <td>○ planned</td>
-<td>Deleting an album or the whole account removes every row, face crop
-and stored file; a listing finds nothing left</td>
-<td><code>tests/public_api/test_delete.py</code>; real R2 listing after
-delete</td>
+<td>Deleting an album hides it at once (reads 404, gone from the list)
+and keeps a copy for 30 days, during which the user can restore it;
+after 30 days the daily sweep removes its rows, display copies, face
+crops, original uploads and its claim on the Modal inputs (owner
+2026-12-19). Deleting the account hides every album the same way and
+removes the account after 30 days. A deleted album still counts against
+the month's quota; one still running answers 409; after the purge a
+listing finds nothing left</td>
+<td><code>tests/public_api/test_delete.py</code> (hidden at once,
+restored on day 29, purged on day 31 with nothing left in any table or
+the store); real R2 listing after the purge</td>
 </tr>
 <tr>
 <td>R14</td>
@@ -475,16 +508,20 @@ photos from upload to album on the deployed API,
   S4 --&gt; C4{{&quot;check R9&quot;}}
   C4 --&gt; S5[&quot;&lt;b&gt;◐ W5: One run record and step telemetry&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/run_record.py (new); control/models.py (run_steps); serving/db_progress.py, serving/worker_persister.py, api/services/pipeline_service.py, public_api/uploads.py&lt;/i&gt;&quot;]
   S5 --&gt; C5{{&quot;check R16 R17&quot;}}
-  C5 --&gt; S6[&quot;&lt;b&gt;○ W6: Album endpoints&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/app.py, public_api/schemas.py, public_api/album_repo.py&lt;/i&gt;&quot;]
-  S6 --&gt; C6{{&quot;check R12 R13&quot;}}
-  C6 --&gt; S7[&quot;&lt;b&gt;○ W7: Retention, reports, deploy&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/retention.py (new); serving/modal_app.py&lt;/i&gt;&quot;]
-  S7 --&gt; C7{{&quot;check R14 R15&quot;}}
+  C5 --&gt; S6[&quot;&lt;b&gt;○ W6a: Album reads and photo links&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/album_repo.py, public_api/schemas.py, public_api/app.py; control/local_renders.py; album/tiers.py (used)&lt;/i&gt;&quot;]
+  S6 --&gt; C6{{&quot;check R10 R11&quot;}}
+  C6 --&gt; S6b[&quot;&lt;b&gt;○ W6b: Launch edits and re-run&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/album_repo.py, public_api/uploads.py, public_api/app.py; control/models.py&lt;/i&gt;&quot;]
+  S6b --&gt; C6b{{&quot;check R4 R12&quot;}}
+  C6b --&gt; S6c[&quot;&lt;b&gt;○ W6c: Delete with a 30-day copy, restore, purge&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/deleter.py (new), public_api/accounts.py, public_api/app.py; control/models.py&lt;/i&gt;&quot;]
+  S6c --&gt; C6c{{&quot;check R13&quot;}}
+  C6c --&gt; S7[&quot;&lt;b&gt;◐ W7: Retention, reports, deploy; event-started queue&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/retention.py, serving/queue_watcher.py, serving/queue_kick.py (new); serving/modal_app.py&lt;/i&gt;&quot;]
+  S7 --&gt; C7{{&quot;check R9 R14 R15&quot;}}
   classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
   class S1,S2,S3,S4 done
-  class S5,S6,S7 todo
-  class C1,C2,C3,C4,C5,C6,C7 check</code></pre>
+  class S5,S6,S6b,S6c,S7 todo
+  class C1,C2,C3,C4,C5,C6,C6b,C6c,C7 check</code></pre>
 <h2 id="4-class-diagram">4. Class diagram</h2>
 <pre class="mermaid"><code>classDiagram
   direction TB
@@ -492,8 +529,9 @@ photos from upload to album on the deployed API,
     &lt;&lt;API&gt;&gt;
     ✚ /v1/me  GET · DELETE
     ✚ /v1/uploads  POST · complete
-    ✚ /v1/albums  list · one · photos · people
-    ✚ /v1/albums  rename person · DELETE
+    ✚ /v1/albums  list · one · DELETE · restore
+    ✚ /v1/albums/id  photos?best · people · developer · rerun
+    ✚ /v1/albums/id/people  rename · merge · not-a-person
     ✚ /v1/reports  POST
   }
   class AuthVerifier {
@@ -507,12 +545,39 @@ photos from upload to album on the deployed API,
   class UploadService {
     ✚ create(account, files) UploadTicket
     ✚ complete(account, upload_id) str
+    ✚ rerun(account, job_id, style) str
   }
   class PublicAlbumRepo {
     ✚ album(account_id, job_id) AlbumView
-    ✚ photos(account_id, job_id, tier) List
+    ✚ photos(account_id, job_id, best) List
     ✚ people(account_id, job_id) List
+    ✚ developer(account_id, job_id) DeveloperView
     ✚ rename_person(account_id, job_id, person_id, name)
+    ✚ merge_people(account_id, job_id, into, others)
+    ✚ mark_not_a_person(account_id, job_id, person_id)
+  }
+  class AlbumTiers {
+    calc(inputs) TierResult
+  }
+  class AlbumDeleter {
+    ✚ delete_album(account_id, job_id)
+    ✚ restore_album(account_id, job_id)
+    ✚ delete_account(account_id)
+    ✚ purge_expired(now) int
+  }
+  class LocalRenders {
+    ✎ calc(inputs) LocalRendersResult
+  }
+  class Person {
+    label: str
+    ✚ not_a_person: bool
+  }
+  class UserEdit {
+    ✎ kind: str
+    payload: dict
+  }
+  class QueueWatcher {
+    ✚ run() WatchResult
   }
   class QuotaGuard {
     ✚ check(account_id, n_photos)
@@ -534,6 +599,7 @@ photos from upload to album on the deployed API,
   class Job {
     status: str
     ✚ owner_id: str
+    ✚ deleted_at: datetime
   }
   class R2ObjectStore {
     delete_prefix(prefix) int
@@ -583,6 +649,14 @@ photos from upload to album on the deployed API,
   PublicApp --&gt; AccountRepo
   PublicApp --&gt; UploadService
   PublicApp --&gt; PublicAlbumRepo
+  PublicApp --&gt; AlbumDeleter
+  PublicAlbumRepo --&gt; AlbumTiers
+  PublicAlbumRepo --&gt; Person
+  PublicAlbumRepo --&gt; UserEdit
+  AccountRepo --&gt; AlbumDeleter
+  AlbumDeleter --&gt; R2ObjectStore
+  WorkerPersister --&gt; LocalRenders
+  QueueWatcher --&gt; JobDispatcher
   UploadService --&gt; QuotaGuard
   UploadService --&gt; SpendGuard
   UploadService --&gt; RunRecords
@@ -602,6 +676,7 @@ photos from upload to album on the deployed API,
   UploadStager --&gt; InputStore
   UploadStager --&gt; DetachedModalRemote
   RetentionSweeper --&gt; R2ObjectStore
+  RetentionSweeper --&gt; AlbumDeleter
   style PublicApp fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
   style AuthVerifier fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
   style AccountRepo fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
@@ -612,6 +687,12 @@ photos from upload to album on the deployed API,
   style JobDispatcher fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
   style UploadStager fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
   style RetentionSweeper fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AlbumDeleter fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style QueueWatcher fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AlbumTiers fill:#F2F0EC,stroke:#A89F92
+  style LocalRenders fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style Person fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style UserEdit fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style Job fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style R2ObjectStore fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
   style RunWatchdog fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
@@ -702,7 +783,7 @@ job</td>
 <td><code>sim_bench/public_api/album_repo.py</code></td>
 <td><code>PublicAlbumRepo</code></td>
 <td>Every public read, owner-filtered, at most 2 queries each (spec-119
-slice)</td>
+slice); W6 changes in the modified-files table</td>
 <td><code>list</code>, <code>album</code>, <code>photos</code>,
 <code>people</code>, <code>rename_person</code></td>
 <td><code>session</code></td>
@@ -712,10 +793,26 @@ slice)</td>
 <td><code>sim_bench/public_api/schemas.py</code></td>
 <td>response models</td>
 <td>What the website receives: account, upload ticket, album, photo,
-person (built: account, upload ticket)</td>
+person (built: account, upload ticket; W6 in the modified-files
+table)</td>
 <td>—</td>
 <td>—</td>
 <td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/deleter.py</code></td>
+<td><code>AlbumDeleter</code></td>
+<td>Delete hides an album (<code>jobs.deleted_at</code>), restore clears
+it within 30 days; <code>purge_expired</code> removes albums deleted
+over 30 days ago everywhere (job rows via
+<code>JobService.delete_job</code>, run rows,
+<code>uploads/&lt;id&gt;/</code>, the album row, its Modal inputs claim)
+and accounts deleted over 30 days ago; 409 while running</td>
+<td><code>delete_album</code>, <code>restore_album</code>,
+<code>delete_account</code>, <code>purge_expired</code></td>
+<td><code>db</code>, <code>jobs</code>, <code>uploads_store</code>,
+<code>release_inputs</code></td>
+<td>○</td>
 </tr>
 <tr>
 <td><code>sim_bench/serving/dispatcher.py</code></td>
@@ -967,6 +1064,16 @@ the owner's runs (<code>owner_id</code> NULL); steps and step count from
 <td>●</td>
 </tr>
 <tr>
+<td><code>sim_bench/public_api/uploads.py</code></td>
+<td><code>UploadService</code></td>
+<td>no re-run</td>
+<td>✚ <code>rerun</code>: the owner's album, originals still kept (7
+days), quota and spend checked, a new job with <code>rerun_of</code>
+through <code>RunRecords.create</code>, then a queue kick</td>
+<td>R12</td>
+<td>○</td>
+</tr>
+<tr>
 <td><code>sim_bench/serving/run_watchdog.py</code></td>
 <td><code>RunWatchdog.reconcile</code></td>
 <td>fails a live job whose call is dead</td>
@@ -989,14 +1096,73 @@ each upload + <code>sweep_queue</code> daily (W4; was
 <td>◐</td>
 </tr>
 <tr>
+<td><code>sim_bench/public_api/album_repo.py</code></td>
+<td><code>PublicAlbumRepo</code></td>
+<td>reads the owner app's tables (<code>image_metric_rows</code>,
+<code>people</code>); Best 30 = first 30 picks by score; no photo links;
+rename only</td>
+<td>reads the job's own tables (<code>photos</code>, <code>faces</code>,
+<code>job_people</code>: display and crop keys, capture time, canonical
+scene, reasons); Best N (5/10/20/30/50) from <code>AlbumTiers</code>;
+deleted albums left out; signed links; ✚ <code>developer</code>, ✚
+<code>merge_people</code>, ✚ <code>mark_not_a_person</code>, each edit
+logged in <code>user_edits</code></td>
+<td>R10 R11 R12</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/schemas.py</code>,
+<code>sim_bench/public_api/app.py</code></td>
+<td>response models, routes</td>
+<td>account and upload routes</td>
+<td>✚ album, photo (signed link, reason, scene, time), person (small
+flag), developer models; album, people-edit, re-run, delete and restore
+routes, <code>DELETE /v1/me</code></td>
+<td>R4 R11 R12 R13</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/accounts.py</code></td>
+<td><code>AccountRepo</code></td>
+<td>no delete</td>
+<td>✚ <code>delete_everything</code> (through
+<code>AlbumDeleter</code>)</td>
+<td>R13</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/local_renders.py</code></td>
+<td><code>LocalRenders.calc</code></td>
+<td>display copies for picks only</td>
+<td>a display copy for every photo of the album (owner D4: about 0.1 GB
+per 1,000 photos)</td>
+<td>R10</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/models.py</code></td>
+<td><code>Person</code> (<code>job_people</code>),
+<code>UserEdit</code>, <code>Job</code>, <code>Account</code></td>
+<td>no way to hide a group; edit kinds promote, demote, rename; no soft
+delete</td>
+<td>✚ <code>Person.not_a_person</code>, ✚ <code>Job.deleted_at</code>, ✚
+<code>Account.deleted_at</code> (added to existing tables by
+<code>_add_missing_columns</code>); ✎ kinds + merge, not_a_person</td>
+<td>R12 R13</td>
+<td>○</td>
+</tr>
+<tr>
 <td><code>configs/public.yaml</code>,
 <code>sim_bench/public_api/limits.py</code></td>
 <td><code>Limits</code></td>
 <td>GPU from 300 photos; CPU 3 s a photo (a guess)</td>
 <td><code>gpu_min_photos: 0</code> (owner decision);
-<code>cpu_seconds_per_photo: 16.8</code> (measured, spec-110)</td>
-<td>R6</td>
-<td>●</td>
+<code>cpu_seconds_per_photo: 16.8</code> (measured, spec-110); W6: ✚
+<code>link_minutes: 60</code>, ✚ <code>small_group_faces: 3</code>, ✚
+<code>best_sizes: [5, 10, 20, 30, 50]</code>, ✚
+<code>restore_days: 30</code>, ✚ <code>rerun_days: 7</code></td>
+<td>R6 R10 R11 R12 R13</td>
+<td>◐</td>
 </tr>
 <tr>
 <td><code>requirements.txt</code></td>
@@ -1019,6 +1185,29 @@ each upload + <code>sweep_queue</code> daily (W4; was
 </table>
 <h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
 <ul>
+<li><strong>W6 re-plan 2026-12-19</strong> (owner answers on the <a
+href="https://claude.ai/artifact/5HFGPJWWY31SPxUiuLkie9">status
+page</a>): D3 "core" = rename, merge, "not a person" at launch, split /
+move a photo / undo after; D4 = display copies for every photo; roadmap
+13 (developer view for anyone), 16 (small groups shown under "Smaller
+groups"). Best 30 uses spec-118's <code>AlbumTiers</code> here, not in
+the old API (spec-118 W2 moved). <strong>Public reads and edits use the
+job's own tables</strong> (<code>photos</code>, <code>faces</code>,
+<code>job_people</code>): they already hold display keys, crop keys,
+capture time, canonical scene, reasons and decisions, and a person is
+one <code>faces.person_id</code> per face, so merge is one UPDATE. The
+owner app keeps its <code>people</code> / metric tables; public albums
+never appear there (R16).</li>
+<li><strong>Owner W6 answers 2026-12-19</strong> (<a
+href="https://claude.ai/artifact/HHYJTTZM41XviPrk2ei2ja">sign-off
+page</a>): approved with one change: delete keeps a copy for 30 days,
+restorable by the user, then purged by the daily sweep. D5: spec-118's
+ranking stays, but the user picks Best 5, 10, 20, 30 or 50 (one button
+each, default 30) instead of a fixed Best 30. Re-run with another style
+at launch (+~1 day, in W6b). Deleted albums still count against the
+month's quota, so delete-and-retry cannot get round it.</li>
+<li><strong>Open:</strong> D9 (where the developer switch lives) is a
+website question; the API serves the data to every owner.</li>
 <li><strong>Owner decisions 2026-11-29</strong> (<a
 href="w4_gap_review.html">review</a>): every run gets its run record
 when it is created, from one place, with its planned steps; per-step
@@ -1047,9 +1236,9 @@ internet. The old API and Streamlit app keep working, frozen.</li>
 (today 89 MB for 59 runs), so watch it; Modal web endpoints cold-start
 in seconds.</li>
 <li><strong>Not in this spec:</strong> the website (next spec),
-payments, share links, editing beyond renaming, picking quality (after
-launch), the privacy-policy text (website spec; it states photos are
-never used for training).</li>
+payments, share links, split / move a photo / undo (right after launch),
+picking quality (after launch), the privacy-policy text (website spec;
+it states photos are never used for training).</li>
 </ul>
 </div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>

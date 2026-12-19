@@ -4,6 +4,36 @@
 
 **Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending)
 
+## 2026-12-19 — W6 plan approved with the owner's answers (sign-off page)
+
+Owner answers, read back from the [sign-off page](https://claude.ai/artifact/HHYJTTZM41XviPrk2ei2ja) (Q1-Q3, saved
+2026-12-18 23:34-23:36 UTC) and confirmed in session ("sounds okay": 30 days, the user restores): Q1 approved with a
+change, delete keeps a copy for 30 days that the user can restore, then the daily sweep purges it; Q2 D5 overruled,
+Best 5, 10, 20, 30 or 50 (one button each, default 30) on spec-118's ranking; Q3 re-run with another style at launch.
+R11, R12 and R13 reworded (still 15 rows); W6b gains re-run (T6.7b, ~3 days), W6c becomes hide, restore, purge
+(~3 days). W6 is now ~9 days (was 7.5).
+
+| Claim | Evidence |
+|---|---|
+| Spec format holds | `scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render`: see CHANGES_LOG 2026-12-19 |
+| Re-run can reuse the inputs | the owner API already re-runs with `rerun_of` (`serving/job_service.py:131-135`, `:239`) |
+
+## 2026-12-19 — W6 re-planned (step 1.3): owner decisions D3, D4, roadmap 13 and 16
+
+Owner answers (status page, 2026-12-18): D3 "core" (rename, merge, "not a person" at launch; split, move a photo
+and undo after), D4 display copies for every photo. Roadmap 13 (developer view for anyone) and 16 (small groups
+shown) join W6; 14 (re-run) stays out unless the owner asks. R12 "rename only" is reversed; R2 + R3 merged (both
+done) to keep 15 rows; new R10 (display copies + signed links); R11 and R13 rewritten. W6 split into W6a reads and
+links, W6b edits, W6c delete (~7.5 days, as planned). Design choice: public reads and edits move to the job's own
+tables (`photos`, `faces`, `job_people`), which already carry display and crop keys, capture time, canonical scene,
+reasons and per-face people. Best 30 = spec-118 `AlbumTiers` (spec-118 W2 moved here). Approved 2026-12-19
+with changes (entry above).
+
+| Claim | Evidence |
+|---|---|
+| Spec format holds | `scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render`: 0 errors, 1 warning (page 9,544 px: the PRD covers W1-W7) |
+| Plan grounded in the code | display copies picks-only at `control/local_renders.py:78-90`; per-face `faces.person_id`, `job_people`, `user_edits` in `control/models.py`; `JobService.delete_job` refuses unfinished jobs and leaves `uploads/` and Modal inputs |
+
 ## 2026-12-18/19 — SIGHTING-164: the 30 s dispatcher used up Neon's free quota; queue now started by events
 
 The W5 real trial (step 1.2) could not connect: Neon "exceeded the quota" (110.56 of 100 CU-hrs since 1 Dec, compute

@@ -283,8 +283,12 @@ Modal</a></li>
 href="#w5-one-run-record-and-step-telemetry-added-2026-11-29-review"
 id="toc-w5-one-run-record-and-step-telemetry-added-2026-11-29-review">W5:
 One run record and step telemetry (added 2026-11-29, review)</a></li>
-<li><a href="#w6-album-endpoints" id="toc-w6-album-endpoints">W6: Album
-endpoints</a></li>
+<li><a
+href="#w6-album-endpoints-re-planned-2026-12-19-d3-core-d4-every-photo-roadmap-13--16-owner-answers-30-day-delete-copy-best-5-50-re-run-at-launch"
+id="toc-w6-album-endpoints-re-planned-2026-12-19-d3-core-d4-every-photo-roadmap-13--16-owner-answers-30-day-delete-copy-best-5-50-re-run-at-launch">W6:
+Album endpoints (re-planned 2026-12-19: D3 core, D4 every photo, roadmap
+13 + 16; owner answers: 30-day delete copy, Best 5-50, re-run at
+launch)</a></li>
 <li><a href="#w7-retention-reports-deploy"
 id="toc-w7-retention-reports-deploy">W7: Retention, reports,
 deploy</a></li>
@@ -451,19 +455,100 @@ trial pending) — R16 R17</li>
 <p><strong>Checkpoint:</strong> the trial album reads back through the
 public API (25 picks, 4 people); its run has 38 <code>run_steps</code>
 rows; your own Streamlit run looks the same as before.</p>
-<h2 id="w6-album-endpoints">W6: Album endpoints</h2>
+<h2
+id="w6-album-endpoints-re-planned-2026-12-19-d3-core-d4-every-photo-roadmap-13--16-owner-answers-30-day-delete-copy-best-5-50-re-run-at-launch">W6:
+Album endpoints (re-planned 2026-12-19: D3 core, D4 every photo, roadmap
+13 + 16; owner answers: 30-day delete copy, Best 5-50, re-run at
+launch)</h2>
+<h3 id="w6a-album-reads-and-photo-links-3-days">W6a: Album reads and
+photo links (~3 days)</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" />T6.1 Routes in
-<code>sim_bench/public_api/app.py</code>, response models in
-<code>sim_bench/public_api/schemas.py</code></label></li>
-<li><label><input type="checkbox" />T6.2 Rename person; delete album
-(<code>PipelineService.delete_run</code> + R2 prefixes
-<code>jobs/</code> and <code>uploads/</code> + Modal inputs); delete
-account (<code>AccountRepo.delete_everything</code>)</label></li>
-<li><label><input type="checkbox" />T6.3 Tests
-<code>tests/public_api/test_people.py</code>,
-<code>tests/public_api/test_delete.py</code>; real R2 listing empty
-after delete — R12 R13</label></li>
+<li><label><input type="checkbox" />T6.1 <code>LocalRenders.calc</code>
+makes a display copy for every photo, not only picks (D4) —
+<code>tests/control/test_local_renders.py::test_every_photo_gets_a_display_copy</code>
+— R10</label></li>
+<li><label><input type="checkbox" />T6.2 <code>PublicAlbumRepo</code>
+reads the job's own tables (<code>photos</code>, <code>faces</code>,
+<code>job_people</code>) joined to <code>jobs</code> for the owner;
+<code>photos(best=5|10|20|30|50, default 30)</code> or all: Best N from
+<code>AlbumTiers(max_per_scene=2)</code> over picks (a size not in
+<code>best_sizes</code> is 422) (composite, canonical
+<code>scene_id</code>, <code>taken_at</code>), every photo with reason,
+scene, time and a signed link (<code>presigned_get</code>,
+<code>link_minutes</code> 60); <code>people()</code> flags groups under
+<code>small_group_faces</code> (3) and leaves out "not a person";
+deleted albums left out; <code>developer()</code> returns scores,
+<code>decisions</code>, <code>reason_detail</code>,
+<code>beaten_by</code> per photo and <code>run_steps</code> timings. At
+most 2 queries each — R10 R11</label></li>
+<li><label><input type="checkbox" />T6.3 Routes
+<code>GET /v1/albums</code>, <code>/v1/albums/{id}</code>,
+<code>/photos?best=</code>, <code>/people</code>,
+<code>/developer</code>; response models in <code>schemas.py</code> —
+R11</label></li>
+<li><label><input type="checkbox" />T6.4 Tests
+<code>tests/public_api/test_album_reads.py</code> (each Best size, fewer
+picks than N, small groups, links signed and expiring, developer data),
+<code>tests/public_api/test_query_counts.py</code> (2 queries each),
+<code>tests/public_api/test_isolation.py</code> (new routes, another
+user 404) — R4 R10 R11</label></li>
+</ul>
+<h3 id="w6b-launch-edits-and-re-run-3-days">W6b: Launch edits and re-run
+(~3 days)</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />T6.5
+<code>Person.not_a_person</code> (job_people) +
+<code>_add_missing_columns</code>; <code>UserEdit</code> kinds merge,
+not_a_person — R12</label></li>
+<li><label><input type="checkbox" />T6.6
+<code>PublicAlbumRepo.rename_person</code> (job_people.label),
+<code>merge_people</code> (faces.person_id moved, counts and samples
+rebuilt, the others deleted), <code>mark_not_a_person</code>; each
+writes a <code>user_edits</code> row in the same transaction —
+R12</label></li>
+<li><label><input type="checkbox" />T6.7 Routes
+<code>PATCH /v1/albums/{id}/people/{pid}</code> (name),
+<code>POST .../people/merge</code>,
+<code>POST .../people/{pid}/not-a-person</code>; tests
+<code>tests/public_api/test_people.py</code> — R4 R12</label></li>
+<li><label><input type="checkbox" />T6.7b
+<code>UploadService.rerun(account, job_id, style)</code>: the owner's
+finished album, originals still kept (<code>rerun_days</code> 7), quota
+and spend checked, a new job with <code>rerun_of</code> through
+<code>RunRecords.create</code>, then a queue kick; route
+<code>POST /v1/albums/{id}/rerun</code>; tests
+<code>tests/public_api/test_rerun.py</code> (new album from the same
+inputs, quota counted, refused after 7 days, another user's album 404) —
+R4 R12</label></li>
+</ul>
+<h3 id="w6c-delete-with-a-30-day-copy-restore-purge-3-days">W6c: Delete
+with a 30-day copy, restore, purge (~3 days)</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />T6.8 <code>Job.deleted_at</code>,
+<code>Account.deleted_at</code>; <code>AlbumDeleter.delete_album</code>
+sets it (409 while running), <code>restore_album</code> clears it within
+<code>restore_days</code> (30); every read skips deleted albums; the
+quota still counts them. <code>purge_expired(now)</code>, run by the
+daily sweep, removes albums deleted over 30 days ago:
+<code>JobService.delete_job</code> (rows + <code>&lt;job_id&gt;/</code>
+in R2), run rows (<code>PipelineService.delete_run</code> parts),
+<code>uploads/&lt;id&gt;/</code>, the <code>albums</code> row, the Modal
+inputs claim (<code>delete_inputs</code> spawned; a failure is logged
+and swept by <code>purge_inputs</code>) — R13</label></li>
+<li><label><input type="checkbox" />T6.9
+<code>AlbumDeleter.delete_account</code> +
+<code>AccountRepo.delete_everything</code>: hides every album and marks
+the account; signing in within 30 days offers restore;
+<code>purge_expired</code> then removes the albums, <code>uploads</code>
+rows and the account; routes <code>DELETE /v1/albums/{id}</code>,
+<code>POST /v1/albums/{id}/restore</code>, <code>DELETE /v1/me</code> —
+R13</label></li>
+<li><label><input type="checkbox" />T6.10 Tests
+<code>tests/public_api/test_delete.py</code> (hidden at once; restored
+on day 29; purged on day 31 with nothing left in any table or the store;
+running album 409; another user's 404; quota still counts a deleted
+album); real: R2 listing empty after purging the trial album —
+R13</label></li>
 </ul>
 <h2 id="w7-retention-reports-deploy">W7: Retention, reports, deploy</h2>
 <ul class="task-list">

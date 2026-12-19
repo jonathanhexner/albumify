@@ -364,9 +364,11 @@ trips</td>
 <td>invite-only beta on a public URL</td>
 <td><strong>Active.</strong> spec-120 W1-W5 built (accounts, ownership,
 uploads + limits, quota, spend cap, queue + staging on Modal, one run
-record); W6-W7 (album endpoints, delete, retention, deploy) open;
-SIGHTING-160 fix awaits its real trial. Website: no spec yet. ~34% of
-the plan's 70 days done.</td>
+record); W6 re-planned and approved 2026-12-19 (reads + Best 5-50 +
+photo links, launch edits + re-run, delete with a 30-day copy; ~9 days),
+W7 open; SIGHTING-164 (30 s poller used up Neon's free quota) fixed in
+code; the SIGHTING-160 real trial waits for the Neon reset (~31 Dec).
+Website: no spec yet. ~34% of the plan's 70 days done.</td>
 </tr>
 <tr>
 <td>D — Harden, polish, ship</td>
@@ -588,7 +590,8 @@ at most 2 GPU jobs at once</td>
 <td>11</td>
 <td>Sign-in</td>
 <td><strong>Decided 2026-11-22:</strong> Clerk (Google + email link).
-Owner action open: create the Clerk app</td>
+Clerk app created and <code>CLERK_ISSUER</code> in the Modal secret
+(2026-12-18)</td>
 </tr>
 <tr>
 <td>12</td>
@@ -607,7 +610,8 @@ See the <a href="docs/project/website_mock.html">website mock</a></td>
 <td>14</td>
 <td>Re-run with a different style</td>
 <td><strong>Decided 2026-12-05:</strong> uses one of the 3 monthly
-albums; only within the 7 days originals are kept</td>
+albums; only within the 7 days originals are kept. <strong>At
+launch</strong> (owner 2026-12-19): spec-120 W6b</td>
 </tr>
 <tr>
 <td>15</td>
@@ -615,8 +619,9 @@ albums; only within the 7 days originals are kept</td>
 <td><strong>Decided 2026-12-05:</strong> users can fix face groups
 (merge, split off, move a photo, mark "not a person", undo) and edit
 everything else in the album. <strong>Reverses spec-120 R12</strong>
-("the only edit is renaming a person"); spec-120 needs a re-plan for
-it</td>
+("the only edit is renaming a person"); spec-120 W6 re-planned
+2026-12-19 per owner D3 "core": rename, merge, "not a person" at launch;
+split, move a photo, undo after</td>
 </tr>
 <tr>
 <td>16</td>
@@ -680,9 +685,11 @@ R2 uploads; old API frozen</td>
 <td>C · public API (active)</td>
 <td>In Progress — W1-W5 built (accounts, ownership + fast reads, uploads
 + limits, quota, spend cap, queue + staging on Modal, one run record +
-<code>run_steps</code>); W5 uncommitted, its real trial (closes
-SIGHTING-160) pending; W6 album endpoints + delete, W7 retention +
-deploy open</td>
+<code>run_steps</code>); W5 committed; its real trial (closes
+SIGHTING-160) waits for the Neon quota reset (~31 Dec, SIGHTING-164
+fixed in code); W6 re-planned 2026-12-19 (D3, D4, roadmap 13-16) and
+approved with changes (30-day delete copy, Best 5/10/20/30/50, re-run at
+launch), next to build; W7 retention + deploy open</td>
 <td><a href="specs/120-public-api-accounts/updates.html">updates</a> ·
 <a href="specs/120-public-api-accounts/tasks.html">tasks</a> · <a
 href="specs/120-public-api-accounts/brief.html">brief</a> · <a
@@ -718,7 +725,9 @@ added in spec-120 W5; code after W5 is committed; ~1-2 days</td>
 Gate 1 judged on Best 30; review yardstick + parked quality backlog</td>
 <td>C · launch slice, then A · Gate 1 after launch</td>
 <td><strong>Code Review 2026-12-06</strong> — launch slice (W1, W4, W7)
-built and checked, not committed; <a
+built and checked, merged into spec-120 2026-12-18; W2 (wire Best 30)
+moved into spec-120 W6; D5 answered 2026-12-19: ranking kept, the user
+picks Best 5/10/20/30/50 (spec-120 R11); <a
 href="specs/118-album-tiers-gate1/REVIEW.html">REVIEW</a>. Draft
 2026-11-13. Plan 2026-11-22 splits it: Best 30 + correct reasons
 (SIGHTING-149/150) before launch, plus scenes by time and true
