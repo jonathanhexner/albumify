@@ -184,10 +184,13 @@ class ut_UploadedAlbumReadsBack:
         assert JobRepo(uploads.db).get(job_id).status == SUCCEEDED
         repo = PublicAlbumRepo(uploads.sessions)
         album = repo.album(uploads.account.id, job_id)
-        assert album.title == "Upload, 29 Nov 2026" and album.n_picked == 1
-        photos = repo.photos(uploads.account.id, job_id, ALL)
-        assert {p.image_path for p in photos} == {NAMES[0], NAMES[1]}       # the names the user uploaded
-        assert len(repo.people(uploads.account.id, job_id)) == 1
+        # W6a: reads come from the job's own tables (what the worker loaded from album.json + the bundle)
+        assert album.title == "Upload, 29 Nov 2026" and album.n_picks == 2
+        photos = repo.photos(uploads.account.id, job_id, ALL).photos
+        assert {f"{p.photo_id}.jpg" for p in photos} == set(NAMES)        # every photo the user uploaded
+        assert all(p.display_key == f"display/{p.photo_id}.jpg" for p in photos)    # each with its display copy
+        people = repo.people(uploads.account.id, job_id)
+        assert [p.person_id for p in people] == ["person_3", "person_5"] and all(p.crop_key for p in people)
         assert [r.status for r in RunStepRepo(uploads.db).rows(job_id)] == [COMPLETED] * len(STEPS)
 
     def test_nobody_else_sees_it_and_the_owner_app_does_not_list_it(self, uploads):

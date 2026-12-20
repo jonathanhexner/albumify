@@ -2,47 +2,86 @@
 (``sim_bench.api.main``), which is never exposed to the internet.
 
 Every route except ``/health`` resolves the signed-in account first (R1); routes are added step by step (W1: account;
-W3: uploads).
+W3: uploads; W6a: album reads with signed photo links, this month's usage, browser access from the website).
+
+    GET /v1/albums                       the account's albums, newest first
+    GET /v1/albums/{id}                  one album with its progress
+    GET /v1/albums/{id}/photos?best=30   Best 5/10/20/30/50 or all, a true reason each, links signed for 1 hour
+    GET /v1/albums/{id}/people           people with a signed face-crop thumbnail; small groups flagged
+    GET /v1/albums/{id}/developer        scores, per-photo decisions, step timings
+
+Another account's album is 404 everywhere; photos, people and developer answer 409 while the album is being made.
 """
 from __future__ import annotations
 
 import logging
 import os
 from contextlib import contextmanager
-from typing import Iterator, Optional
+from datetime import datetime, timedelta, timezone
+from typing import Callable, Iterator, List, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 
 from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import QUEUED
 from sim_bench.control.models import Account
 from sim_bench.public_api.accounts import AccountRepo, ConsentRequired, NotInvited
+from sim_bench.public_api.album_repo import DEFAULT_BEST, AlbumNotReady, PublicAlbumRepo
 from sim_bench.public_api.auth import AuthError, AuthVerifier, bearer_token
-from sim_bench.public_api.limits import QuotaExceeded, SpendCapReached
-from sim_bench.public_api.schemas import AccountOut, UploadCompleteOut, UploadIn, UploadTicketOut
+from sim_bench.public_api.limits import Limits, QuotaExceeded, QuotaGuard, SpendCapReached, load_limits, next_month
+from sim_bench.public_api.schemas import (AccountOut, AlbumOut, DeveloperOut, PersonOut, PhotoOut, PhotosOut,
+                                          UploadCompleteOut, UploadIn, UploadTicketOut, UsageOut)
 from sim_bench.public_api.uploads import FileIn, UploadIncomplete, UploadRefused, UploadService
+from sim_bench.storage.object_store import ObjectStore, job_key
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["create_app"]
 
+CORS_HEADERS = ["Authorization", "Content-Type"]
+CORS_METHODS = ["GET", "POST", "PATCH", "DELETE"]
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
 
 def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[AccountRepo] = None,
-               uploads: Optional[UploadService] = None) -> FastAPI:
+               uploads: Optional[UploadService] = None, albums: Optional[PublicAlbumRepo] = None,
+               links: Optional[ObjectStore] = None, limits: Optional[Limits] = None,
+               clock: Callable[[], datetime] = _now) -> FastAPI:
     """Config in, app out. Without arguments: issuer from ``CLERK_ISSUER``, database from ``DATABASE_URL``,
-    uploads in the R2 bucket of ``R2_*`` (made on the first upload, so the app starts without R2)."""
+    limits from ``configs/public.yaml``; uploads and photo links in the R2 bucket of ``R2_*`` (made on first use,
+    so the app starts without R2). ``albums``: the read repository; ``links``: the store that signs photo links
+    (R2 under ``jobs/``)."""
+    limits = limits or load_limits()
     app = FastAPI(title="Albumify public API", version="1")
     app.state.verifier = verifier or AuthVerifier(os.environ["CLERK_ISSUER"])
     app.state.accounts = accounts or AccountRepo(ControlDB())
     app.state.uploads = uploads
+    app.state.limits = limits
+    app.state.albums = albums
+    app.state.links = links
+    app.state.clock = clock
+    # T6.3b: only the website's addresses may call the API from a browser (R11)
+    app.add_middleware(CORSMiddleware, allow_origins=list(limits.site_origins),
+                       allow_origin_regex=limits.site_origin_regex or None,
+                       allow_headers=CORS_HEADERS, allow_methods=CORS_METHODS)
 
     @app.get("/health")
     def health():
         return {"status": "ok"}
 
     @app.get("/v1/me", response_model=AccountOut)
-    def me(account: Account = Depends(current_account)):
-        return AccountOut.of(account)
+    def me(request: Request, account: Account = Depends(current_account)):
+        """The account and this month's usage (one query besides the sign-in lookup)."""
+        lim, now = request.app.state.limits, request.app.state.clock()
+        albums_used, photos_used = QuotaGuard(request.app.state.accounts.db, lim,
+                                              clock=request.app.state.clock).used_this_month(account.id)
+        return AccountOut.of(account, UsageOut(albums_used=albums_used, albums_limit=lim.albums_per_month,
+                                               photos_used=photos_used, photos_limit=lim.photos_per_month,
+                                               resets_on=next_month(now)))
 
     @app.post("/v1/me/consent", response_model=AccountOut)
     def consent(request: Request, account: Account = Depends(current_account)):
@@ -62,6 +101,43 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
         with _answers():
             return UploadCompleteOut(job_id=upload_service(request).complete(account, upload_id), status=QUEUED)
 
+    # --- W6a: album reads (R10, R11) ----------------------------------------------------------------------------
+
+    @app.get("/v1/albums", response_model=List[AlbumOut])
+    def list_albums(request: Request, account: Account = Depends(current_account)):
+        return [AlbumOut.of(a) for a in album_repo(request).list(account.id)]
+
+    @app.get("/v1/albums/{job_id}", response_model=AlbumOut)
+    def get_album(job_id: str, request: Request, account: Account = Depends(current_account)):
+        return AlbumOut.of(_found(album_repo(request).album(account.id, job_id)))
+
+    @app.get("/v1/albums/{job_id}/photos", response_model=PhotosOut)
+    def get_photos(job_id: str, request: Request, best: str = str(DEFAULT_BEST),
+                   account: Account = Depends(current_account)):
+        """``best``: one of ``best_sizes`` (default 30) or ``all``; anything else 422."""
+        with _album_answers():
+            view = _found(album_repo(request).photos(account.id, job_id, best))
+        sign, expires_at = _signer(request)
+        return PhotosOut(best=view.best, n_photos=view.n_photos, n_picks=view.n_picks, n_scenes=view.n_scenes,
+                         n_scenes_total=view.n_scenes_total, short=view.short, links_expire_at=expires_at,
+                         photos=[PhotoOut(photo_id=p.photo_id, rank=p.rank, picked=p.picked, reason=p.reason,
+                                          scene=p.scene, taken_at=p.taken_at,
+                                          display_url=sign(job_id, p.display_key), view_url=sign(job_id, p.view_key))
+                                 for p in view.photos])
+
+    @app.get("/v1/albums/{job_id}/people", response_model=List[PersonOut])
+    def get_people(job_id: str, request: Request, account: Account = Depends(current_account)):
+        with _album_answers():
+            people = _found(album_repo(request).people(account.id, job_id))
+        sign, _ = _signer(request)
+        return [PersonOut(person_id=p.person_id, name=p.name, face_count=p.face_count, image_count=p.image_count,
+                          small=p.small, crop_url=sign(job_id, p.crop_key)) for p in people]
+
+    @app.get("/v1/albums/{job_id}/developer", response_model=DeveloperOut)
+    def get_developer(job_id: str, request: Request, account: Account = Depends(current_account)):
+        with _album_answers():
+            return DeveloperOut.of(_found(album_repo(request).developer(account.id, job_id)))
+
     return app
 
 
@@ -70,8 +146,51 @@ def upload_service(request: Request) -> UploadService:
         from sim_bench.serving.queue_kick import ModalQueueKick
         from sim_bench.storage.object_store import R2ObjectStore
         request.app.state.uploads = UploadService(request.app.state.accounts.db,
-                                                  R2ObjectStore.from_env().under("uploads/"), kick=ModalQueueKick())
+                                                  R2ObjectStore.from_env().under("uploads/"),
+                                                  request.app.state.limits, kick=ModalQueueKick())
     return request.app.state.uploads
+
+
+def album_repo(request: Request) -> PublicAlbumRepo:
+    if request.app.state.albums is None:
+        db = request.app.state.accounts.db
+        request.app.state.albums = PublicAlbumRepo(db.session, db.read_session, limits=request.app.state.limits)
+    return request.app.state.albums
+
+
+def link_store(request: Request) -> ObjectStore:
+    if request.app.state.links is None:
+        from sim_bench.storage.object_store import R2ObjectStore
+        request.app.state.links = R2ObjectStore.from_env()          # base jobs/: display/, view/, faces/
+    return request.app.state.links
+
+
+def _signer(request: Request):
+    """``sign(job_id, key) -> url or None`` (no key, no link) and when the links expire. Never a public URL."""
+    seconds = int(request.app.state.limits.link_minutes * 60)
+    expires_at = request.app.state.clock() + timedelta(seconds=seconds)
+    store = link_store(request)
+
+    def sign(job_id: str, key: Optional[str]) -> Optional[str]:
+        return store.presigned_get(job_key(job_id, key), seconds) if key else None
+
+    return sign, expires_at
+
+
+def _found(value):
+    if value is None:
+        raise HTTPException(404, "not found")
+    return value
+
+
+@contextmanager
+def _album_answers() -> Iterator[None]:
+    try:
+        yield
+    except AlbumNotReady as e:
+        raise HTTPException(409, {"message": str(e), "status": e.status})
+    except ValueError as e:
+        raise HTTPException(422, str(e))
 
 
 @contextmanager

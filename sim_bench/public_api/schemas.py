@@ -1,15 +1,26 @@
-"""What the website receives from the public API (spec-120). Grows step by step (W1: the account; W3: uploads)."""
+"""What the website receives from the public API (spec-120). Grows step by step (W1: the account; W3: uploads;
+W6a: albums, photos with signed links, people, developer data, this month's usage)."""
 from __future__ import annotations
 
-from datetime import datetime
-from typing import List, Optional
+from datetime import date, datetime
+from typing import Dict, List, Optional, Union
 
 from pydantic import BaseModel, Field
 
 from sim_bench.control.models import Account
 
-__all__ = ["AccountOut", "FileSpec", "UploadIn", "SignedFileOut", "EstimateOut", "UploadTicketOut",
-           "UploadCompleteOut"]
+__all__ = ["AccountOut", "UsageOut", "FileSpec", "UploadIn", "SignedFileOut", "EstimateOut", "UploadTicketOut",
+           "UploadCompleteOut", "StepOut", "ProgressOut", "AlbumOut", "PhotoOut", "PhotosOut", "PersonOut",
+           "DeveloperPhotoOut", "StepTimingOut", "DeveloperOut"]
+
+
+class UsageOut(BaseModel):
+    """This calendar month's quota (UTC), counted over completed uploads (R7)."""
+    albums_used: int
+    albums_limit: int
+    photos_used: int
+    photos_limit: int
+    resets_on: date
 
 
 class AccountOut(BaseModel):
@@ -18,11 +29,12 @@ class AccountOut(BaseModel):
     face_consent: bool
     face_consent_at: Optional[datetime] = None
     created_at: datetime
+    usage: Optional[UsageOut] = None          # on GET /v1/me
 
     @classmethod
-    def of(cls, account: Account) -> "AccountOut":
+    def of(cls, account: Account, usage: Optional[UsageOut] = None) -> "AccountOut":
         return cls(id=account.id, email=account.email, face_consent=account.face_consent_at is not None,
-                   face_consent_at=account.face_consent_at, created_at=account.created_at)
+                   face_consent_at=account.face_consent_at, created_at=account.created_at, usage=usage)
 
 
 class FileSpec(BaseModel):
@@ -68,3 +80,108 @@ class UploadTicketOut(BaseModel):
 class UploadCompleteOut(BaseModel):
     job_id: str
     status: str
+
+
+# --- W6a: albums ------------------------------------------------------------------------------------------------
+
+class StepOut(BaseModel):
+    step: str
+    status: str                               # pending | running | completed | failed
+
+
+class ProgressOut(BaseModel):
+    state: str                                # queued | staging | running | loading | done | failed
+    steps: List[StepOut]                      # in run order
+    done: int
+    total: int
+    fraction: float
+
+    @classmethod
+    def of(cls, p) -> "ProgressOut":
+        return cls(state=p.state, steps=[StepOut(step=s.step, status=s.status) for s in p.steps], done=p.done,
+                   total=p.total, fraction=p.fraction)
+
+
+class AlbumOut(BaseModel):
+    job_id: str
+    title: Optional[str] = None
+    status: str                               # the job's status
+    state: str                                # what the website shows: queued ... done | failed
+    created_at: datetime
+    n_photos: int
+    n_picks: int
+    error: Optional[str] = None               # why it failed
+    progress: Optional[ProgressOut] = None    # GET /v1/albums/{id} only
+
+    @classmethod
+    def of(cls, a) -> "AlbumOut":
+        return cls(job_id=a.job_id, title=a.title, status=a.status, state=a.state, created_at=a.created_at,
+                   n_photos=a.n_photos, n_picks=a.n_picks, error=a.error,
+                   progress=ProgressOut.of(a.progress) if a.progress else None)
+
+
+class PhotoOut(BaseModel):
+    photo_id: str
+    rank: Optional[int] = None                # 1-based position in this answer; null for a photo not picked
+    picked: bool
+    reason: str
+    scene: Optional[int] = None               # moment number, 0 = the trip's first (the website shows scene + 1)
+    taken_at: Optional[str] = None
+    display_url: Optional[str] = None         # signed, expires at links_expire_at
+    view_url: Optional[str] = None            # 2048 px copy; null when the album has no view copies
+
+
+class PhotosOut(BaseModel):
+    best: Union[int, str]                     # 5, 10, 20, 30, 50 or "all"
+    n_photos: int
+    n_picks: int
+    n_scenes: int                             # moments in this answer
+    n_scenes_total: int                       # moments of the album
+    short: bool                               # fewer picks than best: every pick is shown
+    links_expire_at: datetime
+    photos: List[PhotoOut]
+
+
+class PersonOut(BaseModel):
+    person_id: str
+    name: Optional[str] = None
+    face_count: int
+    image_count: int
+    small: bool                               # listed under "Smaller groups"
+    crop_url: Optional[str] = None            # signed face-crop thumbnail
+
+
+class DeveloperPhotoOut(BaseModel):
+    photo_id: str
+    status: Optional[str] = None
+    in_album: bool
+    scene: Optional[int] = None
+    scores: Dict[str, Optional[float]]
+    decisions: list
+    reason_detail: str
+    beaten_by: list
+
+
+class StepTimingOut(BaseModel):
+    position: int
+    step: str
+    status: str
+    started_at: Optional[datetime] = None
+    ended_at: Optional[datetime] = None
+    duration_ms: Optional[int] = None
+    error: Optional[str] = None
+
+
+class DeveloperOut(BaseModel):
+    photos: List[DeveloperPhotoOut]
+    steps: List[StepTimingOut]
+
+    @classmethod
+    def of(cls, d) -> "DeveloperOut":
+        return cls(photos=[DeveloperPhotoOut(photo_id=p.photo_id, status=p.status, in_album=p.in_album,
+                                             scene=p.scene, scores=p.scores, decisions=p.decisions,
+                                             reason_detail=p.reason_detail, beaten_by=p.beaten_by)
+                           for p in d.photos],
+                   steps=[StepTimingOut(position=t.position, step=t.step, status=t.status, started_at=t.started_at,
+                                        ended_at=t.ended_at, duration_ms=t.duration_ms, error=t.error)
+                          for t in d.steps])

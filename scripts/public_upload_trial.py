@@ -98,18 +98,22 @@ def read_back(db, account_id: str, job_id: str) -> bool:
     from sqlalchemy.orm import sessionmaker
 
     from sim_bench.control.run_steps import RunStepRepo
-    from sim_bench.public_api.album_repo import ALL, BEST, PublicAlbumRepo
+    from sim_bench.public_api.album_repo import ALL, DEFAULT_BEST, PublicAlbumRepo
 
     repo = PublicAlbumRepo(sessionmaker(bind=db.engine, expire_on_commit=False))
     album = repo.album(account_id, job_id)
-    best, every = repo.photos(account_id, job_id, BEST) or [], repo.photos(account_id, job_id, ALL) or []
+    best = (repo.photos(account_id, job_id, DEFAULT_BEST) or None)
+    every = (repo.photos(account_id, job_id, ALL) or None)
+    best, every = (best.photos if best else []), (every.photos if every else [])
     people = repo.people(account_id, job_id) or []
     steps = RunStepRepo(db).rows(job_id)
-    logger.info("read back: album %r, %s picks, %d best photos, %d photos, %d people",
-                album.title if album else None, album.n_picked if album else None, len(best), len(every), len(people))
+    n_display, n_view = sum(p.display_key is not None for p in every), sum(p.view_key is not None for p in every)
+    logger.info("read back: album %r, %s picks, %d best photos, %d photos (%d display, %d view copies), %d people",
+                album.title if album else None, album.n_picks if album else None, len(best), len(every),
+                n_display, n_view, len(people))
     logger.info("run_steps: %d rows, %s", len(steps),
                 ", ".join(f"{n} {s}" for s, n in _count(r.status for r in steps).items()))
-    ok = bool(album and album.n_picked and best and every and people)
+    ok = bool(album and album.n_picks and best and every and people)
     if not ok:
         logger.error("the album does not read back through the public API")
     return ok
