@@ -7,8 +7,13 @@ folded into the data query (``JOIN jobs ... owner_id = :account``), so another u
 (404 at the API), and each read takes at most two queries besides the sign-in account lookup: on Neon each round
 trip costs ~0.16 s.
 
+**One known exception:** the album's name still comes from the API tables (``pipeline_runs`` -> ``albums.name``,
+outer-joined in :meth:`PublicAlbumRepo._album_query`), because ``RunRecords.create`` writes it there and nowhere
+else. Moving the name onto ``jobs`` belongs with the trip-name decision (a W6b follow-up in spec-120 tasks.md).
+
     list / album        the account's albums; one album with its live progress (``jobs.status`` + ``run_steps``)
-    photos(best)        Best N (``AlbumTiers``, up to ``max_per_moment`` per moment) or every photo, one true reason each
+    photos(best)        Best N (``AlbumTiers``, up to ``max_per_moment`` per moment) or every photo, one true
+                        reason each
     people              people with a face-crop thumbnail; small groups flagged, never hidden
     developer           scores, decisions and step timings
 
@@ -35,11 +40,12 @@ from sqlalchemy.orm import Session
 from sim_bench.album.schema import NEAR_DUP, NOT_SELECTED, PICK, SET_ASIDE
 from sim_bench.album.tiers import AlbumTiers, TierInputs, TierPick
 from sim_bench.api.database.models import Album, PipelineRun
-from sim_bench.control.jobs import FAILED, LOADING, QUEUED, RUNNING, STAGING, SUCCEEDED, TERMINAL
+from sim_bench.control.jobs import (FAILED, LOADING, NO_READABLE_PHOTO, QUEUED, RUNNING, STAGE_UPLOAD, STAGING,
+                                    SUCCEEDED, TERMINAL)
 from sim_bench.control.models import Face, Job, Person, Photo, RunStep
 from sim_bench.control.run_steps import COMPLETED
+from sim_bench.control.run_steps import FAILED as STEP_FAILED_STATUS
 from sim_bench.public_api.limits import Limits, load_limits
-from sim_bench.serving.upload_stager import NO_READABLE_PHOTO
 
 logger = logging.getLogger(__name__)
 
@@ -66,8 +72,8 @@ ORDINAL = {1: "Best of this moment", 2: "2nd best of this moment"}
 ONE_OF_THE_BEST = "One of the best of this moment"
 
 # failures in fixed words, by the step that failed (jobs.failed_step); the stored error text is never shown
-PUBLIC_ERRORS = {"stage_upload": "We could not prepare your photos. Please upload them again."}
-PUBLIC_NO_PHOTO = "None of the uploaded files is a photo we can read."
+PUBLIC_ERRORS = {STAGE_UPLOAD: "We could not prepare your photos. Please upload them again.",
+                 NO_READABLE_PHOTO: "None of the uploaded files is a photo we can read."}
 PUBLIC_ERROR_OTHER = "Something went wrong while making your album. Please try again."
 STEP_FAILED = "This step failed"
 
@@ -204,10 +210,8 @@ def left_out_reason(status: Optional[str]) -> str:
     return LEFT_OUT.get(status, LEFT_OUT_OTHER)
 
 
-def public_error(failed_step: Optional[str], error: Optional[str]) -> str:
-    """A failed album's reason in fixed words; the raw ``error`` only chooses among them."""
-    if error and NO_READABLE_PHOTO in error:
-        return PUBLIC_NO_PHOTO
+def public_error(failed_step: Optional[str]) -> str:
+    """A failed album's reason in fixed words, from its ``jobs.failed_step`` code alone."""
     return PUBLIC_ERRORS.get(failed_step or "", PUBLIC_ERROR_OTHER)
 
 
@@ -250,7 +254,7 @@ class PublicAlbumRepo:
             logger.debug("album %s failed at %s: %s", row.job_id, row.failed_step, row.error)   # raw text: logs only
         return AlbumView(job_id=row.job_id, name=row.name, status=row.status, created_at=row.created_at,
                          n_photos=row.n_inputs or 0, n_picks=int(row.n_picks or 0),
-                         error=public_error(row.failed_step, row.error) if failed else None, progress=progress)
+                         error=public_error(row.failed_step) if failed else None, progress=progress)
 
     def list(self, account_id: str) -> List[AlbumView]:
         """The account's albums, newest first. One query."""
@@ -417,7 +421,7 @@ class PublicAlbumRepo:
         return DeveloperView(photos=photos, steps=[
             StepTiming(position=t.position, step=t.step, status=t.status, started_at=t.started_at,
                        ended_at=t.ended_at, duration_ms=t.duration_ms,
-                       error=STEP_FAILED if t.error or t.status == FAILED else None) for t in steps])
+                       error=STEP_FAILED if t.status == STEP_FAILED_STATUS else None) for t in steps])
 
     # --- edits --------------------------------------------------------------------------------------------------
 

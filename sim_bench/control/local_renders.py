@@ -22,7 +22,7 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Sequence
 
 from PIL import Image, ImageOps
 
@@ -73,7 +73,8 @@ class LocalRenders:
         objects = self._store.objects
         sources = {p.stem: p for p in self._store.input_images(job_id)}
         res = LocalRendersResult()
-        present = set(objects.list(f"{job_id}/{DISPLAY_DIR}/")) | set(objects.list(f"{job_id}/{FACES_DIR}/"))   # one listing each
+        # one listing each
+        present = set(objects.list(f"{job_id}/{DISPLAY_DIR}/")) | set(objects.list(f"{job_id}/{FACES_DIR}/"))
         with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="upload") as uploads:
             pending = []
             self._render_all(inputs, job_id, sources, present, res, uploads, pending)
@@ -128,10 +129,6 @@ class LocalRenders:
                     res.bad_boxes.append(int(f["face_id"]))
                     logger.warning("job %s: face %s box %s not rendered: %s", inputs.job_id, f["face_id"],
                                    f["bbox"], e)
-
-    def render_crop(self, upright: Image.Image, box: Sequence[float], key: str) -> None:
-        """``box`` is ``[x1, y1, x2, y2]`` in the upright image's pixels."""
-        self._store.objects.put(key, self.crop_bytes(upright, box))
 
     def crop_bytes(self, upright: Image.Image, box: Sequence[float]) -> bytes:
         """The face crop as JPEG bytes; ``box`` is ``[x1, y1, x2, y2]`` in the upright image's pixels."""

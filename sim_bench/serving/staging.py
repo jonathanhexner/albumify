@@ -7,7 +7,8 @@ spec-120: ``open_photo`` opens a photo uploaded to R2 from its bytes (HEIC inclu
 ``downsample_image`` (W6a) resizes a photo already open, so one decode gives several sizes (the 768 px input and the
 2048 px view copy); a file and its bytes give the same result. ``drop_gps`` removes the location (the GPS block, EXIF
 tag 0x8825) and keeps every other tag, Orientation and capture time included, for the copies a user sees; if the
-EXIF cannot be rewritten the copy is written without any EXIF (never with the location) and a warning is logged.
+EXIF cannot be rewritten the copy is written without any EXIF (never with the location), its pixels turned upright
+when the Orientation can still be read, and a warning is logged.
 """
 from __future__ import annotations
 
@@ -56,11 +57,14 @@ def downsample_image(img: Image.Image, max_edge: int = ANALYSIS_EDGE, drop_gps: 
     exif = img.info.get("exif")
     if drop_gps and exif:
         exif = _without_gps(img)
+        if exif is None:        # no EXIF in the copy: turn its pixels instead, so it still shows upright
+            img, exif = _turned(img), b""
     return _downsample(img, max_edge, exif=exif)
 
 
-def _without_gps(img: Image.Image) -> bytes:
-    """The photo's EXIF without the GPS block; ``b""`` (no EXIF at all) if it cannot be rewritten."""
+def _without_gps(img: Image.Image) -> Optional[bytes]:
+    """The photo's EXIF without the GPS block; None if it cannot be rewritten (the copy then gets no EXIF at all:
+    never the location; its capture time is lost with it, the 768 px input keeps its own)."""
     try:
         tags = img.getexif()
         if GPS_IFD in tags:
@@ -69,7 +73,26 @@ def _without_gps(img: Image.Image) -> bytes:
     except Exception as e:      # a damaged EXIF must not cost the photo, nor leak its location
         logger.warning("EXIF of %s not rewritten (%s: %s): copy written without EXIF",
                        getattr(img, "filename", "") or "a photo", type(e).__name__, e)
-        return b""
+        return None
+
+
+ORIENTATION = 0x0112
+# EXIF Orientation -> the turn that makes the pixels upright (as ImageOps.exif_transpose, which also rewrites EXIF)
+_TURN = {2: Image.Transpose.FLIP_LEFT_RIGHT, 3: Image.Transpose.ROTATE_180, 4: Image.Transpose.FLIP_TOP_BOTTOM,
+         5: Image.Transpose.TRANSPOSE, 6: Image.Transpose.ROTATE_270, 7: Image.Transpose.TRANSVERSE,
+         8: Image.Transpose.ROTATE_90}
+
+
+def _turned(img: Image.Image) -> Image.Image:
+    """``img`` turned as its Orientation says, if that can still be read; as stored otherwise. The EXIF is only
+    read here, never rewritten (rewriting is what failed)."""
+    try:
+        turn = _TURN.get(img.getexif().get(ORIENTATION))
+        return img.transpose(turn) if turn is not None else img
+    except Exception as e:
+        logger.warning("Orientation of %s unreadable (%s): copy left as stored",
+                       getattr(img, "filename", "") or "a photo", type(e).__name__)
+        return img
 
 
 def downsample(path: Path, max_edge: int = ANALYSIS_EDGE) -> bytes:

@@ -15,7 +15,7 @@ import pytest
 from sim_bench.album.tiers import AlbumTiers, TierInputs, TierPick
 from sim_bench.control.models import Upload
 from sim_bench.public_api.album_repo import ALL, reasons_used
-from sim_bench.control.jobs import TRANSITIONS
+from sim_bench.control.jobs import NO_READABLE_PHOTO, TRANSITIONS
 from sim_bench.public_api.album_repo import DONE, STATES, STEP_FAILED
 from sim_bench.public_api.limits import load_limits
 from tests.public_api.album_world import A1_PHOTOS, ANN, BOB, EMAILS, big_photos, make_world
@@ -146,13 +146,14 @@ class ut_Progress:
         raw = "ConnectionError: https://acct.r2.cloudflarestorage.com/albumify/jobs/x?X-Amz-Signature=s /root/inputs"
         site.world.album("fail2", ANN, status="failed", error=raw, failed_step="score_iqa",
                          steps=[("discover_images", "completed"), ("score_iqa", "failed")], step_error=raw)
-        site.world.album("fail3", ANN, status="failed", failed_step="stage_upload",
+        site.world.album("fail3", ANN, status="failed", failed_step=NO_READABLE_PHOTO,
                          error="preparing the photos failed: none of the uploaded files is a readable photo")
         bodies = [site.get(p).text for p in ("/v1/albums", "/v1/albums/fail2", "/v1/albums/fail2/developer")]
         assert site.get("/v1/albums/fail2/developer").json() == {"photos": [], "steps": []}     # failed: empty
         for body in bodies:
             assert "cloudflarestorage" not in body and "/root/" not in body and "ConnectionError" not in body
-        assert site.get("/v1/albums/fail2").json()["error"] ==             "Something went wrong while making your album. Please try again."
+        assert site.get("/v1/albums/fail2").json()["error"] == (
+            "Something went wrong while making your album. Please try again.")
         assert site.get("/v1/albums/fail3").json()["error"] == "None of the uploaded files is a photo we can read."
 
     def test_the_list_has_no_progress(self, site):

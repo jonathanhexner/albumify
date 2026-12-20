@@ -103,5 +103,6 @@ class ut_BucketRule:
     def test_dry_run_changes_nothing(self, capsys, monkeypatch, limits):
         from scripts import r2_cors
         monkeypatch.setattr(r2_cors, "admin_client", lambda: pytest.fail("a dry run must not connect"))
+        monkeypatch.setattr(r2_cors, "load_env", lambda: None)   # never this machine's .env (a Neon URL) in a test
         assert r2_cors.main([]) == 0
         assert DEV_SITE in capsys.readouterr().out

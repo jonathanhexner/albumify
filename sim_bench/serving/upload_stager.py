@@ -19,10 +19,10 @@ from __future__ import annotations
 
 import logging
 import re
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from sim_bench.serving.input_store import InputStore
 from sim_bench.serving.staging import ANALYSIS_EDGE, downsample_image, open_photo
@@ -31,9 +31,16 @@ from sim_bench.storage.object_store import MAX_QUEUED_UPLOADS, UPLOAD_WORKERS, V
 logger = logging.getLogger(__name__)
 
 __all__ = ["StageInputs", "StageResult", "UploadStager", "launch_upload_job", "photo_stem", "unused_stem",
-           "NO_READABLE_PHOTO"]
+           "NoReadablePhoto"]
 
-NO_READABLE_PHOTO = "none of the uploaded files is a readable photo"
+
+
+class NoReadablePhoto(ValueError):
+    """No file of the upload is a photo PIL can read (``jobs.failed_step`` = ``NO_READABLE_PHOTO``)."""
+
+    def __init__(self) -> None:
+        super().__init__("none of the uploaded files is a readable photo")
+
 
 _UNSAFE = re.compile(r"[^\w\-. ()]+", re.UNICODE)
 
@@ -65,7 +72,7 @@ class StageResult:
         return {"inputs": self.keys, "originals": self.originals, "sizes": self.sizes}
 
 
-def unused_stem(stem: str, used: set) -> str:
+def unused_stem(stem: str, used: Set[str]) -> str:
     """``stem``, or ``stem_2``, ``stem_3`` ... : the first not in ``used`` (``IMG_0001`` twice beside an uploaded
     ``IMG_0001_2`` gives ``IMG_0001_2_2``, never a second ``IMG_0001_2`` that would overwrite its view copy)."""
     if stem not in used:
@@ -76,16 +83,23 @@ def unused_stem(stem: str, used: set) -> str:
     return f"{stem}_{n}"
 
 
+@dataclass(frozen=True, slots=True)
+class _Staged:
+    """One accepted file: its input key, photo id, original size, the 768 px bytes if new, its view copy if any."""
+    key: str
+    stem: str
+    size: List[int]
+    staged: Optional[bytes]
+    view: Optional[bytes]
+
+
 class UploadStager:
-    def __init__(self, uploads: ObjectStore, inputs: InputStore, views: Optional[ObjectStore] = None,
-                 view_edge: Optional[int] = None, max_queued: int = MAX_QUEUED_UPLOADS):
+    def __init__(self, uploads: ObjectStore, inputs: InputStore, *, view_edge: int,
+                 views: Optional[ObjectStore] = None, max_queued: int = MAX_QUEUED_UPLOADS):
         """``uploads``: the R2 store under ``uploads/``; ``inputs``: the shared input store (Modal Volume);
-        ``views``: the job store (R2 under ``jobs/``) for the view copies, None = none written (owner runs, older
-        callers); ``view_edge``: their longest edge (default ``Limits.view_edge``, ``configs/public.yaml``);
+        ``view_edge``: the view copies' longest edge (``Limits.view_edge``, ``configs/public.yaml``); ``views``: the
+        job store (R2 under ``jobs/``) for the view copies, None = none written (owner runs, older callers);
         ``max_queued``: view copies waiting for their upload at most (memory bound)."""
-        if view_edge is None:
-            from sim_bench.public_api.limits import Limits
-            view_edge = Limits().view_edge
         self.uploads, self.inputs, self.views = uploads, inputs, views
         self.view_edge, self.max_queued = view_edge, max_queued
 
@@ -94,52 +108,60 @@ class UploadStager:
         originals: Dict[str, str] = {}
         sizes: Dict[str, List[int]] = {}
         skipped: List[Tuple[str, str]] = []
-        used: set = set()                       # photo ids of the files accepted so far
+        used: Set[str] = set()                  # photo ids of the files accepted so far
         n_new = n_views = 0
         with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="view") as puts:
-            pending = []
+            pending: List[Future] = []
             for f in inputs.files:
-                name = f["name"]
-                try:
-                    data = self.uploads.get(f"{inputs.job_id}/{f['key']}")
-                except KeyError:
-                    skipped.append((name, "not in the upload"))
+                one = self._stage_one(inputs.job_id, f, keys, used, skipped)
+                if one is None:
                     continue
-                try:
-                    stem = unused_stem(photo_stem(name), used)
-                    key = self.inputs.key_for_bytes(data, stem)
-                    if any(k.split("/", 1)[0] == key.split("/", 1)[0] for k in keys):
-                        skipped.append((name, "the same photo is in the upload twice"))
-                        continue
-                    with open_photo(data) as img:              # opened once: both sizes come from this decode
-                        size = [int(img.size[0]), int(img.size[1])]
-                        staged = None if self.inputs.has(key) else downsample_image(img, ANALYSIS_EDGE)
-                        view = (downsample_image(img, self.view_edge, drop_gps=True)
-                                if self.views is not None else None)
-                except Exception as e:           # not a photo PIL can read: skip it, never sink the job
-                    skipped.append((name, f"not a readable photo ({type(e).__name__})"))
-                    continue
-                used.add(stem)
-                if staged is not None:
-                    self.inputs.put_bytes(key, staged)
+                used.add(one.stem)
+                if one.staged is not None:
+                    self.inputs.put_bytes(one.key, one.staged)
                     n_new += 1
-                if view is not None:
+                if one.view is not None:
                     if len(pending) >= self.max_queued:     # R2 slower than decoding: wait, keep memory bounded
                         pending.pop(0).result()
-                    pending.append(puts.submit(self.views.put, job_key(inputs.job_id, f"{VIEW_DIR}/{stem}.jpg"),
-                                               view))
+                    pending.append(puts.submit(self.views.put,
+                                               job_key(inputs.job_id, f"{VIEW_DIR}/{one.stem}.jpg"), one.view))
                     n_views += 1
-                keys.append(key)
-                originals[key] = name
-                sizes[key] = size
+                keys.append(one.key)
+                originals[one.key] = f["name"]
+                sizes[one.key] = one.size
             for done in pending:
                 done.result()                    # a failed view-copy upload fails the job, before the GPU run
         for name, why in skipped:
             logger.warning("job %s: skipped %s: %s", inputs.job_id, name, why)
         if not keys:
-            raise ValueError(NO_READABLE_PHOTO)
+            raise NoReadablePhoto()
         return StageResult(keys=keys, originals=originals, sizes=sizes, n_new=n_new, skipped=skipped,
                            n_views=n_views)
+
+    def _stage_one(self, job_id: str, f: Dict, keys: List[str], used: Set[str],
+                   skipped: List[Tuple[str, str]]) -> Optional[_Staged]:
+        """Read one uploaded file and make its sizes from one decode; None (and a ``skipped`` entry) if it is
+        missing, a second copy of a photo already in the upload, or not a readable photo."""
+        name = f["name"]
+        try:
+            data = self.uploads.get(f"{job_id}/{f['key']}")
+        except KeyError:
+            skipped.append((name, "not in the upload"))
+            return None
+        try:
+            stem = unused_stem(photo_stem(name), used)
+            key = self.inputs.key_for_bytes(data, stem)
+            if any(k.split("/", 1)[0] == key.split("/", 1)[0] for k in keys):
+                skipped.append((name, "the same photo is in the upload twice"))
+                return None
+            with open_photo(data) as img:              # opened once: both sizes come from this decode
+                size = [int(img.size[0]), int(img.size[1])]
+                staged = None if self.inputs.has(key) else downsample_image(img, ANALYSIS_EDGE)
+                view = downsample_image(img, self.view_edge, drop_gps=True) if self.views is not None else None
+        except Exception as e:           # not a photo PIL can read: skip it, never sink the job
+            skipped.append((name, f"not a readable photo ({type(e).__name__})"))
+            return None
+        return _Staged(key=key, stem=stem, size=size, staged=staged, view=view)
 
 
 def launch_upload_job(db, stager: UploadStager, job_id: str, *,
@@ -148,7 +170,7 @@ def launch_upload_job(db, stager: UploadStager, job_id: str, *,
     """The ``stage_upload`` Modal step: stage the job's upload, mark it running and start its GPU run
     (``start(job_id, keys, spec, manifest, pipeline) -> call id``, i.e. ``DetachedModalRemote.start``).
     Any failure ends the job ``failed`` with a plain reason. Returns the run's call id."""
-    from sim_bench.control.jobs import LIVE, RUNNING, JobRepo
+    from sim_bench.control.jobs import LIVE, NO_READABLE_PHOTO, RUNNING, STAGE_UPLOAD, JobRepo
     from sim_bench.control.models import Upload
 
     repo = JobRepo(db)
@@ -176,5 +198,6 @@ def launch_upload_job(db, stager: UploadStager, job_id: str, *,
     except Exception as e:
         logger.exception("job %s: staging the upload failed", job_id)
         if repo.get(job_id).status in LIVE:
-            repo.fail(job_id, f"preparing the photos failed: {e}", failed_step="stage_upload")
+            repo.fail(job_id, f"preparing the photos failed: {e}",
+                      failed_step=NO_READABLE_PHOTO if isinstance(e, NoReadablePhoto) else STAGE_UPLOAD)
         raise

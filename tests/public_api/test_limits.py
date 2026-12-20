@@ -11,18 +11,16 @@ from dataclasses import replace
 from datetime import date, datetime, timezone
 
 import pytest
-from fastapi.testclient import TestClient
 
 from sim_bench.api.database.models import Base
 from sim_bench.control.db import ControlDB
 from sim_bench.control.models import Upload
 from sim_bench.public_api.accounts import AccountRepo
-from sim_bench.public_api.app import create_app
-from sim_bench.public_api.auth import AuthVerifier, Claims
+from sim_bench.public_api.auth import Claims
 from sim_bench.public_api.limits import (Limits, QuotaExceeded, SpendCapReached, load_limits, month_start,
                                          next_month)
 from sim_bench.public_api.uploads import FileIn, UploadService
-from tests.public_api.conftest import ISSUER
+from tests.public_api.conftest import public_app
 from tests.public_api.test_uploads import SigningStore
 
 MB = 1024 ** 2
@@ -154,8 +152,7 @@ class ut_MonthlyQuota:
         acc = world.account()
         for _ in range(3):
             world.album(acc)
-        client = TestClient(create_app(verifier=AuthVerifier(ISSUER, keys=signer.keys), accounts=world.accounts,
-                                       uploads=world.uploads))
+        client = public_app(signer, world.accounts, uploads=world.uploads)
         r = client.post("/v1/uploads", json={"files": [{"name": "a.jpg", "size": 10}]},
                         headers={"Authorization": f"Bearer {signer.token()}"})
         assert r.status_code == 429 and r.json()["detail"]["resets_on"] == "2026-12-01"
@@ -198,8 +195,7 @@ class ut_SpendCap:
     def test_over_the_cap_is_503(self, world, signer):
         world.account()
         world.spent_elsewhere(50.0)
-        client = TestClient(create_app(verifier=AuthVerifier(ISSUER, keys=signer.keys), accounts=world.accounts,
-                                       uploads=world.uploads))
+        client = public_app(signer, world.accounts, uploads=world.uploads)
         r = client.post("/v1/uploads", json={"files": [{"name": "a.jpg", "size": 10}]},
                         headers={"Authorization": f"Bearer {signer.token()}"})
         assert r.status_code == 503 and "processing limit" in r.json()["detail"]["message"]

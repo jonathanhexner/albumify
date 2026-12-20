@@ -18,7 +18,10 @@ import os
 import shutil
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import TYPE_CHECKING, Dict, List, Optional
+
+if TYPE_CHECKING:
+    from botocore.client import BaseClient
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +57,7 @@ MAX_QUEUED_UPLOADS = 4 * UPLOAD_WORKERS
 DISPLAY_DIR, VIEW_DIR, FACES_DIR = "display", "view", "faces"
 
 
-def r2_client(access_key_id: str, secret_access_key: str, account_id: Optional[str] = None):
+def r2_client(access_key_id: str, secret_access_key: str, account_id: Optional[str] = None) -> "BaseClient":
     """A boto3 S3 client on the account's R2 endpoint (``R2_ACCOUNT_ID`` by default), SigV4 so signed URLs carry
     size and type (spec-120). Pool: the upload workers plus the caller's own thread."""
     import boto3
@@ -182,7 +185,8 @@ class R2ObjectStore(ObjectStore):
         missing = [v for v in R2_ENV if not os.environ.get(v)]
         if missing:
             raise RuntimeError(f"R2 is not configured: {', '.join(missing)} unset")
-        return cls(os.environ["R2_BUCKET"], r2_client(os.environ["R2_ACCESS_KEY_ID"], os.environ["R2_SECRET_ACCESS_KEY"]))
+        client = r2_client(os.environ["R2_ACCESS_KEY_ID"], os.environ["R2_SECRET_ACCESS_KEY"])
+        return cls(os.environ["R2_BUCKET"], client)
 
     def under(self, base: str) -> "R2ObjectStore":
         """The same bucket and connection, objects under another top-level prefix (e.g. ``uploads/``)."""

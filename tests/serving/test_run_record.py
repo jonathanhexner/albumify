@@ -193,6 +193,14 @@ class ut_UploadedAlbumReadsBack:
         assert [p.person_id for p in people] == ["person_3", "person_5"] and all(p.crop_key for p in people)
         assert [r.status for r in RunStepRepo(uploads.db).rows(job_id)] == [COMPLETED] * len(STEPS)
 
+    def test_a_public_albums_name_reads_back_from_creation(self, uploads):
+        """HYG-8: the name lives in the API tables (``albums`` via ``pipeline_runs``), the one read outside the job
+        tables; it must read back as soon as the upload completes, while the album is still queued."""
+        job_id = uploads.upload()
+        repo = PublicAlbumRepo(uploads.sessions)
+        assert repo.album(uploads.account.id, job_id).name == "Upload, 29 Nov 2026"
+        assert [a.name for a in repo.list(uploads.account.id)] == ["Upload, 29 Nov 2026"]
+
     def test_nobody_else_sees_it_and_the_owner_app_does_not_list_it(self, uploads):
         job_id = uploads.upload()
         uploads.stage(job_id)

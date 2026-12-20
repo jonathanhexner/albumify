@@ -2,13 +2,11 @@
 from __future__ import annotations
 
 import pytest
-from fastapi.testclient import TestClient
 
 from sim_bench.control.db import ControlDB
 from sim_bench.public_api.accounts import AccountRepo, ConsentRequired, NotInvited
-from sim_bench.public_api.app import create_app
-from sim_bench.public_api.auth import AuthVerifier, Claims
-from tests.public_api.conftest import ISSUER
+from sim_bench.public_api.auth import Claims
+from tests.public_api.conftest import public_app
 
 
 @pytest.fixture
@@ -48,7 +46,7 @@ class ut_AccountRoutes:
     @pytest.fixture
     def client(self, signer, repo):
         repo.invite("ann@example.com")
-        return TestClient(create_app(verifier=AuthVerifier(ISSUER, keys=signer.keys), accounts=repo))
+        return public_app(signer, repo)
 
     def test_uninvited_sign_in_gets_403_waiting_list(self, client, signer):
         r = client.get("/v1/me", headers={"Authorization": f"Bearer {signer.token(email='bob@example.com')}"})

@@ -16,7 +16,8 @@ class Signer:
 
     def __init__(self):
         self.private = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-        self.keys = SimpleNamespace(get_signing_key_from_jwt=lambda token: SimpleNamespace(key=self.private.public_key()))
+        self.keys = SimpleNamespace(
+            get_signing_key_from_jwt=lambda token: SimpleNamespace(key=self.private.public_key()))
 
     def token(self, sub="user_1", email="ann@example.com", *, issuer=ISSUER, expires_in=300, key=None, **extra):
         now = int(time.time())
@@ -33,14 +34,8 @@ def signer() -> Signer:
 
 def r2_signer():
     """A real ``R2ObjectStore`` on a boto3 client with test credentials: it signs links locally, sends nothing."""
-    import boto3
-    from botocore.config import Config
-
-    from sim_bench.storage.object_store import R2ObjectStore
-    client = boto3.client("s3", endpoint_url="https://acct.r2.cloudflarestorage.com", aws_access_key_id="test",
-                          aws_secret_access_key="test", region_name="auto",
-                          config=Config(signature_version="s3v4"))
-    return R2ObjectStore("albumify-test", client)
+    from sim_bench.storage.object_store import R2ObjectStore, r2_client
+    return R2ObjectStore("albumify-test", r2_client("test", "test", account_id="acct"))
 
 
 def public_app(signer: Signer, accounts, **kwargs):

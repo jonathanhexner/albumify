@@ -27,7 +27,13 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.models import Job, JobEvent
 
 __all__ = ["JobRepo", "InvalidTransition", "TRANSITIONS", "TERMINAL", "LIVE", "this_worker", "worker_alive",
-           "QUEUED", "STAGING", "RUNNING", "LOADING", "SUCCEEDED", "FAILED"]
+           "QUEUED", "STAGING", "RUNNING", "LOADING", "SUCCEEDED", "FAILED", "STAGE_UPLOAD", "NO_READABLE_PHOTO"]
+
+# jobs.failed_step codes outside the pipeline's own steps (spec-120): staging a public upload failed, and the one
+# staging failure the website words differently (no file was a photo). The public API words a failure from these
+# codes alone, never from the stored error text.
+STAGE_UPLOAD = "stage_upload"
+NO_READABLE_PHOTO = f"{STAGE_UPLOAD}:no_photo"
 
 QUEUED, STAGING, RUNNING, LOADING, SUCCEEDED, FAILED = (
     "queued", "staging", "running", "loading", "succeeded", "failed")

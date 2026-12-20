@@ -9,19 +9,17 @@ from dataclasses import replace
 from datetime import datetime, timezone
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from sim_bench.api.database.models import Base
 from sim_bench.control.db import ControlDB
 from sim_bench.control.models import Job, Upload
 from sim_bench.public_api.accounts import AccountRepo, ConsentRequired
-from sim_bench.public_api.app import create_app
-from sim_bench.public_api.auth import AuthVerifier, Claims
+from sim_bench.public_api.auth import Claims
 from sim_bench.public_api.limits import load_limits
 from sim_bench.public_api.uploads import FileIn, UploadIncomplete, UploadRefused, UploadService
 from sim_bench.storage.object_store import LocalObjectStore
-from tests.public_api.conftest import ISSUER
+from tests.public_api.conftest import public_app
 
 MB = 1024 ** 2
 NOW = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
@@ -238,9 +236,7 @@ class ut_UploadEstimate:
 class ut_UploadRoutes:
     @pytest.fixture
     def client(self, world, signer):
-        app = create_app(verifier=AuthVerifier(ISSUER, keys=signer.keys), accounts=world.accounts,
-                         uploads=world.uploads)
-        return TestClient(app)
+        return public_app(signer, world.accounts, uploads=world.uploads)
 
     def _auth(self, signer, sub="user_1", email="ann@example.com"):
         return {"Authorization": f"Bearer {signer.token(sub, email)}"}

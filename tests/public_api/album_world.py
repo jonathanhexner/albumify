@@ -19,6 +19,7 @@ from sqlalchemy.orm import sessionmaker
 
 from sim_bench.api.database.models import Album, Base, PipelineRun
 from sim_bench.control.db import ControlDB
+from sim_bench.control.jobs import STAGE_UPLOAD
 from sim_bench.control.models import Face, Job, Person, Photo, RunStep
 from sim_bench.public_api.accounts import AccountRepo
 from sim_bench.public_api.album_repo import PublicAlbumRepo
@@ -139,7 +140,7 @@ def make_world(url: str) -> World:
             steps=[("discover_images", "completed"), ("score_iqa", "completed"), ("cluster_faces", "running"),
                    ("select_best", "pending")])
     w.album("fail1", ANN, status="failed", when=T0 + timedelta(hours=2), error="preparing the photos failed: x",
-            failed_step="stage_upload",
+            failed_step=STAGE_UPLOAD,
             steps=[("discover_images", "failed")])
     w.album("noview", ANN, when=T0 - timedelta(days=1), photos=A1_PHOTOS[:5], views=False, steps=done)
     return w

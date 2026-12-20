@@ -2,15 +2,17 @@
 
 The browser PUTs originals to signed URLs (``uploads/``) and GETs photos from signed links (``jobs/``), so the bucket
 must allow those two methods from the website's addresses, and from nowhere else. The addresses are the public
-API's own list, ``site_origins`` in ``configs/public.yaml`` (or ``$ALBUMIFY_SITE_ORIGINS``), so the API and the bucket never disagree.
+API's own list, ``site_origins`` in ``configs/public.yaml`` (or ``$ALBUMIFY_SITE_ORIGINS``), so the API and the
+bucket never disagree.
 
     .venv/Scripts/python scripts/r2_cors.py            # dry run: prints the rule, changes nothing
     .venv/Scripts/python scripts/r2_cors.py --apply    # sets it on the bucket
 
 Setting a bucket's CORS needs an R2 API token with Admin Read & Write, which the app's own keys do not have; its
 key pair is read from ``R2_ADMIN_ACCESS_KEY_ID`` / ``R2_ADMIN_SECRET_ACCESS_KEY`` (with ``R2_ACCOUNT_ID`` and
-``R2_BUCKET``), from the environment or ``.env``, and never printed. ``site_origin_regex`` cannot be expressed in a
-bucket rule (R2 takes exact origins, one ``*`` at most); a regex set there is reported and left out.
+``R2_BUCKET``), from the environment or ``.env`` (read first, without overriding the environment), and never
+printed. ``site_origin_regex`` cannot be expressed in a bucket rule (R2 takes exact origins, one ``*`` at most); a
+regex set there is reported and left out.
 """
 from __future__ import annotations
 
@@ -62,6 +64,16 @@ def apply_rules(client: Any, bucket: str, rules: Dict[str, List[Dict[str, Any]]]
     return {"CORSRules": client.get_bucket_cors(Bucket=bucket)["CORSRules"]}
 
 
+def load_env() -> None:
+    """``.env`` into the environment (``$ALBUMIFY_SITE_ORIGINS``, the admin token), without overriding what is set."""
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        logger.debug("python-dotenv not installed: using the environment as it is")
+        return
+    load_dotenv(override=False)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     from sim_bench.public_api.limits import load_limits
 
@@ -69,16 +81,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--apply", action="store_true", help="set the rule on the bucket (default: dry run)")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    load_env()                                    # before the limits: the origins may come from .env
     rules = cors_rules(load_limits())
-    print(json.dumps(rules, indent=2))
+    print(json.dumps(rules, indent=2))            # the rule itself is the script's output; everything else is logged
     if not a.apply:
         logger.info("dry run: nothing changed (--apply sets it)")
         return 0
-    try:                                          # only now: a dry run reads no keys at all
-        from dotenv import load_dotenv
-        load_dotenv()
-    except ImportError:
-        pass
     bucket = os.environ.get("R2_BUCKET", "")
     now = apply_rules(admin_client(), bucket, rules)
     logger.info("bucket %s now allows %s from %s", bucket, ", ".join(METHODS),

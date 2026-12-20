@@ -11,15 +11,17 @@ import pytest
 from PIL import Image
 
 from sim_bench.control.db import ControlDB
-from sim_bench.control.jobs import JobRepo
+from sim_bench.control.jobs import NO_READABLE_PHOTO, STAGE_UPLOAD, JobRepo
 from sim_bench.control.models import Account, Upload
 from sim_bench.serving.input_store import InputStore
 from sim_bench.serving.staging import downsample
 from sim_bench.serving.upload_stager import StageInputs, UploadStager, launch_upload_job, photo_stem
 from sim_bench.public_api.album_repo import public_error
+from sim_bench.public_api.limits import load_limits
 from sim_bench.storage.object_store import MAX_QUEUED_UPLOADS, UPLOAD_WORKERS, LocalObjectStore
 
 NOW = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
+VIEW_EDGE = load_limits().view_edge                       # production config: 2048
 TAKEN = "2026:07:14 10:31:05"
 
 
@@ -80,7 +82,8 @@ class Upl:
         return self
 
     def stage(self, views=None):
-        return UploadStager(self.store, self.inputs, views=views).calc(StageInputs(self.job_id, self.files))
+        stager = UploadStager(self.store, self.inputs, view_edge=VIEW_EDGE, views=views)
+        return stager.calc(StageInputs(self.job_id, self.files))
 
 
 class _SlowStore(LocalObjectStore):
@@ -161,16 +164,20 @@ class ut_ViewCopies:
 
     def test_view_copies_use_the_de_duplicated_photo_id(self, tmp_path):
         views = LocalObjectStore(tmp_path / "jobs")
-        Upl(tmp_path).add("IMG_0001.jpg", jpeg(colour=(1, 2, 3))).add("IMG_0001.jpg", jpeg(colour=(200, 2, 3)))             .add("bad.jpg", b"not a photo").stage(views=views)
+        up = Upl(tmp_path).add("IMG_0001.jpg", jpeg(colour=(1, 2, 3))).add("IMG_0001.jpg", jpeg(colour=(200, 2, 3)))
+        up.add("bad.jpg", b"not a photo").stage(views=views)
         assert views.list("up-1/view/") == ["up-1/view/IMG_0001.jpg", "up-1/view/IMG_0001_2.jpg"]
 
     def test_an_uploaded_name_that_looks_de_duplicated_never_collides(self, tmp_path):
-        """RULE-4: IMG_0001 twice beside an uploaded IMG_0001_2: three photo ids, three view copies."""
+        """RULE-4: IMG_0001 three times beside an uploaded IMG_0001_2: four photo ids, four view copies."""
         views = LocalObjectStore(tmp_path / "jobs")
-        res = (Upl(tmp_path).add("IMG_0001.jpg", jpeg(colour=(1, 2, 3))).add("IMG_0001.jpg", jpeg(colour=(9, 2, 3)))
-               .add("IMG_0001_2.jpg", jpeg(colour=(200, 2, 3))).stage(views=views))
-        assert [k.split("/")[1] for k in res.keys] == ["IMG_0001.jpg", "IMG_0001_2.jpg", "IMG_0001_2_2.jpg"]
-        assert len(views.list("up-1/view/")) == 3 and res.n_views == 3
+        up = Upl(tmp_path)
+        for colour in ((1, 2, 3), (9, 2, 3), (90, 2, 3)):
+            up.add("IMG_0001.jpg", jpeg(colour=colour))
+        res = up.add("IMG_0001_2.jpg", jpeg(colour=(200, 2, 3))).stage(views=views)
+        ids = [k.split("/")[1] for k in res.keys]
+        assert ids == ["IMG_0001.jpg", "IMG_0001_2.jpg", "IMG_0001_3.jpg", "IMG_0001_2_2.jpg"]
+        assert len(views.list("up-1/view/")) == 4 and res.n_views == 4
 
     def test_a_skipped_file_does_not_use_up_a_name(self, tmp_path):
         res = (Upl(tmp_path).add("IMG_0001.jpg", b"not a photo").add("IMG_0001.jpg", jpeg())).stage()
@@ -182,7 +189,8 @@ class ut_ViewCopies:
         up = Upl(tmp_path)
         for i in range(12):
             up.add(f"p{i}.jpg", jpeg(400, 300, colour=(i * 20, 1, 1)))
-        res = UploadStager(up.store, up.inputs, views=views, max_queued=3).calc(StageInputs(up.job_id, up.files))
+        stager = UploadStager(up.store, up.inputs, view_edge=VIEW_EDGE, views=views, max_queued=3)
+        res = stager.calc(StageInputs(up.job_id, up.files))
         assert res.n_views == 12 and len(views.list("up-1/view/")) == 12
         assert 1 < views.max_at_once <= 3, views.max_at_once
         assert MAX_QUEUED_UPLOADS == 4 * UPLOAD_WORKERS
@@ -205,6 +213,20 @@ class ut_ViewCopies:
             assert img.getexif().get_ifd(0x8825)[2] == (48.0, 8.0, 30.0)      # the input keeps its EXIF
         assert "copy written without EXIF" in caplog.text
 
+    def test_an_exif_that_reads_but_cannot_be_rewritten_gives_an_upright_copy(self, tmp_path, monkeypatch):
+        """RULE2-7: the Orientation still reads, so the copy without EXIF is turned upright (6: 4000x3000 stored ->
+        1536x2048 shown)."""
+        def broken(self, *a, **k):
+            raise ValueError("cannot write this EXIF")
+        views = LocalObjectStore(tmp_path / "jobs")
+        up = Upl(tmp_path).add("a.jpg", jpeg(4000, 3000, orientation=6))
+        monkeypatch.setattr(Image.Exif, "tobytes", broken)
+        res = up.stage(views=views)
+        monkeypatch.undo()
+        assert res.n_views == 1 and res.skipped == []
+        with Image.open(io.BytesIO(views.get("up-1/view/a.jpg"))) as img:
+            assert img.size == (1536, 2048) and "exif" not in img.info
+
     def test_no_view_store_writes_none(self, tmp_path):
         res = Upl(tmp_path).add("a.jpg", jpeg()).stage()
         assert res.n_views == 0 and not (tmp_path / "jobs").exists()
@@ -216,14 +238,14 @@ class ut_ViewCopies:
         up = Upl(tmp_path).add("a.jpg", jpeg()).add("b.jpg", jpeg(colour=(9, 9, 9)))
         ut_LaunchUploadJob()._queue(db, up)
         started = []
-        stager = UploadStager(up.store, up.inputs, views=_FailingStore(tmp_path / "jobs"))
+        stager = UploadStager(up.store, up.inputs, view_edge=VIEW_EDGE, views=_FailingStore(tmp_path / "jobs"))
         with pytest.raises(ConnectionError):
             launch_upload_job(db, stager, up.job_id, start=lambda *a: started.append(a) or "fc-gpu-1")
         job = JobRepo(db).get(up.job_id)
         assert started == [], "the GPU run must not start without every view copy"
-        assert job.status == "failed" and job.failed_step == "stage_upload"
+        assert job.status == "failed" and job.failed_step == STAGE_UPLOAD
         assert job.error.startswith("preparing the photos failed")          # the stored text: logs and database
-        shown = public_error(job.failed_step, job.error)                      # what the website gets (RULE-1)
+        shown = public_error(job.failed_step)                                 # what the website gets (RULE-1)
         assert shown == "We could not prepare your photos. Please upload them again." and "R2" not in shown
 
 
@@ -305,7 +327,7 @@ class ut_LaunchUploadJob:
         up = Upl(tmp_path).add("a.jpg", jpeg()).add("b.jpg", jpeg(colour=(9, 9, 9))).add("bad.jpg", b"x")
         self._queue(db, up)
         started, used = [], []
-        call = launch_upload_job(db, UploadStager(up.store, up.inputs), up.job_id,
+        call = launch_upload_job(db, UploadStager(up.store, up.inputs, view_edge=VIEW_EDGE), up.job_id,
                                  start=lambda *a: started.append(a) or "fc-gpu-1",
                                  mark_used=lambda j, k: used.append((j, k)))
         job = JobRepo(db).get(up.job_id)
@@ -322,15 +344,18 @@ class ut_LaunchUploadJob:
         up = Upl(tmp_path).add("fake.jpg", b"not a photo")
         self._queue(db, up)
         with pytest.raises(ValueError):
-            launch_upload_job(db, UploadStager(up.store, up.inputs), up.job_id, start=lambda *a: "never")
+            launch_upload_job(db, UploadStager(up.store, up.inputs, view_edge=VIEW_EDGE), up.job_id,
+                              start=lambda *a: "never")
         job = JobRepo(db).get(up.job_id)
-        assert job.status == "failed" and job.failed_step == "stage_upload"
+        assert job.status == "failed" and job.failed_step == NO_READABLE_PHOTO
         assert job.error == "preparing the photos failed: none of the uploaded files is a readable photo"
+        assert public_error(job.failed_step) == "None of the uploaded files is a photo we can read."
 
     def test_a_job_not_being_staged_is_left_alone(self, db, tmp_path):
         up = Upl(tmp_path).add("a.jpg", jpeg())
         self._queue(db, up)
         JobRepo(db).fail(up.job_id, "cancelled by owner")
         with pytest.raises(ValueError, match="not waiting to be staged"):
-            launch_upload_job(db, UploadStager(up.store, up.inputs), up.job_id, start=lambda *a: "never")
+            launch_upload_job(db, UploadStager(up.store, up.inputs, view_edge=VIEW_EDGE), up.job_id,
+                              start=lambda *a: "never")
         assert JobRepo(db).get(up.job_id).error == "cancelled by owner"

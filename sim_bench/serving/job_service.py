@@ -28,6 +28,7 @@ from sim_bench.control.jobs import (FAILED, LOADING, QUEUED, RUNNING, STAGING, S
                                     JobRepo, this_worker)
 from sim_bench.control.loader import LoadInputs, ResultsLoader
 from sim_bench.serving.job_store import JobStore
+from sim_bench.storage.object_store import DISPLAY_DIR, FACES_DIR, VIEW_DIR
 from sim_bench.serving.runners import CANCELLED, Runner, make_runner
 from sim_bench.serving.serving_config import ServingConfig
 from sim_bench.serving.staging import downsample, select_images
@@ -212,8 +213,8 @@ class JobService:
         for d in (paths.results_dir, paths.display_dir, paths.faces_dir):
             shutil.rmtree(d, ignore_errors=True)
         if not self.store.objects.is_local:            # spec-117: and what the worker put in R2
-            for sub in ("results/", "display/", "faces/", "view/"):
-                self.store.objects.delete_prefix(f"{job_id}/{sub}")
+            for sub in ("results", DISPLAY_DIR, FACES_DIR, VIEW_DIR):
+                self.store.objects.delete_prefix(f"{job_id}/{sub}/")
 
     def delete_job(self, job_id: str) -> int:
         """Delete a finished job: its rows (photos, faces, people, events, edits go with it) and every file

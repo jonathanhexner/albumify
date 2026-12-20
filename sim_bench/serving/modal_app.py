@@ -406,7 +406,8 @@ def stage_upload(job_id: str) -> str:
     db = ControlDB()
     r2 = R2ObjectStore.from_env()
     # W6a: the 2048 px view copies go to the job store (jobs/<job_id>/view/), made from the same decode
-    stager = UploadStager(r2.under("uploads/"), InputStore(INPUTS_DIR), views=r2, view_edge=load_limits().view_edge)
+    stager = UploadStager(r2.under("uploads/"), InputStore(INPUTS_DIR), view_edge=load_limits().view_edge,
+                          views=r2)
 
     def start(job_id, keys, spec, manifest, pipeline):
         inputs_vol.commit()                  # the GPU worker must see the photos before it starts
