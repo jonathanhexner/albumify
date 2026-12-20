@@ -469,7 +469,8 @@ Modal stage_upload -&gt; UploadStager.calc: each original opened ONCE (staging.o
                                                          scene clustering uses it; bytes unchanged, STAGING_VERSION kept)
    staging.downsample_image(img, 2048, drop_gps=True) -&gt; R2 jobs/&lt;job&gt;/view/&lt;photo&gt;.jpg  (GPS block 0x8825 removed,
                                                          Orientation + capture time kept; parallel PUTs, bounded queue;
-                                                         all finished before the GPU run; a failed PUT fails the job)
+                                                         at most MAX_QUEUED_UPLOADS waiting; all finished before
+                                                         the GPU run; a failed PUT fails the job)
 GPU run -&gt; WorkerPersister -&gt; ResultsLoader.calc
    LocalRenders: display/&lt;photo&gt;.jpg for EVERY staged photo (owner D4), re-encoded without GPS; faces/&lt;id&gt;.jpg
    photos rows: display_key from the display/ listing, view_key from the view/ listing (None = no view copy)
@@ -483,7 +484,9 @@ GET /v1/albums/{id}           album + progress {state, steps (run_steps, in orde
 GET /v1/albums/{id}/people    job_people + faces in one query; thumbnail = a core face's crop, then highest det_score
 GET /v1/albums/{id}/developer photos' scores + decisions, run_steps timings                               2 queries
 GET /v1/me                    account + usage (QuotaGuard.used_this_month)                                   1 query
-Browser access: CORSMiddleware(site_origins, site_origin_regex); R2 bucket rule by scripts/r2_cors.py (GET + PUT)
+Browser access: CORSMiddleware(site_origins, site_origin_regex; GET + POST until W6b/W6c); R2 bucket rule by
+                scripts/r2_cors.py (GET + PUT); one max age (cors_max_age_s) for both
+Failed album: AlbumOut.error = public_error(failed_step, error), fixed words; the stored text stays in logs and DB
 </pre>
 
 <h2>Related documents</h2>

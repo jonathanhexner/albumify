@@ -268,6 +268,11 @@ id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
 <li><a
+href="#2026-12-20--w6a-fix-round-after-three-code-reviews-rules-matches-prd-hygiene"
+id="toc-2026-12-20--w6a-fix-round-after-three-code-reviews-rules-matches-prd-hygiene">2026-12-20
+— W6a fix round after three code reviews (rules, matches-PRD,
+hygiene)</a></li>
+<li><a
 href="#2026-12-20--w6a-built-album-reads-view-copies-signed-links-code--tests-real-checks-31-dec"
 id="toc-2026-12-20--w6a-built-album-reads-view-copies-signed-links-code--tests-real-checks-31-dec">2026-12-20
 — W6a built: album reads, view copies, signed links (code + tests; real
@@ -338,6 +343,223 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
 W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and
 tests done 2026-12-20, real checks ~31 Dec)</p>
+<h2
+id="2026-12-20--w6a-fix-round-after-three-code-reviews-rules-matches-prd-hygiene">2026-12-20
+— W6a fix round after three code reviews (rules, matches-PRD,
+hygiene)</h2>
+<p>No High findings. Every Medium and Low finding fixed; the full suite
+is green (SIGHTING-090 fixed at its root).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Fix</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Internal error text reached the site (<code>AlbumOut.error</code>,
+developer <code>steps[].error</code>)</td>
+<td><code>public_error(failed_step, error)</code>: fixed words by the
+failed step (stage_upload / no readable photo / other); developer step
+error = "This step failed"; the stored text stays in the DB and
+logs</td>
+<td><code>test_album_reads.py::ut_Progress::test_the_stored_error_text_never_reaches_the_site</code>,
+<code>ut_Developer::test_a_step_error_is_told_in_fixed_words</code>,
+<code>test_upload_stager.py::...::test_a_view_copy_write_error_fails_the_job</code>
+(pin now on the public text)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Any <code>ValueError</code> became 422</td>
+<td><code>BadBestSize(ValueError)</code> from the size check, caught
+alone; anything else 500</td>
+<td><code>test_album_reads.py::ut_BestSizes::test_another_size_is_422</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Rows read by position</td>
+<td>labelled columns (<code>.label</code>,
+<code>row.&lt;name&gt;</code>); developer scores from one
+<code>SCORES</code> tuple</td>
+<td>the 39 read tests</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>DEFAULT_BEST</code> hard-coded</td>
+<td><code>Limits.best_default</code> (30), checked to be one of
+<code>best_sizes</code></td>
+<td><code>test_limits.py::test_best_default_must_be_an_offered_size</code>,
+<code>test_default_is_the_configured_best_default</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>View-copy cap a magic global, untested</td>
+<td><code>object_store.MAX_QUEUED_UPLOADS</code> beside
+<code>UPLOAD_WORKERS</code>; <code>UploadStager(max_queued=)</code></td>
+<td><code>test_upload_stager.py::ut_ViewCopies::test_queued_view_copies_are_capped</code>
+(slow fake store: at most 3 in flight with cap 3)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>MAX_PER_MOMENT</code> duplicated <code>AlbumTiers</code>'
+default</td>
+<td><code>Limits.max_per_moment</code> (2) feeds
+<code>AlbumTiers(max_per_scene=)</code></td>
+<td><code>test_limits.py::test_the_config_holds_the_owner_decisions</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Status literals</td>
+<td><code>QUEUED/STAGING/RUNNING/LOADING/SUCCEEDED/FAILED</code>,
+<code>TERMINAL</code>, <code>run_steps.COMPLETED</code> imported;
+<code>DONE</code></td>
+<td><code>test_album_reads.py::ut_Progress::test_every_job_status_has_a_state</code>
+(<code>STATES</code> keys == <code>TRANSITIONS</code> keys)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Dead code</td>
+<td>removed <code>LocalRenders.render_display</code>,
+<code>staging.downsample_bytes</code>, <code>staging.pixel_size</code>
+(no callers); docstring fixed</td>
+<td>grep: no callers; suite green</td>
+</tr>
+<tr>
+<td>9</td>
+<td>De-duplicated ids could collide</td>
+<td><code>unused_stem</code> loops until unused; only accepted files
+take a name</td>
+<td><code>test_an_uploaded_name_that_looks_de_duplicated_never_collides</code>,
+<code>test_a_skipped_file_does_not_use_up_a_name</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>GPS stripping could cost the photo</td>
+<td><code>_without_gps</code> in its own try: on failure the copy has no
+EXIF (never the location), warning logged; face crops fall back to the
+stored orientation</td>
+<td><code>test_upload_stager.py::...::test_a_damaged_exif_costs_only_the_exif</code>,
+<code>test_local_renders.py::...::test_a_damaged_exif_costs_only_the_exif</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>R2 pool one short</td>
+<td><code>r2_client</code> pool <code>UPLOAD_WORKERS + 1</code></td>
+<td>code</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Lazy app state without a lock</td>
+<td>read repo made in <code>create_app</code>; R2 signer and upload
+service through <code>_lazy</code> under a lock</td>
+<td>suite</td>
+</tr>
+<tr>
+<td>13</td>
+<td>localhost in the production yaml</td>
+<td><code>site_origins: []</code>; <code>$ALBUMIFY_SITE_ORIGINS</code>
+for development; regex example anchored to the team scope</td>
+<td><code>test_cors.py::test_production_config_names_no_origin</code>,
+<code>test_the_environment_sets_the_origins</code>,
+<code>test_origin_regex_for_preview_addresses_is_anchored_to_the_team</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td>Type hints missing</td>
+<td>added (app helpers, <code>.of()</code>, repo query helpers, r2_cors,
+<code>DeveloperPhoto</code> lists)</td>
+<td>code</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>n_kept += bool</code></td>
+<td>explicit <code>if</code></td>
+<td>code</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>AlbumOut.title</code> (brief: <code>name</code>)</td>
+<td><code>name</code> (<code>AlbumView.name</code> too)</td>
+<td><code>test_the_list_has_no_progress</code> asserts
+<code>name</code>, no <code>title</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td>Trial passed without copies</td>
+<td><code>read_back</code> needs
+<code>n_display == n_view == len(photos)</code></td>
+<td>code (runs ~31 Dec)</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Hygiene</td>
+<td><code>view_edge</code> default from <code>Limits</code>;
+<code>DISPLAY_DIR</code>/<code>VIEW_DIR</code>/<code>FACES_DIR</code> +
+<code>ResultsLoader._listed</code>; shared <code>r2_client</code> (app +
+<code>r2_cors.py</code>); one <code>cors_max_age_s</code> for API and
+bucket; CORS GET + POST only until W6b/W6c; <code>PhotoOut.of</code>,
+<code>PersonOut.of</code>; clock vs signature time noted in
+<code>_signer</code>; <code>r2_signer</code> + <code>public_app</code>
+in <code>tests/public_api/conftest.py</code>; trial
+<code>read_back</code> tidied</td>
+<td><code>test_cors.py</code> (14 passed)</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Set-aside wording</td>
+<td>"Set aside: looks like a screenshot, document or download"
+(<strong>assumed, owner may overrule</strong>); "Left out before
+choosing" and "Left out" kept</td>
+<td><code>test_every_photo_has_a_reason</code></td>
+</tr>
+<tr>
+<td>20</td>
+<td>SIGHTING-090</td>
+<td><code>configure_logger = False</code> in
+<code>test_orm_models_in_sync_with_alembic.py</code> and
+<code>test_alembic_baseline.py</code> (same flaw); guard
+<code>tests/architecture/test_alembic_keeps_loggers.py</code> (2)</td>
+<td>full suite below: both log tests pass</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changed test files green</td>
+<td><code>test_album_reads.py</code> 39, <code>test_cors.py</code> 14,
+<code>test_limits.py</code> 15, <code>test_isolation.py</code> 15,
+<code>test_upload_stager.py</code> 26,
+<code>test_local_renders.py</code> 10,
+<code>test_alembic_keeps_loggers.py</code> 2: all passed</td>
+</tr>
+<tr>
+<td>Requested sets</td>
+<td><code>tests/public_api tests/serving tests/control tests/storage tests/scripts tests/architecture tests/api/test_jobs_router.py tests/serving/test_worker_persister.py</code>:
+653 passed, 0 failed</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td><code>tests/</code> (default markers): <strong>2082 passed, 0
+failed</strong>, 71 skipped (was 2066 passed, 2 failed)</td>
+</tr>
+<tr>
+<td>Spec format holds</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>:
+0 errors</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-12-20--w6a-built-album-reads-view-copies-signed-links-code--tests-real-checks-31-dec">2026-12-20
 — W6a built: album reads, view copies, signed links (code + tests; real
@@ -463,7 +685,8 @@ in the answer; a photo in no moment is not a moment
 <li>Fixed left-out texts for the statuses the task did not word:
 <code>set_aside</code> "Set aside: looks like a screenshot or document",
 removed before the album (status None) "Left out before choosing",
-anything else "Left out".</li>
+anything else "Left out". (Fix round: set aside is now "... screenshot,
+document or download".)</li>
 <li><code>all</code> lists every photo row, including photos removed
 before the album (they now have display copies too).</li>
 <li><code>create_app</code> also takes <code>clock</code> (links' expiry

@@ -4,6 +4,40 @@
 
 **Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec)
 
+## 2026-12-20 — W6a fix round after three code reviews (rules, matches-PRD, hygiene)
+
+No High findings. Every Medium and Low finding fixed; the full suite is green (SIGHTING-090 fixed at its root).
+
+| # | Finding | Fix | Evidence |
+|---|---|---|---|
+| 1 | Internal error text reached the site (`AlbumOut.error`, developer `steps[].error`) | `public_error(failed_step, error)`: fixed words by the failed step (stage_upload / no readable photo / other); developer step error = "This step failed"; the stored text stays in the DB and logs | `test_album_reads.py::ut_Progress::test_the_stored_error_text_never_reaches_the_site`, `ut_Developer::test_a_step_error_is_told_in_fixed_words`, `test_upload_stager.py::...::test_a_view_copy_write_error_fails_the_job` (pin now on the public text) |
+| 2 | Any `ValueError` became 422 | `BadBestSize(ValueError)` from the size check, caught alone; anything else 500 | `test_album_reads.py::ut_BestSizes::test_another_size_is_422` |
+| 3 | Rows read by position | labelled columns (`.label`, `row.<name>`); developer scores from one `SCORES` tuple | the 39 read tests |
+| 4 | `DEFAULT_BEST` hard-coded | `Limits.best_default` (30), checked to be one of `best_sizes` | `test_limits.py::test_best_default_must_be_an_offered_size`, `test_default_is_the_configured_best_default` |
+| 5 | View-copy cap a magic global, untested | `object_store.MAX_QUEUED_UPLOADS` beside `UPLOAD_WORKERS`; `UploadStager(max_queued=)` | `test_upload_stager.py::ut_ViewCopies::test_queued_view_copies_are_capped` (slow fake store: at most 3 in flight with cap 3) |
+| 6 | `MAX_PER_MOMENT` duplicated `AlbumTiers`' default | `Limits.max_per_moment` (2) feeds `AlbumTiers(max_per_scene=)` | `test_limits.py::test_the_config_holds_the_owner_decisions` |
+| 7 | Status literals | `QUEUED/STAGING/RUNNING/LOADING/SUCCEEDED/FAILED`, `TERMINAL`, `run_steps.COMPLETED` imported; `DONE` | `test_album_reads.py::ut_Progress::test_every_job_status_has_a_state` (`STATES` keys == `TRANSITIONS` keys) |
+| 8 | Dead code | removed `LocalRenders.render_display`, `staging.downsample_bytes`, `staging.pixel_size` (no callers); docstring fixed | grep: no callers; suite green |
+| 9 | De-duplicated ids could collide | `unused_stem` loops until unused; only accepted files take a name | `test_an_uploaded_name_that_looks_de_duplicated_never_collides`, `test_a_skipped_file_does_not_use_up_a_name` |
+| 10 | GPS stripping could cost the photo | `_without_gps` in its own try: on failure the copy has no EXIF (never the location), warning logged; face crops fall back to the stored orientation | `test_upload_stager.py::...::test_a_damaged_exif_costs_only_the_exif`, `test_local_renders.py::...::test_a_damaged_exif_costs_only_the_exif` |
+| 11 | R2 pool one short | `r2_client` pool `UPLOAD_WORKERS + 1` | code |
+| 12 | Lazy app state without a lock | read repo made in `create_app`; R2 signer and upload service through `_lazy` under a lock | suite |
+| 13 | localhost in the production yaml | `site_origins: []`; `$ALBUMIFY_SITE_ORIGINS` for development; regex example anchored to the team scope | `test_cors.py::test_production_config_names_no_origin`, `test_the_environment_sets_the_origins`, `test_origin_regex_for_preview_addresses_is_anchored_to_the_team` |
+| 14 | Type hints missing | added (app helpers, `.of()`, repo query helpers, r2_cors, `DeveloperPhoto` lists) | code |
+| 15 | `n_kept += bool` | explicit `if` | code |
+| 16 | `AlbumOut.title` (brief: `name`) | `name` (`AlbumView.name` too) | `test_the_list_has_no_progress` asserts `name`, no `title` |
+| 17 | Trial passed without copies | `read_back` needs `n_display == n_view == len(photos)` | code (runs ~31 Dec) |
+| 18 | Hygiene | `view_edge` default from `Limits`; `DISPLAY_DIR`/`VIEW_DIR`/`FACES_DIR` + `ResultsLoader._listed`; shared `r2_client` (app + `r2_cors.py`); one `cors_max_age_s` for API and bucket; CORS GET + POST only until W6b/W6c; `PhotoOut.of`, `PersonOut.of`; clock vs signature time noted in `_signer`; `r2_signer` + `public_app` in `tests/public_api/conftest.py`; trial `read_back` tidied | `test_cors.py` (14 passed) |
+| 19 | Set-aside wording | "Set aside: looks like a screenshot, document or download" (**assumed, owner may overrule**); "Left out before choosing" and "Left out" kept | `test_every_photo_has_a_reason` |
+| 20 | SIGHTING-090 | `configure_logger = False` in `test_orm_models_in_sync_with_alembic.py` and `test_alembic_baseline.py` (same flaw); guard `tests/architecture/test_alembic_keeps_loggers.py` (2) | full suite below: both log tests pass |
+
+| Claim | Evidence |
+|---|---|
+| Changed test files green | `test_album_reads.py` 39, `test_cors.py` 14, `test_limits.py` 15, `test_isolation.py` 15, `test_upload_stager.py` 26, `test_local_renders.py` 10, `test_alembic_keeps_loggers.py` 2: all passed |
+| Requested sets | `tests/public_api tests/serving tests/control tests/storage tests/scripts tests/architecture tests/api/test_jobs_router.py tests/serving/test_worker_persister.py`: 653 passed, 0 failed |
+| Full suite | `tests/` (default markers): **2082 passed, 0 failed**, 71 skipped (was 2066 passed, 2 failed) |
+| Spec format holds | `scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render`: 0 errors |
+
 ## 2026-12-20 — W6a built: album reads, view copies, signed links (code + tests; real checks ~31 Dec)
 
 T6.1-T6.4 and T6.4c done on `spec/120-public-api-accounts` (commits `bcdab4d`, `cf21d28`, `dea9129`, docs commit after).
@@ -41,6 +75,7 @@ Every photo gets a GPS-free 768 px display copy; staging makes a GPS-free 2048 p
   (`TierResult.n_scenes` would count it as its own).
 - Fixed left-out texts for the statuses the task did not word: `set_aside` "Set aside: looks like a screenshot or
   document", removed before the album (status None) "Left out before choosing", anything else "Left out".
+  (Fix round: set aside is now "... screenshot, document or download".)
 - `all` lists every photo row, including photos removed before the album (they now have display copies too).
 - `create_app` also takes `clock` (links' expiry and the usage month in tests).
 - `scripts/r2_cors.py` uses the S3 API (`put_bucket_cors`) with an R2 admin token's key pair
