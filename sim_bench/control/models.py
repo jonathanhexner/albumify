@@ -77,7 +77,9 @@ class Photo(ControlBase):
     job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), primary_key=True)
     photo_id: Mapped[str] = mapped_column(String(255), primary_key=True)
     input_key: Mapped[Optional[str]] = mapped_column(String(512))     # e.g. input/a.jpg
-    display_key: Mapped[Optional[str]] = mapped_column(String(512))   # e.g. display/a.jpg (picks)
+    display_key: Mapped[Optional[str]] = mapped_column(String(512))   # e.g. display/a.jpg (every photo, spec-120)
+    # spec-120 R10: the 2048 px copy for the full view, made at staging (public uploads only); None = no view copy
+    view_key: Mapped[Optional[str]] = mapped_column(String(512))      # e.g. view/a.jpg
     taken_at: Mapped[Optional[str]] = mapped_column(String(40))       # ISO 8601, EXIF local time
     lat: Mapped[Optional[float]] = mapped_column(Float)
     lon: Mapped[Optional[float]] = mapped_column(Float)

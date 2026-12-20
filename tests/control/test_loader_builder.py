@@ -72,6 +72,13 @@ class ut_ResultsLoader:
         assert f0.crop_key == "faces/0.jpg" and f0.person_id == 3 and f0.photo_id == "a"
         assert (env.store.paths("trip").root / f0.crop_key).is_file()
 
+    def test_view_keys_recorded(self, env):
+        """spec-120 R10: the view copies staging wrote are recorded like the displays; a photo without one has None."""
+        env.store.objects.put("trip/view/a.jpg", _jpeg())
+        env.loader.calc(LoadInputs("trip"))
+        keys = {p.photo_id: p.view_key for p in _rows(env.db, Photo)}
+        assert keys["a"] == "view/a.jpg" and all(v is None for k, v in keys.items() if k != "a")
+
     def test_reload_is_idempotent(self, env):
         first = env.loader.calc(LoadInputs("trip"))
         second = env.loader.calc(LoadInputs("trip"))

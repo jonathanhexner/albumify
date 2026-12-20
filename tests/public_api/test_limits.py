@@ -70,6 +70,10 @@ def test_the_config_holds_the_owner_decisions():
     assert (lim.albums_per_month, lim.photos_per_month) == (3, 3000)
     assert (lim.spend_cap_dollars, lim.alert_fraction, lim.gpu_min_photos) == (50, 0.8, 0)
     assert set(lim.types) == {"jpeg", "heic", "png", "webp"}
+    # W6a (R10, R11)
+    assert (lim.view_edge, lim.link_minutes, lim.small_group_faces) == (2048, 60, 3)
+    assert lim.best_sizes == (5, 10, 20, 30, 50) and isinstance(lim.best_sizes, tuple)
+    assert lim.site_origins == ("http://localhost:3000",) and lim.site_origin_regex == ""
 
 
 def test_unknown_config_keys_are_an_error(tmp_path):

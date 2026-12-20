@@ -57,9 +57,18 @@ class Limits:
     upload_url_minutes: float = 180
     retention_days: int = 7
     max_running: int = 2
+    # W6a (R10, R11): album reads, view copies, photo links, browser access
+    view_edge: int = 2048                    # longest edge of the full-view copy made at staging
+    link_minutes: int = 60                   # signed photo links expire after this long
+    small_group_faces: int = 3               # a person with fewer faces is listed under "Smaller groups"
+    best_sizes: Tuple[int, ...] = (5, 10, 20, 30, 50)    # the Best N the website offers (owner 2026-12-19)
+    site_origins: Tuple[str, ...] = ()       # browser origins allowed to call the API (CORS)
+    site_origin_regex: str = ""              # and any origin matching this (e.g. preview deploys); "" = none
 
     def __post_init__(self):
         object.__setattr__(self, "types", tuple(self.types))
+        object.__setattr__(self, "best_sizes", tuple(int(n) for n in self.best_sizes))
+        object.__setattr__(self, "site_origins", tuple(self.site_origins))
         unknown = set(self.types) - set(CONTENT_TYPES)
         if unknown:
             raise ValueError(f"types: unknown {sorted(unknown)}; known {sorted(CONTENT_TYPES)}")

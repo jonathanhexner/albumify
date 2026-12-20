@@ -367,7 +367,8 @@ def fetch_album(job_id: str) -> dict:
 #                         queued public jobs (at most configs/public.yaml max_running at once, none over the spend
 #                         cap); exits when no public job is queued or live (SIGHTING-164: Neon then sleeps)
 #   sweep_queue()         daily: the same, for a job whose kick was lost
-#   stage_upload(job_id)  originals in R2 uploads/<job_id>/ -> 768 px inputs on albumify-inputs, then the GPU run
+#   stage_upload(job_id)  originals in R2 uploads/<job_id>/ -> 768 px inputs on albumify-inputs and 2048 px view
+#                         copies (no GPS) in R2 jobs/<job_id>/view/ (spec-120 W6a), then the GPU run
 #                         (curate_job, detached) is spawned and its call id put on the job
 #
 # Light image: no models, no torch. Both need the albumify-cloud secret (DATABASE_URL, R2_*).
@@ -395,6 +396,7 @@ def stage_upload(job_id: str) -> str:
     from sim_bench.serving.input_retention import mark_used
     from sim_bench.serving.input_store import InputStore
     from sim_bench.serving.runners import require_shared_db
+    from sim_bench.public_api.limits import load_limits
     from sim_bench.serving.upload_stager import UploadStager, launch_upload_job
     from sim_bench.storage.object_store import R2ObjectStore
 
@@ -402,7 +404,9 @@ def stage_upload(job_id: str) -> str:
     require_shared_db("modal_cpu")
     inputs_vol.reload()
     db = ControlDB()
-    stager = UploadStager(R2ObjectStore.from_env().under("uploads/"), InputStore(INPUTS_DIR))
+    r2 = R2ObjectStore.from_env()
+    # W6a: the 2048 px view copies go to the job store (jobs/<job_id>/view/), made from the same decode
+    stager = UploadStager(r2.under("uploads/"), InputStore(INPUTS_DIR), views=r2, view_edge=load_limits().view_edge)
 
     def start(job_id, keys, spec, manifest, pipeline):
         inputs_vol.commit()                  # the GPU worker must see the photos before it starts

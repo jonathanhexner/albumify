@@ -3,29 +3,37 @@
     UploadStager.calc(StageInputs)      read each original from R2 ``uploads/<job_id>/<key>``, check it is a photo,
                                         768 px copy with EXIF into the shared input store (by content: a photo
                                         staged before is not redone), and the manifest the worker needs
+                                        and (W6a) a 2048 px view copy without the location into the job store
+                                        ``jobs/<job_id>/view/<photo>.jpg``, from the same decode
     launch_upload_job(...)              the Modal step around it: stage, mark the job running, start the GPU run
                                         and put its call id on the job (the watchdog follows it from there)
 
 The photo id downstream is the original file's name without its extension, as for a folder run. Names are made safe
 and unique (two ``IMG_0001.jpg`` from different folders become ``IMG_0001`` and ``IMG_0001_2``); a file whose
 content is already in the upload is staged once. A file that is not a readable photo is skipped and logged, never
-fatal; an upload with no readable photo fails the job.
+fatal; an upload with no readable photo fails the job. View copies are made here because staging is the only step
+that holds the originals (they are deleted after 7 days); their uploads run in parallel and all finish before the GPU
+run starts, and a failed upload fails the job (a photo without its view copy would be a broken full view).
 """
 from __future__ import annotations
 
 import logging
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from sim_bench.serving.input_store import InputStore
-from sim_bench.serving.staging import downsample_bytes, pixel_size
-from sim_bench.storage.object_store import ObjectStore
+from sim_bench.serving.staging import ANALYSIS_EDGE, downsample_image, open_photo
+from sim_bench.storage.object_store import UPLOAD_WORKERS, ObjectStore, job_key
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["StageInputs", "StageResult", "UploadStager", "launch_upload_job", "photo_stem"]
+
+# view copies waiting for their PUT at most (~0.8 MB each): decoding is faster than R2 only when R2 is slow
+_MAX_QUEUED_VIEWS = 4 * UPLOAD_WORKERS
 
 _UNSAFE = re.compile(r"[^\w\-. ()]+", re.UNICODE)
 
@@ -49,6 +57,7 @@ class StageResult:
     originals: Dict[str, str]                      # input key -> the file name the user uploaded
     sizes: Dict[str, List[int]]                    # input key -> the original's [width, height]
     n_new: int = 0                                 # staged now (the rest were in the input store already)
+    n_views: int = 0                               # 2048 px view copies written to the job store
     skipped: List[Tuple[str, str]] = field(default_factory=list)   # (file name, why)
 
     @property
@@ -57,9 +66,12 @@ class StageResult:
 
 
 class UploadStager:
-    def __init__(self, uploads: ObjectStore, inputs: InputStore):
-        """``uploads``: the R2 store under ``uploads/``; ``inputs``: the shared input store (Modal Volume)."""
-        self.uploads, self.inputs = uploads, inputs
+    def __init__(self, uploads: ObjectStore, inputs: InputStore, views: Optional[ObjectStore] = None,
+                 view_edge: int = 2048):
+        """``uploads``: the R2 store under ``uploads/``; ``inputs``: the shared input store (Modal Volume);
+        ``views``: the job store (R2 under ``jobs/``) for the view copies, None = none written (owner runs, older
+        callers); ``view_edge``: their longest edge (``configs/public.yaml`` ``view_edge``)."""
+        self.uploads, self.inputs, self.views, self.view_edge = uploads, inputs, views, view_edge
 
     def calc(self, inputs: StageInputs) -> StageResult:
         keys: List[str] = []
@@ -67,38 +79,52 @@ class UploadStager:
         sizes: Dict[str, List[int]] = {}
         skipped: List[Tuple[str, str]] = []
         stems: Dict[str, int] = {}
-        n_new = 0
-        for f in inputs.files:
-            name = f["name"]
-            try:
-                data = self.uploads.get(f"{inputs.job_id}/{f['key']}")
-            except KeyError:
-                skipped.append((name, "not in the upload"))
-                continue
-            try:
-                size = pixel_size(data)
-                stem = photo_stem(name)
-                stems[stem] = stems.get(stem, 0) + 1
-                if stems[stem] > 1:
-                    stem = f"{stem}_{stems[stem]}"
-                key = self.inputs.key_for_bytes(data, stem)
-                if any(k.split("/", 1)[0] == key.split("/", 1)[0] for k in keys):
-                    skipped.append((name, "the same photo is in the upload twice"))
+        n_new = n_views = 0
+        with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="view") as puts:
+            pending = []
+            for f in inputs.files:
+                name = f["name"]
+                try:
+                    data = self.uploads.get(f"{inputs.job_id}/{f['key']}")
+                except KeyError:
+                    skipped.append((name, "not in the upload"))
                     continue
-                if not self.inputs.has(key):
-                    self.inputs.put_bytes(key, downsample_bytes(data))
+                try:
+                    stem = photo_stem(name)
+                    stems[stem] = stems.get(stem, 0) + 1
+                    if stems[stem] > 1:
+                        stem = f"{stem}_{stems[stem]}"
+                    key = self.inputs.key_for_bytes(data, stem)
+                    if any(k.split("/", 1)[0] == key.split("/", 1)[0] for k in keys):
+                        skipped.append((name, "the same photo is in the upload twice"))
+                        continue
+                    with open_photo(data) as img:              # opened once: both sizes come from this decode
+                        size = [int(img.size[0]), int(img.size[1])]
+                        staged = None if self.inputs.has(key) else downsample_image(img, ANALYSIS_EDGE)
+                        view = (downsample_image(img, self.view_edge, drop_gps=True)
+                                if self.views is not None else None)
+                except Exception as e:           # not a photo PIL can read: skip it, never sink the job
+                    skipped.append((name, f"not a readable photo ({type(e).__name__})"))
+                    continue
+                if staged is not None:
+                    self.inputs.put_bytes(key, staged)
                     n_new += 1
-            except Exception as e:           # not a photo PIL can read: skip it, never sink the job
-                skipped.append((name, f"not a readable photo ({type(e).__name__})"))
-                continue
-            keys.append(key)
-            originals[key] = name
-            sizes[key] = size
+                if view is not None:
+                    if len(pending) >= _MAX_QUEUED_VIEWS:    # R2 slower than decoding: wait, keep memory bounded
+                        pending.pop(0).result()
+                    pending.append(puts.submit(self.views.put, job_key(inputs.job_id, f"view/{stem}.jpg"), view))
+                    n_views += 1
+                keys.append(key)
+                originals[key] = name
+                sizes[key] = size
+            for done in pending:
+                done.result()                    # a failed view-copy upload fails the job, before the GPU run
         for name, why in skipped:
             logger.warning("job %s: skipped %s: %s", inputs.job_id, name, why)
         if not keys:
             raise ValueError("none of the uploaded files is a readable photo")
-        return StageResult(keys=keys, originals=originals, sizes=sizes, n_new=n_new, skipped=skipped)
+        return StageResult(keys=keys, originals=originals, sizes=sizes, n_new=n_new, skipped=skipped,
+                           n_views=n_views)
 
 
 def launch_upload_job(db, stager: UploadStager, job_id: str, *,

@@ -1,6 +1,7 @@
 """Load a finished job's files into the control DB (spec-112 TA3.1).
 
-The worker writes files only (album.json + results bundle + displays + face crops). This is the one
+The worker writes files only (album.json + results bundle + displays + face crops); staging writes a public
+upload's view copies (``view/``, spec-120 W6a). This is the one
 place those files become rows:
 
     album.json  -> photo status / reason / beat / order / caption, people, theme   (authoritative
@@ -113,6 +114,8 @@ class ResultsLoader:
         files = self._store.input_file_keys(job_id)
         prefix = f"{job_id}/display/"           # spec-117 R7: what the object store holds, one listing
         displays = {Path(k).stem: k[len(prefix):] for k in self._store.objects.list(prefix)}
+        view_prefix = f"{job_id}/view/"         # spec-120 R10: view copies made at staging, the same way
+        views = {Path(k).stem: k[len(view_prefix):] for k in self._store.objects.list(view_prefix)}
         brows = {p["photo_id"]: p for p in bundle.get("photos", [])}
         picks = {p["id"]: p for p in album.get("picks", [])}
         dropped = {d["id"]: d for d in album.get("dropped", [])}
@@ -142,6 +145,7 @@ class ResultsLoader:
                 job_id=job_id, photo_id=sid,
                 input_key=files.get(sid),
                 display_key=f"display/{displays[sid]}" if sid in displays else None,
+                view_key=f"view/{views[sid]}" if sid in views else None,
                 taken_at=b.get("taken_at"), lat=b.get("lat"), lon=b.get("lon"),
                 in_album=bool(pick or drop),
                 status=PICK if pick else (drop["reason"] if drop else None),

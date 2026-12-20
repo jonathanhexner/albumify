@@ -22,13 +22,16 @@ NOW = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
 TAKEN = "2026:07:14 10:31:05"
 
 
-def jpeg(w=2000, h=1500, colour=(200, 120, 40), exif=True) -> bytes:
+def jpeg(w=2000, h=1500, colour=(200, 120, 40), exif=True, orientation=None) -> bytes:
     img = Image.new("RGB", (w, h), colour)
     buf = io.BytesIO()
     if exif:
         ex = Image.Exif()
         ex[0x0132] = TAKEN                                   # DateTime
+        ex.get_ifd(0x8769)[0x9003] = TAKEN                   # DateTimeOriginal (the capture time cameras write)
         ex.get_ifd(0x8825)[2] = (48.0, 8.0, 30.0)            # GPS latitude
+        if orientation:
+            ex[274] = orientation
         img.save(buf, "JPEG", quality=90, exif=ex.tobytes())
     else:
         img.save(buf, "JPEG", quality=90)
@@ -41,11 +44,24 @@ def png(w=1200, h=1600) -> bytes:
     return buf.getvalue()
 
 
-def heic(w=1600, h=1200) -> bytes:
+def heic(w=1600, h=1200, exif=None) -> bytes:
     from pillow_heif import from_pillow
     buf = io.BytesIO()
-    from_pillow(Image.new("RGB", (w, h), (90, 30, 200))).save(buf, format="HEIF")
+    img = Image.new("RGB", (w, h), (90, 30, 200))
+    if exif is not None:
+        img.info["exif"] = exif
+    from_pillow(img).save(buf, format="HEIF")
     return buf.getvalue()
+
+
+def camera_exif() -> bytes:
+    """Orientation 6, capture time and a GPS block, as a phone writes them."""
+    ex = Image.Exif()
+    ex[274] = 6
+    ex[0x0132] = TAKEN
+    ex.get_ifd(0x8769)[0x9003] = TAKEN
+    ex.get_ifd(0x8825)[2] = (48.0, 8.0, 30.0)
+    return ex.tobytes()
 
 
 class Upl:
@@ -62,8 +78,89 @@ class Upl:
         self.files.append({"name": name, "key": key, "size": len(data), "content_type": "image/jpeg"})
         return self
 
-    def stage(self):
-        return UploadStager(self.store, self.inputs).calc(StageInputs(self.job_id, self.files))
+    def stage(self, views=None):
+        return UploadStager(self.store, self.inputs, views=views).calc(StageInputs(self.job_id, self.files))
+
+
+class _FailingStore(LocalObjectStore):
+    """The job store, where every second PUT fails as an R2 outage would."""
+
+    def __init__(self, root):
+        super().__init__(root)
+        self.n = 0
+
+    def put(self, key, data):
+        self.n += 1
+        if self.n % 2 == 0:
+            raise ConnectionError("R2 answered 503")
+        super().put(key, data)
+
+
+def _no_gps_kept_rest(img, orientation=6):
+    ex = img.getexif()
+    assert 0x8825 not in ex and dict(ex.get_ifd(0x8825)) == {}, "the location must be removed"
+    assert ex[274] == orientation and ex[0x0132] == TAKEN and ex.get_ifd(0x8769)[0x9003] == TAKEN
+
+
+class ut_ViewCopies:
+    """spec-120 R10 (W6a): a 2048 px copy for the full view, made at staging from the same decode."""
+
+    def test_view_copy_is_2048_px_without_gps(self, tmp_path):
+        views = LocalObjectStore(tmp_path / "jobs")
+        up = (Upl(tmp_path).add("IMG_4412.jpg", jpeg(4000, 3000, orientation=6)).add("small.jpg", jpeg(800, 600))
+              .add("phone.HEIC", heic(3000, 4000, exif=camera_exif())))
+        res = up.stage(views=views)
+        assert res.n_views == 3 and sorted(views.list("up-1/view/")) == [
+            "up-1/view/IMG_4412.jpg", "up-1/view/phone.jpg", "up-1/view/small.jpg"]
+        with Image.open(io.BytesIO(views.get("up-1/view/IMG_4412.jpg"))) as img:
+            assert img.format == "JPEG" and img.size == (2048, 1536)       # stored size; Orientation 6 kept
+            _no_gps_kept_rest(img)
+        with Image.open(io.BytesIO(views.get("up-1/view/small.jpg"))) as img:
+            assert img.size == (800, 600)                                   # never enlarged
+        with Image.open(io.BytesIO(views.get("up-1/view/phone.jpg"))) as img:
+            assert img.size == (1536, 2048)
+            # HEIC: pillow-heif hands the pixels over already turned and reports Orientation 1 (the turn lives in
+            # the HEIF container), so the copy is upright with Orientation 1, exactly like its 768 px input
+            _no_gps_kept_rest(img, orientation=1)
+        with Image.open(up.inputs.path(res.keys[0])) as img:               # the 768 px input keeps its GPS
+            assert max(img.size) == 768 and img.getexif().get_ifd(0x8825)[2] == (48.0, 8.0, 30.0)
+
+    def test_the_768_px_input_is_unchanged_by_view_copies(self, tmp_path):
+        data = jpeg(4000, 3000, orientation=6)
+        (tmp_path / "a.jpg").write_bytes(data)
+        res = Upl(tmp_path).add("a.jpg", data).stage(views=LocalObjectStore(tmp_path / "jobs"))
+        assert Upl(tmp_path).inputs.path(res.keys[0]).read_bytes() == downsample(tmp_path / "a.jpg")
+
+    def test_a_photo_staged_before_still_gets_its_view_copy(self, tmp_path):
+        data = jpeg()
+        Upl(tmp_path, "up-1").add("a.jpg", data).stage()
+        views = LocalObjectStore(tmp_path / "jobs")
+        res = Upl(tmp_path, "up-2").add("a.jpg", data).stage(views=views)
+        assert res.n_new == 0 and views.list("up-2/view/") == ["up-2/view/a.jpg"]      # each job owns its copies
+
+    def test_view_copies_use_the_de_duplicated_photo_id(self, tmp_path):
+        views = LocalObjectStore(tmp_path / "jobs")
+        Upl(tmp_path).add("IMG_0001.jpg", jpeg(colour=(1, 2, 3))).add("IMG_0001.jpg", jpeg(colour=(200, 2, 3)))             .add("bad.jpg", b"not a photo").stage(views=views)
+        assert views.list("up-1/view/") == ["up-1/view/IMG_0001.jpg", "up-1/view/IMG_0001_2.jpg"]
+
+    def test_no_view_store_writes_none(self, tmp_path):
+        res = Upl(tmp_path).add("a.jpg", jpeg()).stage()
+        assert res.n_views == 0 and not (tmp_path / "jobs").exists()
+
+    def test_a_view_copy_write_error_fails_the_job(self, tmp_path, control_db_url):
+        db = ControlDB(control_db_url)
+        with db.session() as s:
+            s.add(Account(id="user_1", email="ann@example.com", created_at=NOW))
+        up = Upl(tmp_path).add("a.jpg", jpeg()).add("b.jpg", jpeg(colour=(9, 9, 9)))
+        ut_LaunchUploadJob()._queue(db, up)
+        started = []
+        stager = UploadStager(up.store, up.inputs, views=_FailingStore(tmp_path / "jobs"))
+        with pytest.raises(ConnectionError):
+            launch_upload_job(db, stager, up.job_id, start=lambda *a: started.append(a) or "fc-gpu-1")
+        job = JobRepo(db).get(up.job_id)
+        assert started == [], "the GPU run must not start without every view copy"
+        assert job.status == "failed" and job.failed_step == "stage_upload"
+        assert job.error == "preparing the photos failed: R2 answered 503"
 
 
 class ut_UploadStager:

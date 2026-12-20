@@ -212,7 +212,7 @@ class JobService:
         for d in (paths.results_dir, paths.display_dir, paths.faces_dir):
             shutil.rmtree(d, ignore_errors=True)
         if not self.store.objects.is_local:            # spec-117: and what the worker put in R2
-            for sub in ("results/", "display/", "faces/"):
+            for sub in ("results/", "display/", "faces/", "view/"):
                 self.store.objects.delete_prefix(f"{job_id}/{sub}")
 
     def delete_job(self, job_id: str) -> int:

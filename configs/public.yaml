@@ -33,3 +33,16 @@ upload_url_minutes: 180
 # Later steps: originals deleted after this many days (R14, W6); jobs running at once (R9, W4)
 retention_days: 7
 max_running: 2
+
+# Album reads (W6a, R10 R11)
+# Full-view copy made at staging, longest edge in px (owner 2026-12-20 choice B; ~0.8 GB per 1,000 photos)
+view_edge: 2048
+# Signed photo links expire after this many minutes
+link_minutes: 60
+# A person with fewer faces than this is listed under "Smaller groups" (never hidden, roadmap 16)
+small_group_faces: 3
+# The Best N sizes the website offers, one button each; 30 is the default (owner 2026-12-19)
+best_sizes: [5, 10, 20, 30, 50]
+# Browser origins allowed to call the API (CORS); the website's address replaces localhost when it has one
+site_origins: ["http://localhost:3000"]
+site_origin_regex: ""
