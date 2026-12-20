@@ -45,6 +45,21 @@ BUNDLE = {"faces": [{"face_id": 0, "photo_id": "a", "bbox": BOX},
                     {"face_id": 3, "photo_id": "a", "bbox": None}]}
 
 
+TAKEN = "2026:07:14 10:31:05"
+
+
+def _photo_with_gps() -> bytes:
+    """A camera JPEG: Orientation 6, capture time (IFD0 and Exif IFD) and a GPS block."""
+    ex = Image.Exif()
+    ex[274] = 6
+    ex[0x0132] = TAKEN                                  # DateTime
+    ex.get_ifd(0x8769)[0x9003] = TAKEN                  # DateTimeOriginal
+    ex.get_ifd(0x8825)[2] = (48.0, 8.0, 30.0)           # GPS latitude
+    buf = io.BytesIO()
+    Image.new("RGB", (160, 120), (20, 40, 220)).save(buf, "JPEG", quality=95, exif=ex.tobytes())
+    return buf.getvalue()
+
+
 def _centre(path):
     img = Image.open(path).convert("RGB")
     return img.getpixel((img.width // 2, img.height // 2))
@@ -52,10 +67,22 @@ def _centre(path):
 
 class ut_LocalRenders:
 
-    def test_displays_for_the_picks_only(self, store):
+    def test_every_photo_gets_a_display_copy(self, store):
+        """spec-120 W6a (owner D4): every staged photo, not only the picks; the unreadable one is reported."""
+        store.stage_inputs("j", [("d.jpg", _photo())], replace=False)   # staged, neither picked nor dropped
         res = LocalRenders(store).calc(LocalRendersInputs("j", ALBUM, BUNDLE))
-        assert sorted(p.name for p in store.paths("j").display_dir.iterdir()) == ["a.jpg", "b.jpg"]
-        assert res.n_displays == 2
+        assert sorted(p.name for p in store.paths("j").display_dir.iterdir()) == ["a.jpg", "b.jpg", "d.jpg"]
+        assert res.n_displays == 3 and res.unreadable_photos == ["c"]
+
+    def test_display_copy_has_no_gps(self, tmp_path):
+        """spec-120 R10: the location is removed from what a user sees; Orientation and capture time are kept."""
+        s = JobStore(tmp_path / "jobs")
+        s.stage_inputs("j", [("g.jpg", _photo_with_gps())])
+        LocalRenders(s).calc(LocalRendersInputs("j", {"picks": []}, {"faces": []}))
+        with Image.open(s.paths("j").display_dir / "g.jpg") as img:
+            ex = img.getexif()
+            assert 0x8825 not in ex and dict(ex.get_ifd(0x8825)) == {}
+            assert ex[274] == 6 and ex[0x0132] == TAKEN and ex.get_ifd(0x8769)[0x9003] == TAKEN
 
     def test_crop_is_cut_from_the_face_box(self, store):
         LocalRenders(store, margin=0.0).calc(LocalRendersInputs("j", ALBUM, BUNDLE))

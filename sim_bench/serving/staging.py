@@ -4,7 +4,10 @@
 for every runner, so a local job and a Modal job of the same folder see byte-identical inputs.
 
 spec-120: ``downsample_bytes`` does the same for a photo uploaded to R2 (HEIC included, via pillow-heif), and
-``pixel_size`` reads its stored width and height; a file and its bytes give the same result.
+``pixel_size`` reads its stored width and height; a file and its bytes give the same result. ``downsample_image``
+(W6a) resizes a photo already open, so one decode gives several sizes (the 768 px input and the 2048 px view copy);
+``drop_gps`` removes the location (the GPS block, EXIF tag 0x8825) and keeps every other tag, Orientation and capture
+time included, for the copies a user sees.
 """
 from __future__ import annotations
 
@@ -19,9 +22,11 @@ from sim_bench.serving.job_store import INPUT_SUFFIXES
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["downsample", "downsample_bytes", "pixel_size", "select_images", "collect_images", "ANALYSIS_EDGE"]
+__all__ = ["downsample", "downsample_bytes", "downsample_image", "open_photo", "pixel_size", "select_images",
+           "collect_images", "ANALYSIS_EDGE", "GPS_IFD"]
 
 ANALYSIS_EDGE = 768
+GPS_IFD = 0x8825          # EXIF pointer to the GPS block: the only tag a user-facing copy drops
 
 
 def _heif() -> None:
@@ -45,6 +50,24 @@ def downsample_bytes(data: bytes, max_edge: int = ANALYSIS_EDGE) -> bytes:
     return _downsample(Image.open(io.BytesIO(data)), max_edge)
 
 
+def open_photo(data: bytes) -> Image.Image:
+    """A photo's bytes opened lazily (only the header is read until the pixels are needed); HEIC included."""
+    _heif()
+    return Image.open(io.BytesIO(data))
+
+
+def downsample_image(img: Image.Image, max_edge: int = ANALYSIS_EDGE, drop_gps: bool = False) -> bytes:
+    """:func:`downsample` of a photo already open; call it more than once for several sizes from one decode.
+    ``drop_gps`` removes the GPS block (tag 0x8825) only: Orientation, capture time and the rest are kept."""
+    exif = img.info.get("exif")
+    if drop_gps and exif:
+        tags = img.getexif()
+        if GPS_IFD in tags:
+            del tags[GPS_IFD]
+            exif = tags.tobytes()
+    return _downsample(img, max_edge, exif=exif)
+
+
 def pixel_size(data: bytes) -> list:
     """[width, height] of the original as stored (no EXIF turn), from its header."""
     _heif()
@@ -56,8 +79,8 @@ def downsample(path: Path, max_edge: int = ANALYSIS_EDGE) -> bytes:
     return _downsample(Image.open(path), max_edge)
 
 
-def _downsample(img: Image.Image, max_edge: int) -> bytes:
-    exif = img.info.get("exif")
+def _downsample(img: Image.Image, max_edge: int, *, exif: Optional[bytes] = None) -> bytes:
+    exif = img.info.get("exif") if exif is None else exif
     img = img.convert("RGB")
     w, h = img.size
     scale = max_edge / max(w, h)

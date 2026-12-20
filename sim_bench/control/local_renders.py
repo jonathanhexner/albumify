@@ -4,7 +4,8 @@ The worker returns results only (``album.json``, ``run.json``, ``results/``); pi
 already holds every photo at 768 px (the input store), and the results bundle carries each face's box, so it
 cuts what the app shows itself:
 
-    display/<photo>.jpg   the picks, a copy of the staged input (browsers apply its EXIF orientation)
+    display/<photo>.jpg   every staged photo (spec-120 W6a, owner D4), re-encoded from the staged input without the
+                          location (GPS block); Orientation and capture time kept (browsers apply the orientation)
     faces/<face_id>.jpg   the face box plus a margin, cut from the photo read upright
 
 Boxes come from the detector, which reads photos EXIF-transposed (``image_cache``), so crops are cut from the
@@ -26,6 +27,7 @@ from typing import Dict, List, Optional, Sequence
 from PIL import Image, ImageOps
 
 from sim_bench.serving.job_store import JobStore
+from sim_bench.serving.staging import ANALYSIS_EDGE, downsample_image
 from sim_bench.storage.object_store import UPLOAD_WORKERS, job_key
 
 logger = logging.getLogger(__name__)
@@ -76,39 +78,35 @@ class LocalRenders:
 
     def _render_all(self, inputs: LocalRendersInputs, job_id: str, sources: Dict[str, Path], present: set,
                     res: LocalRendersResult, uploads: ThreadPoolExecutor, pending: list) -> None:
-        """Cut every missing display and crop here, in order; ``uploads`` sends them to the object store."""
-        for pick in inputs.album.get("picks", []):
-            src = sources.get(pick["id"])
-            if src is None:
-                res.missing_photos.append(pick["id"])
-                continue
-            key = job_key(job_id, f"display/{src.name}")
-            if key in present:
-                res.n_kept += 1
-                continue
-            pending.append(uploads.submit(self._store.objects.put_file, key, src))
-            res.n_displays += 1
-
+        """Make every missing display and crop here, one decode per photo; ``uploads`` sends them to the store."""
+        res.missing_photos.extend(p["id"] for p in inputs.album.get("picks", []) if p["id"] not in sources)
         by_photo: Dict[str, List[Dict]] = {}
         for face in inputs.bundle.get("faces", []):
             if face.get("bbox"):
                 by_photo.setdefault(face["photo_id"], []).append(face)
-        for photo_id, faces in by_photo.items():
-            src = sources.get(photo_id)
-            if src is None:
-                res.missing_photos.append(photo_id)
-                continue
+        res.missing_photos.extend(pid for pid in by_photo if pid not in sources)
+
+        for photo_id, src in sorted(sources.items()):
+            display_key = job_key(job_id, f"display/{src.name}")
+            need_display = display_key not in present
+            res.n_kept += not need_display
+            faces = by_photo.get(photo_id, [])
             todo = [f for f in faces if job_key(job_id, f"faces/{int(f['face_id'])}.jpg") not in present]
             res.n_kept += len(faces) - len(todo)
-            if not todo:
+            if not need_display and not todo:
                 continue
             try:
                 with Image.open(src) as raw:
-                    upright = ImageOps.exif_transpose(raw).convert("RGB")
+                    display = downsample_image(raw, ANALYSIS_EDGE, drop_gps=True) if need_display else None
+                    upright = ImageOps.exif_transpose(raw).convert("RGB") if todo else None
             except Exception as e:   # one unreadable photo must not sink the job's load; it is reported
                 res.unreadable_photos.append(photo_id)
-                logger.warning("job %s: cannot read %s for face crops: %s", inputs.job_id, src.name, e)
+                logger.warning("job %s: cannot read %s for its display and face crops: %s", inputs.job_id,
+                               src.name, e)
                 continue
+            if display is not None:
+                pending.append(uploads.submit(self._store.objects.put, display_key, display))
+                res.n_displays += 1
             for f in todo:
                 try:
                     data = self.crop_bytes(upright, f["bbox"])
@@ -121,7 +119,9 @@ class LocalRenders:
                                    f["bbox"], e)
 
     def render_display(self, src: Path, key: str) -> None:
-        self._store.objects.put_file(key, src)   # atomic in both stores: never a half-written file (review M6)
+        """A display copy of ``src`` without the location (atomic in both stores: never a half-written file)."""
+        with Image.open(src) as raw:
+            self._store.objects.put(key, downsample_image(raw, ANALYSIS_EDGE, drop_gps=True))
 
     def render_crop(self, upright: Image.Image, box: Sequence[float], key: str) -> None:
         """``box`` is ``[x1, y1, x2, y2]`` in the upright image's pixels."""
