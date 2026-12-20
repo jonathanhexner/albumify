@@ -2236,9 +2236,20 @@ Logging state pollution from an upstream test. Both failing tests use `caplog.at
 - Add `caplog.set_level(logging.NOTSET)` + reset propagate in a conftest autouse fixture under `tests/pipeline/`, see if it isolates.
 - Or bisect upstream: `pytest tests/face_clustering/ tests/pipeline/test_executor_step_io_logging.py -p no:randomly` → fails? Then narrow to a specific file.
 
-**Resolution**: (open)
+**Resolution**: (open; fix proposed 2026-12-20, not applied: owner decides)
 
-**Findings**: (open)
+**Findings**: 2026-12-20 (spec-120 W6a full-suite run): root cause found. `tests/architecture/test_orm_models_in_sync_with_alembic.py`
+calls `alembic.command.check(cfg)` without `cfg.attributes["configure_logger"] = False`, so `alembic/env.py` runs
+`logging.config.fileConfig(alembic.ini)`, whose default `disable_existing_loggers=True` sets `disabled = True` on every
+logger already created (all of them: pytest imports every test module at collection). Any later `caplog` test on such
+a logger sees nothing. Today it fails `tests/public_api/test_limits.py::ut_SpendCap::test_spend_cap_and_alert` and
+`tests/serving/test_queue_watcher.py::ut_QueueKick::test_a_modal_failure_never_reaches_the_caller` in the full suite
+(2 failed, 2066 passed). Reproduce: `pytest tests/architecture/test_orm_models_in_sync_with_alembic.py
+"tests/public_api/test_limits.py::ut_SpendCap::test_spend_cap_and_alert"` -> fails; same result on `4d01093`
+(before W6a), so not caused by W6a. **Proposed fix (one line, checked then reverted):** add
+`cfg.attributes["configure_logger"] = False` after `cfg.set_main_option(...)` in that test (as `ensure_schema` already
+does): the trio then passes 3/3. Prevention: an autouse fixture that fails a test leaving any `sim_bench.*` logger
+`disabled`.
 
 ---
 

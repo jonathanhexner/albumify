@@ -2,6 +2,11 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-20 [FEATURE] spec-120 W6a: album reads, 2048 px view copies, signed photo links, usage, CORS
+**Files**: `sim_bench/serving/staging.py` (`downsample_image`, `open_photo`), `sim_bench/control/local_renders.py`, `sim_bench/serving/upload_stager.py`, `sim_bench/serving/modal_app.py` (`stage_upload`), `sim_bench/control/models.py` (`Photo.view_key`), `sim_bench/control/loader.py`, `sim_bench/serving/job_service.py` (`_discard_partial_results`), `sim_bench/public_api/{limits,album_repo,schemas,app}.py`, `configs/public.yaml`, new `scripts/r2_cors.py`, `scripts/public_upload_trial.py`; tests: new `tests/public_api/{album_world,test_album_reads,test_cors}.py`, rebuilt `tests/public_api/test_isolation.py`, `tests/public_api/{test_auth,test_limits}.py`, `tests/control/{test_local_renders,test_loader_builder}.py`, `tests/serving/{test_upload_stager,test_run_record}.py`; docs: `docs/architecture/{db_schemas,classes,data_flow}.html`, `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML)
+**Change**: a GPS-free 768 px display copy for every photo (was picks only); a 2048 px GPS-free view copy per photo made at staging from the same decode (parallel bounded PUTs, a failed PUT fails the job, 768 px input bytes unchanged); `photos.view_key`. `PublicAlbumRepo` reads the job tables with the owner in the data query (at most 2 queries): Best 5/10/20/30/50 via `AlbumTiers` or all, one reason rule, progress from `run_steps`, people with crop thumbnails and a small flag, developer data; 409 while the album is being made, empty for a failed one. Routes `GET /v1/albums`, `/{id}`, `/photos?best=`, `/people`, `/developer`; `/v1/me` usage; 1-hour signed links; CORS from `site_origins`; R2 bucket rule script (dry run by default). Real checks (T6.4b) wait for Neon ~31 Dec.
+**Reason**: spec-120 W6a (R10, R11), approved by the owner 2026-12-20.
+
 ### 2026-12-20 [DOCS] Owner decisions: W6a approved; save and share photos at launch
 **Files**: `ROADMAP.md` (decisions 17, 18), `specs/120-public-api-accounts/spec.md` (non-goals), `updates.md`
 **Change**: decision 17 full-size view = 2048 px copy; decision 18 save to phone + share links at launch (reverses the share-links non-goal; to be planned and reviewed). W6a approved to build.

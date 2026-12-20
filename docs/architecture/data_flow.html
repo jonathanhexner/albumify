@@ -461,6 +461,31 @@ RunPersister writes a run -&gt; result_cache.evict(run); deleting an album -&gt;
 failure in either fails the job and leaves no partial run rows. The face clustering app's stores stay local
 (spec non-goal).</p>
 
+<h2>spec-120 W6a &mdash; public album reads, view copies and signed photo links</h2>
+<pre>
+browser --signed PUT--&gt; R2 uploads/&lt;job&gt;/&lt;nnnn&gt;.&lt;ext&gt;  (originals, deleted after 7 days)
+Modal stage_upload -&gt; UploadStager.calc: each original opened ONCE (staging.open_photo), two sizes from that decode
+   staging.downsample_image(img, 768)                 -&gt; albumify-inputs &lt;sha16&gt;/&lt;photo&gt;.jpg  (EXIF kept, GPS too:
+                                                         scene clustering uses it; bytes unchanged, STAGING_VERSION kept)
+   staging.downsample_image(img, 2048, drop_gps=True) -&gt; R2 jobs/&lt;job&gt;/view/&lt;photo&gt;.jpg  (GPS block 0x8825 removed,
+                                                         Orientation + capture time kept; parallel PUTs, bounded queue;
+                                                         all finished before the GPU run; a failed PUT fails the job)
+GPU run -&gt; WorkerPersister -&gt; ResultsLoader.calc
+   LocalRenders: display/&lt;photo&gt;.jpg for EVERY staged photo (owner D4), re-encoded without GPS; faces/&lt;id&gt;.jpg
+   photos rows: display_key from the display/ listing, view_key from the view/ listing (None = no view copy)
+
+GET /v1/albums/{id}/photos?best=30   (sign-in lookup, then ONE query: jobs.status + photos, owner in the join)
+   409 while queued / staging / running / loading; failed -&gt; 200, empty
+   Best N = AlbumTiers(max_per_scene=2).calc(picks, top=N)  |  all = picks in rank order, then the rest by score
+   reason = pick_reason / left_out_reason (one rule, from the photo's own facts)
+   display_url / view_url = R2ObjectStore.presigned_get(jobs/&lt;job&gt;/&lt;key&gt;, link_minutes*60)   (never a public URL)
+GET /v1/albums/{id}           album + progress {state, steps (run_steps, in order), done, total, fraction}   2 queries
+GET /v1/albums/{id}/people    job_people + faces in one query; thumbnail = a core face's crop, then highest det_score
+GET /v1/albums/{id}/developer photos' scores + decisions, run_steps timings                               2 queries
+GET /v1/me                    account + usage (QuotaGuard.used_this_month)                                   1 query
+Browser access: CORSMiddleware(site_origins, site_origin_regex); R2 bucket rule by scripts/r2_cors.py (GET + PUT)
+</pre>
+
 <h2>Related documents</h2>
 <ul>
   <li><a href="db_schemas.html">db_schemas.html</a></li>

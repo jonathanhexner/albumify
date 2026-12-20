@@ -292,7 +292,8 @@ done 2026-11-28; re-planned 2026-11-29: new W5 one run record, code and
 tests done 2026-11-29, real trial pending; W6 re-planned 2026-12-19 for
 owner decisions D3, D4 and roadmap 13-16, then for the owner's W6
 answers: delete keeps a 30-day copy, Best 5/10/20/30/50, re-run at
-launch) · <strong>Created:</strong> 2026-11-22 ·
+launch; W6a code and tests done 2026-12-20, real checks wait for Neon
+~31 Dec) · <strong>Created:</strong> 2026-11-22 ·
 <strong>Roadmap:</strong> Stage C, next (productization plan steps 3-4)
 · <strong>Plan:</strong> <a
 href="../../docs/project/productization_plan_2026-11-22.html">productization
@@ -391,7 +392,7 @@ photos staged and run to a succeeded job (album not readable: R16)</td>
 </tr>
 <tr>
 <td>R10</td>
-<td>○ planned</td>
+<td>◐ partly (code + tests 2026-12-20; real trial ~31 Dec)</td>
 <td>Every photo of a finished album has a 768 px display copy
 (<code>jobs/&lt;job&gt;/display/</code>, owner D4: every photo) and a
 2048 px view copy for the full-size view
@@ -524,7 +525,7 @@ photos from upload to album on the deployed API,
   S4 --&gt; C4{{&quot;check R9&quot;}}
   C4 --&gt; S5[&quot;&lt;b&gt;◐ W5: One run record and step telemetry&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/run_record.py (new); control/models.py (run_steps); serving/db_progress.py, serving/worker_persister.py, api/services/pipeline_service.py, public_api/uploads.py&lt;/i&gt;&quot;]
   S5 --&gt; C5{{&quot;check R16 R17&quot;}}
-  C5 --&gt; S6[&quot;&lt;b&gt;○ W6a: Album reads, view copies, photo links&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/album_repo.py, public_api/schemas.py, public_api/app.py; serving/upload_stager.py, serving/staging.py; control/local_renders.py, control/loader.py, control/models.py; album/tiers.py (used)&lt;/i&gt;&quot;]
+  C5 --&gt; S6[&quot;&lt;b&gt;◐ W6a: Album reads, view copies, photo links&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/album_repo.py, public_api/schemas.py, public_api/app.py; serving/upload_stager.py, serving/staging.py; control/local_renders.py, control/loader.py, control/models.py; album/tiers.py (used)&lt;/i&gt;&quot;]
   S6 --&gt; C6{{&quot;check R10 R11&quot;}}
   C6 --&gt; S6b[&quot;&lt;b&gt;○ W6b: Launch edits and re-run&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/album_repo.py, public_api/uploads.py, public_api/app.py; control/models.py&lt;/i&gt;&quot;]
   S6b --&gt; C6b{{&quot;check R4 R12&quot;}}
@@ -841,9 +842,10 @@ and accounts deleted over 30 days ago; 409 while running</td>
 <td>Set the R2 bucket's browser-access rule for signed PUT and GET from
 the website's addresses; admin token from the environment; dry run by
 default</td>
-<td><code>main</code></td>
+<td><code>main</code>, <code>cors_rules</code>,
+<code>apply_rules</code></td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>scripts/copy_run_to_account.py</code></td>
@@ -1148,7 +1150,7 @@ deleted albums left out; signed links; ✚ <code>developer</code>, ✚
 <code>merge_people</code>, ✚ <code>mark_not_a_person</code>, each edit
 logged in <code>user_edits</code></td>
 <td>R10 R11 R12</td>
-<td>○</td>
+<td>◐</td>
 </tr>
 <tr>
 <td><code>sim_bench/public_api/schemas.py</code>,
@@ -1159,7 +1161,7 @@ logged in <code>user_edits</code></td>
 flag), developer models; album, people-edit, re-run, delete and restore
 routes, <code>DELETE /v1/me</code></td>
 <td>R4 R11 R12 R13</td>
-<td>○</td>
+<td>◐</td>
 </tr>
 <tr>
 <td><code>sim_bench/public_api/accounts.py</code></td>
@@ -1178,7 +1180,7 @@ routes, <code>DELETE /v1/me</code></td>
 per 1,000 photos), re-encoded without the GPS block, Orientation and
 capture time kept</td>
 <td>R10</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/serving/upload_stager.py</code>,
@@ -1192,7 +1194,7 @@ view-copy uploads in parallel and finished before the GPU run; a failed
 upload fails the job; about 0.8 GB per 1,000 photos; staging 1,000
 photos under 15 min (measured)</td>
 <td>R10</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/serving/job_service.py</code></td>
@@ -1201,7 +1203,7 @@ photos under 15 min (measured)</td>
 <code>faces/</code></td>
 <td>also <code>view/</code></td>
 <td>R10</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/control/loader.py</code>,
@@ -1212,7 +1214,7 @@ photos under 15 min (measured)</td>
 the same way (added to existing tables by
 <code>_add_missing_columns</code>)</td>
 <td>R10</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/public_api/app.py</code></td>
@@ -1223,7 +1225,7 @@ the same way (added to existing tables by
 <code>scripts/r2_cors.py</code>;
 <code>create_app(..., albums, links, limits)</code></td>
 <td>R11</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/serving/modal_app.py</code></td>
@@ -1231,7 +1233,7 @@ the same way (added to existing tables by
 <td>stager gets uploads + inputs</td>
 <td>passes the job store for view copies</td>
 <td>R10</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/public_api/limits.py</code></td>
@@ -1241,7 +1243,7 @@ the same way (added to existing tables by
 <code>small_group_faces</code>, <code>best_sizes</code>,
 <code>site_origins</code>, <code>site_origin_regex</code></td>
 <td>R10 R11</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/control/models.py</code></td>

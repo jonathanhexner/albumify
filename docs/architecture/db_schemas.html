@@ -382,7 +382,16 @@ API's own <code>people</code> table now shares the database), <code>scenes</code
 Columns added after the first release are added to existing DBs by <code>ControlDB._add_missing_columns</code> (nullable
 only). <strong>spec-117:</strong> with <code>DATABASE_URL</code> set, these tables, the API tables and
 <code>universal_cache</code> live in one Neon Postgres database; <code>universal_cache.image_path</code> holds
-<code>staged:&lt;sha16&gt;/&lt;name&gt;.jpg</code> (content key, <code>image_mtime</code> 0) for photos from the shared input store.</p>
+<code>staged:&lt;sha16&gt;/&lt;name&gt;.jpg</code> (content key, <code>image_mtime</code> 0) for photos from the shared input store.
+<strong>spec-120 W6a:</strong> <code>photos.display_key</code> is set for <em>every</em> staged photo (was picks only), and the
+new nullable <code>photos.view_key</code> (VARCHAR(512), e.g. <code>view/IMG_4412.jpg</code>) names the 2048 px full-view copy
+made at staging for public uploads (<code>None</code> for owner runs); <code>ResultsLoader</code> fills both from the object-store
+listings. R2 layout of a public job: <code>uploads/&lt;job&gt;/&lt;nnnn&gt;.&lt;ext&gt;</code> (originals, 7 days),
+<code>jobs/&lt;job&gt;/display/&lt;photo&gt;.jpg</code> (768 px, every photo, no GPS, <code>LocalRenders</code>),
+<code>jobs/&lt;job&gt;/view/&lt;photo&gt;.jpg</code> (2048 px, no GPS, <code>UploadStager</code>),
+<code>jobs/&lt;job&gt;/faces/&lt;face_id&gt;.jpg</code> (crops), <code>jobs/&lt;job&gt;/results/</code>. The public API reads
+<code>photos</code>, <code>faces</code>, <code>job_people</code> and <code>run_steps</code> (<code>PublicAlbumRepo</code>) and hands out
+signed links only.</p>
 <table>
   <thead><tr><th>Column</th><th>Type</th><th>Description</th><th>Producer (upstream value)</th></tr></thead>
   <tbody>

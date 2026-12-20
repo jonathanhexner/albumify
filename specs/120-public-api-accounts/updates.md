@@ -2,7 +2,64 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending)
+**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec)
+
+## 2026-12-20 — W6a built: album reads, view copies, signed links (code + tests; real checks ~31 Dec)
+
+T6.1-T6.4 and T6.4c done on `spec/120-public-api-accounts` (commits `bcdab4d`, `cf21d28`, `dea9129`, docs commit after).
+Every photo gets a GPS-free 768 px display copy; staging makes a GPS-free 2048 px view copy from the same decode;
+`PublicAlbumRepo` reads the job tables (owner in the data query, at most 2 queries); five read routes, usage on
+`/v1/me`, 1-hour signed links, CORS. Nothing touched Neon or Modal (Neon quota exhausted until ~31 Dec).
+
+| Claim | Evidence |
+|---|---|
+| Every photo has a display copy, location removed, Orientation and capture time kept | `tests/control/test_local_renders.py` (9 passed): `test_every_photo_gets_a_display_copy`, `test_display_copy_has_no_gps` |
+| View copy: 2048 px, no GPS, Orientation 6 and capture time kept, never enlarged, HEIC too; 768 px input bytes unchanged | `tests/serving/test_upload_stager.py::ut_ViewCopies` (6 passed), file 22 passed |
+| A failed view-copy upload fails the job before the GPU run | `tests/serving/test_upload_stager.py::ut_ViewCopies::test_a_view_copy_write_error_fails_the_job` |
+| `photos.view_key` recorded from the `view/` listing | `tests/control/test_loader_builder.py::ut_ResultsLoader::test_view_keys_recorded` |
+| Settings hold the owner's decisions | `tests/public_api/test_limits.py::test_the_config_holds_the_owner_decisions` (extended) |
+| Best 5/10/20/30/50 follow `AlbumTiers`; short; all order; 422; reasons; 409 while running; failed = empty; progress; people thumbnails and small groups; developer data; signed expiring links; usage; 404 for others | `tests/public_api/test_album_reads.py` (36 passed) |
+| Isolation and query counts on the job tables (list 1; album, photos, people, developer, rename at most 2; a 1,000-photo `all` is 1 query) | `tests/public_api/test_isolation.py` (15 passed) |
+| CORS: the site origin only, API methods only, regex for previews; bucket rule (moto) | `tests/public_api/test_cors.py` (11 passed) |
+| Every route needs a valid token | `tests/public_api/test_auth.py` (21 passed, the 5 album routes added) |
+| An uploaded album reads back on the job tables | `tests/serving/test_run_record.py` (8 passed) |
+| Nothing else broke | `tests/public_api tests/serving tests/control tests/storage tests/scripts tests/api/test_jobs_router.py tests/serving/test_worker_persister.py`: 501 passed, 0 failed (baseline before W6a: 435 passed for the same set less `tests/scripts`); full suite `tests/` (default markers): 2066 passed, 2 failed, 71 skipped. Both failures (`test_limits.py::ut_SpendCap::test_spend_cap_and_alert`, `test_queue_watcher.py::ut_QueueKick::test_a_modal_failure_never_reaches_the_caller`) pass alone and fail only after `tests/architecture/test_orm_models_in_sync_with_alembic.py`, also on `4d01093` before W6a: Alembic's `fileConfig` disables every existing logger, so `caplog` sees nothing. Root cause and a one-line fix (checked, not applied) on SIGHTING-090 |
+| Signing cost (local, no network) | 2,000 `presigned_get` 0.52 s; `GET /photos?best=all` on 1,000 photos 0.55 s on SQLite (Best 30: 0.03 s) |
+| Spec format holds | `scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render`: 0 errors, 1 warning (page 10,695 px) |
+
+**Deviations (smallest correct thing; reasons):**
+- `staging.open_photo(data)` added beside `downsample_image`: opening HEIC needs pillow-heif registered first, and the
+  stager must open each original once.
+- HEIC view copies carry Orientation 1, not the file's EXIF value: pillow-heif hands the pixels over already turned
+  (the turn lives in the HEIF container) and reports 1, so the copy shows upright, exactly like its 768 px input. JPEGs
+  keep their Orientation tag.
+- View-copy PUTs wait when 64 (4 x `UPLOAD_WORKERS`) are queued, so a slow R2 cannot hold ~0.8 GB in the 4 GB stager.
+- `rename_person` now writes `job_people.label` (what `people()` reads); W6b still adds its route and `user_edits` log.
+- `developer` for a failed album answers `{photos: [], steps: []}` (the "empty" rule; the album's `progress` already
+  shows which step failed).
+- `n_scenes` counts moments (`scene_id >= 0`) in the answer; a photo in no moment is not a moment
+  (`TierResult.n_scenes` would count it as its own).
+- Fixed left-out texts for the statuses the task did not word: `set_aside` "Set aside: looks like a screenshot or
+  document", removed before the album (status None) "Left out before choosing", anything else "Left out".
+- `all` lists every photo row, including photos removed before the album (they now have display copies too).
+- `create_app` also takes `clock` (links' expiry and the usage month in tests).
+- `scripts/r2_cors.py` uses the S3 API (`put_bucket_cors`) with an R2 admin token's key pair
+  (`R2_ADMIN_ACCESS_KEY_ID` / `R2_ADMIN_SECRET_ACCESS_KEY`); `.env` is read only with `--apply`. A bucket rule
+  cannot hold `site_origin_regex`, so it is reported and left out.
+- `tests/serving/test_run_record.py` now asserts the job tables' truth (6 photos, 2 picks, 2 people from the fake
+  album); its old numbers (1 pick, 1 person) came from a second, smaller fake that only fed the API tables.
+
+**Left for ~31 Dec (T6.4b, unticked; and T6.1's owner run):**
+1. `modal deploy` both apps (`albumify-curator`, `albumify-curator-cpu`; the CPU app was stopped 2026-12-18).
+2. `scripts/r2_cors.py --apply` with the admin token, after the website address is known (today `http://localhost:3000`).
+3. The public API locally against Neon and R2; the 50-photo trial (`scripts/public_upload_trial.py`) must find 50
+   display and 50 view copies in R2 (the trial logs both counts now) and every route must read back.
+4. Staging time per photo measured and scaled to 1,000 (target under 15 min).
+5. Write `scripts/copy_run_to_account.py` (not built yet: it needs Neon to check) and time a 1,000-photo album on a
+   probe account, signing included (target under 1 s; risk: signing alone took 0.52 s here, so if it misses, sign
+   only the Best N page or reuse one SigV4 signing key per request).
+6. `test_public_api_suite_passes_on_postgres` on Neon.
+7. One owner Albumify run (Results shows every photo; the owner app reads Neon).
 
 ## 2026-12-20 — Owner: W6a approved; save and share at launch
 

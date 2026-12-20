@@ -471,12 +471,11 @@ orientation and capture time kept; each job owns its copies; W6a adds no
 "deleted" or "not a person" filter (W6b / W6c add them with their
 columns); grouping steps into user phases and the time-left text belong
 to the website.</p>
-<ul class="task-list">
-<li><label><input type="checkbox" />T6.1 <code>LocalRenders.calc</code>
-makes a display copy for every staged input
-(<code>store.input_images(job_id)</code>, one per <code>photos</code>
-row), not only picks, re-encoded without the GPS block, Orientation and
-capture time kept; replaces
+<ul>
+<li>[~] T6.1 <code>LocalRenders.calc</code> makes a display copy for
+every staged input (<code>store.input_images(job_id)</code>, one per
+<code>photos</code> row), not only picks, re-encoded without the GPS
+block, Orientation and capture time kept; replaces
 <code>test_displays_for_the_picks_only</code>. Owner runs get it too, so
 these stay green: <code>tests/serving/test_worker_persister.py</code>,
 <code>tests/control/test_loader_builder.py</code>,
@@ -484,8 +483,13 @@ these stay green: <code>tests/serving/test_worker_persister.py</code>,
 (Results shows every photo) —
 <code>tests/control/test_local_renders.py::test_every_photo_gets_a_display_copy</code>,
 <code>::test_display_copy_has_no_gps</code> (asserts no GPS block,
-Orientation and capture time kept) — R10</label></li>
-<li><label><input type="checkbox" />T6.1b View copies at staging.
+Orientation and capture time kept) — R10 (tests done 2026-12-20; the
+owner Albumify run waits for Neon, ~31 Dec: the owner app reads
+Neon)</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T6.1b View copies at
+staging.
 <code>UploadStager.__init__(uploads, inputs, views: Optional[ObjectStore] = None, view_edge: int = 2048)</code>;
 <code>views</code> is the job store
 (<code>R2ObjectStore.from_env()</code>, base <code>jobs/</code>), key
@@ -511,9 +515,10 @@ GPS block, Orientation 6 and capture time kept; an 800 px photo is not
 enlarged; HEIC the same),
 <code>::test_a_view_copy_write_error_fails_the_job</code>,
 <code>tests/control/test_loader_builder.py::ut_ResultsLoader::test_view_keys_recorded</code>;
-real: staging 1,000 photos under 15 min (T6.4b) — R10</label></li>
-<li><label><input type="checkbox" />T6.1c Settings: <code>Limits</code>
-in <code>public_api/limits.py</code> gains
+real: staging 1,000 photos under 15 min (T6.4b) — R10 (real staging time
+in T6.4b)</label></li>
+<li><label><input type="checkbox" checked="" />T6.1c Settings:
+<code>Limits</code> in <code>public_api/limits.py</code> gains
 <code>view_edge: int = 2048</code>, <code>link_minutes: int = 60</code>,
 <code>small_group_faces: int = 3</code>,
 <code>best_sizes: Tuple[int, ...] = (5, 10, 20, 30, 50)</code>,
@@ -526,7 +531,7 @@ in <code>public_api/limits.py</code> gains
 has its address) —
 <code>tests/public_api/test_limits.py::test_the_config_holds_the_owner_decisions</code>
 extended — R10 R11</label></li>
-<li><label><input type="checkbox" />T6.2 Reads in
+<li><label><input type="checkbox" checked="" />T6.2 Reads in
 <code>PublicAlbumRepo</code> from the job's own tables
 (<code>photos</code>, <code>faces</code>, <code>job_people</code>,
 <code>run_steps</code>), the ownership check folded into the data query
@@ -573,8 +578,8 @@ has <code>error</code> and <code>/photos</code> returns 200 with an
 empty list. — <code>tests/public_api/test_album_reads.py</code> — R10
 R11</li>
 </ul></li>
-<li><label><input type="checkbox" />T6.3 Routes and response shapes
-(<code>schemas.py</code>): <code>GET /v1/albums</code>,
+<li><label><input type="checkbox" checked="" />T6.3 Routes and response
+shapes (<code>schemas.py</code>): <code>GET /v1/albums</code>,
 <code>/v1/albums/{id}</code> (<code>AlbumOut</code> with
 <code>progress</code>), <code>/photos?best=</code>
 (<code>PhotosOut {best, n_photos, n_picks, n_scenes (moments in this answer), n_scenes_total (distinct </code>scene_id
@@ -593,17 +598,19 @@ injects the repo, the signing store and the limits (lazy defaults like
 <code>tests/public_api/test_album_reads.py::test_photo_links_are_signed_and_expire</code>,
 <code>::test_me_shows_this_months_usage</code>,
 <code>::test_every_photo_has_a_reason</code> — R11</label></li>
-<li><label><input type="checkbox" />T6.3b Browser access (CORS):
+<li><label><input type="checkbox" checked="" />T6.3b Browser access
+(CORS):
 <code>CORSMiddleware(allow_origins=site_origins, allow_origin_regex=site_origin_regex, allow_headers=[Authorization, Content-Type], allow_methods=[GET, POST, PATCH, DELETE])</code>;
 <code>scripts/r2_cors.py</code> sets the bucket rule for signed PUT and
 GET from the same origins, reads an admin token from the environment,
 dry-run by default —
 <code>tests/public_api/test_cors.py::test_preflight_allows_site_origin_only</code>
-(another origin gets no <code>Access-Control-Allow-Origin</code>) —
-R11</label></li>
-<li><label><input type="checkbox" />T6.4 Tests (~1 day): rebuild the
-<code>test_isolation.py</code> <code>world</code> fixture on the job
-tables (photos with scenes, faces, job_people, run_steps, an
+(another origin gets no <code>Access-Control-Allow-Origin</code>) — R11
+(bucket rule not applied yet: <code>--apply</code> needs the R2 admin
+token, T6.4b)</label></li>
+<li><label><input type="checkbox" checked="" />T6.4 Tests (~1 day):
+rebuild the <code>test_isolation.py</code> <code>world</code> fixture on
+the job tables (photos with scenes, faces, job_people, run_steps, an
 <code>albums</code> row); replace <code>BEST</code> / <code>ALL</code>
 with <code>best</code>;
 <code>tests/public_api/test_album_reads.py</code> (each Best size, fewer
@@ -624,7 +631,7 @@ faces, job_people, run_steps and albums rows under a new job id with
 <code>owner_id</code> set, and the R2 objects; dry run by default); only
 <code>test_public_api_suite_passes_on_postgres</code> on Neon per change
 (full parity at close-out) — R10 R11</label></li>
-<li><label><input type="checkbox" />T6.4c Docs:
+<li><label><input type="checkbox" checked="" />T6.4c Docs:
 <code>docs/architecture/db_schemas.html</code>
 (<code>photos.view_key</code>, R2 layout with <code>view/</code>),
 <code>classes.html</code> (PublicAlbumRepo, schemas),
