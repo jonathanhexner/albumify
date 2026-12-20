@@ -1,0 +1,202 @@
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>W6a Code Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: phone first. 1) verdict + key numbers, 2) the flow as steps, 3) charts drawn as HTML bars (findings per
+   reviewer per round, test results per round, coverage per module), 4) what was built, 5) for you: the wording,
+   6) decided by the team, 7) still open. */
+:root{
+  --bg:#f4f5f7;--surface:#fff;--sunk:#e9ecf1;--fg:#17202b;--muted:#59667a;--line:#d4dae3;
+  --accent:#2448a8;--on-high:#fff;--on-bar:#10151c;--high:#c0392b;--med:#c97f08;--low:#8f9bb0;--ok:#22744a;--ask:#fff6e0;--donebg:#e3f3e5;
+  --display:"Schibsted Grotesk",system-ui,sans-serif;--body:"Source Sans 3",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--surface:#171e28;--sunk:#1f2834;--fg:#e4e9f0;--muted:#98a4b6;--line:#2d3846;--accent:#8eaaf5;--on-high:#10151c;--on-bar:#10151c;--high:#ef7b6e;--med:#f0b45a;--low:#7f8ba0;--ok:#6cc595;--ask:#2b2618;--donebg:#173324;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151c;--surface:#171e28;--sunk:#1f2834;--fg:#e4e9f0;--muted:#98a4b6;--line:#2d3846;--accent:#8eaaf5;--on-high:#10151c;--on-bar:#10151c;--high:#ef7b6e;--med:#f0b45a;--low:#7f8ba0;--ok:#6cc595;--ask:#2b2618;--donebg:#173324;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-inline:16px;padding-block:0 60px}
+main{max-width:960px;margin:0 auto;display:grid;gap:28px}
+header{padding-block:24px 12px;border-bottom:3px solid var(--fg);display:grid;gap:8px}
+h1{font:800 27px/1.15 var(--display);margin:0;text-wrap:balance}
+h2{font:800 20px/1.25 var(--display);margin:0}
+h3{font:800 15.5px var(--display);margin:0}
+.eyebrow{font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+p{margin:0;max-width:72ch}
+.meta{color:var(--muted);font-size:14.5px}
+.mono{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+section{display:grid;gap:12px}
+.box{background:var(--surface);border:1px solid var(--line);padding:14px 16px;display:grid;gap:10px;min-width:0}
+.box ul{margin:0;padding-left:20px;display:grid;gap:5px}
+.verdict{border-left:5px solid var(--ok)}
+.ask{background:var(--ask);border-color:var(--med)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.num{background:var(--surface);border:1px solid var(--line);padding:12px 14px;display:grid;gap:2px}
+.num b{font:800 26px var(--display);font-variant-numeric:tabular-nums}
+.num span{font-size:14px;color:var(--muted)}
+.num.ok b{color:var(--ok)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flow .st{flex:1 1 110px;border:1px solid var(--line);background:var(--surface);padding:8px 10px;display:grid;gap:1px;min-width:0}
+.flow .st b{font:800 13.5px var(--display)}
+.flow .st span{font-size:12.5px;color:var(--muted)}
+.flow .st.done{background:var(--donebg);border-color:var(--ok)}
+.flow .arrow{color:var(--muted);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.grp{display:grid;gap:6px;padding-block:6px;border-top:1px solid var(--line)}
+.grp:first-of-type{border-top:0}
+.brow{display:grid;grid-template-columns:76px minmax(0,1fr) 150px;gap:10px;align-items:center;font-size:13.5px}
+.track{background:var(--sunk);height:22px;min-width:0;position:relative}
+.stack{display:flex;height:22px}
+.stack i{display:flex;align-items:center;justify-content:center;font:700 12px var(--mono);font-style:normal;overflow:hidden;min-width:0}
+.stack i.h{background:var(--high);color:var(--on-high)}.stack i.m{background:var(--med);color:var(--on-bar)}.stack i.l{background:var(--low);color:var(--on-bar)}.stack i.ok{background:var(--ok);color:var(--on-high)}
+@media (max-width:520px){.brow{grid-template-columns:64px minmax(0,1fr)}.brow .tot,.brow .zero{grid-column:2}}
+.tot{font:600 12.5px var(--mono);color:var(--muted);white-space:nowrap}
+.zero{font:600 12.5px var(--mono);color:var(--ok)}
+.cov{display:grid;gap:6px}
+.covrow{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13.5px}
+.covbar{height:14px;background:var(--sunk);position:relative}
+.covbar i{position:absolute;inset:0 auto 0 0;background:var(--ok)}
+.covrow b{font:600 12.5px var(--mono);text-align:right}
+@media (max-width:520px){.covrow{grid-template-columns:1fr 44px}.covrow .covbar{grid-column:1/-1;grid-row:2}}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--sunk)}
+tr:last-child td{border-bottom:0}
+td q{quotes:"“" "”";font-weight:600}
+</style>
+
+<main>
+<header>
+ <span class="eyebrow">Code review · Albumify public API, first album part (W6a) · 2026-12-20</span>
+ <h1>W6a is built and passed three code reviews</h1>
+ <p class="meta">What W6a does: every photo gets a small copy and a 2048 px high-quality copy (location removed), the website can ask for Best 5, 10, 20, 30, 50 or All, and photo links open only for their owner, for one hour. Pushed on branch <span class="mono">spec/120-public-api-accounts</span>, last commit <span class="mono">ecb32c9</span>. Plan and evidence (for the developer): <span class="mono">D:\sim-bench-117\specs\120-public-api-accounts\updates.html</span></p>
+</header>
+
+<section>
+ <h2>Verdict</h2>
+ <div class="box verdict">
+  <p><b>Done, apart from the real cloud checks.</b> Three independent code reviewers (the project's coding rules; matches the approved plan; hard-coded values, duplicated code and test coverage) went through three rounds. No High or Medium findings are left. Every test passes.</p>
+  <p><b>From you:</b> approve the wording users will see (below). Nothing else.</p>
+ </div>
+ <div class="nums">
+  <div class="num ok"><b>0</b><span>High or Medium findings left</span></div>
+  <div class="num ok"><b>2,084</b><span>tests passing, 0 failing</span></div>
+  <div class="num"><b>98%</b><span>of the W6a code run by tests</span></div>
+  <div class="num"><b>~31 Dec</b><span>real cloud checks, when the database allowance renews</span></div>
+ </div>
+</section>
+
+<section>
+ <h2>How it went</h2>
+ <div class="flow">
+  <div class="st done"><b>Built</b><span>4 commits</span></div><span class="arrow" aria-hidden="true">→</span>
+  <div class="st done"><b>Review 1</b><span>3 reviewers</span></div><span class="arrow" aria-hidden="true">→</span>
+  <div class="st done"><b>Fix 1</b><span>20 items</span></div><span class="arrow" aria-hidden="true">→</span>
+  <div class="st done"><b>Review 2</b><span>1 Medium left</span></div><span class="arrow" aria-hidden="true">→</span>
+  <div class="st done"><b>Fix 2</b><span>10 items</span></div><span class="arrow" aria-hidden="true">→</span>
+  <div class="st done"><b>Review 3</b><span>clean</span></div><span class="arrow" aria-hidden="true">→</span>
+  <div class="st done"><b>Pushed</b><span>ecb32c9</span></div><span class="arrow" aria-hidden="true">→</span>
+  <div class="st"><b>Real checks</b><span>~31 Dec</span></div>
+ </div>
+</section>
+
+<section>
+ <h2>Findings per reviewer, per round</h2>
+ <div class="box">
+  <div class="legend"><span><i style="background:var(--high)"></i>High</span><span><i style="background:var(--med)"></i>Medium</span><span><i style="background:var(--low)"></i>Low (optional polish)</span></div>
+  <div id="rounds"></div>
+ </div>
+ <h2>Tests after each round</h2>
+ <div class="box">
+  <div class="legend"><span><i style="background:var(--ok)"></i>Passing tests; failing ones are named beside each bar</span></div>
+  <div id="tests"></div>
+  <p class="meta">The 2 failures after the build came from an old test-setup problem (a test switched off logging for every test after it; filed as SIGHTING-090). It is fixed at the root, a guard test stops it returning, and the same fix was applied to a third test with the same flaw.</p>
+ </div>
+ <h2>How much of the code the tests run</h2>
+ <div class="box"><div class="cov" id="cov"></div></div>
+</section>
+
+<section>
+ <h2>What was built</h2>
+ <div class="box"><ul>
+  <li><b>A small copy of every photo</b> for the grid (before: only the picks), with the location removed and the photo kept upright.</li>
+  <li><b>A 2048 px high-quality copy of every photo</b>, made while the photos are prepared (the only step that still has the originals). Each original is opened once; copies upload in parallel; if one fails to upload, the album fails rather than silently missing photos.</li>
+  <li><b>Album answers for the website</b>: the album with live progress, Best 5 to 50 or All with a true reason under each photo, people with a face and a "smaller group" flag, the developer view, and this month's usage.</li>
+  <li><b>Links only the owner can open</b>, valid for one hour; another user gets "not found" on every call.</li>
+  <li><b>Browser access</b> limited to the website's own address.</li>
+  <li><b>Plain error messages</b>: a failed album shows one of three fixed sentences; internal details never reach users.</li>
+ </ul></div>
+</section>
+
+<section>
+ <h2 id="wording">For you: the wording users will see</h2>
+ <div class="box ask">
+  <p>These texts are on the screen. They were decided by the team and are logged as assumed; reply on the documents page to approve or change any of them.</p>
+  <div class="tablewrap"><table>
+   <thead><tr><th>Where</th><th>Text</th></tr></thead>
+   <tbody>
+    <tr><td>Under a pick</td><td><q>Best of N nearly the same</q> (N = how many look alike) · <q>Only photo of this moment</q> · <q>Best of this moment</q> · <q>2nd best of this moment</q> · <q>One of the best of this moment</q></td></tr>
+    <tr><td>Under a photo left out</td><td><q>A better one was kept</q> · <q>Not in the top picks for this moment</q> · <q>Set aside: looks like a screenshot, document or download</q> · <q>Left out before choosing</q> · <q>Left out</q></td></tr>
+    <tr><td>A failed album</td><td><q>We could not prepare your photos. Please upload them again.</q> · <q>None of the uploaded files is a photo we can read.</q> · <q>Something went wrong while making your album. Please try again.</q></td></tr>
+    <tr><td>Developer view, a failed step</td><td><q>This step failed</q></td></tr>
+   </tbody></table></div>
+ </div>
+</section>
+
+<section>
+ <h2>Decided by the team (logged; you can overrule)</h2>
+ <div class="box"><ul>
+  <li><b>The album's name is still read from the older tables</b> (the one exception to "read from the album's own tables"). Moving it needs a database change, so it moves together with the trip-name decision; a test guards it meanwhile.</li>
+  <li><b>Browser access allows viewing and uploading only</b> for now; editing and deleting are added with the people-edits and delete parts.</li>
+  <li><b>The website address is not in the settings file yet</b>; developers set it on their own machine until the site has its address.</li>
+  <li><b>A photo whose metadata is damaged</b> is still used: its copies carry no metadata (so never a location), turned upright where possible; only its capture time on the copy is lost (the album still shows the time).</li>
+  <li><b>Eleven smaller departures from the plan</b> (e.g. HEIC photos handled the same way, a cap on uploads waiting in memory) were each judged acceptable by the plan reviewer; all are listed in the evidence file.</li>
+ </ul></div>
+</section>
+
+<section>
+ <h2>Still open</h2>
+ <div class="box"><ul>
+  <li><b>Real checks, ~31 Dec</b> (when the cloud database's free allowance renews): deploy, the 50-photo test (50 small and 50 high-quality copies), preparing 1,000 photos under 15 minutes, a 1,000-photo album opening in under 1 second, one run in the owner app.</li>
+  <li><b>The 1-second target is at risk.</b> On this PC, "All" for 1,000 photos already takes 0.55 s; the cloud database adds about 0.3 s. If it misses: sign links only for the page being shown. That would be a small change to the plan, so it comes back to you only if needed.</li>
+  <li><b>Website preview addresses can't upload from the browser</b> (the storage service can't match them by pattern); the real site address will work.</li>
+  <li><b>10 optional Low points</b>: 7 style and tidy-ups from the coding-rules and hygiene reviewers, folded into the next part; 3 from the plan reviewer, which are this page's wording question, the album-name follow-up and the 1-second check.</li>
+ </ul></div>
+</section>
+</main>
+
+<script>
+(function(){
+ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+ var R=[
+  {name:"Coding rules",rounds:[[0,3,10],[0,0,8],[0,0,4]]},
+  {name:"Matches the plan",rounds:[[0,1,5],[0,0,6],[0,0,3]]},
+  {name:"Hygiene and tests",rounds:[[0,7,9],[0,1,8],[0,0,3]]}
+ ];
+ var maxV=0;R.forEach(function(r){r.rounds.forEach(function(x){maxV=Math.max(maxV,x[0]+x[1]+x[2])})});
+ var box=document.getElementById("rounds");
+ R.forEach(function(r){
+  var g=el("div","grp");g.appendChild(el("h3",null,r.name));
+  r.rounds.forEach(function(x,i){
+   var row=el("div","brow");row.appendChild(el("span",null,"Round "+(i+1)));
+   var tr=el("div","track"),st=el("div","stack"),sum=x[0]+x[1]+x[2];
+   st.style.width=(sum/maxV*100)+"%";
+   [["h",x[0]],["m",x[1]],["l",x[2]]].forEach(function(p){if(!p[1])return;var i2=el("i",p[0],p[1]>=2||p[0]!=="m"?String(p[1]):"");i2.style.flex=String(p[1]);i2.title=String(p[1]);st.appendChild(i2);});
+   tr.appendChild(st);row.appendChild(tr);row.appendChild(el("span",x[0]+x[1]?"tot":"zero",sum+" total · "+(x[0]+x[1])+" High or Medium"));g.appendChild(row);
+  });
+  box.appendChild(g);
+ });
+ var T=[["After build",2066,2],["After fix 1",2082,0],["After fix 2",2084,0]],tb=document.getElementById("tests");
+ T.forEach(function(t){
+  var row=el("div","brow");row.appendChild(el("span",null,t[0]));
+  var tr=el("div","track"),st=el("div","stack");st.style.width="100%";
+  var a=el("i","ok",t[1].toLocaleString("en-US")+" passing");a.style.flex="1";st.appendChild(a);
+  tr.appendChild(st);row.appendChild(tr);var f=el("span",t[2]?"tot":"zero",t[2]?t[2]+" failing":"0 failing");if(t[2])f.style.color="var(--high)";row.appendChild(f);tb.appendChild(row);
+ });
+ var C=[["Album reads",99],["Website answers (app)",95],["Settings, answer shapes, sign-in",100],["Uploads",99],["Photo preparation",96],["Image copies",94],["Grid copies",98],["Results loader",95]],cv=document.getElementById("cov");
+ C.forEach(function(c){var row=el("div","covrow");row.appendChild(el("span",null,c[0]));var bar=el("div","covbar"),i=el("i");i.style.width=c[1]+"%";bar.appendChild(i);row.appendChild(bar);row.appendChild(el("b",null,c[1]+"%"));cv.appendChild(row);});
+})();
+</script>
