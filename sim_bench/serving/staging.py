@@ -3,11 +3,11 @@
 768 px longest edge, JPEG q85, EXIF kept (capture time / GPS feed scene clustering). One function
 for every runner, so a local job and a Modal job of the same folder see byte-identical inputs.
 
-spec-120: ``downsample_bytes`` does the same for a photo uploaded to R2 (HEIC included, via pillow-heif), and
-``pixel_size`` reads its stored width and height; a file and its bytes give the same result. ``downsample_image``
-(W6a) resizes a photo already open, so one decode gives several sizes (the 768 px input and the 2048 px view copy);
-``drop_gps`` removes the location (the GPS block, EXIF tag 0x8825) and keeps every other tag, Orientation and capture
-time included, for the copies a user sees.
+spec-120: ``open_photo`` opens a photo uploaded to R2 from its bytes (HEIC included, via pillow-heif), and
+``downsample_image`` (W6a) resizes a photo already open, so one decode gives several sizes (the 768 px input and the
+2048 px view copy); a file and its bytes give the same result. ``drop_gps`` removes the location (the GPS block, EXIF
+tag 0x8825) and keeps every other tag, Orientation and capture time included, for the copies a user sees; if the
+EXIF cannot be rewritten the copy is written without any EXIF (never with the location) and a warning is logged.
 """
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ from sim_bench.serving.job_store import INPUT_SUFFIXES
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["downsample", "downsample_bytes", "downsample_image", "open_photo", "pixel_size", "select_images",
-           "collect_images", "ANALYSIS_EDGE", "GPS_IFD"]
+__all__ = ["downsample", "downsample_image", "open_photo", "select_images", "collect_images", "ANALYSIS_EDGE",
+           "GPS_IFD"]
 
 ANALYSIS_EDGE = 768
 GPS_IFD = 0x8825          # EXIF pointer to the GPS block: the only tag a user-facing copy drops
@@ -44,12 +44,6 @@ def _heif() -> None:
 _HEIF = None
 
 
-def downsample_bytes(data: bytes, max_edge: int = ANALYSIS_EDGE) -> bytes:
-    """:func:`downsample` of a photo's bytes (an upload); raises if they are not an image PIL can read."""
-    _heif()
-    return _downsample(Image.open(io.BytesIO(data)), max_edge)
-
-
 def open_photo(data: bytes) -> Image.Image:
     """A photo's bytes opened lazily (only the header is read until the pixels are needed); HEIC included."""
     _heif()
@@ -61,18 +55,21 @@ def downsample_image(img: Image.Image, max_edge: int = ANALYSIS_EDGE, drop_gps: 
     ``drop_gps`` removes the GPS block (tag 0x8825) only: Orientation, capture time and the rest are kept."""
     exif = img.info.get("exif")
     if drop_gps and exif:
-        tags = img.getexif()
-        if GPS_IFD in tags:
-            del tags[GPS_IFD]
-            exif = tags.tobytes()
+        exif = _without_gps(img)
     return _downsample(img, max_edge, exif=exif)
 
 
-def pixel_size(data: bytes) -> list:
-    """[width, height] of the original as stored (no EXIF turn), from its header."""
-    _heif()
-    with Image.open(io.BytesIO(data)) as img:
-        return [int(img.size[0]), int(img.size[1])]
+def _without_gps(img: Image.Image) -> bytes:
+    """The photo's EXIF without the GPS block; ``b""`` (no EXIF at all) if it cannot be rewritten."""
+    try:
+        tags = img.getexif()
+        if GPS_IFD in tags:
+            del tags[GPS_IFD]
+        return tags.tobytes()
+    except Exception as e:      # a damaged EXIF must not cost the photo, nor leak its location
+        logger.warning("EXIF of %s not rewritten (%s: %s): copy written without EXIF",
+                       getattr(img, "filename", "") or "a photo", type(e).__name__, e)
+        return b""
 
 
 def downsample(path: Path, max_edge: int = ANALYSIS_EDGE) -> bytes:
@@ -80,6 +77,7 @@ def downsample(path: Path, max_edge: int = ANALYSIS_EDGE) -> bytes:
 
 
 def _downsample(img: Image.Image, max_edge: int, *, exif: Optional[bytes] = None) -> bytes:
+    """``exif``: None = the photo's own; ``b""`` = none."""
     exif = img.info.get("exif") if exif is None else exif
     img = img.convert("RGB")
     w, h = img.size

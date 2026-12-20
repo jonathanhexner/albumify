@@ -28,6 +28,7 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.local_renders import LocalRenders, LocalRendersInputs
 from sim_bench.control.models import Face, Job, Person, Photo, Scene
 from sim_bench.serving.job_store import JobStore
+from sim_bench.storage.object_store import DISPLAY_DIR, FACES_DIR, VIEW_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -112,10 +113,8 @@ class ResultsLoader:
 
     def _photo_rows(self, job_id: str, album: Dict, bundle: Dict, warnings: List[str]) -> List[Photo]:
         files = self._store.input_file_keys(job_id)
-        prefix = f"{job_id}/display/"           # spec-117 R7: what the object store holds, one listing
-        displays = {Path(k).stem: k[len(prefix):] for k in self._store.objects.list(prefix)}
-        view_prefix = f"{job_id}/view/"         # spec-120 R10: view copies made at staging, the same way
-        views = {Path(k).stem: k[len(view_prefix):] for k in self._store.objects.list(view_prefix)}
+        displays = self._listed(job_id, DISPLAY_DIR)    # spec-117 R7: what the object store holds, one listing
+        views = self._listed(job_id, VIEW_DIR)          # spec-120 R10: view copies made at staging, the same way
         brows = {p["photo_id"]: p for p in bundle.get("photos", [])}
         picks = {p["id"]: p for p in album.get("picks", [])}
         dropped = {d["id"]: d for d in album.get("dropped", [])}
@@ -144,8 +143,8 @@ class ResultsLoader:
             rows.append(Photo(
                 job_id=job_id, photo_id=sid,
                 input_key=files.get(sid),
-                display_key=f"display/{displays[sid]}" if sid in displays else None,
-                view_key=f"view/{views[sid]}" if sid in views else None,
+                display_key=displays.get(sid),
+                view_key=views.get(sid),
                 taken_at=b.get("taken_at"), lat=b.get("lat"), lon=b.get("lon"),
                 in_album=bool(pick or drop),
                 status=PICK if pick else (drop["reason"] if drop else None),
@@ -169,15 +168,20 @@ class ResultsLoader:
             ))
         return rows
 
+    def _listed(self, job_id: str, folder: str) -> Dict[str, str]:
+        """photo id -> job-relative key (``<folder>/<photo>.jpg``) of every file in the job's ``folder``."""
+        prefix = f"{job_id}/"
+        return {Path(k).stem: k[len(prefix):] for k in self._store.objects.list(f"{prefix}{folder}/")}
+
     def _face_rows(self, job_id: str, bundle: Dict) -> List[Face]:
-        cropped = set(self._store.objects.list(f"{job_id}/faces/"))
+        cropped = set(self._store.objects.list(f"{job_id}/{FACES_DIR}/"))
         return [Face(job_id=job_id, face_id=int(f["face_id"]), photo_id=f["photo_id"],
                      person_id=f.get("person_id"), bbox=list(f["bbox"]),
                      det_score=f.get("det_score"), blur_score=f.get("blur_score"),
                      pose=f.get("pose"), is_core=bool(f.get("is_core")),
                      rejection_reason=f.get("rejection_reason"),
-                     crop_key=f"faces/{int(f['face_id'])}.jpg"
-                     if f"{job_id}/faces/{int(f['face_id'])}.jpg" in cropped else None)
+                     crop_key=f"{FACES_DIR}/{int(f['face_id'])}.jpg"
+                     if f"{job_id}/{FACES_DIR}/{int(f['face_id'])}.jpg" in cropped else None)
                 for f in bundle.get("faces", [])]
 
 

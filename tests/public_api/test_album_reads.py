@@ -12,38 +12,25 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-from fastapi.testclient import TestClient
-
 from sim_bench.album.tiers import AlbumTiers, TierInputs, TierPick
 from sim_bench.control.models import Upload
 from sim_bench.public_api.album_repo import ALL, reasons_used
-from sim_bench.public_api.app import create_app
-from sim_bench.public_api.auth import AuthVerifier
+from sim_bench.control.jobs import TRANSITIONS
+from sim_bench.public_api.album_repo import DONE, STATES, STEP_FAILED
 from sim_bench.public_api.limits import load_limits
-from sim_bench.storage.object_store import R2ObjectStore
 from tests.public_api.album_world import A1_PHOTOS, ANN, BOB, EMAILS, big_photos, make_world
-from tests.public_api.conftest import ISSUER
+from tests.public_api.conftest import public_app, r2_signer
 
 NOW = datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
 LIMITS = load_limits()
-
-
-def r2_signer() -> R2ObjectStore:
-    import boto3
-    from botocore.config import Config
-    client = boto3.client("s3", endpoint_url="https://acct.r2.cloudflarestorage.com", aws_access_key_id="test",
-                          aws_secret_access_key="test", region_name="auto",
-                          config=Config(signature_version="s3v4"))
-    return R2ObjectStore("albumify-test", client)
 
 
 class Site:
     def __init__(self, url, signer):
         self.world = make_world(url)
         self.signer = signer
-        self.client = TestClient(create_app(verifier=AuthVerifier(ISSUER, keys=signer.keys),
-                                            accounts=self.world.accounts, albums=self.world.repo, links=r2_signer(),
-                                            limits=LIMITS, clock=lambda: NOW))
+        self.client = public_app(signer, self.world.accounts, albums=self.world.repo, links=r2_signer(),
+                                 limits=LIMITS, clock=lambda: NOW)
 
     def get(self, path, who=ANN):
         token = self.signer.token(sub=who, email=EMAILS[who])
@@ -75,8 +62,9 @@ class ut_BestSizes:
         assert body["n_scenes"] == len(per_moment) and body["n_scenes_total"] == 20
         assert (body["n_photos"], body["n_picks"]) == (70, 60)
 
-    def test_default_is_best_30(self, site):
+    def test_default_is_the_configured_best_default(self, site):
         r = site.get("/v1/albums/a2/photos")
+        assert LIMITS.best_default == 30
         assert r.status_code == 200 and r.json()["best"] == 30 and len(r.json()["photos"]) == 30
 
     def test_fewer_picks_than_n_sets_short(self, site):
@@ -105,7 +93,7 @@ class ut_Reasons:
             "p20": "Best of this moment", "p21": "2nd best of this moment", "p22": "One of the best of this moment",
             "p23": "Not in the top picks for this moment",
             "p90": "Only photo of this moment",                      # in no moment
-            "p95": "Set aside: looks like a screenshot or document",
+            "p95": "Set aside: looks like a screenshot, document or download",
             "p99": "Left out before choosing",
         }
 
@@ -136,22 +124,41 @@ class ut_Progress:
 
     def test_a_finished_album_is_done(self, site):
         a = site.get("/v1/albums/a1").json()
-        assert (a["state"], a["status"], a["n_picks"], a["n_photos"], a["title"]) == ("done", "succeeded", 6, 12,
+        assert (a["state"], a["status"], a["n_picks"], a["n_photos"], a["name"]) == ("done", "succeeded", 6, 12,
                                                                                          "Trip a1")
         assert a["progress"]["fraction"] == 1.0 and a["error"] is None
 
+    def test_every_job_status_has_a_state(self):
+        assert set(STATES) == set(TRANSITIONS)                      # a new job status needs its website state
+        assert STATES["succeeded"] == DONE
+
     def test_a_failed_album_has_its_error_and_empty_reads(self, site):
         a = site.get("/v1/albums/fail1").json()
-        assert a["state"] == "failed" and a["error"] == "preparing the photos failed: x"
+        assert a["state"] == "failed" and a["error"] == "We could not prepare your photos. Please upload them again."
         assert a["progress"]["steps"] == [{"step": "discover_images", "status": "failed"}]
         body = photos(site, "fail1", 30)
         assert body["photos"] == [] and body["n_photos"] == 0
         assert site.get("/v1/albums/fail1/people").json() == []
         assert site.get("/v1/albums/fail1/developer").json() == {"photos": [], "steps": []}
 
+    def test_the_stored_error_text_never_reaches_the_site(self, site):
+        """RULE-1: the stored error can hold storage URLs and machine paths; the answer has fixed words only."""
+        raw = "ConnectionError: https://acct.r2.cloudflarestorage.com/albumify/jobs/x?X-Amz-Signature=s /root/inputs"
+        site.world.album("fail2", ANN, status="failed", error=raw, failed_step="score_iqa",
+                         steps=[("discover_images", "completed"), ("score_iqa", "failed")], step_error=raw)
+        site.world.album("fail3", ANN, status="failed", failed_step="stage_upload",
+                         error="preparing the photos failed: none of the uploaded files is a readable photo")
+        bodies = [site.get(p).text for p in ("/v1/albums", "/v1/albums/fail2", "/v1/albums/fail2/developer")]
+        assert site.get("/v1/albums/fail2/developer").json() == {"photos": [], "steps": []}     # failed: empty
+        for body in bodies:
+            assert "cloudflarestorage" not in body and "/root/" not in body and "ConnectionError" not in body
+        assert site.get("/v1/albums/fail2").json()["error"] ==             "Something went wrong while making your album. Please try again."
+        assert site.get("/v1/albums/fail3").json()["error"] == "None of the uploaded files is a photo we can read."
+
     def test_the_list_has_no_progress(self, site):
         albums = site.get("/v1/albums").json()
         assert [a["job_id"] for a in albums] == ["a2", "fail1", "run1", "a1", "noview"]
+        assert "title" not in albums[0] and albums[0]["name"] == "Trip a2"
         assert all(a["progress"] is None for a in albums)
 
 
@@ -204,6 +211,13 @@ class ut_Developer:
         assert [(s["step"], s["status"], s["duration_ms"]) for s in d["steps"]] == [
             ("discover_images", "completed", 1000), ("score_iqa", "completed", 1000),
             ("select_best", "completed", 1000)]
+
+
+    def test_a_step_error_is_told_in_fixed_words(self, site):
+        site.world.album("dev2", ANN, photos=A1_PHOTOS[:2], step_error="OSError: /root/inputs/0123/a.jpg",
+                         steps=[("discover_images", "completed"), ("caption_scenes", "failed")])
+        steps = site.get("/v1/albums/dev2/developer").json()["steps"]
+        assert [s["error"] for s in steps] == [None, STEP_FAILED] and "/root/" not in str(steps)
 
 
 class ut_Usage:

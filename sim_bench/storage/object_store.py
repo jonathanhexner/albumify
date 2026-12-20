@@ -22,7 +22,8 @@ from typing import Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["ObjectStore", "LocalObjectStore", "R2ObjectStore", "make_object_store", "job_key", "R2_ENV"]
+__all__ = ["ObjectStore", "LocalObjectStore", "R2ObjectStore", "make_object_store", "job_key", "r2_client", "R2_ENV",
+           "UPLOAD_WORKERS", "MAX_QUEUED_UPLOADS", "DISPLAY_DIR", "VIEW_DIR", "FACES_DIR"]
 
 R2_ENV = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
 
@@ -45,6 +46,26 @@ def job_key(job_id: str, rel: str) -> str:
 # Parallel uploads (display images and face crops): one PUT to R2 takes 0.5-1 s, so a job's ~1,300 files one
 # after another took 10-20 min (spec-117 T8.2). The R2 client keeps as many connections open.
 UPLOAD_WORKERS = 16
+# Files waiting for their PUT at most (a 2048 px view copy is ~0.8 MB): encoding outruns a slow R2, and the waiting
+# bytes must not fill the 4 GB staging container (spec-120 W6a)
+MAX_QUEUED_UPLOADS = 4 * UPLOAD_WORKERS
+
+# A job's picture folders (job-relative): every photo's 768 px copy, its 2048 px view copy, the face crops
+DISPLAY_DIR, VIEW_DIR, FACES_DIR = "display", "view", "faces"
+
+
+def r2_client(access_key_id: str, secret_access_key: str, account_id: Optional[str] = None):
+    """A boto3 S3 client on the account's R2 endpoint (``R2_ACCOUNT_ID`` by default), SigV4 so signed URLs carry
+    size and type (spec-120). Pool: the upload workers plus the caller's own thread."""
+    import boto3
+    from botocore.config import Config
+
+    account_id = account_id or os.environ["R2_ACCOUNT_ID"]
+    return boto3.client(
+        "s3", endpoint_url=f"https://{account_id}.r2.cloudflarestorage.com", aws_access_key_id=access_key_id,
+        aws_secret_access_key=secret_access_key, region_name="auto",
+        config=Config(retries={"max_attempts": 5, "mode": "standard"}, max_pool_connections=UPLOAD_WORKERS + 1,
+                      signature_version="s3v4"))
 
 class ObjectStore(ABC):
     """put / get / exists / list / delete_prefix by key. ``get`` of a missing key raises ``KeyError``."""
@@ -158,19 +179,10 @@ class R2ObjectStore(ObjectStore):
 
     @classmethod
     def from_env(cls) -> "R2ObjectStore":
-        import boto3
-        from botocore.config import Config
-
         missing = [v for v in R2_ENV if not os.environ.get(v)]
         if missing:
             raise RuntimeError(f"R2 is not configured: {', '.join(missing)} unset")
-        client = boto3.client(
-            "s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
-            aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
-            aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"], region_name="auto",
-            config=Config(retries={"max_attempts": 5, "mode": "standard"}, max_pool_connections=UPLOAD_WORKERS,
-                          signature_version="s3v4"))   # signed URLs carry size + type (spec-120)
-        return cls(os.environ["R2_BUCKET"], client)
+        return cls(os.environ["R2_BUCKET"], r2_client(os.environ["R2_ACCESS_KEY_ID"], os.environ["R2_SECRET_ACCESS_KEY"]))
 
     def under(self, base: str) -> "R2ObjectStore":
         """The same bucket and connection, objects under another top-level prefix (e.g. ``uploads/``)."""

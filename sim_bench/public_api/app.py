@@ -16,9 +16,10 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
-from typing import Callable, Iterator, List, Optional
+from typing import Callable, Iterator, List, Optional, Tuple, TypeVar
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,7 +28,7 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import QUEUED
 from sim_bench.control.models import Account
 from sim_bench.public_api.accounts import AccountRepo, ConsentRequired, NotInvited
-from sim_bench.public_api.album_repo import DEFAULT_BEST, AlbumNotReady, PublicAlbumRepo
+from sim_bench.public_api.album_repo import AlbumNotReady, BadBestSize, PublicAlbumRepo
 from sim_bench.public_api.auth import AuthError, AuthVerifier, bearer_token
 from sim_bench.public_api.limits import Limits, QuotaExceeded, QuotaGuard, SpendCapReached, load_limits, next_month
 from sim_bench.public_api.schemas import (AccountOut, AlbumOut, DeveloperOut, PersonOut, PhotoOut, PhotosOut,
@@ -40,7 +41,11 @@ logger = logging.getLogger(__name__)
 __all__ = ["create_app"]
 
 CORS_HEADERS = ["Authorization", "Content-Type"]
-CORS_METHODS = ["GET", "POST", "PATCH", "DELETE"]
+# Only the methods a route uses today; W6b (PATCH people) and W6c (DELETE albums, account) add theirs with the routes
+CORS_METHODS = ["GET", "POST"]
+
+T = TypeVar("T")
+Signer = Callable[[str, Optional[str]], Optional[str]]
 
 
 def _now() -> datetime:
@@ -61,13 +66,15 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
     app.state.accounts = accounts or AccountRepo(ControlDB())
     app.state.uploads = uploads
     app.state.limits = limits
-    app.state.albums = albums
-    app.state.links = links
+    db = app.state.accounts.db               # the album reads use the same database (spec-117 R2): made now
+    app.state.albums = albums or PublicAlbumRepo(db.session, db.read_session, limits=limits)
+    app.state.links = links                  # R2 needs R2_*: made on first use, under app.state.lazy_lock
+    app.state.lazy_lock = threading.Lock()
     app.state.clock = clock
     # T6.3b: only the website's addresses may call the API from a browser (R11)
     app.add_middleware(CORSMiddleware, allow_origins=list(limits.site_origins),
                        allow_origin_regex=limits.site_origin_regex or None,
-                       allow_headers=CORS_HEADERS, allow_methods=CORS_METHODS)
+                       allow_headers=CORS_HEADERS, allow_methods=CORS_METHODS, max_age=limits.cors_max_age_s)
 
     @app.get("/health")
     def health():
@@ -112,17 +119,15 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
         return AlbumOut.of(_found(album_repo(request).album(account.id, job_id)))
 
     @app.get("/v1/albums/{job_id}/photos", response_model=PhotosOut)
-    def get_photos(job_id: str, request: Request, best: str = str(DEFAULT_BEST),
+    def get_photos(job_id: str, request: Request, best: Optional[str] = None,
                    account: Account = Depends(current_account)):
-        """``best``: one of ``best_sizes`` (default 30) or ``all``; anything else 422."""
+        """``best``: one of ``best_sizes`` (default ``best_default``, 30) or ``all``; anything else 422."""
         with _album_answers():
             view = _found(album_repo(request).photos(account.id, job_id, best))
         sign, expires_at = _signer(request)
         return PhotosOut(best=view.best, n_photos=view.n_photos, n_picks=view.n_picks, n_scenes=view.n_scenes,
                          n_scenes_total=view.n_scenes_total, short=view.short, links_expire_at=expires_at,
-                         photos=[PhotoOut(photo_id=p.photo_id, rank=p.rank, picked=p.picked, reason=p.reason,
-                                          scene=p.scene, taken_at=p.taken_at,
-                                          display_url=sign(job_id, p.display_key), view_url=sign(job_id, p.view_key))
+                         photos=[PhotoOut.of(p, sign(job_id, p.display_key), sign(job_id, p.view_key))
                                  for p in view.photos])
 
     @app.get("/v1/albums/{job_id}/people", response_model=List[PersonOut])
@@ -130,8 +135,7 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
         with _album_answers():
             people = _found(album_repo(request).people(account.id, job_id))
         sign, _ = _signer(request)
-        return [PersonOut(person_id=p.person_id, name=p.name, face_count=p.face_count, image_count=p.image_count,
-                          small=p.small, crop_url=sign(job_id, p.crop_key)) for p in people]
+        return [PersonOut.of(p, sign(job_id, p.crop_key)) for p in people]
 
     @app.get("/v1/albums/{job_id}/developer", response_model=DeveloperOut)
     def get_developer(job_id: str, request: Request, account: Account = Depends(current_account)):
@@ -141,32 +145,40 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
     return app
 
 
+def _lazy(request: Request, name: str, make: Callable[[], T]) -> T:
+    """``app.state.<name>``, made once by ``make`` (two first requests at once make it once)."""
+    state = request.app.state
+    if getattr(state, name) is None:
+        with state.lazy_lock:
+            if getattr(state, name) is None:
+                setattr(state, name, make())
+    return getattr(state, name)
+
+
 def upload_service(request: Request) -> UploadService:
-    if request.app.state.uploads is None:
+    def make() -> UploadService:
         from sim_bench.serving.queue_kick import ModalQueueKick
         from sim_bench.storage.object_store import R2ObjectStore
-        request.app.state.uploads = UploadService(request.app.state.accounts.db,
-                                                  R2ObjectStore.from_env().under("uploads/"),
-                                                  request.app.state.limits, kick=ModalQueueKick())
-    return request.app.state.uploads
+        return UploadService(request.app.state.accounts.db, R2ObjectStore.from_env().under("uploads/"),
+                             request.app.state.limits, kick=ModalQueueKick())
+    return _lazy(request, "uploads", make)
 
 
 def album_repo(request: Request) -> PublicAlbumRepo:
-    if request.app.state.albums is None:
-        db = request.app.state.accounts.db
-        request.app.state.albums = PublicAlbumRepo(db.session, db.read_session, limits=request.app.state.limits)
     return request.app.state.albums
 
 
 def link_store(request: Request) -> ObjectStore:
-    if request.app.state.links is None:
+    def make() -> ObjectStore:
         from sim_bench.storage.object_store import R2ObjectStore
-        request.app.state.links = R2ObjectStore.from_env()          # base jobs/: display/, view/, faces/
-    return request.app.state.links
+        return R2ObjectStore.from_env()                              # base jobs/: display/, view/, faces/
+    return _lazy(request, "links", make)
 
 
-def _signer(request: Request):
-    """``sign(job_id, key) -> url or None`` (no key, no link) and when the links expire. Never a public URL."""
+def _signer(request: Request) -> Tuple[Signer, datetime]:
+    """``sign(job_id, key) -> url or None`` (no key, no link) and when the links expire. Never a public URL.
+    ``links_expire_at`` comes from the app's clock, the signature from the wall clock: the same in production, so
+    only a test clock can make them differ."""
     seconds = int(request.app.state.limits.link_minutes * 60)
     expires_at = request.app.state.clock() + timedelta(seconds=seconds)
     store = link_store(request)
@@ -177,7 +189,7 @@ def _signer(request: Request):
     return sign, expires_at
 
 
-def _found(value):
+def _found(value: Optional[T]) -> T:
     if value is None:
         raise HTTPException(404, "not found")
     return value
@@ -189,7 +201,7 @@ def _album_answers() -> Iterator[None]:
         yield
     except AlbumNotReady as e:
         raise HTTPException(409, {"message": str(e), "status": e.status})
-    except ValueError as e:
+    except BadBestSize as e:                 # only the size check: any other error is a 500, not the caller's fault
         raise HTTPException(422, str(e))
 
 

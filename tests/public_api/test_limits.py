@@ -64,7 +64,8 @@ def world(control_db_url, tmp_path):
     return World(control_db_url, tmp_path)
 
 
-def test_the_config_holds_the_owner_decisions():
+def test_the_config_holds_the_owner_decisions(monkeypatch):
+    monkeypatch.delenv("ALBUMIFY_SITE_ORIGINS", raising=False)      # the file alone, not a developer's override
     lim = load_limits()
     assert (lim.max_photos, lim.max_file_mb, lim.max_total_gb) == (1000, 25, 6)
     assert (lim.albums_per_month, lim.photos_per_month) == (3, 3000)
@@ -73,7 +74,15 @@ def test_the_config_holds_the_owner_decisions():
     # W6a (R10, R11)
     assert (lim.view_edge, lim.link_minutes, lim.small_group_faces) == (2048, 60, 3)
     assert lim.best_sizes == (5, 10, 20, 30, 50) and isinstance(lim.best_sizes, tuple)
-    assert lim.site_origins == ("http://localhost:3000",) and lim.site_origin_regex == ""
+    assert (lim.best_default, lim.max_per_moment, lim.cors_max_age_s) == (30, 2, 3600)
+    assert lim.site_origins == () and lim.site_origin_regex == ""     # no origin until the website has its address
+
+
+def test_best_default_must_be_an_offered_size():
+    with pytest.raises(ValueError, match="best_default"):
+        Limits(best_default=25)
+    with pytest.raises(ValueError, match="max_per_moment"):
+        Limits(max_per_moment=0)
 
 
 def test_unknown_config_keys_are_an_error(tmp_path):

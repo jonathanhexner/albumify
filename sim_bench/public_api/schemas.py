@@ -3,11 +3,15 @@ W6a: albums, photos with signed links, people, developer data, this month's usag
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 from pydantic import BaseModel, Field
 
 from sim_bench.control.models import Account
+
+if TYPE_CHECKING:
+    from sim_bench.public_api.album_repo import AlbumView, DeveloperView, PersonView, PhotoView, Progress
+    from sim_bench.public_api.uploads import UploadTicket
 
 __all__ = ["AccountOut", "UsageOut", "FileSpec", "UploadIn", "SignedFileOut", "EstimateOut", "UploadTicketOut",
            "UploadCompleteOut", "StepOut", "ProgressOut", "AlbumOut", "PhotoOut", "PhotosOut", "PersonOut",
@@ -68,7 +72,7 @@ class UploadTicketOut(BaseModel):
     files: List[SignedFileOut]
 
     @classmethod
-    def of(cls, t) -> "UploadTicketOut":
+    def of(cls, t: "UploadTicket") -> "UploadTicketOut":
         e = t.estimate
         return cls(upload_id=t.upload_id, n_photos=t.n_photos, total_bytes=t.total_bytes,
                    estimate=EstimateOut(runner=e.runner, upload_minutes=e.upload_minutes,
@@ -97,25 +101,25 @@ class ProgressOut(BaseModel):
     fraction: float
 
     @classmethod
-    def of(cls, p) -> "ProgressOut":
+    def of(cls, p: "Progress") -> "ProgressOut":
         return cls(state=p.state, steps=[StepOut(step=s.step, status=s.status) for s in p.steps], done=p.done,
                    total=p.total, fraction=p.fraction)
 
 
 class AlbumOut(BaseModel):
     job_id: str
-    title: Optional[str] = None
+    name: Optional[str] = None
     status: str                               # the job's status
     state: str                                # what the website shows: queued ... done | failed
     created_at: datetime
     n_photos: int
     n_picks: int
-    error: Optional[str] = None               # why it failed
+    error: Optional[str] = None               # why it failed, in fixed public words
     progress: Optional[ProgressOut] = None    # GET /v1/albums/{id} only
 
     @classmethod
-    def of(cls, a) -> "AlbumOut":
-        return cls(job_id=a.job_id, title=a.title, status=a.status, state=a.state, created_at=a.created_at,
+    def of(cls, a: "AlbumView") -> "AlbumOut":
+        return cls(job_id=a.job_id, name=a.name, status=a.status, state=a.state, created_at=a.created_at,
                    n_photos=a.n_photos, n_picks=a.n_picks, error=a.error,
                    progress=ProgressOut.of(a.progress) if a.progress else None)
 
@@ -129,6 +133,11 @@ class PhotoOut(BaseModel):
     taken_at: Optional[str] = None
     display_url: Optional[str] = None         # signed, expires at links_expire_at
     view_url: Optional[str] = None            # 2048 px copy; null when the album has no view copies
+
+    @classmethod
+    def of(cls, p: "PhotoView", display_url: Optional[str], view_url: Optional[str]) -> "PhotoOut":
+        return cls(photo_id=p.photo_id, rank=p.rank, picked=p.picked, reason=p.reason, scene=p.scene,
+                   taken_at=p.taken_at, display_url=display_url, view_url=view_url)
 
 
 class PhotosOut(BaseModel):
@@ -150,6 +159,11 @@ class PersonOut(BaseModel):
     small: bool                               # listed under "Smaller groups"
     crop_url: Optional[str] = None            # signed face-crop thumbnail
 
+    @classmethod
+    def of(cls, p: "PersonView", crop_url: Optional[str]) -> "PersonOut":
+        return cls(person_id=p.person_id, name=p.name, face_count=p.face_count, image_count=p.image_count,
+                   small=p.small, crop_url=crop_url)
+
 
 class DeveloperPhotoOut(BaseModel):
     photo_id: str
@@ -157,9 +171,9 @@ class DeveloperPhotoOut(BaseModel):
     in_album: bool
     scene: Optional[int] = None
     scores: Dict[str, Optional[float]]
-    decisions: list
+    decisions: List[Dict[str, Any]]
     reason_detail: str
-    beaten_by: list
+    beaten_by: List[str]
 
 
 class StepTimingOut(BaseModel):
@@ -169,7 +183,7 @@ class StepTimingOut(BaseModel):
     started_at: Optional[datetime] = None
     ended_at: Optional[datetime] = None
     duration_ms: Optional[int] = None
-    error: Optional[str] = None
+    error: Optional[str] = None               # "This step failed" for a failed step; never the stored text
 
 
 class DeveloperOut(BaseModel):
@@ -177,7 +191,7 @@ class DeveloperOut(BaseModel):
     steps: List[StepTimingOut]
 
     @classmethod
-    def of(cls, d) -> "DeveloperOut":
+    def of(cls, d: "DeveloperView") -> "DeveloperOut":
         return cls(photos=[DeveloperPhotoOut(photo_id=p.photo_id, status=p.status, in_album=p.in_album,
                                              scene=p.scene, scores=p.scores, decisions=p.decisions,
                                              reason_detail=p.reason_detail, beaten_by=p.beaten_by)

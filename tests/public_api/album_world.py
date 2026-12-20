@@ -77,14 +77,15 @@ class World:
 
     def album(self, job_id: str, owner: Optional[str], *, status: str = "succeeded", when: datetime = T0,
               photos: Sequence = (), people: Sequence = (), steps: Sequence[Tuple[str, str]] = (),
-              views: bool = True, error: Optional[str] = None) -> str:
+              views: bool = True, error: Optional[str] = None, failed_step: Optional[str] = None,
+              step_error: Optional[str] = None) -> str:
         with self.sessions() as s:
             s.add(Album(id=f"alb-{job_id}", name=f"Trip {job_id}", source_path=f"upload:{job_id}"))
             s.add(PipelineRun(id=job_id, album_id=f"alb-{job_id}", status="completed"))
             s.commit()
         with self.db.session() as s:
             s.add(Job(id=job_id, status=status, runner="modal_gpu", owner_id=owner, n_inputs=len(photos),
-                      created_at=when, error=error))
+                      created_at=when, error=error, failed_step=failed_step))
             s.flush()
             for pid, st, scene, comp, taken, beat in photos:
                 s.add(Photo(job_id=job_id, photo_id=pid, input_key=f"0123456789abcdef/{pid}.jpg",
@@ -104,7 +105,7 @@ class World:
                 s.add(RunStep(job_id=job_id, position=pos, step=step, status=st,
                               started_at=when + timedelta(seconds=pos) if st != "pending" else None,
                               ended_at=when + timedelta(seconds=pos + 1) if done else None,
-                              duration_ms=1000 if done else None))
+                              duration_ms=1000 if done else None, error=step_error if st == "failed" else None))
         self.jobs.append(job_id)
         return job_id
 
@@ -138,6 +139,7 @@ def make_world(url: str) -> World:
             steps=[("discover_images", "completed"), ("score_iqa", "completed"), ("cluster_faces", "running"),
                    ("select_best", "pending")])
     w.album("fail1", ANN, status="failed", when=T0 + timedelta(hours=2), error="preparing the photos failed: x",
+            failed_step="stage_upload",
             steps=[("discover_images", "failed")])
     w.album("noview", ANN, when=T0 - timedelta(days=1), photos=A1_PHOTOS[:5], views=False, steps=done)
     return w

@@ -8,7 +8,7 @@ folded into the data query (``JOIN jobs ... owner_id = :account``), so another u
 trip costs ~0.16 s.
 
     list / album        the account's albums; one album with its live progress (``jobs.status`` + ``run_steps``)
-    photos(best)        Best N (``AlbumTiers``, up to 2 per moment) or every photo, each with one true reason
+    photos(best)        Best N (``AlbumTiers``, up to ``max_per_moment`` per moment) or every photo, one true reason each
     people              people with a face-crop thumbnail; small groups flagged, never hidden
     developer           scores, decisions and step timings
 
@@ -17,7 +17,8 @@ album answers with empty lists. Keys are returned, not links: the API signs them
 
 Reasons come from one rule, :func:`pick_reason` / :func:`left_out_reason`, built from the photo's own facts (how
 many near-duplicates it beat, its place in its moment). No other wording exists; nothing here names faces, light or
-expressions, because nothing measures them.
+expressions, because nothing measures them. A failure is told in fixed words too (:func:`public_error`): the stored
+error text can hold storage URLs and machine paths, so it stays in the database and the logs, never in an answer.
 """
 from __future__ import annotations
 
@@ -25,44 +26,54 @@ import logging
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Callable, Dict, List, Optional, Sequence, Union
+from typing import Any, Callable, Dict, List, Optional, Sequence, Union
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import Select, and_, func, select
+from sqlalchemy.engine import Row
 from sqlalchemy.orm import Session
 
 from sim_bench.album.schema import NEAR_DUP, NOT_SELECTED, PICK, SET_ASIDE
 from sim_bench.album.tiers import AlbumTiers, TierInputs, TierPick
 from sim_bench.api.database.models import Album, PipelineRun
-from sim_bench.control.jobs import FAILED, SUCCEEDED
+from sim_bench.control.jobs import FAILED, LOADING, QUEUED, RUNNING, STAGING, SUCCEEDED, TERMINAL
 from sim_bench.control.models import Face, Job, Person, Photo, RunStep
+from sim_bench.control.run_steps import COMPLETED
 from sim_bench.public_api.limits import Limits, load_limits
+from sim_bench.serving.upload_stager import NO_READABLE_PHOTO
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["AlbumView", "Progress", "StepState", "PhotoView", "PhotosView", "PersonView", "DeveloperView",
-           "DeveloperPhoto", "StepTiming", "PublicAlbumRepo", "AlbumNotReady", "pick_reason", "left_out_reason",
-           "reasons_used", "ALL", "DEFAULT_BEST", "MAX_NAME", "STATES"]
+           "DeveloperPhoto", "StepTiming", "PublicAlbumRepo", "AlbumNotReady", "BadBestSize", "pick_reason",
+           "left_out_reason", "public_error", "reasons_used", "ALL", "MAX_NAME", "STATES", "DONE", "SCORES",
+           "STEP_FAILED"]
 
 ALL = "all"
-DEFAULT_BEST = 30
 MAX_NAME = 80
-MAX_PER_MOMENT = 2              # spec-118: Best N takes at most 2 photos of one moment while others are left
+DONE = "done"
 
-# jobs.status -> the state the website shows
-STATES = {"queued": "queued", "staging": "staging", "running": "running", "loading": "loading",
-          SUCCEEDED: "done", FAILED: "failed"}
-READY = frozenset({SUCCEEDED, FAILED})
-COMPLETED = "completed"
+# jobs.status -> the state the website shows (every job status has one: tests/public_api/test_album_reads.py)
+STATES = {QUEUED: QUEUED, STAGING: STAGING, RUNNING: RUNNING, LOADING: LOADING, SUCCEEDED: DONE, FAILED: FAILED}
 
 # left-out reasons: one fixed text per status (None = removed before the album was chosen, SIGHTING-128)
 LEFT_OUT = {NEAR_DUP: "A better one was kept",
             NOT_SELECTED: "Not in the top picks for this moment",
-            SET_ASIDE: "Set aside: looks like a screenshot or document",
+            SET_ASIDE: "Set aside: looks like a screenshot, document or download",
             None: "Left out before choosing"}
 LEFT_OUT_OTHER = "Left out"
 ONLY = "Only photo of this moment"
 ORDINAL = {1: "Best of this moment", 2: "2nd best of this moment"}
 ONE_OF_THE_BEST = "One of the best of this moment"
+
+# failures in fixed words, by the step that failed (jobs.failed_step); the stored error text is never shown
+PUBLIC_ERRORS = {"stage_upload": "We could not prepare your photos. Please upload them again."}
+PUBLIC_NO_PHOTO = "None of the uploaded files is a photo we can read."
+PUBLIC_ERROR_OTHER = "Something went wrong while making your album. Please try again."
+STEP_FAILED = "This step failed"
+
+# developer scores: (answer name, column), in this order
+SCORES = (("composite", Photo.composite), ("iqa", Photo.iqa), ("ava", Photo.ava), ("sharpness", Photo.sharpness),
+          ("occlusion", Photo.occlusion), ("tilt", Photo.tilt), ("tilt_confidence", Photo.tilt_confidence))
 
 
 class AlbumNotReady(Exception):
@@ -71,6 +82,10 @@ class AlbumNotReady(Exception):
     def __init__(self, status: str):
         super().__init__(f"the album is still being made ({STATES.get(status, status)})")
         self.status = status
+
+
+class BadBestSize(ValueError):
+    """``best`` is not one of the offered sizes nor ``"all"`` (-> 422)."""
 
 
 # --- views ------------------------------------------------------------------------------------------------------
@@ -93,12 +108,12 @@ class Progress:
 @dataclass(frozen=True, slots=True)
 class AlbumView:
     job_id: str
-    title: Optional[str]
+    name: Optional[str]
     status: str                 # the job's status: queued, staging, running, loading, succeeded, failed
     created_at: datetime
     n_photos: int
     n_picks: int
-    error: Optional[str]        # why it failed; None unless failed
+    error: Optional[str]        # why it failed, in fixed public words (public_error); None unless failed
     progress: Optional[Progress] = None      # one album only, not the list
 
     @property
@@ -146,9 +161,9 @@ class DeveloperPhoto:
     in_album: bool
     scene: Optional[int]
     scores: Dict[str, Optional[float]]
-    decisions: list
+    decisions: List[Dict[str, Any]]
     reason_detail: str
-    beaten_by: list
+    beaten_by: List[str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -159,7 +174,7 @@ class StepTiming:
     started_at: Optional[datetime]
     ended_at: Optional[datetime]
     duration_ms: Optional[int]
-    error: Optional[str]
+    error: Optional[str]        # STEP_FAILED for a failed step; the stored error text is never shown
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,35 +204,53 @@ def left_out_reason(status: Optional[str]) -> str:
     return LEFT_OUT.get(status, LEFT_OUT_OTHER)
 
 
+def public_error(failed_step: Optional[str], error: Optional[str]) -> str:
+    """A failed album's reason in fixed words; the raw ``error`` only chooses among them."""
+    if error and NO_READABLE_PHOTO in error:
+        return PUBLIC_NO_PHOTO
+    return PUBLIC_ERRORS.get(failed_step or "", PUBLIC_ERROR_OTHER)
+
+
+def reasons_used() -> Sequence[str]:
+    """Every fixed reason text (the near-duplicate one has a number in it), for tests and the website's copy."""
+    return [ONLY, *ORDINAL.values(), ONE_OF_THE_BEST, *LEFT_OUT.values(), LEFT_OUT_OTHER]
+
+
 # --- the repository ---------------------------------------------------------------------------------------------
 
 class PublicAlbumRepo:
     """``sessions`` opens a session that may write; ``read_sessions`` one for reads only (autocommit on Postgres:
-    no BEGIN/COMMIT round trips). Both default to the same factory. ``limits``: Best sizes and the small-group size
-    (``configs/public.yaml``)."""
+    no BEGIN/COMMIT round trips). Both default to the same factory. ``limits``: Best sizes, the default size, the
+    per-moment cap and the small-group size (``configs/public.yaml``)."""
 
     def __init__(self, sessions: Callable[[], Session], read_sessions: Optional[Callable[[], Session]] = None,
                  limits: Optional[Limits] = None):
         self._sessions = sessions
         self._reads = read_sessions or sessions
         self.limits = limits or load_limits()
-        self._tiers = AlbumTiers(max_per_scene=MAX_PER_MOMENT)
+        self._tiers = AlbumTiers(max_per_scene=self.limits.max_per_moment)
 
     # --- albums -------------------------------------------------------------------------------------------------
 
     @staticmethod
-    def _album_query(account_id: str):
+    def _album_query(account_id: str) -> Select:
         n_picks = (select(func.count()).select_from(Photo)
                    .where(Photo.job_id == Job.id, Photo.status == PICK).correlate(Job).scalar_subquery())
-        return (select(Job.id, Album.name, Job.status, Job.created_at, Job.n_inputs, n_picks, Job.error)
+        return (select(Job.id.label("job_id"), Album.name.label("name"), Job.status.label("status"),
+                       Job.created_at.label("created_at"), Job.n_inputs.label("n_inputs"), n_picks.label("n_picks"),
+                       Job.error.label("error"), Job.failed_step.label("failed_step"))
                 .outerjoin(PipelineRun, PipelineRun.id == Job.id)
                 .outerjoin(Album, Album.id == PipelineRun.album_id)
                 .where(Job.owner_id == account_id))
 
     @staticmethod
-    def _album(row, progress: Optional[Progress] = None) -> AlbumView:
-        return AlbumView(job_id=row[0], title=row[1], status=row[2], created_at=row[3], n_photos=row[4] or 0,
-                         n_picks=int(row[5] or 0), error=row[6] if row[2] == FAILED else None, progress=progress)
+    def _album(row: Row, progress: Optional[Progress] = None) -> AlbumView:
+        failed = row.status == FAILED
+        if failed and row.error:
+            logger.debug("album %s failed at %s: %s", row.job_id, row.failed_step, row.error)   # raw text: logs only
+        return AlbumView(job_id=row.job_id, name=row.name, status=row.status, created_at=row.created_at,
+                         n_photos=row.n_inputs or 0, n_picks=int(row.n_picks or 0),
+                         error=public_error(row.failed_step, row.error) if failed else None, progress=progress)
 
     def list(self, account_id: str) -> List[AlbumView]:
         """The account's albums, newest first. One query."""
@@ -232,52 +265,56 @@ class PublicAlbumRepo:
             if row is None:
                 return None
             steps = s.execute(self._steps_query(account_id, job_id, RunStep.step, RunStep.status)).all()
-        states = [StepState(step=r[0], status=r[1]) for r in steps]
+        states = [StepState(step=r.step, status=r.status) for r in steps]
         done = sum(st.status == COMPLETED for st in states)
-        state = STATES.get(row[2], row[2])
-        fraction = 1.0 if state == "done" else (round(done / len(states), 4) if states else 0.0)
+        state = STATES.get(row.status, row.status)
+        fraction = 1.0 if state == DONE else (round(done / len(states), 4) if states else 0.0)
         return self._album(row, Progress(state=state, steps=states, done=done, total=len(states), fraction=fraction))
 
     @staticmethod
-    def _steps_query(account_id: str, job_id: str, *columns):
+    def _steps_query(account_id: str, job_id: str, *columns: Any) -> Select:
         return (select(*columns).join(Job, and_(Job.id == RunStep.job_id, Job.owner_id == account_id))
                 .where(RunStep.job_id == job_id).order_by(RunStep.position))
 
     @staticmethod
-    def _with_status(account_id: str, job_id: str, *columns):
-        """``jobs.status`` plus the job's rows of ``columns``' table in one query; no row = not the account's."""
-        return select(Job.status, *columns).select_from(Job).where(Job.id == job_id, Job.owner_id == account_id)
+    def _with_status(account_id: str, job_id: str, *columns: Any) -> Select:
+        """``jobs.status`` (as ``job_status``) plus the job's rows of ``columns``' table in one query; no row = not
+        the account's album."""
+        return (select(Job.status.label("job_status"), *columns).select_from(Job)
+                .where(Job.id == job_id, Job.owner_id == account_id))
 
     @staticmethod
-    def _ready(rows) -> Optional[bool]:
+    def _ready(rows: Sequence[Row]) -> Optional[bool]:
         """None = not the account's album; False = failed (answer empty); True = succeeded. 409 while being made."""
         if not rows:
             return None
-        status = rows[0][0]
-        if status not in READY:
+        status = rows[0].job_status
+        if status not in TERMINAL:
             raise AlbumNotReady(status)
         return status == SUCCEEDED
 
     # --- photos -------------------------------------------------------------------------------------------------
 
-    def photos(self, account_id: str, job_id: str, best: Union[int, str] = DEFAULT_BEST) -> Optional[PhotosView]:
-        """Best ``best`` (one of ``best_sizes``) or ``"all"`` (picks in rank order, then the rest by score). None if
-        the album is not the account's; ``ValueError`` for another size. One query."""
+    def photos(self, account_id: str, job_id: str, best: Union[int, str, None] = None) -> Optional[PhotosView]:
+        """Best ``best`` (one of ``best_sizes``; None = ``best_default``) or ``"all"`` (picks in rank order, then the
+        rest by score). None if the album is not the account's; ``BadBestSize`` for another size. One query."""
         best = self._check_best(best)
-        cols = (Photo.photo_id, Photo.status, Photo.in_album, Photo.composite, Photo.scene_id, Photo.taken_at,
-                Photo.beat, Photo.display_key, Photo.view_key)
+        cols = (Photo.photo_id, Photo.status.label("photo_status"), Photo.in_album, Photo.composite, Photo.scene_id,
+                Photo.taken_at, Photo.beat, Photo.display_key, Photo.view_key)
         with self._reads() as s:
             rows = s.execute(self._with_status(account_id, job_id, *cols)
                              .outerjoin(Photo, Photo.job_id == Job.id)).all()
         ready = self._ready(rows)
         if ready is None:
             return None
-        rows = [r for r in rows if r[1] is not None]           # the outer join's empty row of a job with no photos
+        rows = [r for r in rows if r.photo_id is not None]     # the outer join's empty row of a job with no photos
         if not ready or not rows:
             return PhotosView(best=best, n_photos=0, n_picks=0, n_scenes=0, n_scenes_total=0, short=False)
         return self._photos(best, rows)
 
-    def _check_best(self, best: Union[int, str]) -> Union[int, str]:
+    def _check_best(self, best: Union[int, str, None]) -> Union[int, str]:
+        if best is None:
+            return self.limits.best_default
         if best == ALL:
             return ALL
         try:
@@ -285,36 +322,37 @@ class PublicAlbumRepo:
         except (TypeError, ValueError):
             n = None
         if n is None or n not in self.limits.best_sizes or isinstance(best, bool):
-            raise ValueError(f"best must be one of {', '.join(map(str, self.limits.best_sizes))} or {ALL!r}")
+            raise BadBestSize(f"best must be one of {', '.join(map(str, self.limits.best_sizes))} or {ALL!r}")
         return n
 
-    def _photos(self, best: Union[int, str], rows) -> PhotosView:
-        by_id = {r[1]: r for r in rows}
-        picks = [TierPick(photo_id=r[1], score=r[4], scene=r[5] if r[5] is not None else -1, taken_at=r[6])
-                 for r in rows if r[2] == PICK]
+    def _photos(self, best: Union[int, str], rows: Sequence[Row]) -> PhotosView:
+        by_id = {r.photo_id: r for r in rows}
+        picks = [TierPick(photo_id=r.photo_id, score=r.composite, scene=r.scene_id if r.scene_id is not None else -1,
+                          taken_at=r.taken_at)
+                 for r in rows if r.photo_status == PICK]
         tiers = self._tiers.calc(TierInputs(picks, top=None if best == ALL else best))
-        moment_size = Counter(_moment(r[5]) for r in rows if r[3] and _moment(r[5]) is not None)
+        moment_size = Counter(_moment(r.scene_id) for r in rows if r.in_album and _moment(r.scene_id) is not None)
         place: Dict[str, int] = {}
         seen: Counter = Counter()
         for p in tiers.ranked:                                    # place of each pick in its moment, rank order
-            m = _moment(by_id[p.photo_id][5])
+            m = _moment(by_id[p.photo_id].scene_id)
             if m is not None:
                 seen[m] += 1
             place[p.photo_id] = seen[m] if m is not None else 1
 
-        def view(r, rank: Optional[int]) -> PhotoView:
-            picked = r[2] == PICK
-            m = _moment(r[5])
-            reason = (pick_reason(len(r[7] or []), moment_size.get(m, 0) if m is not None else 0, place[r[1]])
-                      if picked else left_out_reason(r[2]))
-            return PhotoView(photo_id=r[1], rank=rank, picked=picked, reason=reason, scene=m, taken_at=r[6],
-                             display_key=r[8], view_key=r[9])
+        def view(r: Row, rank: Optional[int]) -> PhotoView:
+            picked = r.photo_status == PICK
+            m = _moment(r.scene_id)
+            reason = (pick_reason(len(r.beat or []), moment_size.get(m, 0) if m is not None else 0, place[r.photo_id])
+                      if picked else left_out_reason(r.photo_status))
+            return PhotoView(photo_id=r.photo_id, rank=rank, picked=picked, reason=reason, scene=m,
+                             taken_at=r.taken_at, display_key=r.display_key, view_key=r.view_key)
 
         chosen = tiers.ranked if best == ALL else tiers.best
         out = [view(by_id[p.photo_id], i + 1) for i, p in enumerate(chosen)]
         if best == ALL:
-            rest = sorted((r for r in rows if r[2] != PICK),
-                          key=lambda r: (r[4] is None, -(r[4] or 0.0), r[1]))
+            rest = sorted((r for r in rows if r.photo_status != PICK),
+                          key=lambda r: (r.composite is None, -(r.composite or 0.0), r.photo_id))
             out += [view(r, None) for r in rest]
         return PhotosView(best=best, n_photos=len(rows), n_picks=len(picks),
                           n_scenes=len({p.scene for p in out if p.scene is not None}),
@@ -337,16 +375,16 @@ class PublicAlbumRepo:
             return None
         if not ready:
             return []
-        people: Dict[str, dict] = {}
+        people: Dict[str, Dict[str, Any]] = {}
         for r in rows:
-            if r[1] is None:
+            if r.person_id is None:
                 continue
-            p = people.setdefault(r[1], {"name": r[2] or None, "face_count": int(r[3] or 0), "position": r[4],
-                                         "photos": set(), "thumb": None})
-            if r[5] is not None:
-                p["photos"].add(r[5])
-            if r[6]:
-                rank = (not r[7], -(r[8] or 0.0), r[6])       # core first, then the most confident detection
+            p = people.setdefault(r.person_id, {"name": r.label or None, "face_count": int(r.face_count or 0),
+                                                "position": r.position, "photos": set(), "thumb": None})
+            if r.photo_id is not None:
+                p["photos"].add(r.photo_id)
+            if r.crop_key:
+                rank = (not r.is_core, -(r.det_score or 0.0), r.crop_key)   # core first, then the most confident
                 if p["thumb"] is None or rank < p["thumb"]:
                     p["thumb"] = rank
         small = self.limits.small_group_faces
@@ -360,9 +398,9 @@ class PublicAlbumRepo:
     def developer(self, account_id: str, job_id: str) -> Optional[DeveloperView]:
         """Scores, per-photo decisions and step timings (roadmap 13: any owner may switch it on). None if the
         album is not the account's. Two queries."""
-        cols = (Photo.photo_id, Photo.status, Photo.in_album, Photo.scene_id, Photo.composite, Photo.iqa, Photo.ava,
-                Photo.sharpness, Photo.occlusion, Photo.tilt, Photo.tilt_confidence, Photo.decisions,
-                Photo.reason_detail, Photo.beaten_by)
+        scores = [col.label(f"score_{name}") for name, col in SCORES]
+        cols = (Photo.photo_id, Photo.status.label("photo_status"), Photo.in_album, Photo.scene_id, *scores,
+                Photo.decisions, Photo.reason_detail, Photo.beaten_by)
         with self._reads() as s:
             rows = s.execute(self._with_status(account_id, job_id, *cols)
                              .outerjoin(Photo, Photo.job_id == Job.id)).all()
@@ -370,14 +408,16 @@ class PublicAlbumRepo:
             if not ready:
                 return None if ready is None else DeveloperView(photos=[], steps=[])
             steps = s.scalars(self._steps_query(account_id, job_id, RunStep)).all()
-        names = ("composite", "iqa", "ava", "sharpness", "occlusion", "tilt", "tilt_confidence")
-        photos = [DeveloperPhoto(photo_id=r[1], status=r[2], in_album=bool(r[3]), scene=_moment(r[4]),
-                                 scores=dict(zip(names, r[5:12])), decisions=list(r[12] or []),
-                                 reason_detail=r[13] or "", beaten_by=list(r[14] or []))
-                  for r in sorted((r for r in rows if r[1] is not None), key=lambda r: r[1])]
+        photos = [DeveloperPhoto(photo_id=r.photo_id, status=r.photo_status, in_album=bool(r.in_album),
+                                 scene=_moment(r.scene_id),
+                                 scores={name: r._mapping[f"score_{name}"] for name, _ in SCORES},
+                                 decisions=list(r.decisions or []), reason_detail=r.reason_detail or "",
+                                 beaten_by=list(r.beaten_by or []))
+                  for r in sorted((r for r in rows if r.photo_id is not None), key=lambda r: r.photo_id)]
         return DeveloperView(photos=photos, steps=[
             StepTiming(position=t.position, step=t.step, status=t.status, started_at=t.started_at,
-                       ended_at=t.ended_at, duration_ms=t.duration_ms, error=t.error) for t in steps])
+                       ended_at=t.ended_at, duration_ms=t.duration_ms,
+                       error=STEP_FAILED if t.error or t.status == FAILED else None) for t in steps])
 
     # --- edits --------------------------------------------------------------------------------------------------
 
@@ -396,8 +436,3 @@ class PublicAlbumRepo:
             person.label = name
             s.commit()
             return name
-
-
-def reasons_used() -> Sequence[str]:
-    """Every fixed reason text (the near-duplicate one has a number in it), for tests and the website's copy."""
-    return [ONLY, *ORDINAL.values(), ONE_OF_THE_BEST, *LEFT_OUT.values(), LEFT_OUT_OTHER]

@@ -12,6 +12,7 @@ answer at the start is the answer at the end unless something else finished in b
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import dataclass, fields
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -26,8 +27,9 @@ from sim_bench.control.models import Upload
 logger = logging.getLogger(__name__)
 
 __all__ = ["Limits", "load_limits", "QuotaGuard", "SpendGuard", "QuotaExceeded", "SpendCapReached",
-           "CONTENT_TYPES", "month_start", "next_month"]
+           "CONTENT_TYPES", "month_start", "next_month", "SITE_ORIGINS_ENV"]
 
+SITE_ORIGINS_ENV = "ALBUMIFY_SITE_ORIGINS"
 _DEFAULT_PATH = Path(__file__).resolve().parents[2] / "configs" / "public.yaml"
 
 # accepted types: file extension -> the one content type the signed URL is made for
@@ -62,13 +64,20 @@ class Limits:
     link_minutes: int = 60                   # signed photo links expire after this long
     small_group_faces: int = 3               # a person with fewer faces is listed under "Smaller groups"
     best_sizes: Tuple[int, ...] = (5, 10, 20, 30, 50)    # the Best N the website offers (owner 2026-12-19)
-    site_origins: Tuple[str, ...] = ()       # browser origins allowed to call the API (CORS)
+    best_default: int = 30                   # the Best N when the website asks for none; one of best_sizes
+    max_per_moment: int = 2                  # Best N takes at most this many photos of one moment (spec-118)
+    site_origins: Tuple[str, ...] = ()       # browser origins allowed to call the API (CORS); env SITE_ORIGINS_ENV
     site_origin_regex: str = ""              # and any origin matching this (e.g. preview deploys); "" = none
+    cors_max_age_s: int = 3600               # browsers may reuse a CORS answer this long (API and R2 bucket)
 
     def __post_init__(self):
         object.__setattr__(self, "types", tuple(self.types))
         object.__setattr__(self, "best_sizes", tuple(int(n) for n in self.best_sizes))
         object.__setattr__(self, "site_origins", tuple(self.site_origins))
+        if self.best_default not in self.best_sizes:
+            raise ValueError(f"best_default {self.best_default} is not one of best_sizes {list(self.best_sizes)}")
+        if self.max_per_moment < 1:
+            raise ValueError(f"max_per_moment must be >= 1, got {self.max_per_moment}")
         unknown = set(self.types) - set(CONTENT_TYPES)
         if unknown:
             raise ValueError(f"types: unknown {sorted(unknown)}; known {sorted(CONTENT_TYPES)}")
@@ -91,11 +100,16 @@ class Limits:
 
 
 def load_limits(path: Optional[Path] = None) -> Limits:
+    """``configs/public.yaml``; ``$ALBUMIFY_SITE_ORIGINS`` (comma separated) replaces ``site_origins``, so a developer's
+    ``http://localhost:3000`` never sits in the production file."""
     path = Path(path) if path else _DEFAULT_PATH
     raw = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.is_file() else {}
     unknown = set(raw) - {f.name for f in fields(Limits)}
     if unknown:
         raise ValueError(f"unknown keys in {path}: {sorted(unknown)}")
+    origins = os.environ.get(SITE_ORIGINS_ENV, "").strip()
+    if origins:
+        raw["site_origins"] = [o.strip() for o in origins.split(",") if o.strip()]
     return Limits(**raw)
 
 

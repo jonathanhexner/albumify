@@ -16,7 +16,8 @@ from sim_bench.control.models import Account, Upload
 from sim_bench.serving.input_store import InputStore
 from sim_bench.serving.staging import downsample
 from sim_bench.serving.upload_stager import StageInputs, UploadStager, launch_upload_job, photo_stem
-from sim_bench.storage.object_store import LocalObjectStore
+from sim_bench.public_api.album_repo import public_error
+from sim_bench.storage.object_store import MAX_QUEUED_UPLOADS, UPLOAD_WORKERS, LocalObjectStore
 
 NOW = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
 TAKEN = "2026:07:14 10:31:05"
@@ -82,6 +83,26 @@ class Upl:
         return UploadStager(self.store, self.inputs, views=views).calc(StageInputs(self.job_id, self.files))
 
 
+class _SlowStore(LocalObjectStore):
+    """The job store, where a PUT takes 30 ms (R2 from far away); counts the PUTs in flight at once."""
+
+    def __init__(self, root):
+        import threading
+        super().__init__(root)
+        self.now = self.max_at_once = 0
+        self._lock = threading.Lock()
+
+    def put(self, key, data):
+        import time
+        with self._lock:
+            self.now += 1
+            self.max_at_once = max(self.max_at_once, self.now)
+        time.sleep(0.03)
+        super().put(key, data)
+        with self._lock:
+            self.now -= 1
+
+
 class _FailingStore(LocalObjectStore):
     """The job store, where every second PUT fails as an R2 outage would."""
 
@@ -143,6 +164,47 @@ class ut_ViewCopies:
         Upl(tmp_path).add("IMG_0001.jpg", jpeg(colour=(1, 2, 3))).add("IMG_0001.jpg", jpeg(colour=(200, 2, 3)))             .add("bad.jpg", b"not a photo").stage(views=views)
         assert views.list("up-1/view/") == ["up-1/view/IMG_0001.jpg", "up-1/view/IMG_0001_2.jpg"]
 
+    def test_an_uploaded_name_that_looks_de_duplicated_never_collides(self, tmp_path):
+        """RULE-4: IMG_0001 twice beside an uploaded IMG_0001_2: three photo ids, three view copies."""
+        views = LocalObjectStore(tmp_path / "jobs")
+        res = (Upl(tmp_path).add("IMG_0001.jpg", jpeg(colour=(1, 2, 3))).add("IMG_0001.jpg", jpeg(colour=(9, 2, 3)))
+               .add("IMG_0001_2.jpg", jpeg(colour=(200, 2, 3))).stage(views=views))
+        assert [k.split("/")[1] for k in res.keys] == ["IMG_0001.jpg", "IMG_0001_2.jpg", "IMG_0001_2_2.jpg"]
+        assert len(views.list("up-1/view/")) == 3 and res.n_views == 3
+
+    def test_a_skipped_file_does_not_use_up_a_name(self, tmp_path):
+        res = (Upl(tmp_path).add("IMG_0001.jpg", b"not a photo").add("IMG_0001.jpg", jpeg())).stage()
+        assert [k.split("/")[1] for k in res.keys] == ["IMG_0001.jpg"]
+
+    def test_queued_view_copies_are_capped(self, tmp_path):
+        """HYG-2: with R2 slow, at most ``max_queued`` view copies wait (their bytes are held in memory)."""
+        views = _SlowStore(tmp_path / "jobs")
+        up = Upl(tmp_path)
+        for i in range(12):
+            up.add(f"p{i}.jpg", jpeg(400, 300, colour=(i * 20, 1, 1)))
+        res = UploadStager(up.store, up.inputs, views=views, max_queued=3).calc(StageInputs(up.job_id, up.files))
+        assert res.n_views == 12 and len(views.list("up-1/view/")) == 12
+        assert 1 < views.max_at_once <= 3, views.max_at_once
+        assert MAX_QUEUED_UPLOADS == 4 * UPLOAD_WORKERS
+
+    def test_a_damaged_exif_costs_only_the_exif(self, tmp_path, monkeypatch, caplog):
+        """RULE-5: GPS cannot be stripped -> the view copy has no EXIF at all (never the location), the photo and
+        its 768 px input stay."""
+        def broken(self):
+            raise SyntaxError("bad EXIF")
+        views = LocalObjectStore(tmp_path / "jobs")
+        up = Upl(tmp_path).add("a.jpg", jpeg(orientation=6))
+        monkeypatch.setattr(Image.Image, "getexif", broken)
+        with caplog.at_level("WARNING", logger="sim_bench.serving.staging"):
+            res = up.stage(views=views)
+        monkeypatch.undo()
+        assert len(res.keys) == 1 and res.skipped == [] and res.n_views == 1
+        with Image.open(io.BytesIO(views.get("up-1/view/a.jpg"))) as img:
+            assert "exif" not in img.info
+        with Image.open(up.inputs.path(res.keys[0])) as img:
+            assert img.getexif().get_ifd(0x8825)[2] == (48.0, 8.0, 30.0)      # the input keeps its EXIF
+        assert "copy written without EXIF" in caplog.text
+
     def test_no_view_store_writes_none(self, tmp_path):
         res = Upl(tmp_path).add("a.jpg", jpeg()).stage()
         assert res.n_views == 0 and not (tmp_path / "jobs").exists()
@@ -160,7 +222,9 @@ class ut_ViewCopies:
         job = JobRepo(db).get(up.job_id)
         assert started == [], "the GPU run must not start without every view copy"
         assert job.status == "failed" and job.failed_step == "stage_upload"
-        assert job.error == "preparing the photos failed: R2 answered 503"
+        assert job.error.startswith("preparing the photos failed")          # the stored text: logs and database
+        shown = public_error(job.failed_step, job.error)                      # what the website gets (RULE-1)
+        assert shown == "We could not prepare your photos. Please upload them again." and "R2" not in shown
 
 
 class ut_UploadStager:

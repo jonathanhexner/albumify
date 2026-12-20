@@ -94,28 +94,30 @@ def main() -> int:
 
 
 def read_back(db, account_id: str, job_id: str) -> bool:
-    """The album as the website will read it; True only when it has picks, photos and people."""
+    """The album as the website will read it; True only when it has picks, photos and people, and every photo has
+    both its display copy and its view copy (spec-120 R10)."""
     from sqlalchemy.orm import sessionmaker
 
     from sim_bench.control.run_steps import RunStepRepo
-    from sim_bench.public_api.album_repo import ALL, DEFAULT_BEST, PublicAlbumRepo
+    from sim_bench.public_api.album_repo import ALL, PublicAlbumRepo
 
     repo = PublicAlbumRepo(sessionmaker(bind=db.engine, expire_on_commit=False))
     album = repo.album(account_id, job_id)
-    best = (repo.photos(account_id, job_id, DEFAULT_BEST) or None)
-    every = (repo.photos(account_id, job_id, ALL) or None)
-    best, every = (best.photos if best else []), (every.photos if every else [])
+    best_view, all_view = repo.photos(account_id, job_id), repo.photos(account_id, job_id, ALL)   # Best default
+    best = best_view.photos if best_view else []
+    every = all_view.photos if all_view else []
     people = repo.people(account_id, job_id) or []
     steps = RunStepRepo(db).rows(job_id)
-    n_display, n_view = sum(p.display_key is not None for p in every), sum(p.view_key is not None for p in every)
+    n_display = sum(p.display_key is not None for p in every)
+    n_view = sum(p.view_key is not None for p in every)
     logger.info("read back: album %r, %s picks, %d best photos, %d photos (%d display, %d view copies), %d people",
-                album.title if album else None, album.n_picks if album else None, len(best), len(every),
+                album.name if album else None, album.n_picks if album else None, len(best), len(every),
                 n_display, n_view, len(people))
     logger.info("run_steps: %d rows, %s", len(steps),
                 ", ".join(f"{n} {s}" for s, n in _count(r.status for r in steps).items()))
-    ok = bool(album and album.n_picks and best and every and people)
+    ok = bool(album and album.n_picks and best and every and people and n_display == n_view == len(every))
     if not ok:
-        logger.error("the album does not read back through the public API")
+        logger.error("the album does not read back through the public API (or a photo lacks a display / view copy)")
     return ok
 
 

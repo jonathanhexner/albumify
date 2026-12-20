@@ -84,6 +84,22 @@ class ut_LocalRenders:
             assert 0x8825 not in ex and dict(ex.get_ifd(0x8825)) == {}
             assert ex[274] == 6 and ex[0x0132] == TAKEN and ex.get_ifd(0x8769)[0x9003] == TAKEN
 
+    def test_a_damaged_exif_costs_only_the_exif(self, tmp_path, monkeypatch):
+        """RULE-5: the display copy is written without any EXIF (never with the location), the crop is still cut."""
+        s = JobStore(tmp_path / "jobs")
+        s.stage_inputs("j", [("g.jpg", _photo_with_gps())])
+
+        def broken(self):
+            raise SyntaxError("bad EXIF")
+        monkeypatch.setattr(Image.Image, "getexif", broken)
+        res = LocalRenders(s).calc(LocalRendersInputs("j", {"picks": []},
+                                                       {"faces": [{"face_id": 0, "photo_id": "g", "bbox": BOX}]}))
+        monkeypatch.undo()
+        assert (res.n_displays, res.n_crops, res.unreadable_photos) == (1, 1, [])
+        with Image.open(s.paths("j").display_dir / "g.jpg") as img:
+            assert "exif" not in img.info
+        assert (s.paths("j").faces_dir / "0.jpg").is_file()
+
     def test_crop_is_cut_from_the_face_box(self, store):
         LocalRenders(store, margin=0.0).calc(LocalRendersInputs("j", ALBUM, BUNDLE))
         r, g, b = _centre(store.paths("j").faces_dir / "0.jpg")

@@ -29,3 +29,24 @@ class Signer:
 @pytest.fixture(scope="session")
 def signer() -> Signer:
     return Signer()
+
+
+def r2_signer():
+    """A real ``R2ObjectStore`` on a boto3 client with test credentials: it signs links locally, sends nothing."""
+    import boto3
+    from botocore.config import Config
+
+    from sim_bench.storage.object_store import R2ObjectStore
+    client = boto3.client("s3", endpoint_url="https://acct.r2.cloudflarestorage.com", aws_access_key_id="test",
+                          aws_secret_access_key="test", region_name="auto",
+                          config=Config(signature_version="s3v4"))
+    return R2ObjectStore("albumify-test", client)
+
+
+def public_app(signer: Signer, accounts, **kwargs):
+    """The public API app with the test sign-in keys; ``kwargs`` go to ``create_app`` (albums, links, limits ...)."""
+    from fastapi.testclient import TestClient
+
+    from sim_bench.public_api.app import create_app
+    from sim_bench.public_api.auth import AuthVerifier
+    return TestClient(create_app(verifier=AuthVerifier(ISSUER, keys=signer.keys), accounts=accounts, **kwargs))

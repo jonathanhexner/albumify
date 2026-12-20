@@ -26,14 +26,14 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from sim_bench.serving.input_store import InputStore
 from sim_bench.serving.staging import ANALYSIS_EDGE, downsample_image, open_photo
-from sim_bench.storage.object_store import UPLOAD_WORKERS, ObjectStore, job_key
+from sim_bench.storage.object_store import MAX_QUEUED_UPLOADS, UPLOAD_WORKERS, VIEW_DIR, ObjectStore, job_key
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["StageInputs", "StageResult", "UploadStager", "launch_upload_job", "photo_stem"]
+__all__ = ["StageInputs", "StageResult", "UploadStager", "launch_upload_job", "photo_stem", "unused_stem",
+           "NO_READABLE_PHOTO"]
 
-# view copies waiting for their PUT at most (~0.8 MB each): decoding is faster than R2 only when R2 is slow
-_MAX_QUEUED_VIEWS = 4 * UPLOAD_WORKERS
+NO_READABLE_PHOTO = "none of the uploaded files is a readable photo"
 
 _UNSAFE = re.compile(r"[^\w\-. ()]+", re.UNICODE)
 
@@ -65,20 +65,36 @@ class StageResult:
         return {"inputs": self.keys, "originals": self.originals, "sizes": self.sizes}
 
 
+def unused_stem(stem: str, used: set) -> str:
+    """``stem``, or ``stem_2``, ``stem_3`` ... : the first not in ``used`` (``IMG_0001`` twice beside an uploaded
+    ``IMG_0001_2`` gives ``IMG_0001_2_2``, never a second ``IMG_0001_2`` that would overwrite its view copy)."""
+    if stem not in used:
+        return stem
+    n = 2
+    while f"{stem}_{n}" in used:
+        n += 1
+    return f"{stem}_{n}"
+
+
 class UploadStager:
     def __init__(self, uploads: ObjectStore, inputs: InputStore, views: Optional[ObjectStore] = None,
-                 view_edge: int = 2048):
+                 view_edge: Optional[int] = None, max_queued: int = MAX_QUEUED_UPLOADS):
         """``uploads``: the R2 store under ``uploads/``; ``inputs``: the shared input store (Modal Volume);
         ``views``: the job store (R2 under ``jobs/``) for the view copies, None = none written (owner runs, older
-        callers); ``view_edge``: their longest edge (``configs/public.yaml`` ``view_edge``)."""
-        self.uploads, self.inputs, self.views, self.view_edge = uploads, inputs, views, view_edge
+        callers); ``view_edge``: their longest edge (default ``Limits.view_edge``, ``configs/public.yaml``);
+        ``max_queued``: view copies waiting for their upload at most (memory bound)."""
+        if view_edge is None:
+            from sim_bench.public_api.limits import Limits
+            view_edge = Limits().view_edge
+        self.uploads, self.inputs, self.views = uploads, inputs, views
+        self.view_edge, self.max_queued = view_edge, max_queued
 
     def calc(self, inputs: StageInputs) -> StageResult:
         keys: List[str] = []
         originals: Dict[str, str] = {}
         sizes: Dict[str, List[int]] = {}
         skipped: List[Tuple[str, str]] = []
-        stems: Dict[str, int] = {}
+        used: set = set()                       # photo ids of the files accepted so far
         n_new = n_views = 0
         with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="view") as puts:
             pending = []
@@ -90,10 +106,7 @@ class UploadStager:
                     skipped.append((name, "not in the upload"))
                     continue
                 try:
-                    stem = photo_stem(name)
-                    stems[stem] = stems.get(stem, 0) + 1
-                    if stems[stem] > 1:
-                        stem = f"{stem}_{stems[stem]}"
+                    stem = unused_stem(photo_stem(name), used)
                     key = self.inputs.key_for_bytes(data, stem)
                     if any(k.split("/", 1)[0] == key.split("/", 1)[0] for k in keys):
                         skipped.append((name, "the same photo is in the upload twice"))
@@ -106,13 +119,15 @@ class UploadStager:
                 except Exception as e:           # not a photo PIL can read: skip it, never sink the job
                     skipped.append((name, f"not a readable photo ({type(e).__name__})"))
                     continue
+                used.add(stem)
                 if staged is not None:
                     self.inputs.put_bytes(key, staged)
                     n_new += 1
                 if view is not None:
-                    if len(pending) >= _MAX_QUEUED_VIEWS:    # R2 slower than decoding: wait, keep memory bounded
+                    if len(pending) >= self.max_queued:     # R2 slower than decoding: wait, keep memory bounded
                         pending.pop(0).result()
-                    pending.append(puts.submit(self.views.put, job_key(inputs.job_id, f"view/{stem}.jpg"), view))
+                    pending.append(puts.submit(self.views.put, job_key(inputs.job_id, f"{VIEW_DIR}/{stem}.jpg"),
+                                               view))
                     n_views += 1
                 keys.append(key)
                 originals[key] = name
@@ -122,7 +137,7 @@ class UploadStager:
         for name, why in skipped:
             logger.warning("job %s: skipped %s: %s", inputs.job_id, name, why)
         if not keys:
-            raise ValueError("none of the uploaded files is a readable photo")
+            raise ValueError(NO_READABLE_PHOTO)
         return StageResult(keys=keys, originals=originals, sizes=sizes, n_new=n_new, skipped=skipped,
                            n_views=n_views)
 

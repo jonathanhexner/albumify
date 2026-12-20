@@ -28,7 +28,7 @@ from PIL import Image, ImageOps
 
 from sim_bench.serving.job_store import JobStore
 from sim_bench.serving.staging import ANALYSIS_EDGE, downsample_image
-from sim_bench.storage.object_store import UPLOAD_WORKERS, job_key
+from sim_bench.storage.object_store import DISPLAY_DIR, FACES_DIR, UPLOAD_WORKERS, job_key
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +52,16 @@ class LocalRendersResult:
     bad_boxes: List[int] = field(default_factory=list)          # face ids whose box could not be cut
 
 
+def _upright(raw: Image.Image, name: str) -> Image.Image:
+    """The photo turned as its EXIF says, like the detector reads it; as stored if the EXIF cannot be read (the
+    detector could not turn it either), so a damaged EXIF never costs the face crops."""
+    try:
+        return ImageOps.exif_transpose(raw).convert("RGB")
+    except Exception as e:
+        logger.warning("EXIF of %s unreadable (%s): face crops cut from the photo as stored", name, e)
+        return raw.convert("RGB")
+
+
 class LocalRenders:
     """Config in ``__init__``; one job per :meth:`calc`."""
 
@@ -63,7 +73,7 @@ class LocalRenders:
         objects = self._store.objects
         sources = {p.stem: p for p in self._store.input_images(job_id)}
         res = LocalRendersResult()
-        present = set(objects.list(f"{job_id}/display/")) | set(objects.list(f"{job_id}/faces/"))   # one listing each
+        present = set(objects.list(f"{job_id}/{DISPLAY_DIR}/")) | set(objects.list(f"{job_id}/{FACES_DIR}/"))   # one listing each
         with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="upload") as uploads:
             pending = []
             self._render_all(inputs, job_id, sources, present, res, uploads, pending)
@@ -87,18 +97,19 @@ class LocalRenders:
         res.missing_photos.extend(pid for pid in by_photo if pid not in sources)
 
         for photo_id, src in sorted(sources.items()):
-            display_key = job_key(job_id, f"display/{src.name}")
+            display_key = job_key(job_id, f"{DISPLAY_DIR}/{src.name}")
             need_display = display_key not in present
-            res.n_kept += not need_display
+            if not need_display:
+                res.n_kept += 1
             faces = by_photo.get(photo_id, [])
-            todo = [f for f in faces if job_key(job_id, f"faces/{int(f['face_id'])}.jpg") not in present]
+            todo = [f for f in faces if job_key(job_id, f"{FACES_DIR}/{int(f['face_id'])}.jpg") not in present]
             res.n_kept += len(faces) - len(todo)
             if not need_display and not todo:
                 continue
             try:
                 with Image.open(src) as raw:
                     display = downsample_image(raw, ANALYSIS_EDGE, drop_gps=True) if need_display else None
-                    upright = ImageOps.exif_transpose(raw).convert("RGB") if todo else None
+                    upright = _upright(raw, src.name) if todo else None
             except Exception as e:   # one unreadable photo must not sink the job's load; it is reported
                 res.unreadable_photos.append(photo_id)
                 logger.warning("job %s: cannot read %s for its display and face crops: %s", inputs.job_id,
@@ -111,17 +122,12 @@ class LocalRenders:
                 try:
                     data = self.crop_bytes(upright, f["bbox"])
                     pending.append(uploads.submit(self._store.objects.put,
-                                                  job_key(job_id, f"faces/{int(f['face_id'])}.jpg"), data))
+                                                  job_key(job_id, f"{FACES_DIR}/{int(f['face_id'])}.jpg"), data))
                     res.n_crops += 1
                 except (ValueError, OSError) as e:      # one bad box must not sink the load (review M6)
                     res.bad_boxes.append(int(f["face_id"]))
                     logger.warning("job %s: face %s box %s not rendered: %s", inputs.job_id, f["face_id"],
                                    f["bbox"], e)
-
-    def render_display(self, src: Path, key: str) -> None:
-        """A display copy of ``src`` without the location (atomic in both stores: never a half-written file)."""
-        with Image.open(src) as raw:
-            self._store.objects.put(key, downsample_image(raw, ANALYSIS_EDGE, drop_gps=True))
 
     def render_crop(self, upright: Image.Image, box: Sequence[float], key: str) -> None:
         """``box`` is ``[x1, y1, x2, y2]`` in the upright image's pixels."""

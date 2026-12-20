@@ -185,7 +185,7 @@ class ut_UploadedAlbumReadsBack:
         repo = PublicAlbumRepo(uploads.sessions)
         album = repo.album(uploads.account.id, job_id)
         # W6a: reads come from the job's own tables (what the worker loaded from album.json + the bundle)
-        assert album.title == "Upload, 29 Nov 2026" and album.n_picks == 2
+        assert album.name == "Upload, 29 Nov 2026" and album.n_picks == 2
         photos = repo.photos(uploads.account.id, job_id, ALL).photos
         assert {f"{p.photo_id}.jpg" for p in photos} == set(NAMES)        # every photo the user uploaded
         assert all(p.display_key == f"display/{p.photo_id}.jpg" for p in photos)    # each with its display copy
