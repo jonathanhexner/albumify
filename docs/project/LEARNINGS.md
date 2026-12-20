@@ -6,6 +6,10 @@ This file tracks lessons learned from bugs and issues to prevent repeating past 
 
 <!-- Add new entries at the top, newest first -->
 
+### 2026-12-20: a library's logging setup in one test silences every later log test (SIGHTING-090)
+**What happened**: two `caplog` tests (spend alert, queue kick) passed alone and failed only in the full suite. `test_orm_models_in_sync_with_alembic.py` called `alembic.command.check` without `cfg.attributes["configure_logger"] = False`, so `alembic/env.py` ran `logging.config.fileConfig`, whose default `disable_existing_loggers=True` disabled every logger already created (pytest imports all modules first). Open since 2026-05-30 as "test pollution".
+**Prevention**: both in-process Alembic test callers now opt out (as `ensure_schema` already did); `tests/architecture/test_alembic_keeps_loggers.py` fails any `alembic.command` caller without the opt-out. When a log test fails only in the full run, bisect with the suspect first (`pytest <suspect> <failing test>`) and check `logger.disabled`, not handlers.
+
 ### 2026-12-06: a label that claims a relation must be produced by the check for that relation (SIGHTING-161/162)
 **What happened**: the album called every unpicked photo in a scene with a pick a "near-duplicate" of all its picks, while the real similarity check (`_check_near_duplicate`) was never called; scenes were visual-only, so look-alike rooms days apart shared one scene. Slovakia26: 241 near-duplicates, 23 with a winner on another day, `beaten_by` up to 8.
 **Prevention**: `near_dup` / `beaten_by` now come only from `NearDuplicates` (similarity AND time, one winner), and scenes are cut at 3 h gaps. Tests assert the relation itself (a near-dup is similar and close to its winner), not counts; the real-run check counts cross-day pairs (must be 0). Dead helper methods are a smell: grep for callers when a label looks too generous.

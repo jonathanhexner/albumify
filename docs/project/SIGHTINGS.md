@@ -2211,7 +2211,7 @@ This times out. The History tab table is rendered as `st.dataframe(on_select="re
 ---
 
 ### SIGHTING-090: `test_executor_step_io_logging` fails only in full-suite run (test pollution)
-**Status**: OPEN
+**Status**: RESOLVED 2026-12-20 — root cause: Alembic `fileConfig` in two tests disabled every existing logger; both opt out now, guard test added
 **Severity**: Low
 **Reported**: 2026-05-30
 **Persona**: Senior SW Engineer
@@ -2236,7 +2236,12 @@ Logging state pollution from an upstream test. Both failing tests use `caplog.at
 - Add `caplog.set_level(logging.NOTSET)` + reset propagate in a conftest autouse fixture under `tests/pipeline/`, see if it isolates.
 - Or bisect upstream: `pytest tests/face_clustering/ tests/pipeline/test_executor_step_io_logging.py -p no:randomly` → fails? Then narrow to a specific file.
 
-**Resolution**: (open; fix proposed 2026-12-20, not applied: owner decides)
+**Resolution**: 2026-12-20 (spec-120 W6a fix round, coordinator asked to apply the proposed fix):
+`cfg.attributes["configure_logger"] = False` in `tests/architecture/test_orm_models_in_sync_with_alembic.py` and in
+`tests/face_clustering/repositories/test_alembic_baseline.py` (`command.stamp`, the same flaw). Prevention:
+`tests/architecture/test_alembic_keeps_loggers.py` (every `alembic.command` caller must opt out; the check test leaves
+`sim_bench.*` loggers enabled). Verified: the suspect + both log tests 3/3, and the full suite (see spec-120
+updates.md 2026-12-20 fix round). Learning in `docs/project/LEARNINGS.md`.
 
 **Findings**: 2026-12-20 (spec-120 W6a full-suite run): root cause found. `tests/architecture/test_orm_models_in_sync_with_alembic.py`
 calls `alembic.command.check(cfg)` without `cfg.attributes["configure_logger"] = False`, so `alembic/env.py` runs
