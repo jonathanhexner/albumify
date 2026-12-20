@@ -267,6 +267,14 @@
 id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2026-12-20--owner-w6a-approved-save-and-share-at-launch"
+id="toc-2026-12-20--owner-w6a-approved-save-and-share-at-launch">2026-12-20
+— Owner: W6a approved; save and share at launch</a></li>
+<li><a
+href="#2026-12-20--w6a-re-planned-after-review-round-1-2048-px-view-buildable-without-guessing"
+id="toc-2026-12-20--w6a-re-planned-after-review-round-1-2048-px-view-buildable-without-guessing">2026-12-20
+— W6a re-planned after review round 1 (2048 px view; buildable without
+guessing)</a></li>
 <li><a
 href="#2026-12-19--w6-plan-approved-with-the-owners-answers-sign-off-page"
 id="toc-2026-12-19--w6-plan-approved-with-the-owners-answers-sign-off-page">2026-12-19
@@ -324,6 +332,73 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
 <p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
 W1-W4 done; W5 code done 2026-11-29, real trial pending)</p>
+<h2
+id="2026-12-20--owner-w6a-approved-save-and-share-at-launch">2026-12-20
+— Owner: W6a approved; save and share at launch</h2>
+<p>Owner replies on the documents page (<a
+href="https://claude.ai/artifact/JeS9JynBCcwGoxu5CVRwqh">https://claude.ai/artifact/JeS9JynBCcwGoxu5CVRwqh</a>,
+saved 2026-12-20 00:17 UTC): W6a brief <strong>approved</strong>; save
+and share question: <strong>save and share links</strong> (not the
+recommendation of save only). Recorded as ROADMAP decisions 17 (2048 px
+view) and 18 (save and share); spec-120's "share links" non-goal
+removed. Share links get their own plan (<code>/prd</code>) and
+three-reviewer check before any code; W6a starts now.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W6a approved</td>
+<td>documents page <code>replies/w6a</code> = approve</td>
+</tr>
+<tr>
+<td>Save and share chosen</td>
+<td>documents page <code>replies/save</code> = save_share</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-20--w6a-re-planned-after-review-round-1-2048-px-view-buildable-without-guessing">2026-12-20
+— W6a re-planned after review round 1 (2048 px view; buildable without
+guessing)</h2>
+<p>Owner choice B (tap opens a 2048 px copy; originals still go after 7
+days) and nine agent reviews (three user agents on the website design,
+three on the launch architecture, three on the W6a brief; summary page
+<code>D:\sim-bench-117\reports\2026-12-20_launch_review\review.html</code>).
+W6a rewritten from the engineer's 28 findings: view copies made at
+staging, decoded once, uploaded in parallel, a failed upload fails the
+job; location removed from every copy a user sees; one wording rule for
+true reasons; exact response shapes, progress, usage, people thumbnails;
+CORS with a list of origins; settings fields; tests renamed to files
+that exist; fixture rebuild; real checks. Team decisions logged (owner
+may overrule): GPS removed from display copies too; W6a adds no deleted
+/ not-a-person filters (W6b, W6c add them); phases and time-left text
+belong to the website. Size 3.5 → ~5.5 days.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spec format holds</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>
+(see CHANGES_LOG 2026-12-20)</td>
+</tr>
+<tr>
+<td>The plan matches the code</td>
+<td>engineer review
+<code>D:\sim-bench-117\reports\2026-12-20_launch_review\w6a_brief_review\review_engineer.md</code>:
+every finding folded into T6.1-T6.4c</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-12-19--w6-plan-approved-with-the-owners-answers-sign-off-page">2026-12-19
 — W6 plan approved with the owner's answers (sign-off page)</h2>

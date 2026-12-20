@@ -1,0 +1,263 @@
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Launch Review Round 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column, phone first. 1) verdict + what's needed from you, 2) review flow as steps, 3) charts drawn as
+   HTML bars (stay readable on a phone), 4) themes as cards with where each gets fixed, 5) each reviewer, 6) words used. */
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --sunk:#e9ecf1; --fg:#17202b; --muted:#59667a; --line:#d4dae3;
+  --accent:#2448a8; --accent-soft:#e1e8f8;
+  --high:#c0392b; --med:#c97f08; --low:#8f9bb0; --ok:#22744a; --todo:#7c8798; --nowbg:#fff1d6; --donebg:#e3f3e5;
+  --display:"Schibsted Grotesk",system-ui,"Segoe UI",sans-serif; --body:"Source Sans 3",system-ui,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151c; --surface:#171e28; --sunk:#1f2834; --fg:#e4e9f0; --muted:#98a4b6; --line:#2d3846;
+  --accent:#8eaaf5; --accent-soft:#1f2b45; --high:#ef7b6e; --med:#f0b45a; --low:#7f8ba0; --ok:#6cc595; --todo:#7e899a; --nowbg:#3a2f17; --donebg:#173324; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151c; --surface:#171e28; --sunk:#1f2834; --fg:#e4e9f0; --muted:#98a4b6; --line:#2d3846;
+  --accent:#8eaaf5; --accent-soft:#1f2b45; --high:#ef7b6e; --med:#f0b45a; --low:#7f8ba0; --ok:#6cc595; --todo:#7e899a; --nowbg:#3a2f17; --donebg:#173324; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-inline:16px;padding-block:0 64px}
+main{max-width:1000px;margin:0 auto;display:grid;gap:30px}
+header{padding-block:26px 14px;border-bottom:3px solid var(--fg);display:grid;gap:10px}
+h1{font:800 28px/1.15 var(--display);margin:0;text-wrap:balance}
+h2{font:700 21px/1.25 var(--display);margin:0;text-wrap:balance}
+h3{font:700 16px var(--display);margin:0}
+.eyebrow{font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+p{margin:0;max-width:72ch}
+.meta{color:var(--muted);font-size:14.5px}
+.mono{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{display:grid;gap:12px}
+.box{background:var(--surface);border:1px solid var(--line);padding:14px 16px;display:grid;gap:10px;min-width:0}
+.verdict{border-left:5px solid var(--high)}
+.box ul,.box ol{margin:0;padding-left:20px;display:grid;gap:5px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.num{background:var(--surface);border:1px solid var(--line);padding:12px 14px;display:grid;gap:2px}
+.num b{font:800 28px var(--display);font-variant-numeric:tabular-nums}
+.num span{font-size:14px;color:var(--muted)}
+.num.h b{color:var(--high)}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.flow .st{flex:1 1 150px;border:1px solid var(--line);background:var(--surface);padding:10px 12px;display:grid;gap:2px;min-width:0}
+.flow .st b{font:700 14.5px var(--display)}
+.flow .st span{font-size:13.5px;color:var(--muted)}
+.flow .st.done{background:var(--donebg);border-color:var(--ok)}
+.flow .st.now{background:var(--nowbg);border-color:var(--med)}
+.flow .st .tag{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.flow .arrow{align-self:center;color:var(--muted);font-weight:700}
+/* bars */
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.bars{display:grid;gap:8px}
+.brow{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr);gap:10px;align-items:center}
+.brow .lbl{font-size:14px;line-height:1.25}
+.brow .lbl small{display:block;color:var(--muted);font-size:12px}
+.track{display:flex;align-items:center;gap:6px;min-width:0}
+.stack{display:flex;height:22px;min-width:0}
+.stack i{display:flex;align-items:center;justify-content:center;font:700 12px var(--mono);color:#fff;font-style:normal;min-width:0;overflow:hidden}
+.track .tot{font:600 12.5px var(--mono);color:var(--muted);white-space:nowrap}
+.scale{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr);gap:10px;font:12px var(--mono);color:var(--muted)}
+.scale div{position:relative;height:16px}
+.scale div span{position:absolute;transform:translateX(-50%)}
+.scale div span:first-child{transform:none}
+@media (max-width:520px){.brow,.scale{grid-template-columns:1fr}.brow .lbl{font-weight:600}.scale>span{display:none}}
+.cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.covcard{border:1px solid var(--line);padding:10px 12px;display:grid;gap:6px}
+.covrow{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13.5px}
+.covbar{height:14px;background:var(--sunk);position:relative}
+.covbar i{position:absolute;inset:0 auto 0 0}
+.covbar .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg);left:70.8%}
+.covrow b{font:600 12.5px var(--mono);text-align:right}
+/* themes as cards */
+.filter{display:flex;flex-wrap:wrap;gap:6px}
+.filter button{font:600 13px var(--body);background:var(--surface);color:var(--fg);border:1px solid var(--line);padding:7px 11px;cursor:pointer;border-radius:3px;min-height:36px}
+.filter button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.themes{display:grid;gap:8px}
+.theme{background:var(--surface);border:1px solid var(--line);padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.theme .t{font-weight:600}
+.theme .fx{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.theme .who{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.who span{font:600 11px var(--mono);padding:2px 6px;border-radius:3px;background:var(--sunk);white-space:nowrap}
+.dest{font:600 11.5px var(--mono);padding:3px 7px;border-radius:3px;border:1px solid currentColor;white-space:nowrap;align-self:start}
+.d-w6a{color:var(--ok)}.d-spec{color:var(--accent)}.d-web{color:var(--med)}.d-owner{color:var(--high)}.d-mock{color:var(--todo)}
+details.rv{background:var(--surface);border:1px solid var(--line)}
+details.rv>summary{cursor:pointer;padding:12px 14px;list-style:none;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+details.rv>summary::-webkit-details-marker{display:none}
+details.rv>summary::before{content:"▸";color:var(--muted)}
+details.rv[open]>summary::before{content:"▾"}
+details.rv>summary b{font:700 15.5px var(--display)}
+details.rv>summary span{font:600 12px var(--mono);color:var(--muted)}
+.rvbody{padding:0 14px 14px;display:grid;gap:8px;min-width:0}
+.rvbody ul{margin:0;padding-left:20px;display:grid;gap:5px}
+dl.words{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0}
+dl.words dt{font-weight:600}
+dl.words dd{margin:0;color:var(--muted)}
+@media (max-width:520px){dl.words{grid-template-columns:1fr}dl.words dd{margin-bottom:6px}}
+</style>
+
+<main>
+<header>
+ <span class="eyebrow">Review round 1 · Albumify launch · 2026-12-20</span>
+ <h1>Nine reviewers: not ready to approve yet</h1>
+ <p class="meta">Reviewed: the website design (mock v7 plus four new phone screens), the launch architecture and questions, and the plan for the first album part of the public API (W6a). Source reports: <span class="mono">D:\sim-bench-117\reports\2026-12-20_launch_review\</span> · <a href="#w-h">Words used ↓</a></p>
+</header>
+
+<section aria-labelledby="v-h">
+ <h2 id="v-h">Verdict and what's needed from you</h2>
+ <div class="box verdict">
+  <p><b>Not ready.</b> Reviewers found the same problems independently: deleting says "removed for good" with no Restore; the Best sizes don't match your decision; reasons shown can be untrue; numbers don't add up across screens; there is no privacy page; the public showcase exposes signed-in parts; 6-8 of the 24 features can't be reached in the mock file. The architecture had wrong storage paths and missing pieces (browser access, where the high-quality copy is made).</p>
+  <p><b>Size changed:</b> the W6a part grows from about 3.5 to about 5-6 days (hidden work the engineer found: settings, wiring, test data, staging time).</p>
+ </div>
+ <div class="box">
+  <h3>From you</h3>
+  <ul>
+   <li><b>Now: nothing.</b> We fix and review again first.</li>
+   <li><b>After round 2: one product question</b>, with options and a recommendation: can users save photos to their phone and share them at launch? (Sharing links are not in the plan today.)</li>
+   <li><b>Before launch, things only you can do:</b> buy the domain; approve the terms and privacy text; get consent from people in the showcase photos; send the first invites; approve the expected monthly cost; say "go".</li>
+  </ul>
+ </div>
+ <div class="nums" id="totals"></div>
+</section>
+
+<section aria-labelledby="f-h">
+ <h2 id="f-h">Where we are</h2>
+ <div class="flow">
+  <div class="st done"><span class="tag">done</span><b>Round 1 reviews</b><span>9 reviewers</span></div><span class="arrow" aria-hidden="true">→</span>
+  <div class="st done"><span class="tag">done</span><b>Themes collected</b><span>this page</span></div><span class="arrow" aria-hidden="true">→</span>
+  <div class="st now"><span class="tag">now</span><b>Fix round</b><span>plan, brief, mock, architecture</span></div><span class="arrow" aria-hidden="true">→</span>
+  <div class="st"><span class="tag">next</span><b>Round 2</b><span>same reviewers; repeat while any High or Medium remains</span></div><span class="arrow" aria-hidden="true">→</span>
+  <div class="st"><span class="tag">then</span><b>To you</b><span>approve + the one question</span></div>
+ </div>
+</section>
+
+<section aria-labelledby="c-h">
+ <h2 id="c-h">Findings by reviewer</h2>
+ <div class="box">
+  <div class="legend"><span><i style="background:var(--high)"></i>High: blocks, misleads, or a privacy failure</span><span><i style="background:var(--med)"></i>Medium: confusing or inconsistent</span><span><i style="background:var(--low)"></i>Low: polish</span></div>
+  <div class="bars" id="sev"></div>
+  <div class="scale" id="sevScale"></div>
+ </div>
+ <h2>How much of the website each user could try</h2>
+ <div class="box">
+  <div class="legend"><span><i style="background:var(--low)"></i>Tried</span><span><i style="background:var(--accent)"></i>Found in the mock</span><span><i style="background:var(--ok)"></i>Worked as expected</span><span>│ vertical line = the 70 % minimum you set (17 of 24)</span></div>
+  <div class="cov" id="cov"></div>
+  <p class="meta">All three tried every feature. 6-8 couldn't be reached because the mock file is missing its trip data. Miriam didn't count "worked as expected".</p>
+ </div>
+</section>
+
+<section aria-labelledby="t-h">
+ <h2 id="t-h">Themes: the same problem seen by several reviewers</h2>
+ <div class="filter" role="group" aria-label="Show themes by where they get fixed">
+  <button data-f="all" aria-pressed="true">All</button><button data-f="w6a" aria-pressed="false">W6a</button><button data-f="spec" aria-pressed="false">Later API parts</button><button data-f="web" aria-pressed="false">Website plan</button><button data-f="mock" aria-pressed="false">Mock</button><button data-f="owner" aria-pressed="false">For you</button>
+ </div>
+ <div class="themes" id="themes"></div>
+</section>
+
+<section aria-labelledby="d-h">
+ <h2 id="d-h">Each reviewer</h2>
+ <div id="reviewers" style="display:grid;gap:8px"></div>
+</section>
+
+<section aria-labelledby="w-h">
+ <h2 id="w-h">Words used on this page</h2>
+ <div class="box"><dl class="words">
+  <dt>W6a, W6b, W6c</dt><dd>The three album parts of the public API: W6a shows albums and photos; W6b people edits and re-run; W6c delete and restore.</dd>
+  <dt>Browser access (CORS)</dt><dd>A browser rule: a website may load data from another address only if that address allows it. Our API and photo storage must allow our website's address, or the site can't load anything.</dd>
+  <dt>Staging</dt><dd>The step after upload that prepares the photos; the only step that still has the originals.</dd>
+  <dt>Neon</dt><dd>The cloud database. Its free plan ran out in December because a check ran every 30 seconds (filed as SIGHTING-164, fixed); anything that keeps it busy must be avoided.</dd>
+  <dt>Mock v7</dt><dd>The clickable design of the website, version 7.</dd>
+ </dl></div>
+</section>
+</main>
+
+<script>
+(function(){
+ var R="D:\\sim-bench-117\\reports\\2026-12-20_launch_review\\";
+ var REV=[
+  {name:"Dana",role:"casual phone user",what:"website design",h:5,m:8,l:4,tried:24,found:18,worked:9,file:R+"dana\\report.md",rel:"dana/report.md",
+   top:["No way to save or share photos (her whole goal)","Delete dialog cut off on a phone; says 'removed for good'; no Restore","Progress shows another trip; 'Open the album' opens a different album","7 of 24 features unreachable in the mock file"]},
+  {name:"Avi",role:"photo enthusiast",what:"website design",h:6,m:12,l:8,tried:24,found:20,worked:6,file:R+"avi\\report.md",rel:"avi/report.md",
+   top:["Reasons contradict the photo ('clear faces' with no people)","Numbers drift (242 → 245 → 238 photos); quota doesn't match the albums","Best 30 skips the summit day and takes 5 photos from one scene despite 'at most 2'","Best sizes 10/30/All, not 5-50"]},
+  {name:"Miriam",role:"privacy-cautious parent",what:"website design",h:5,m:11,l:7,tried:24,found:18,worked:null,file:R+"miriam\\report.md",rel:"miriam/report.md",
+   top:["No privacy page anyone can read before signing in","Showcase visitor becomes 'signed in' and can reach private parts","Face consent can't be withdrawn; nothing about children","Three different deletion stories"]},
+  {name:"Clarity",role:"sign-off page",what:"architecture + questions",h:6,m:11,l:5,file:R+"review_clarity.md",rel:"review_clarity.md",
+   top:["Keep 8 of 20 questions; the team decides the rest","A skipped question silently counted as approval","No list of what only you must do before launch","No expected monthly cost or capacity"]},
+  {name:"Fit",role:"architecture vs code",what:"architecture",h:5,m:12,l:6,file:R+"review_fit.md",rel:"review_fit.md",
+   top:["High-quality copies can only be made at staging","No browser access rule: the website couldn't call the API","'Delete leaves nothing' misses 4 places","Showcase can't open signed out under today's rules"]},
+  {name:"Reuse & tests",role:"plan and tests",what:"plan",h:9,m:18,l:5,file:R+"review_reuse_tests.md",rel:"review_reuse_tests.md",note:"counted from its table (9 / 18 / 5); its header line says 9 / 17 / 6",
+   top:["Two models for people edits: a rename could replay as an empty name","Re-run breaks on the public path; quota not counted","A progress page left open would keep the database awake","Resume test can't pass reliably (re-runs already differ slightly)","Storage cost of high-quality copies not in the spend cap"]},
+  {name:"W6a brief · clarity",role:"as you'd read it",what:"W6a brief",h:2,m:7,l:6,file:R+"w6a_brief_review\\review_ceo.md",rel:"w6a_brief_review/review_ceo.md",
+   top:["Role tabs don't hide the other sections","'How we know it works' missing from the first screen","Storage estimate ignores the 7 days of originals","Diagram unreadable in dark mode"]},
+  {name:"W6a brief · users",role:"Dana, Avi, Miriam",what:"4 phone screens",h:4,m:9,l:7,file:R+"w6a_brief_review\\review_users.md",rel:"w6a_brief_review/review_users.md",
+   top:["Still no save or share","Reasons the pipeline never produces","No screen says who can see the photos","No screen says how long things are kept"]},
+  {name:"W6a brief · engineer",role:"can it be built",what:"brief + plan vs code",h:3,m:16,l:9,file:R+"w6a_brief_review\\review_engineer.md",rel:"w6a_brief_review/review_engineer.md",
+   top:["Picks have no reason text today; a wording rule is needed","1,000-photo staging would pass its 30-minute limit unless copies upload in parallel","W6a filters on fields only W6b / W6c add","Realistic size 5-6 days, not 3.5"]}
+ ];
+ var TH=[
+  {t:"Delete and Restore: one honest story everywhere",by:["Dana","Avi","Miriam","Clarity","Fit","W6a users"],fx:"Hide at once, Restore until a date, removed everywhere after 30 days, still counts this month; every text rewritten",d:"spec",dl:"W6c + website"},
+  {t:"Best sizes 5 / 10 / 20 / 30 / 50 / All everywhere",by:["Dana","Avi","Miriam"],fx:"Fixed in the 4 new screens; mock v8 to follow; the API part is planned",d:"w6a",dl:"W6a + mock"},
+  {t:"Tap a photo = high-quality copy (2048 px) of every photo",by:["Dana","Avi","Miriam","Fit","Reuse & tests","Clarity"],fx:"Made at staging from the originals; labelled 'high quality'",d:"w6a",dl:"W6a"},
+  {t:"Staging a 1,000-photo upload must finish inside its time limit",by:["Engineer","Reuse & tests","Fit"],fx:"Copies uploaded in parallel; time measured in the real trial",d:"w6a",dl:"W6a"},
+  {t:"Reasons must be true, built from the photo's own facts",by:["Avi","W6a users","Engineer"],fx:"The API returns the facts (how many similar, scene size, faces seen); the website words them; mocks show only real reasons",d:"w6a",dl:"W6a + website"},
+  {t:"Location (GPS) kept in photo copies",by:["Engineer","Fit","W6a users"],fx:"Remove location from the copies users see",d:"w6a",dl:"W6a"},
+  {t:"Best 30 breaks its own 'at most 2 per scene' rule; a whole day missing",by:["Avi","Reuse & tests"],fx:"Say 'up to 2 per scene' or show the real count (the ranking goes past 2 when an album has few scenes); mock data fixed; hint when a day is missing",d:"mock",dl:"Mock + website"},
+  {t:"Numbers that add up across screens",by:["Avi","Dana","Miriam","W6a users"],fx:"One count source per album, one time estimate, quota from the albums listed",d:"web",dl:"Website plan"},
+  {t:"Progress and monthly usage from the API",by:["Fit","Dana","Avi","Engineer"],fx:"Planned; exact fields still to write",d:"w6a",dl:"W6a"},
+  {t:"Browser access for the API and photo storage",by:["Fit","Reuse & tests","Engineer"],fx:"Allow only our website's address",d:"w6a",dl:"W6a"},
+  {t:"A public privacy page; consent that can be withdrawn",by:["Miriam","Avi","W6a users"],fx:"Page linked before sign-in; a Face grouping card in Account with date and withdraw",d:"web",dl:"Website plan"},
+  {t:"Showcase sealed: signed out, read-only, nothing private",by:["Miriam","Avi","Clarity","Fit","Reuse & tests"],fx:"Served as fixed pages; a test proves nothing private is reachable signed out",d:"web",dl:"Website plan"},
+  {t:"Progress page must not keep the database awake",by:["Reuse & tests"],fx:"Ask only while the page is open; stop when the album is ready",d:"web",dl:"Website plan"},
+  {t:"Phone use: tap targets, a dialog that fits, swipe",by:["Dana","Miriam","W6a users"],fx:"44 px targets, phone-fit dialogs, swipe in the full view",d:"web",dl:"Website plan"},
+  {t:"Re-run: plain name, cost and deadline shown, and its own data",by:["Dana","Avi","Miriam","Fit","Reuse & tests"],fx:"'Make another version (uses 1 of your 3 albums)'; works on public albums; quota counted",d:"spec",dl:"W6b + website"},
+  {t:"One way to save people edits (a rename must never replay as an empty name)",by:["Reuse & tests"],fx:"People edits saved and replayed through one model, tested by reloading after each edit",d:"spec",dl:"W6b"},
+  {t:"'Delete leaves nothing' must cover every place",by:["Fit","Reuse & tests","Miriam"],fx:"Complete list incl. backups and caches; a test checks each place",d:"spec",dl:"W6c"},
+  {t:"Resume a crashed run: a test that can actually pass",by:["Reuse & tests"],fx:"Compare saved state exactly, the album within a stated tolerance",d:"spec",dl:"Resume plan"},
+  {t:"Expected monthly cost and capacity",by:["Clarity","Reuse & tests","Fit","W6a brief clarity"],fx:"One table: cloud, storage, database per album and per month, for you to approve before launch",d:"owner",dl:"For you, before launch"},
+  {t:"The sign-off page itself: a skip must not mean approval; fewer questions",by:["Clarity"],fx:"Only 8 questions stay; nothing counts as approved unless answered",d:"owner",dl:"Next sign-off"},
+  {t:"Mock can't be reviewed fully: trip data missing, no phone layout",by:["Dana","Avi","Miriam"],fx:"Ship the data with the mock; phone layout; every feature reachable",d:"mock",dl:"Mock v8"},
+  {t:"Launch scope in the mock: split / move / undo marked 'after launch'",by:["Avi","Miriam","Dana"],fx:"'Smaller groups' shown open; later features labelled",d:"mock",dl:"Mock v8"},
+  {t:"Save and share photos",by:["Dana","W6a users"],fx:"Save to phone is easy with the high-quality copy; sharing links are not in the plan",d:"owner",dl:"Question for you"}
+ ];
+ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+ var H=0,M=0,L=0;REV.forEach(function(r){H+=r.h;M+=r.m;L+=r.l;});
+ var tot=document.getElementById("totals");
+ [["h",H,"High findings"],["",M,"Medium"],["",L,"Low"],["",TH.length,"themes"]].forEach(function(n){
+  var d=el("div","num"+(n[0]?" "+n[0]:""));d.appendChild(el("b",null,String(n[1])));d.appendChild(el("span",null,n[2]));tot.appendChild(d);});
+ // severity bars: one scale for all rows
+ var maxV=0;REV.forEach(function(r){maxV=Math.max(maxV,r.h+r.m+r.l)});maxV=Math.ceil(maxV/10)*10;
+ var sev=document.getElementById("sev");
+ REV.forEach(function(r){
+  var row=el("div","brow"),lb=el("div","lbl",r.name);lb.appendChild(el("small",null,r.role));row.appendChild(lb);
+  var tr=el("div","track"),st=el("div","stack"),sum=r.h+r.m+r.l;st.style.width="calc("+(sum/maxV)+" * (100% - 44px))";
+  [["h","var(--high)"],["m","var(--med)"],["l","var(--low)"]].forEach(function(p){var v=r[p[0]];if(!v)return;var i=el("i",null,String(v));i.style.background=p[1];i.style.flex=String(v);st.appendChild(i);});
+  tr.appendChild(st);tr.appendChild(el("span","tot",String(sum)));row.appendChild(tr);sev.appendChild(row);});
+ var sc=document.getElementById("sevScale");sc.appendChild(el("span",null,""));var sd=el("div");for(var v=0;v<=maxV;v+=10){var t=el("span",null,String(v));t.style.left="calc("+(v/maxV)+" * (100% - 44px))";sd.appendChild(t);}sc.appendChild(sd);
+ // coverage
+ var cov=document.getElementById("cov");
+ REV.filter(function(r){return r.tried}).forEach(function(u){
+  var c=el("div","covcard");c.appendChild(el("h3",null,u.name+" · "+u.role));
+  [["Tried","tried","var(--low)"],["Found","found","var(--accent)"],["Worked","worked","var(--ok)"]].forEach(function(p){
+   var row=el("div","covrow");row.appendChild(el("span",null,p[0]));var bar=el("div","covbar");
+   if(u[p[1]]!=null){var i=el("i");i.style.width=(u[p[1]]/24*100)+"%";i.style.background=p[2];bar.appendChild(i);}
+   bar.appendChild(el("span","mark"));row.appendChild(bar);row.appendChild(el("b",null,u[p[1]]==null?"n/a":u[p[1]]+"/24"));c.appendChild(row);});
+  cov.appendChild(c);});
+ // themes
+ var DEST={w6a:"d-w6a",spec:"d-spec",web:"d-web",mock:"d-mock",owner:"d-owner"},box=document.getElementById("themes");
+ TH.forEach(function(t){var c=el("div","theme");c.dataset.d=t.d;c.appendChild(el("span","t",t.t));c.appendChild(el("span","dest "+DEST[t.d],t.dl));
+  var w=el("div","who");t.by.forEach(function(b){w.appendChild(el("span",null,b))});c.appendChild(w);c.appendChild(el("span","fx",t.fx));box.appendChild(c);});
+ document.querySelectorAll(".filter button").forEach(function(b){b.addEventListener("click",function(){
+  document.querySelectorAll(".filter button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
+  box.querySelectorAll(".theme").forEach(function(c){c.hidden=!(b.dataset.f==="all"||c.dataset.d===b.dataset.f)});});});
+ // reviewers
+ var rv=document.getElementById("reviewers");
+ REV.forEach(function(r){var d=el("details","rv"),s=el("summary");s.appendChild(el("b",null,r.name+" · "+r.role));
+  s.appendChild(el("span",null,r.what+" · "+r.h+" High · "+r.m+" Medium · "+r.l+" Low"));d.appendChild(s);
+  var b=el("div","rvbody"),ul=el("ul");r.top.forEach(function(x){ul.appendChild(el("li",null,x))});b.appendChild(ul);
+  if(r.note)b.appendChild(el("p","meta","Note: "+r.note+"."));
+  var p=el("p","meta","Full report (on your PC): ");p.appendChild(el("span","mono",r.file));b.appendChild(p);d.appendChild(b);rv.appendChild(d);});
+})();
+</script>

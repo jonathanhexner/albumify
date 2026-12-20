@@ -392,29 +392,42 @@ photos staged and run to a succeeded job (album not readable: R16)</td>
 <tr>
 <td>R10</td>
 <td>○ planned</td>
-<td>Every photo of a finished album has a 768 px display copy and every
-face in a person a crop, in R2 under the job; the API hands out signed
-links that expire after 1 hour, never a public URL (owner D4: every
-photo, not only the Best 30)</td>
+<td>Every photo of a finished album has a 768 px display copy
+(<code>jobs/&lt;job&gt;/display/</code>, owner D4: every photo) and a
+2048 px view copy for the full-size view
+(<code>jobs/&lt;job&gt;/view/</code>, owner 2026-12-20 choice B), and
+every face in a person a crop (<code>jobs/&lt;job&gt;/faces/</code>).
+View copies are made while staging, the only step that holds the
+originals; the location (GPS) is removed from every copy a user sees,
+display and view alike; each job owns its copies. The API hands out
+signed links that expire after 1 hour, never a public URL</td>
 <td><code>tests/control/test_local_renders.py::test_every_photo_gets_a_display_copy</code>,
+<code>tests/serving/test_upload_stager.py::test_view_copy_is_2048_px_without_gps</code>,
+<code>tests/control/test_loader_builder.py::ut_ResultsLoader::test_view_keys_recorded</code>,
 <code>tests/public_api/test_album_reads.py::test_photo_links_are_signed_and_expire</code>;
-real: the 50-photo trial finds 50 display copies in R2</td>
+real: the 50-photo trial finds 50 display and 50 view copies in R2</td>
 </tr>
 <tr>
 <td>R11</td>
 <td>◐ partly</td>
-<td>Reads: album list and one album; photos <code>?best=N</code>, N one
-of 5, 10, 20, 30, 50 (default 30: the spec-118 ranking across scenes, at
-most 2 per scene; the website shows one button per size, owner
-2026-12-19) or <code>all</code>, each with its reason, scene and capture
-time; people, with small groups listed under "Smaller groups" (never
-hidden) and "not a person" groups left out; developer data (scores,
-per-photo decisions, step timings) for any album the user owns (roadmap
-13, 16). Each takes at most 2 database queries; under 1 s on Neon for
-1,000 photos</td>
+<td>Reads: album list and one album (with its live progress from
+<code>run_steps</code> while it runs); this month's usage on
+<code>/v1/me</code>; photos <code>?best=N</code>, N one of 5, 10, 20,
+30, 50 (default 30: the spec-118 ranking across scenes, up to 2 per
+scene; the website shows one button per size, owner 2026-12-19) or
+<code>all</code>, each with a true reason from one wording rule (built
+from the photo's own facts, never naming faces or light), scene and
+capture time; people, with small groups listed under "Smaller groups"
+(never hidden) and "not a person" groups left out (W6b); developer data
+(scores, per-photo decisions, step timings) for any album the user owns
+(roadmap 13, 16). Each takes at most 2 database queries besides the
+sign-in account lookup; under 1 s on Neon for 1,000 photos. The browser
+can call the API and fetch from R2 from the website's address only
+(CORS)</td>
 <td><code>tests/public_api/test_album_reads.py</code>,
-<code>tests/public_api/test_query_counts.py</code>; real Neon timing on
-Slovakia26</td>
+<code>tests/public_api/test_isolation.py::ut_QueryCounts</code>,
+<code>tests/public_api/test_cors.py</code>; real: a 1,000-photo album on
+a probe account opens in under 1 s on Neon</td>
 </tr>
 <tr>
 <td>R12</td>
@@ -449,7 +462,10 @@ the store); real R2 listing after the purge</td>
 <tr>
 <td>R14</td>
 <td>○ planned</td>
-<td>Original uploads are deleted 7 days after upload; albums and 768 px
+<td>Original uploads are deleted 7 days after upload; the 768 px working
+copies on Modal are deleted 7 days after their last use (the existing
+daily <code>purge_inputs</code>, <code>serving/input_retention.py</code>
+<code>RETENTION_DAYS = 7</code>); albums and their 768 px and 2048 px
 copies stay until the user deletes them</td>
 <td><code>tests/serving/test_retention.py</code> (clock moved 8
 days)</td>
@@ -508,7 +524,7 @@ photos from upload to album on the deployed API,
   S4 --&gt; C4{{&quot;check R9&quot;}}
   C4 --&gt; S5[&quot;&lt;b&gt;◐ W5: One run record and step telemetry&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/run_record.py (new); control/models.py (run_steps); serving/db_progress.py, serving/worker_persister.py, api/services/pipeline_service.py, public_api/uploads.py&lt;/i&gt;&quot;]
   S5 --&gt; C5{{&quot;check R16 R17&quot;}}
-  C5 --&gt; S6[&quot;&lt;b&gt;○ W6a: Album reads and photo links&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/album_repo.py, public_api/schemas.py, public_api/app.py; control/local_renders.py; album/tiers.py (used)&lt;/i&gt;&quot;]
+  C5 --&gt; S6[&quot;&lt;b&gt;○ W6a: Album reads, view copies, photo links&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/album_repo.py, public_api/schemas.py, public_api/app.py; serving/upload_stager.py, serving/staging.py; control/local_renders.py, control/loader.py, control/models.py; album/tiers.py (used)&lt;/i&gt;&quot;]
   S6 --&gt; C6{{&quot;check R10 R11&quot;}}
   C6 --&gt; S6b[&quot;&lt;b&gt;○ W6b: Launch edits and re-run&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/album_repo.py, public_api/uploads.py, public_api/app.py; control/models.py&lt;/i&gt;&quot;]
   S6b --&gt; C6b{{&quot;check R4 R12&quot;}}
@@ -591,7 +607,11 @@ photos from upload to album on the deployed API,
     ✚ queued(limit) List
   }
   class UploadStager {
-    ✚ calc(StageInputs) StageResult
+    ✎ calc(StageInputs) StageResult
+  }
+  class Photo {
+    display_key: str
+    ✚ view_key: str
   }
   class RetentionSweeper {
     ✚ calc(SweepInputs) SweepResult
@@ -673,6 +693,7 @@ photos from upload to album on the deployed API,
   JobDispatcher --&gt; RunWatchdog
   JobDispatcher --&gt; DetachedModalRemote
   UploadStager --&gt; R2ObjectStore
+  PublicAlbumRepo --&gt; Photo
   UploadStager --&gt; InputStore
   UploadStager --&gt; DetachedModalRemote
   RetentionSweeper --&gt; R2ObjectStore
@@ -732,7 +753,7 @@ photos from upload to album on the deployed API,
 <td>The ~11 public routes; every route resolves the account first
 (built: <code>/health</code>, <code>/v1/me</code>,
 <code>/v1/me/consent</code>, <code>/v1/uploads</code>,
-<code>/v1/uploads/{id}/complete</code>; album routes in W5)</td>
+<code>/v1/uploads/{id}/complete</code>; album routes in W6a-W6c)</td>
 <td>route functions</td>
 <td><code>app</code></td>
 <td>●</td>
@@ -812,6 +833,25 @@ and accounts deleted over 30 days ago; 409 while running</td>
 <code>delete_account</code>, <code>purge_expired</code></td>
 <td><code>db</code>, <code>jobs</code>, <code>uploads_store</code>,
 <code>release_inputs</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/r2_cors.py</code></td>
+<td>—</td>
+<td>Set the R2 bucket's browser-access rule for signed PUT and GET from
+the website's addresses; admin token from the environment; dry run by
+default</td>
+<td><code>main</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/copy_run_to_account.py</code></td>
+<td>—</td>
+<td>Copy a real run (rows and R2 objects) under a new job id owned by a
+probe account, for the 1,000-photo timing check; dry run by default</td>
+<td><code>main</code></td>
+<td>—</td>
 <td>○</td>
 </tr>
 <tr>
@@ -1133,10 +1173,74 @@ routes, <code>DELETE /v1/me</code></td>
 <tr>
 <td><code>sim_bench/control/local_renders.py</code></td>
 <td><code>LocalRenders.calc</code></td>
-<td>display copies for picks only</td>
+<td>display copies for picks only, copied byte for byte</td>
 <td>a display copy for every photo of the album (owner D4: about 0.1 GB
-per 1,000 photos)</td>
+per 1,000 photos), re-encoded without the GPS block, Orientation and
+capture time kept</td>
 <td>R10</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/upload_stager.py</code>,
+<code>sim_bench/serving/staging.py</code></td>
+<td><code>UploadStager.calc</code>, ✚ <code>downsample_image</code></td>
+<td>originals → 768 px inputs only</td>
+<td>✚ also a 2048 px view copy per photo into
+<code>jobs/&lt;job&gt;/view/&lt;photo&gt;.jpg</code>; each original
+opened once, both sizes from it, GPS block removed from the view copy;
+view-copy uploads in parallel and finished before the GPU run; a failed
+upload fails the job; about 0.8 GB per 1,000 photos; staging 1,000
+photos under 15 min (measured)</td>
+<td>R10</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/job_service.py</code></td>
+<td><code>_discard_partial_results</code></td>
+<td>clears <code>results/</code>, <code>display/</code>,
+<code>faces/</code></td>
+<td>also <code>view/</code></td>
+<td>R10</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/loader.py</code>,
+<code>sim_bench/control/models.py</code></td>
+<td><code>ResultsLoader</code>, <code>Photo</code></td>
+<td><code>display_key</code> from the <code>display/</code> listing</td>
+<td>✚ <code>Photo.view_key</code> from the <code>view/</code> listing,
+the same way (added to existing tables by
+<code>_add_missing_columns</code>)</td>
+<td>R10</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/app.py</code></td>
+<td>CORS, <code>create_app</code></td>
+<td>no CORS; repo and signer not injectable</td>
+<td>✚ CORS for the website's addresses (<code>site_origins</code>,
+<code>site_origin_regex</code>); R2 bucket rule by
+<code>scripts/r2_cors.py</code>;
+<code>create_app(..., albums, links, limits)</code></td>
+<td>R11</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/modal_app.py</code></td>
+<td><code>stage_upload</code></td>
+<td>stager gets uploads + inputs</td>
+<td>passes the job store for view copies</td>
+<td>R10</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/limits.py</code></td>
+<td><code>Limits</code></td>
+<td>upload, quota and spend fields</td>
+<td>✚ <code>view_edge</code>, <code>link_minutes</code>,
+<code>small_group_faces</code>, <code>best_sizes</code>,
+<code>site_origins</code>, <code>site_origin_regex</code></td>
+<td>R10 R11</td>
 <td>○</td>
 </tr>
 <tr>
@@ -1158,7 +1262,8 @@ delete</td>
 <td>GPU from 300 photos; CPU 3 s a photo (a guess)</td>
 <td><code>gpu_min_photos: 0</code> (owner decision);
 <code>cpu_seconds_per_photo: 16.8</code> (measured, spec-110); W6: ✚
-<code>link_minutes: 60</code>, ✚ <code>small_group_faces: 3</code>, ✚
+<code>link_minutes: 60</code>, ✚ <code>view_edge: 2048</code>, ✚
+<code>site_origins</code>, ✚ <code>small_group_faces: 3</code>, ✚
 <code>best_sizes: [5, 10, 20, 30, 50]</code>, ✚
 <code>restore_days: 30</code>, ✚ <code>rerun_days: 7</code></td>
 <td>R6 R10 R11 R12 R13</td>
@@ -1236,9 +1341,12 @@ internet. The old API and Streamlit app keep working, frozen.</li>
 (today 89 MB for 59 runs), so watch it; Modal web endpoints cold-start
 in seconds.</li>
 <li><strong>Not in this spec:</strong> the website (next spec),
-payments, share links, split / move a photo / undo (right after launch),
-picking quality (after launch), the privacy-policy text (website spec;
-it states photos are never used for training).</li>
+payments, split / move a photo / undo (right after launch), picking
+quality. <strong>Share links moved in scope 2026-12-20</strong> (ROADMAP
+decision 18): planned separately with <code>/prd</code> (API part: share
+codes, a no-sign-in read route, turning a link off) and reviewed before
+building (after launch), the privacy-policy text (website spec; it
+states photos are never used for training).</li>
 </ul>
 </div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>

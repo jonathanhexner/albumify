@@ -4,6 +4,34 @@
 
 **Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending)
 
+## 2026-12-20 — Owner: W6a approved; save and share at launch
+
+Owner replies on the documents page (https://claude.ai/artifact/JeS9JynBCcwGoxu5CVRwqh, saved 2026-12-20 00:17 UTC):
+W6a brief **approved**; save and share question: **save and share links** (not the recommendation of save only).
+Recorded as ROADMAP decisions 17 (2048 px view) and 18 (save and share); spec-120's "share links" non-goal removed.
+Share links get their own plan (`/prd`) and three-reviewer check before any code; W6a starts now.
+
+| Claim | Evidence |
+|---|---|
+| W6a approved | documents page `replies/w6a` = approve |
+| Save and share chosen | documents page `replies/save` = save_share |
+
+## 2026-12-20 — W6a re-planned after review round 1 (2048 px view; buildable without guessing)
+
+Owner choice B (tap opens a 2048 px copy; originals still go after 7 days) and nine agent reviews (three user agents
+on the website design, three on the launch architecture, three on the W6a brief; summary page
+`D:\sim-bench-117\reports\2026-12-20_launch_review\review.html`). W6a rewritten from the engineer's 28 findings:
+view copies made at staging, decoded once, uploaded in parallel, a failed upload fails the job; location removed from
+every copy a user sees; one wording rule for true reasons; exact response shapes, progress, usage, people thumbnails;
+CORS with a list of origins; settings fields; tests renamed to files that exist; fixture rebuild; real checks.
+Team decisions logged (owner may overrule): GPS removed from display copies too; W6a adds no deleted / not-a-person
+filters (W6b, W6c add them); phases and time-left text belong to the website. Size 3.5 → ~5.5 days.
+
+| Claim | Evidence |
+|---|---|
+| Spec format holds | `scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render` (see CHANGES_LOG 2026-12-20) |
+| The plan matches the code | engineer review `D:\sim-bench-117\reports\2026-12-20_launch_review\w6a_brief_review\review_engineer.md`: every finding folded into T6.1-T6.4c |
+
 ## 2026-12-19 — W6 plan approved with the owner's answers (sign-off page)
 
 Owner answers, read back from the [sign-off page](https://claude.ai/artifact/HHYJTTZM41XviPrk2ei2ja) (Q1-Q3, saved

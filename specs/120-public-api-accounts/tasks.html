@@ -460,38 +460,176 @@ id="w6-album-endpoints-re-planned-2026-12-19-d3-core-d4-every-photo-roadmap-13--
 Album endpoints (re-planned 2026-12-19: D3 core, D4 every photo, roadmap
 13 + 16; owner answers: 30-day delete copy, Best 5-50, re-run at
 launch)</h2>
-<h3 id="w6a-album-reads-and-photo-links-3-days">W6a: Album reads and
-photo links (~3 days)</h3>
+<h3
+id="w6a-album-reads-view-copies-and-photo-links-55-days-re-planned-2026-12-20-after-review-round-1">W6a:
+Album reads, view copies and photo links (~5.5 days; re-planned
+2026-12-20 after review round 1)</h3>
+<p>Decided by the team (logged in updates.md, the owner can overrule):
+view copies are made at staging; location (the GPS block only, EXIF tag
+0x8825) is removed from every copy a user sees, display and view alike,
+orientation and capture time kept; each job owns its copies; W6a adds no
+"deleted" or "not a person" filter (W6b / W6c add them with their
+columns); grouping steps into user phases and the time-left text belong
+to the website.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />T6.1 <code>LocalRenders.calc</code>
-makes a display copy for every photo, not only picks (D4) —
-<code>tests/control/test_local_renders.py::test_every_photo_gets_a_display_copy</code>
-— R10</label></li>
-<li><label><input type="checkbox" />T6.2 <code>PublicAlbumRepo</code>
-reads the job's own tables (<code>photos</code>, <code>faces</code>,
-<code>job_people</code>) joined to <code>jobs</code> for the owner;
-<code>photos(best=5|10|20|30|50, default 30)</code> or all: Best N from
-<code>AlbumTiers(max_per_scene=2)</code> over picks (a size not in
-<code>best_sizes</code> is 422) (composite, canonical
-<code>scene_id</code>, <code>taken_at</code>), every photo with reason,
-scene, time and a signed link (<code>presigned_get</code>,
-<code>link_minutes</code> 60); <code>people()</code> flags groups under
-<code>small_group_faces</code> (3) and leaves out "not a person";
-deleted albums left out; <code>developer()</code> returns scores,
-<code>decisions</code>, <code>reason_detail</code>,
-<code>beaten_by</code> per photo and <code>run_steps</code> timings. At
-most 2 queries each — R10 R11</label></li>
-<li><label><input type="checkbox" />T6.3 Routes
-<code>GET /v1/albums</code>, <code>/v1/albums/{id}</code>,
-<code>/photos?best=</code>, <code>/people</code>,
-<code>/developer</code>; response models in <code>schemas.py</code> —
+makes a display copy for every staged input
+(<code>store.input_images(job_id)</code>, one per <code>photos</code>
+row), not only picks, re-encoded without the GPS block, Orientation and
+capture time kept; replaces
+<code>test_displays_for_the_picks_only</code>. Owner runs get it too, so
+these stay green: <code>tests/serving/test_worker_persister.py</code>,
+<code>tests/control/test_loader_builder.py</code>,
+<code>tests/api/test_jobs_router.py</code>, plus one owner Albumify run
+(Results shows every photo) —
+<code>tests/control/test_local_renders.py::test_every_photo_gets_a_display_copy</code>,
+<code>::test_display_copy_has_no_gps</code> (asserts no GPS block,
+Orientation and capture time kept) — R10</label></li>
+<li><label><input type="checkbox" />T6.1b View copies at staging.
+<code>UploadStager.__init__(uploads, inputs, views: Optional[ObjectStore] = None, view_edge: int = 2048)</code>;
+<code>views</code> is the job store
+(<code>R2ObjectStore.from_env()</code>, base <code>jobs/</code>), key
+<code>job_key(job_id, f"view/{stem}.jpg")</code> with the de-duplicated
+photo id; <code>views=None</code> writes none (owner runs, old tests).
+Each original is opened once (<code>Image.open</code>) and both sizes
+come from it through a new
+<code>downsample_image(img, max_edge, drop_gps)</code> in
+<code>serving/staging.py</code> (wraps <code>_downsample</code>;
+<code>drop_gps</code> removes only tag 0x8825);
+<code>downsample_bytes</code> keeps its signature for other callers and
+the 768 px output is unchanged, so <code>STAGING_VERSION</code> stays.
+View-copy PUTs run in a <code>ThreadPoolExecutor(UPLOAD_WORKERS)</code>
+and all finish before the GPU run starts; a failed PUT fails the job
+(only an unreadable photo is skipped). Wired in
+<code>serving/modal_app.py::stage_upload</code>.
+<code>ResultsLoader</code> records <code>Photo.view_key</code> from the
+<code>view/</code> listing like <code>display_key</code>;
+<code>view/</code> added to <code>_discard_partial_results</code> —
+<code>tests/serving/test_upload_stager.py::test_view_copy_is_2048_px_without_gps</code>
+(a 4000x3000 JPEG with GPS and Orientation 6 gives long edge 2048, no
+GPS block, Orientation 6 and capture time kept; an 800 px photo is not
+enlarged; HEIC the same),
+<code>::test_a_view_copy_write_error_fails_the_job</code>,
+<code>tests/control/test_loader_builder.py::ut_ResultsLoader::test_view_keys_recorded</code>;
+real: staging 1,000 photos under 15 min (T6.4b) — R10</label></li>
+<li><label><input type="checkbox" />T6.1c Settings: <code>Limits</code>
+in <code>public_api/limits.py</code> gains
+<code>view_edge: int = 2048</code>, <code>link_minutes: int = 60</code>,
+<code>small_group_faces: int = 3</code>,
+<code>best_sizes: Tuple[int, ...] = (5, 10, 20, 30, 50)</code>,
+<code>site_origins: Tuple[str, ...] = ()</code>,
+<code>site_origin_regex: str = ""</code> (<code>best_sizes</code> and
+<code>site_origins</code> turned into tuples in
+<code>__post_init__</code>); the same keys in
+<code>configs/public.yaml</code>
+(<code>site_origins: ["http://localhost:3000"]</code> until the website
+has its address) —
+<code>tests/public_api/test_limits.py::test_the_config_holds_the_owner_decisions</code>
+extended — R10 R11</label></li>
+<li><label><input type="checkbox" />T6.2 Reads in
+<code>PublicAlbumRepo</code> from the job's own tables
+(<code>photos</code>, <code>faces</code>, <code>job_people</code>,
+<code>run_steps</code>), the ownership check folded into the data query
+(<code>JOIN jobs ON owner_id = :account</code>), at most 2 queries per
+read besides the sign-in account lookup:</label>
+<ul>
+<li><code>photos(best)</code>: <code>best</code> in
+<code>best_sizes</code> or <code>"all"</code> (anything else 422). Best
+N =
+<code>AlbumTiers(max_per_scene=2).calc(TierInputs(picks, top=best))</code>
+over picks (<code>composite</code>, canonical <code>scene_id</code> with
+None as -1, <code>taken_at</code>); <code>all</code> = picks in rank
+order, then the rest by <code>composite</code> desc, then
+<code>photo_id</code>. <code>photos</code>, <code>people</code> and
+<code>developer</code> answer 409 while the job is not
+<code>succeeded</code> or <code>failed</code>; for a failed album all
+three return 200 with an empty list.</li>
+<li>Reasons, one rule <code>pick_reason</code> /
+<code>left_out_reason</code> (no other wording anywhere): a pick that
+beat n near-duplicates "Best of {n+1} nearly the same"; the only photo
+in its moment, or a photo in no moment, "Only photo of this moment";
+within a moment that has other photos, picks in <code>AlbumTiers</code>
+rank order get "Best of this moment" (1st), "2nd best of this moment"
+(2nd), "One of the best of this moment" (3rd and later) (moment size =
+in-album photos with the same <code>scene_id &gt;= 0</code>); left out
+<code>near_dup</code> "A better one was kept", <code>not_selected</code>
+"Not in the top picks for this moment", other statuses a fixed text per
+status. Reasons never name faces, light or expressions (nothing measures
+them).</li>
+<li><code>people()</code>: one query over <code>job_people</code> +
+<code>faces</code> (<code>faces.person_id</code> joins
+<code>job_people.cluster_id</code>); thumbnail = the person's face with
+a <code>crop_key</code>, core faces first, then highest
+<code>det_score</code>; <code>image_count</code> = distinct photos;
+<code>small = face_count &lt; small_group_faces</code>; name =
+<code>label</code> or null.</li>
+<li><code>developer()</code>: scores, <code>decisions</code>,
+<code>reason_detail</code>, <code>beaten_by</code> per photo, and
+<code>run_steps</code> timings (2 queries).</li>
+<li><code>album()</code> with
+<code>progress = {state: queued | staging | running | loading | done | failed, steps: [{step, status}] in run order, done, total, fraction}</code>
+from <code>jobs.status</code> + <code>run_steps</code>; a failed album
+has <code>error</code> and <code>/photos</code> returns 200 with an
+empty list. — <code>tests/public_api/test_album_reads.py</code> — R10
+R11</li>
+</ul></li>
+<li><label><input type="checkbox" />T6.3 Routes and response shapes
+(<code>schemas.py</code>): <code>GET /v1/albums</code>,
+<code>/v1/albums/{id}</code> (<code>AlbumOut</code> with
+<code>progress</code>), <code>/photos?best=</code>
+(<code>PhotosOut {best, n_photos, n_picks, n_scenes (moments in this answer), n_scenes_total (distinct </code>scene_id
+&gt;=
+0<code> over in-album photos), short, links_expire_at, photos: [PhotoOut]}</code>,
+<code>PhotoOut {photo_id, rank (1-based position in this answer; null for photos not picked), picked, reason, scene (moment number, 0 = the first moment of the trip, null if none; the website shows scene + 1), taken_at, display_url, view_url (null when the album has no view copies)}</code>),
+<code>/people</code>
+(<code>PersonOut {person_id, name, face_count, image_count, small, crop_url}</code>),
+<code>/developer</code>; <code>GET /v1/me</code> gains
+<code>usage {albums_used, albums_limit, photos_used, photos_limit, resets_on}</code>
+from <code>QuotaGuard.used_this_month</code>. Links signed with
+<code>presigned_get(key, link_minutes*60)</code>.
+<code>create_app(..., albums=None, links=None, limits=None)</code>
+injects the repo, the signing store and the limits (lazy defaults like
+<code>upload_service</code>) —
+<code>tests/public_api/test_album_reads.py::test_photo_links_are_signed_and_expire</code>,
+<code>::test_me_shows_this_months_usage</code>,
+<code>::test_every_photo_has_a_reason</code> — R11</label></li>
+<li><label><input type="checkbox" />T6.3b Browser access (CORS):
+<code>CORSMiddleware(allow_origins=site_origins, allow_origin_regex=site_origin_regex, allow_headers=[Authorization, Content-Type], allow_methods=[GET, POST, PATCH, DELETE])</code>;
+<code>scripts/r2_cors.py</code> sets the bucket rule for signed PUT and
+GET from the same origins, reads an admin token from the environment,
+dry-run by default —
+<code>tests/public_api/test_cors.py::test_preflight_allows_site_origin_only</code>
+(another origin gets no <code>Access-Control-Allow-Origin</code>) —
 R11</label></li>
-<li><label><input type="checkbox" />T6.4 Tests
+<li><label><input type="checkbox" />T6.4 Tests (~1 day): rebuild the
+<code>test_isolation.py</code> <code>world</code> fixture on the job
+tables (photos with scenes, faces, job_people, run_steps, an
+<code>albums</code> row); replace <code>BEST</code> / <code>ALL</code>
+with <code>best</code>;
 <code>tests/public_api/test_album_reads.py</code> (each Best size, fewer
-picks than N, small groups, links signed and expiring, developer data),
-<code>tests/public_api/test_query_counts.py</code> (2 queries each),
-<code>tests/public_api/test_isolation.py</code> (new routes, another
-user 404) — R4 R10 R11</label></li>
+picks than N sets <code>short</code>, 409 while running, failed album,
+small groups, people thumbnail, links signed and expiring, developer
+data, reasons);
+<code>tests/public_api/test_isolation.py::ut_QueryCounts</code> (≤2
+queries per read besides the account lookup); every new route 404s for
+another user — R4 R10 R11</label></li>
+<li><label><input type="checkbox" />T6.4b Real checks:
+<code>modal deploy</code> both apps; the public API run locally against
+Neon and R2; the 50-photo trial finds 50 display and 50 view copies in
+R2 and every route reads back; staging time per photo measured and
+scaled to 1,000 (under 15 min); a 1,000-photo album opens in under 1 s
+with link signing included, on a probe account's copy of a real run made
+by <code>scripts/copy_run_to_account.py</code> (copies the job, photos,
+faces, job_people, run_steps and albums rows under a new job id with
+<code>owner_id</code> set, and the R2 objects; dry run by default); only
+<code>test_public_api_suite_passes_on_postgres</code> on Neon per change
+(full parity at close-out) — R10 R11</label></li>
+<li><label><input type="checkbox" />T6.4c Docs:
+<code>docs/architecture/db_schemas.html</code>
+(<code>photos.view_key</code>, R2 layout with <code>view/</code>),
+<code>classes.html</code> (PublicAlbumRepo, schemas),
+<code>data_flow.html</code> (staging writes view copies), CHANGES_LOG,
+updates.md with the evidence table — R10 R11</label></li>
 </ul>
 <h3 id="w6b-launch-edits-and-re-run-3-days">W6b: Launch edits and re-run
 (~3 days)</h3>

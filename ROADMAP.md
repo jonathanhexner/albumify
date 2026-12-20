@@ -89,6 +89,8 @@ STAGE A  prove the picks ──► GATE 1 verdict on more trips + quality tuning
 | 14 | Re-run with a different style | **Decided 2026-12-05:** uses one of the 3 monthly albums; only within the 7 days originals are kept. **At launch** (owner 2026-12-19): spec-120 W6b |
 | 15 | User edits | **Decided 2026-12-05:** users can fix face groups (merge, split off, move a photo, mark "not a person", undo) and edit everything else in the album. **Reverses spec-120 R12** ("the only edit is renaming a person"); spec-120 W6 re-planned 2026-12-19 per owner D3 "core": rename, merge, "not a person" at launch; split, move a photo, undo after |
 | 16 | Small people groups | **Decided 2026-12-05:** shown, never hidden; listed under "Smaller groups" so users can merge or remove them |
+| 17 | Full-size view | **Decided 2026-12-20:** tapping a photo opens a 2048 px high-quality copy of every photo (made while staging, location removed); originals still deleted after 7 days. Analysis stays at 768 px. spec-120 W6a (R10) |
+| 18 | Save and share | **Decided 2026-12-20 (owner, documents page):** at launch users can save photos to their phone (each photo and Best N) **and** share them with a link family can open without an account; anyone with the link can open or forward it; the owner can turn a link off. Changes the "only you can see" promise for shared photos (privacy text). Reverses spec-120's "share links" non-goal. Team estimate 4-6 days beyond saving (API + website); to plan with `/prd` and review before building |
 | — | Open (2026-12-04) | display copies for every photo or Best 30 only · trip name at upload · domain name · terms text · spec-118 launch slice vs whole · 3 showcase trips + consent · close 109/110, park 102/103/107 P3-P4/108 P2/111 |
 
 ## Scope tiers

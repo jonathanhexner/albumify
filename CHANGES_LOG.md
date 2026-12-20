@@ -2,6 +2,16 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-20 [DOCS] Owner decisions: W6a approved; save and share photos at launch
+**Files**: `ROADMAP.md` (decisions 17, 18), `specs/120-public-api-accounts/spec.md` (non-goals), `updates.md`
+**Change**: decision 17 full-size view = 2048 px copy; decision 18 save to phone + share links at launch (reverses the share-links non-goal; to be planned and reviewed). W6a approved to build.
+**Reason**: owner replies on the documents page, 2026-12-20.
+
+### 2026-12-20 [DOCS] spec-120 W6a re-planned for the 2048 px view after three review rounds; launch review round 1
+**Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), new `specs/120-public-api-accounts/w6a_brief.html`, new `reports/2026-12-20_launch_review/` (review.html, per-agent reports; screenshots on disk only, not in git)
+**Change**: R10 adds a 2048 px view copy of every photo made at staging (owner choice B), location removed from every user-facing copy; R11 adds progress, usage, CORS, true-reason rule; R14 adds view copies and the 7-day working-copy purge. W6a tasks rewritten (T6.1-T6.4c) until an engineer reviewer confirmed it buildable without guessing; ~5.5 days (was 3.5). Nine-reviewer launch review (3 user agents on mock v7, 3 on the launch architecture, 3 on the W6a brief) summarised in review.html. prd_lint 0 errors, 1 warning (page height).
+**Reason**: owner 2026-12-20: tap opens full quality (B); every hand-off checked by agents first (3 user types on mocks until no complaints; 3 reviewers on plans).
+
 ### 2026-12-19 [DOCS] spec-120 W6 approved with the owner's answers (30-day delete copy, Best 5-50, re-run at launch)
 **Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `ROADMAP.md` (+ HTML)
 **Change**: R13 delete hides the album and keeps it 30 days (user restores; daily sweep purges; still counts against quota); R11 `?best=N` for 5/10/20/30/50, default 30 (D5 overruled); R12 adds re-run with another style at launch (roadmap 14, T6.7b). Class diagram: `AlbumDeleter` restore/purge, `UploadService.rerun`, `Job.deleted_at`. W6 ~9 days. prd_lint 0 errors, 1 warning (page 10,122 px: the PRD covers W1-W7).

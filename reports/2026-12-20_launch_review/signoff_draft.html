@@ -1,0 +1,439 @@
+<title>Albumify Launch Sign-off</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one column. 1) what's left to launch, 2) how I run it, 3) architecture to approve,
+   4) mocks to approve, 5) 20 questions that save as you tap. Phone first. */
+:root{
+ --bg:#f6f7f5;--surface:#ffffff;--fg:#1b2320;--muted:#5c6964;--line:#d8ded9;
+ --accent:#1f6f5c;--accent-soft:#e2f0eb;--ok:#2f7d4f;--warn:#a46800;--bad:#b23a3a;--todo:#88928d;--ask:#fff6e0;
+ --phone:#101513;--phone-fg:#eef3f0;--phone-card:#1c2522;--phone-line:#2d3934;--phone-acc:#62c7a8;--phone-warn:#f0b450;
+ --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#131816;--surface:#1b2220;--fg:#e5ebe8;--muted:#9aa7a1;--line:#2e3935;--accent:#5cc2a4;--accent-soft:#1f332c;
+ --ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#6f7a75;--ask:#2b2618;
+ --phone:#0b0f0d;--phone-fg:#eef3f0;--phone-card:#18211e;--phone-line:#2a3631;--phone-acc:#62c7a8;--phone-warn:#f0b450;color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#131816;--surface:#1b2220;--fg:#e5ebe8;--muted:#9aa7a1;--line:#2e3935;--accent:#5cc2a4;--accent-soft:#1f332c;
+ --ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#6f7a75;--ask:#2b2618;
+ --phone:#0b0f0d;--phone-fg:#eef3f0;--phone-card:#18211e;--phone-line:#2a3631;--phone-acc:#62c7a8;--phone-warn:#f0b450;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding-inline:16px;padding-block:0 96px}
+main{max-width:1000px;margin:0 auto;display:grid;gap:30px}
+header{padding-block:26px 12px;border-bottom:2px solid var(--fg);display:grid;gap:8px}
+h1{font-size:27px;margin:0;text-wrap:balance}
+h2{font-size:20px;margin:0;text-wrap:balance}
+h3{margin:0;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+p{margin:0;max-width:76ch}
+.meta{color:var(--muted);font-size:13.5px}
+.mono{font-family:var(--mono);font-size:.88em}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{display:grid;gap:12px}
+.lead{display:grid;gap:4px}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.nav a{font:600 12px var(--mono);border:1px solid var(--line);background:var(--surface);padding:5px 9px;text-decoration:none;color:var(--fg)}
+.nav a:hover{border-color:var(--accent)}
+.diagram{background:var(--surface);border:1px solid var(--line);padding:12px;overflow-x:auto}
+.diagram pre.mermaid{margin:0;background:transparent;min-width:560px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+tr.grp td{background:var(--bg);font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pill{display:inline-block;font:600 11px/1 var(--mono);padding:4px 7px;border-radius:3px;white-space:nowrap;border:1px solid currentColor}
+.p-ok{color:var(--ok)}.p-warn{color:var(--warn)}.p-bad{color:var(--bad)}.p-todo{color:var(--todo)}.p-acc{color:var(--accent)}
+details.doc{background:var(--surface);border:1px solid var(--line)}
+details.doc>summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+details.doc>summary::-webkit-details-marker{display:none}
+details.doc>summary::before{content:"▸";color:var(--muted)}
+details.doc[open]>summary::before{content:"▾"}
+details.doc>summary .sub{font-weight:400;color:var(--muted);font-size:13px}
+.docbody{padding:0 14px 14px;display:grid;gap:12px;min-width:0}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:4px}
+/* mocks */
+.mocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.mock{display:grid;gap:8px;justify-items:center;margin:0}
+.mock figcaption{font-size:13px;color:var(--muted);text-align:center;max-width:260px}
+.phone{width:100%;max-width:250px;aspect-ratio:9/18;background:var(--phone);color:var(--phone-fg);border-radius:26px;border:6px solid #2a2f2d;
+ padding:16px 12px;display:flex;flex-direction:column;gap:8px;font-size:11.5px;line-height:1.35;overflow:hidden}
+.phone .bar{display:flex;justify-content:space-between;font:600 10px var(--mono);color:#9fb0a9}
+.phone .ttl{font-size:15px;font-weight:700}
+.phone .chips{display:flex;flex-wrap:wrap;gap:4px;font:600 9.5px var(--mono)}
+.phone .chips span{padding:3px 6px;border-radius:10px;border:1px solid var(--phone-line)}
+.phone .chips span.on{background:var(--phone-acc);color:#08201a;border-color:var(--phone-acc)}
+.phone .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.phone .tiles i{display:block;aspect-ratio:1;border-radius:4px;background:linear-gradient(135deg,#3a5a50,#24332e)}
+.phone .tiles i:nth-child(3n){background:linear-gradient(135deg,#5a4d33,#2e2a22)}
+.phone .tiles i:nth-child(4n){background:linear-gradient(135deg,#34465a,#232b36)}
+.phone .c{background:var(--phone-card);border:1px solid var(--phone-line);border-radius:10px;padding:8px;display:grid;gap:4px}
+.phone .c.w{border-color:var(--phone-warn)}
+.phone .mini{font-size:10px;color:#9fb0a9}
+.phone .tag{font:600 9px var(--mono);color:var(--phone-acc)}
+.phone .btn{background:var(--phone-acc);color:#08201a;border-radius:8px;padding:7px;text-align:center;font-weight:700;font-size:11px}
+.phone .btn.ghost{background:transparent;color:var(--phone-fg);border:1px solid var(--phone-line)}
+.phone .big{flex:1;border-radius:8px;background:linear-gradient(160deg,#3d6156,#1c2925 70%);display:flex;align-items:flex-end;padding:8px}
+.phone .face{display:flex;gap:6px;align-items:center}
+.phone .face b{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#6b8a80,#34463f);flex:0 0 auto}
+.phone .row{display:flex;justify-content:space-between;gap:6px;align-items:center}
+/* questions */
+.qgroup{display:grid;gap:10px}
+.dq{border:1px solid var(--warn);background:var(--ask);padding:12px 14px;display:grid;gap:8px;scroll-margin-top:16px}
+.dq.answered{border-color:var(--ok);background:var(--surface)}
+.dq .top{font-size:12px;color:var(--muted)}
+.dq .state{font:600 11px var(--mono)}.dq .state.ok{color:var(--ok)}.dq .state.open{color:var(--warn)}
+.dq .q{font-weight:700;font-size:15.5px}
+.dq .ctx{font-size:13.5px;color:var(--muted)}
+.dq .opts{display:grid;gap:6px}
+.dq label.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:start;font-size:14px;cursor:pointer;padding:9px 10px;border:1px solid var(--line);background:var(--surface)}
+.dq label.opt:hover{border-color:var(--accent)}
+.dq label.opt input{margin-top:3px;width:17px;height:17px;accent-color:var(--accent)}
+.dq .rec{font:600 10.5px var(--mono);color:var(--ok);margin-left:6px;white-space:nowrap}
+.dq textarea{width:100%;min-height:40px;font:14px var(--body);padding:7px 8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);resize:vertical}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.savebar .in{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:13px}
+.savebar b{font-family:var(--mono)}
+.meter{flex:1 1 160px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;min-width:120px;max-width:320px}
+.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+
+<main>
+<header>
+ <h3>Sign-off · Albumify · 2026-12-20</h3>
+ <h1>Albumify launch sign-off: approve once, then I build to launch</h1>
+ <p class="meta">Everything I need from you to take Albumify from here to an invite-only beta on a public URL without stopping: the production architecture, the website design, how I work, and the open decisions. <b>20 questions</b>, each with my recommendation; skipped ones take the recommendation. Answers save as you tap. When done, write "answered" on the <a href="https://claude.ai/artifact/Q3ykL6iFC9tVxVqQtjrwbD" target="_blank" rel="noopener">message line</a> or in chat.</p>
+ <nav class="nav" aria-label="Sections"><a href="#left">What's left</a><a href="#how">How I run it</a><a href="#arch">Architecture</a><a href="#mocks">Mocks</a><a href="#qs">20 questions</a></nav>
+</header>
+
+<!-- WHAT'S LEFT -->
+<section id="left" aria-labelledby="l-h">
+ <div class="lead"><h2 id="l-h">What's left to launch, and what I can start on</h2><p class="meta">"Now" = I start the moment you sign. The cloud worker is off until Neon's free quota resets (~31 Dec, SIGHTING-164), so anything that needs a real cloud run waits for that date.</p></div>
+ <div class="tablewrap"><table>
+  <thead><tr><th>#</th><th>Feature</th><th>Can start</th><th>How I test it myself</th></tr></thead>
+  <tbody>
+   <tr class="grp"><td colspan="4">Public API (spec-120, approved)</td></tr>
+   <tr><td>1</td><td><b>Album reads</b> (W6a): display copies for every photo, a 2048 px copy for the full view (your choice B), Best 5/10/20/30/50, signed links</td><td><span class="pill p-ok">now</span></td><td>Tests on SQLite + the Neon parity run; real 50-photo run at the reset</td></tr>
+   <tr><td>2</td><td><b>Edits + re-run</b> (W6b): rename, merge, "not a person"; re-run with another style</td><td><span class="pill p-ok">now</span></td><td>Tests; a second user can't touch them</td></tr>
+   <tr><td>3</td><td><b>Delete with a 30-day copy</b> (W6c): hide, restore, purge</td><td><span class="pill p-ok">now</span></td><td>Clock moved to day 29 (restores) and day 31 (nothing left in DB or R2)</td></tr>
+   <tr><td>4</td><td><b>Retention, report button, API on a public URL</b> (W7)</td><td><span class="pill p-ok">code now</span> <span class="pill p-warn">deploy ~31 Dec</span></td><td><span class="mono">/health</span> 200 on the URL; secret scan 0</td></tr>
+   <tr><td>5</td><td><b>Real trial</b>: 50 photos upload → album → read back (closes SIGHTING-160) and Neon sleeps between jobs (closes 164)</td><td><span class="pill p-warn">~31 Dec</span></td><td>The trial script passes; Neon compute graph drops to 0</td></tr>
+   <tr class="grp"><td colspan="4">Website (spec-122, to write)</td></tr>
+   <tr><td>6</td><td><b>Website PRD</b> from mock v7 + your W6 answers, through 3 reviewers</td><td><span class="pill p-ok">now</span> (needs Q5-Q16)</td><td>Reviewers: clarity, fit with the plan, reuse + tests</td></tr>
+   <tr><td>7</td><td><b>Skeleton</b>: Next.js on Vercel, Clerk sign-in, typed API client</td><td><span class="pill p-todo">after 6</span></td><td>Sign in on the preview URL, phone + desktop</td></tr>
+   <tr><td>8</td><td><b>Upload + progress</b>: file checks, wait estimate, live progress, failed / finished</td><td><span class="pill p-todo">after 7</span></td><td>Real upload from the browser at the reset</td></tr>
+   <tr><td>9</td><td><b>Album</b>: Best N buttons, reasons, scenes, full view</td><td><span class="pill p-todo">after 7</span></td><td>Playwright on a real album</td></tr>
+   <tr><td>10</td><td><b>People</b>: rename, merge, not a person, smaller groups</td><td><span class="pill p-todo">after 7</span></td><td>Playwright; edits read back</td></tr>
+   <tr><td>11</td><td><b>Left out, developer view, account</b>: consent, limits, delete + restore, privacy, how it works</td><td><span class="pill p-todo">after 7</span></td><td>Playwright; delete leaves nothing</td></tr>
+   <tr class="grp"><td colspan="4">Launch</td></tr>
+   <tr><td>12</td><td><b>Resume crashed runs</b> (spec-121)</td><td><span class="pill p-warn">Q17</span></td><td>Kill a run mid-way; same album as an uninterrupted run</td></tr>
+   <tr><td>13</td><td><b>Showcase trips</b>: 3 albums open signed out</td><td><span class="pill p-warn">Q15 + worker</span></td><td>Opens signed out, read-only</td></tr>
+   <tr><td>14</td><td><b>Harden</b>: odd uploads, a 1,000-photo run, load + security pass, spend alert and 7-day delete seen firing</td><td><span class="pill p-todo">January</span></td><td>Each is a real run with a report</td></tr>
+   <tr><td>15</td><td><b>Ship gate</b>: AC1-AC10 on the public URL from another device, final code review → invite-only beta</td><td><span class="pill p-bad">you say go</span></td><td>Playwright on the public URL + your one try on your phone</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- HOW -->
+<section id="how" aria-labelledby="h-h">
+ <div class="lead"><h2 id="h-h">How I run it after you sign</h2><p class="meta">Per feature, on my own. You're asked only at the dotted arrow.</p></div>
+ <div class="diagram"><pre class="mermaid">
+flowchart LR
+  P[PRD] --> R1{{3 reviewers:<br/>clarity, fit, reuse + tests}}
+  R1 -->|clean| B[Build]
+  B --> R2{{3 reviewers:<br/>rules, matches PRD, hygiene}}
+  R2 -->|clean| S[3 real scenarios]
+  S --> R3{{UI, product, user}}
+  R3 -->|clean| CI[CI green: merge + push]
+  CI --> N[Next feature]
+  N --> P
+  R1 -->|fix, max 2 rounds| P
+  R2 -->|fix, max 2 rounds| B
+  R3 -->|fix| B
+  R3 -.->|irreversible or goal unclear| Y[[A question card to you]]
+ </pre></div>
+ <p class="meta">Rules: ask once (this page) · a new question mid-work gets my recommended option, logged as <i>assumed</i> in the daily update, and you can overrule it · I stop only for going public, spending over the cap, deleting real data, legal or privacy text, or an unclear end goal · two fix rounds, then an assumed decision · every feature closes on real runs in a browser, not unit tests alone · the Budapest gate (11/11) and the full suite stay green.</p>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="arch" aria-labelledby="a-h">
+ <div class="lead"><h2 id="a-h">Architecture to approve</h2><p class="meta">Today <span class="mono">docs/architecture/</span> holds classes (updated 19 Dec, has the public API), data flow and DB schemas (both partly spec-120), and nothing for the website. On approval, A1-A6 go into <span class="mono">docs/architecture/</span> as one production page (<span class="mono">production.html</span>) plus updates to <span class="mono">data_flow.html</span> and <span class="mono">db_schemas.html</span>, and every PRD is checked against them.</p></div>
+
+ <details class="doc" open><summary>A1 · Production system <span class="sub">what runs where</span></summary><div class="docbody">
+  <div class="diagram"><pre class="mermaid">
+flowchart LR
+  U([Invited user<br/>phone or desktop]) --> W
+  subgraph V["Vercel"]
+    W["Website (Next.js)<br/>pages + API client"]
+  end
+  CK["Clerk<br/>Google · email link"]
+  subgraph M["Modal"]
+    API["Public API (FastAPI)<br/>/v1/me · uploads · albums"]
+    WQ["watch_queue<br/>started by an upload"]
+    SQ["sweep_queue · retention<br/>once a day"]
+    ST["stage_upload (CPU)<br/>originals to 768 px inputs"]
+    GPU["curate_job (GPU)<br/>pipeline + save results"]
+  end
+  NE[("Neon Postgres<br/>accounts, jobs, photos,<br/>people, edits, steps")]
+  R2[("Cloudflare R2<br/>uploads · inputs · 768 px ·<br/>2048 px · face crops")]
+  W -->|sign in| CK
+  W -->|token on every call| API
+  W -->|signed PUT / GET| R2
+  API -->|verify token| CK
+  API --> NE
+  API -->|kick on upload complete| WQ
+  WQ --> ST --> GPU
+  SQ --> WQ
+  GPU --> NE
+  GPU --> R2
+  ST --> R2
+  </pre></div>
+ </div></details>
+
+ <details class="doc"><summary>A2 · Upload to album <span class="sub">one trip, end to end</span></summary><div class="docbody">
+  <div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  participant B as Browser
+  participant A as Public API
+  participant R as R2
+  participant Q as watch_queue
+  participant G as GPU worker
+  participant D as Neon
+  B->>A: POST /v1/uploads (files, sizes)
+  A->>D: quota + spend check, upload row
+  A-->>B: signed PUT URLs + wait estimate
+  B->>R: PUT each original
+  B->>A: POST complete
+  A->>D: job queued, run record, planned steps
+  A->>Q: kick
+  Q->>G: stage on CPU, then run on GPU
+  G->>D: photos, faces, people, run_steps
+  G->>R: 768 px + 2048 px copies, face crops
+  Q->>Q: queue empty, exit (Neon sleeps)
+  B->>A: GET /v1/albums/id/photos?best=30
+  A-->>B: photos + signed links (1 h)
+  </pre></div>
+ </div></details>
+
+ <details class="doc"><summary>A3 · Data the public product uses <span class="sub">new columns marked +</span></summary><div class="docbody">
+  <div class="diagram"><pre class="mermaid">
+erDiagram
+  ACCOUNT ||--o{ UPLOAD : makes
+  ACCOUNT ||--o{ JOB : owns
+  UPLOAD ||--|| JOB : becomes
+  JOB ||--o{ RUN_STEP : "one per step"
+  JOB ||--o{ PHOTO : has
+  PHOTO ||--o{ FACE : shows
+  JOB ||--o{ JOB_PERSON : groups
+  JOB_PERSON ||--o{ FACE : "person_id"
+  JOB ||--o{ USER_EDIT : logs
+  PHOTO ||--o{ CONTENT_REPORT : reported
+  ACCOUNT { string id string email time consent time deleted_at_plus }
+  JOB { string id string owner_id string status string rerun_of time deleted_at_plus }
+  PHOTO { string id string display_key string view_key_plus time taken_at int scene_id string status string reason float composite }
+  FACE { string id int person_id string crop_key }
+  JOB_PERSON { string person_id string label int face_count bool not_a_person_plus }
+  USER_EDIT { string kind_rename_merge_not_a_person json payload time at }
+  RUN_STEP { int position string step string status int duration_ms }
+  </pre></div>
+  <p class="meta">R2 keys: <span class="mono">uploads/&lt;upload&gt;/&lt;file&gt;</span> (originals, 7 days) · <span class="mono">&lt;job&gt;/display/&lt;photo&gt;.jpg</span> (768 px) · <span class="mono">&lt;job&gt;/view/&lt;photo&gt;.jpg</span> (2048 px, new) · <span class="mono">&lt;job&gt;/crops/&lt;face&gt;.jpg</span>. Every read filters on <span class="mono">owner_id</span>; deleted albums are left out.</p>
+ </div></details>
+
+ <details class="doc"><summary>A4 · Website pages and the API each calls</summary><div class="docbody">
+  <div class="diagram"><pre class="mermaid">
+flowchart TB
+  H["/ Home<br/>how it works · showcase · sign in"] --> SI["Sign in (Clerk)"]
+  SI --> C["/welcome Consent<br/>POST /v1/me/consent"]
+  C --> AL["/albums My albums<br/>GET /v1/albums"]
+  AL --> UP["/upload New album<br/>POST /v1/uploads · complete"]
+  UP --> PR["/albums/id Progress<br/>GET /v1/albums/id (status, steps)"]
+  PR --> AB["/albums/id Album<br/>photos?best=N · full view"]
+  AB --> PE["People tab<br/>people · rename · merge · not a person"]
+  AB --> LO["Left out tab<br/>photos?all"]
+  AB --> DV["Developer tab (switch)<br/>/developer"]
+  AB --> RR["Re-run · Delete · Restore"]
+  AL --> AC["/account<br/>limits · delete everything · privacy"]
+  H --> SH["/showcase/x read-only albums"]
+  </pre></div>
+ </div></details>
+
+ <details class="doc"><summary>A5 · Limits and money <span class="sub">all already decided, for reference</span></summary><div class="docbody">
+  <ul class="tight">
+   <li>Invite list; ≤ 1,000 photos and ≤ 6 GB per upload; 3 albums / 3,000 photos per account a month.</li>
+   <li>$50 a month cloud cap, alert at 80 %, at most 2 GPU jobs at once.</li>
+   <li>Originals deleted after 7 days; albums and 768 / 2048 px copies kept until the user deletes them; deleted albums kept 30 days for restore.</li>
+   <li>Neon free plan: nothing on a clock faster than every 10 minutes (guard test in place).</li>
+  </ul>
+ </div></details>
+
+ <details class="doc"><summary>A6 · How it is tested</summary><div class="docbody">
+  <ul class="tight">
+   <li>Every requirement has a named test; tests on SQLite and the <span class="mono">needs_neon</span> parity run.</li>
+   <li>Two users on every endpoint: the second gets 404.</li>
+   <li>Budapest gate 11/11 and the full suite before any merge.</li>
+   <li>Website: Playwright at 390 px and 1400 px against the deployed preview, light and dark; screenshots stay on disk (photos never in git).</li>
+   <li>Three user scenarios per feature, end to end on real data: a first-time user uploads a trip; a user fixes people and re-runs; a user deletes and restores.</li>
+  </ul>
+ </div></details>
+</section>
+
+<!-- MOCKS -->
+<section id="mocks" aria-labelledby="m-h">
+ <div class="lead"><h2 id="m-h">Design to approve</h2><p class="meta">The full website design is <a href="https://claude.ai/artifact/4NZ6oSRCnhEwQDjSTs7hsx" target="_blank" rel="noopener">mock v7 ↗</a> (built on the real Slovakia26 run, 15-issue UI review folded in). Below: the four screens your W6 answers add or change. Photo tiles are placeholders.</p></div>
+ <div class="mocks">
+  <figure class="mock">
+   <div class="phone" role="img" aria-label="Album with Best N buttons">
+    <div class="bar"><span>Albumify</span><span>Slovakia, Jun 2026</span></div>
+    <div class="ttl">Best 30 of 715</div>
+    <div class="chips"><span>5</span><span>10</span><span>20</span><span class="on">30</span><span>50</span><span>All</span></div>
+    <div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="mini">Ranked across 29 scenes, at most 2 per scene. Tap a photo for full size.</div>
+   </div>
+   <figcaption><b>Best N buttons</b> (Q2 answer): 5, 10, 20, 30, 50 or All; 30 is the default.</figcaption>
+  </figure>
+  <figure class="mock">
+   <div class="phone" role="img" aria-label="Full view of a photo">
+    <div class="bar"><span>‹ Best 30</span><span>12 / 30</span></div>
+    <div class="big"><span class="mini" style="color:#eef3f0">2048 px</span></div>
+    <div class="c"><span class="tag">WHY PICKED</span><span>Sharp, eyes open, best of 4 near-duplicates in "Old town, morning"</span><span class="mini">Sat 14 Jun · 09:12</span></div>
+   </div>
+   <figcaption><b>Full view</b> (your choice B): tap opens a 2048 px high-quality copy, with its reason.</figcaption>
+  </figure>
+  <figure class="mock">
+   <div class="phone" role="img" aria-label="People editing">
+    <div class="bar"><span>‹ Album</span><span>People</span></div>
+    <div class="ttl">People · 6</div>
+    <div class="c"><div class="face"><b></b><span><strong>Noa</strong><br/><span class="mini">142 photos</span></span></div></div>
+    <div class="c"><div class="face"><b></b><span><strong>Person 2</strong><br/><span class="mini">88 photos · Rename</span></span></div></div>
+    <div class="c w"><div class="row"><span>2 selected</span><span class="tag" style="color:var(--phone-warn)">MERGE</span></div></div>
+    <div class="mini">Smaller groups (3) ▾</div>
+    <div class="btn ghost">Not a person</div>
+   </div>
+   <figcaption><b>People edits</b> (D3 core): rename, merge two groups, mark "not a person"; smaller groups listed, never hidden.</figcaption>
+  </figure>
+  <figure class="mock">
+   <div class="phone" role="img" aria-label="Deleted album with restore">
+    <div class="bar"><span>Albumify</span><span>My albums</span></div>
+    <div class="ttl">My albums</div>
+    <div class="c"><span><strong>Budapest, Mar 2026</strong></span><span class="mini">Best 30 ready · 340 photos</span></div>
+    <div class="c w"><span><strong>Slovakia, Jun 2026</strong></span><span class="mini">Deleted · kept until 19 Jan, then gone for good</span><div class="btn">Restore</div></div>
+    <div class="c"><span class="tag">THIS MONTH</span><span class="mini">2 of 3 albums used (a deleted one still counts)</span></div>
+   </div>
+   <figcaption><b>Delete and restore</b> (Q1 answer): a deleted album shows a Restore button for 30 days.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- QUESTIONS -->
+<section id="qs" aria-labelledby="q-h">
+ <div class="lead"><h2 id="q-h">20 questions</h2><p class="meta">Already decided and not asked again: the W6 answers (30-day copy, Best 5-50, re-run at launch), tap = 2048 px copy (B), Clerk, Neon + R2, Modal, Next.js on Vercel, $50 cap, invite list, limits.</p></div>
+ <div class="qgroup"><h3>How I work</h3><div class="slot" data-ids="Q1,Q2,Q3,Q4"></div></div>
+ <div class="qgroup"><h3>Architecture and design</h3><div class="slot" data-ids="Q5,Q6,Q7,Q8"></div></div>
+ <div class="qgroup"><h3>Website</h3><div class="slot" data-ids="Q9,Q10,Q11,Q12,Q13,Q14"></div></div>
+ <div class="qgroup"><h3>Launch</h3><div class="slot" data-ids="Q15,Q16,Q17,Q18,Q19,Q20"></div></div>
+</section>
+</main>
+
+<div class="savebar" role="status"><div class="in">
+ <span><b id="cnt">0 / 20</b> answered</span>
+ <span class="meter" aria-hidden="true"><i id="bar"></i></span>
+ <span id="saveState">Connecting…</span>
+</div></div>
+
+<script>
+(function(){
+ var Q = {
+  Q1:{q:"Sign the working rules into sim-bench's CLAUDE.md?",ctx:"Ask once · assume and log, don't wait · stop only for the irreversible · two fix rounds · I test it myself (under \"How I run it\"). Replaces \"no code without the owner approving the spec\" for Albumify.",
+   o:[["sign","Sign as written",1],["change","Sign with changes (note)"]]},
+  Q2:{q:"Daily spend cap for my development work",ctx:"Agents plus test runs on the GPU. Separate from the $50 a month cap for users. At the cap I stop starting new work and tell you.",
+   o:[["10","$10 a day"],["20","$20 a day",1],["50","$50 a day"]]},
+  Q3:{q:"How finished work reaches main",ctx:"Today each spec sits on a branch and you merge.",
+   o:[["pr-auto","A PR per feature, merged by me when CI and the Budapest gate are green",1],["main","Straight to main when green"],["pr-me","A PR per feature, you merge"]]},
+  Q4:{q:"How updates and questions reach you",ctx:"Until a better tool is ready.",
+   o:[["line","Message line page + a short email each morning",1],["email","Email only"],["line-only","Message line only"]]},
+  Q5:{q:"Approve the production architecture (A1, A2)?",ctx:"Website on Vercel → public API on Modal → Neon + R2; uploads start the queue; GPU worker saves results.",
+   o:[["ok","Approve",1],["change","Change (note)"]]},
+  Q6:{q:"Approve the data model (A3)?",ctx:"New: account and album deleted_at (30-day copy), a 2048 px view key per photo, not_a_person on a people group, new edit kinds.",
+   o:[["ok","Approve",1],["change","Change (note)"]]},
+  Q7:{q:"Approve the website page map (A4)?",ctx:"Home → sign in → consent → my albums → upload → progress → album (people, left out, developer) → account; showcase signed out.",
+   o:[["ok","Approve",1],["change","Change (note)"]]},
+  Q8:{q:"Approve mock v7 plus the four screens above as the website design?",ctx:"Mock v7 is the full design; the four screens add Best N, the full view, people edits, delete and restore.",
+   o:[["ok","Approve",1],["look","I'll look at mock v7 again first"],["change","Changes (note)"]]},
+  Q9:{q:"D7: ask for a trip name at upload?",ctx:"Today an uploaded album is called \"Upload, 29 Nov 2026\".",
+   o:[["opt","Optional, filled in from the photo dates",1],["req","Required"],["none","No, rename later only"]]},
+  Q10:{q:"D9: where does the developer view switch live?",ctx:"Anyone can turn it on (roadmap 13): scores, per-photo decisions, run steps.",
+   o:[["menu","In the account menu, off by default",1],["tab","A Developer tab always visible"]]},
+  Q11:{q:"Uploading from a phone at launch?",ctx:"Phone browsers can pick photos from the gallery; large trips upload slower on mobile data, and the site warns about that.",
+   o:[["both","Phone and desktop",1],["desk","Desktop only at launch"]]},
+  Q12:{q:"Languages at launch",ctx:"",
+   o:[["en","English only",1],["en-he","English and Hebrew"]]},
+  Q13:{q:"Sign-in screens",ctx:"Clerk's ready-made sign-in, styled to the site, is fastest and handles Google and email link.",
+   o:[["clerk","Clerk's ready-made screens, styled",1],["custom","Our own screens on Clerk"]]},
+  Q14:{q:"Visitor counts on the website",ctx:"Vercel's built-in analytics is free at this size and keeps no personal data.",
+   o:[["vercel","Vercel analytics (page views only)",1],["none","None at launch"]]},
+  Q15:{q:"D12: which 3 trips for the public showcase?",ctx:"Anyone visible must agree, or their photos are swapped out.",multi:true,
+   o:[["slovakia","Slovakia26 (Best 30 28/30 in your review)",1],["budapest","Budapest"],["austria","Austria"],["germany","Germany"]]},
+  Q16:{q:"Who manages the invite list?",ctx:"The API already refuses emails that aren't invited.",
+   o:[["admin","A small admin page only you can open",1],["ask","You tell me emails; I add them"],["clerk","Clerk's invitation emails"]]},
+  Q17:{q:"D10: resume crashed runs (spec-121) at launch?",ctx:"A public upload is retried once automatically, only when the GPU worker vanished, never after a step error.",
+   o:[["as","Yes, as written",1],["noauto","Yes, but no automatic retry"],["later","After launch"]]},
+  Q18:{q:"D11: domain and terms",ctx:"Write the domain you want in the note. I draft short terms and a privacy page (face data, 7-day originals, delete everything).",
+   o:[["draft","I draft terms + privacy; you buy the domain",1],["mine","You write them"],["later","Decide later"]]},
+  Q19:{q:"The final \"go public\" check",ctx:"The one step I won't take alone.",
+   o:[["you","I run AC1-AC10 on the public URL, then you try it once on your phone and say go",1],["auto","Open the beta as soon as AC1-AC10 pass"]]},
+  Q20:{q:"Anything about the end goal I've got wrong?",ctx:"Goal: an invited, signed-in user uploads a trip (up to 1,000 photos) and gets a private album: Best N, why each was picked, the people in it, full-quality view, edits, delete and restore; three showcase albums anyone can open.",
+   o:[["right","That's right",1],["change","Not quite (note)"]]}
+ };
+ var IDS=Object.keys(Q), answers={}, coll=null;
+ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+ function card(id){
+  var d=Q[id],c=el("div","dq");c.id=id;
+  var top=el("div","top");top.appendChild(el("span","state open","OPEN · "+id));c.appendChild(top);
+  c.appendChild(el("div","q",d.q));if(d.ctx)c.appendChild(el("div","ctx",d.ctx));
+  var box=el("div","opts");
+  d.o.forEach(function(o){
+   var l=el("label","opt"),i=document.createElement("input");
+   i.type=d.multi?"checkbox":"radio";i.name="a-"+id;i.value=o[0];i.id="a-"+id+"-"+o[0];
+   i.addEventListener("change",function(){save(id)});
+   var s=el("span",null,o[1]);if(o[2])s.appendChild(el("span","rec","RECOMMENDED"));
+   l.appendChild(i);l.appendChild(s);box.appendChild(l);
+  });
+  c.appendChild(box);
+  var ta=document.createElement("textarea");ta.id="n-"+id;ta.placeholder="Note (optional)";ta.setAttribute("aria-label","Note for "+id);
+  ta.addEventListener("change",function(){save(id)});c.appendChild(ta);
+  return c;
+ }
+ document.querySelectorAll(".slot").forEach(function(s){s.style.display="grid";s.style.gap="10px";
+  s.getAttribute("data-ids").split(",").forEach(function(id){s.appendChild(card(id))});});
+ function done(a){return a&&((a.choice&&a.choice.length)||(a.note&&a.note.trim()));}
+ function paint(id){var c=document.getElementById(id),ok=done(answers[id]);c.classList.toggle("answered",!!ok);
+  var st=c.querySelector(".state");st.textContent=(ok?"ANSWERED · ":"OPEN · ")+id;st.className="state "+(ok?"ok":"open");}
+ function fill(id){var a=answers[id]||{choice:[],note:""};
+  document.querySelectorAll('input[name="a-'+id+'"]').forEach(function(i){i.checked=(a.choice||[]).indexOf(i.value)>=0});
+  var ta=document.getElementById("n-"+id);if(document.activeElement!==ta)ta.value=a.note||"";paint(id);}
+ function count(){var n=IDS.filter(function(id){return done(answers[id])}).length;
+  document.getElementById("cnt").textContent=n+" / "+IDS.length;document.getElementById("bar").style.width=(100*n/IDS.length)+"%";}
+ function st(t){document.getElementById("saveState").textContent=t;}
+ function save(id){
+  var ch=[].slice.call(document.querySelectorAll('input[name="a-'+id+'"]:checked')).map(function(i){return i.value});
+  var a={choice:ch,note:(document.getElementById("n-"+id).value||"").slice(0,2000),at:new Date().toISOString()};
+  answers[id]=a;paint(id);count();
+  if(!coll){st("Not saved: open this page on claude.ai while signed in.");return;}
+  st("Saving…");
+  coll.doc(id).set(a).then(function(){st("Saved")}).catch(function(e){st("Not saved ("+(e&&e.code||"error")+"). Try again, or write it on the message line.")});
+ }
+ IDS.forEach(fill);count();
+ var timer=setTimeout(function(){if(!coll)st("Saved answers didn't load. Open on claude.ai while signed in.")},10000);
+ if(window.claude&&window.claude.use){
+  window.claude.use("db").then(function(db){
+   if(!db){clearTimeout(timer);st("Sign in to claude.ai to save answers.");return;}
+   coll=db.collection("answers");
+   coll.onSnapshot(function(snap){clearTimeout(timer);
+    snap.docs.forEach(function(s){if(!s.exists||!Q[s.id])return;var v=s.data();answers[s.id]={choice:(v.choice||[]).slice(),note:v.note||"",at:v.at};fill(s.id);});
+    count();st("Answers save as you tap");
+   },function(e){clearTimeout(timer);st("Saved answers unavailable ("+(e&&e.code||"error")+")");});
+  });
+ } else {clearTimeout(timer);st("Open on claude.ai to save answers");}
+})();
+</script>
