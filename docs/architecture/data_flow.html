@@ -486,7 +486,7 @@ GET /v1/albums/{id}/developer photos' scores + decisions, run_steps timings     
 GET /v1/me                    account + usage (QuotaGuard.used_this_month)                                   1 query
 Browser access: CORSMiddleware(site_origins, site_origin_regex; GET + POST until W6b/W6c); R2 bucket rule by
                 scripts/r2_cors.py (GET + PUT); one max age (cors_max_age_s) for both
-Failed album: AlbumOut.error = public_error(failed_step, error), fixed words; the stored text stays in logs and DB
+Failed album: AlbumOut.error = public_error(failed_step), fixed words from the failed_step code; the stored text stays in logs and DB
 </pre>
 
 <h2>Related documents</h2>

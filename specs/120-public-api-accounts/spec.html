@@ -1005,12 +1005,15 @@ type fixed in the signature; SigV4 only, refused otherwise), ✚
 </tr>
 <tr>
 <td><code>sim_bench/serving/staging.py</code></td>
-<td><code>downsample</code>, ✚ <code>downsample_bytes</code>, ✚
-<code>pixel_size</code></td>
+<td><code>downsample</code>, ✚ <code>open_photo</code>, ✚
+<code>downsample_image</code></td>
 <td>resizes a file on disk</td>
-<td>the same resize from bytes in memory (an upload); HEIC registered
-lazily</td>
-<td>R9</td>
+<td>the same resize from bytes in memory (an upload, opened once by
+<code>open_photo</code>; HEIC registered lazily), several sizes from one
+decode by <code>downsample_image</code>; W3's
+<code>downsample_bytes</code> and <code>pixel_size</code> removed in W6a
+(no callers left)</td>
+<td>R9 R10</td>
 <td>●</td>
 </tr>
 <tr>
@@ -1185,7 +1188,8 @@ capture time kept</td>
 <tr>
 <td><code>sim_bench/serving/upload_stager.py</code>,
 <code>sim_bench/serving/staging.py</code></td>
-<td><code>UploadStager.calc</code>, ✚ <code>downsample_image</code></td>
+<td><code>UploadStager.calc</code>, ✚ <code>downsample_image</code>, ✚
+<code>open_photo</code></td>
 <td>originals → 768 px inputs only</td>
 <td>✚ also a 2048 px view copy per photo into
 <code>jobs/&lt;job&gt;/view/&lt;photo&gt;.jpg</code>; each original
@@ -1221,9 +1225,11 @@ the same way (added to existing tables by
 <td>CORS, <code>create_app</code></td>
 <td>no CORS; repo and signer not injectable</td>
 <td>✚ CORS for the website's addresses (<code>site_origins</code>,
-<code>site_origin_regex</code>); R2 bucket rule by
-<code>scripts/r2_cors.py</code>;
-<code>create_app(..., albums, links, limits)</code></td>
+<code>site_origin_regex</code>; GET and POST until W6b/W6c add PATCH and
+DELETE); R2 bucket rule by <code>scripts/r2_cors.py</code>;
+<code>create_app(..., albums, links, limits)</code>;
+<code>AlbumOut</code> names the album <code>name</code> (not
+<code>title</code>), its failure <code>error</code> in fixed words</td>
 <td>R11</td>
 <td>●</td>
 </tr>
@@ -1241,7 +1247,10 @@ the same way (added to existing tables by
 <td>upload, quota and spend fields</td>
 <td>✚ <code>view_edge</code>, <code>link_minutes</code>,
 <code>small_group_faces</code>, <code>best_sizes</code>,
-<code>site_origins</code>, <code>site_origin_regex</code></td>
+<code>best_default</code>, <code>max_per_moment</code>,
+<code>site_origins</code> (<code>$ALBUMIFY_SITE_ORIGINS</code>
+overrides), <code>site_origin_regex</code>,
+<code>cors_max_age_s</code></td>
 <td>R10 R11</td>
 <td>●</td>
 </tr>
@@ -1265,8 +1274,10 @@ delete</td>
 <td><code>gpu_min_photos: 0</code> (owner decision);
 <code>cpu_seconds_per_photo: 16.8</code> (measured, spec-110); W6: ✚
 <code>link_minutes: 60</code>, ✚ <code>view_edge: 2048</code>, ✚
-<code>site_origins</code>, ✚ <code>small_group_faces: 3</code>, ✚
-<code>best_sizes: [5, 10, 20, 30, 50]</code>, ✚
+<code>site_origins: []</code>, ✚ <code>site_origin_regex</code>, ✚
+<code>cors_max_age_s: 3600</code>, ✚ <code>small_group_faces: 3</code>,
+✚ <code>best_sizes: [5, 10, 20, 30, 50]</code>, ✚
+<code>best_default: 30</code>, ✚ <code>max_per_moment: 2</code>, ✚
 <code>restore_days: 30</code>, ✚ <code>rerun_days: 7</code></td>
 <td>R6 R10 R11 R12 R13</td>
 <td>◐</td>

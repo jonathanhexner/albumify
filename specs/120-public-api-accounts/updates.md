@@ -4,6 +4,27 @@
 
 **Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec)
 
+## 2026-12-20 — W6a fix round 3 (round-2 reviews: one hygiene Medium, Lows)
+
+| # | Finding | Fix | Evidence |
+|---|---|---|---|
+| 1 | HYG-8: the album name still comes from the API tables | **kept, documented** (moving it is not trivially safe: `RunRecords.create` writes the name only to `albums`, and older jobs would need a backfill on Neon). Named as the one known exception in `album_repo.py`'s docstring; follow-up **T6.7a** in tasks.md (move onto `jobs` with the trip-name decision) | `tests/serving/test_run_record.py::ut_UploadedAlbumReadsBack::test_a_public_albums_name_reads_back_from_creation` (name reads back while the album is still queued, from `album()` and `list()`) |
+| 2 | RULE2-2: r2_cors env order | `load_env()` before `load_limits()` (no override); debug log when python-dotenv is missing; `print` kept only for the JSON rule (commented) | `test_cors.py::ut_BucketRule::test_dry_run_changes_nothing` (stubs `load_env`, so a machine's `.env` never enters a test) |
+| 3 | RULE2-3 / HYG2-1: packages imported each other; substring match | `control.jobs.STAGE_UPLOAD` and `NO_READABLE_PHOTO = "stage_upload:no_photo"` (a `failed_step` code); the stager raises `NoReadablePhoto` and records the code; `public_error(failed_step)` maps codes only; `public_api` no longer imports `serving.upload_stager`, nor the stager `public_api` | `test_upload_stager.py::ut_LaunchUploadJob::test_a_failure_fails_the_job_with_a_plain_reason` (code + public text), `test_album_reads.py::...::test_the_stored_error_text_never_reaches_the_site` |
+| 4 | RULE2-4 / HYG2-6: lazy import for `view_edge` | `view_edge` keyword-required; tests pass `load_limits().view_edge` (production 2048) | `test_upload_stager.py` (27) |
+| 5 | RULE2-6 | developer step error from `run_steps.FAILED` on the status alone | `test_album_reads.py::ut_Developer::test_a_step_error_is_told_in_fixed_words` |
+| 6 | RULE2-7 / PRD2-4: no-EXIF copy could be sideways | the copy's pixels are turned by the Orientation when it still reads (read only, never rewritten); left as stored when even that fails. **Remaining edge case:** a copy written without EXIF loses its capture time (the 768 px input and `photos.taken_at` keep it, so the website still shows the time) | `test_upload_stager.py::ut_ViewCopies::test_an_exif_that_reads_but_cannot_be_rewritten_gives_an_upright_copy` (4000x3000, Orientation 6 -> 1536x2048, no EXIF); `test_a_damaged_exif_costs_only_the_exif` |
+| 7 | RULE2-5: types | `r2_client -> BaseClient`; `used: Set[str]` | code |
+| 8 | RULE2-1: long `calc` | `UploadStager._stage_one` returns a `_Staged` (key, id, size, 768 px bytes, view bytes) or None | `test_upload_stager.py` (27) |
+| 9 | HYG2-2/3/5/7/8 | `_discard_partial_results` from `DISPLAY_DIR`/`FACES_DIR`/`VIEW_DIR`; dead `LocalRenders.render_crop` removed; same-name test now 3 x `IMG_0001` + `IMG_0001_2` (4 ids, 4 copies); lines over 120 wrapped in the W6a files (ruff E501 clean; two lost line continuations repaired); `test_accounts`, `test_limits`, `test_uploads` use `conftest.public_app` (`test_auth` keeps its own verifier fixture); `r2_signer` built from `r2_client`; ruff-removed 10 unused imports | ruff `E501,F` on the W6a files: 0 |
+| 10 | PRD2-1..3, PRD2-5: plan text | tasks.md T6.1b (`open_photo`; `downsample_bytes`/`pixel_size` removed; `view_edge` required), T6.1c (`best_default`, `max_per_moment`, `cors_max_age_s`; `site_origins: []`, `$ALBUMIFY_SITE_ORIGINS`), T6.3b (GET/POST; PATCH with T6.7, DELETE with T6.9), T6.4b (set the address, apply the bucket rule); spec.md staging, upload_stager, app (`AlbumOut.name`), limits and public.yaml rows | `prd_lint` below |
+
+| Claim | Evidence |
+|---|---|
+| Changed test files green | `test_upload_stager.py` 27, `test_run_record.py` 9, `test_album_reads.py` 39, `test_cors.py` 14; `tests/public_api` + stager + run record + renders + job service: 219 passed |
+| Full suite | `tests/` (default markers): **2084 passed, 0 failed**, 71 skipped |
+| Spec format holds | `scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render`: 0 errors |
+
 ## 2026-12-20 — W6a fix round after three code reviews (rules, matches-PRD, hygiene)
 
 No High findings. Every Medium and Low finding fixed; the full suite is green (SIGHTING-090 fixed at its root).

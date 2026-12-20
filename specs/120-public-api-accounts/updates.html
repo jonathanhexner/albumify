@@ -268,6 +268,10 @@ id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
 <li><a
+href="#2026-12-20--w6a-fix-round-3-round-2-reviews-one-hygiene-medium-lows"
+id="toc-2026-12-20--w6a-fix-round-3-round-2-reviews-one-hygiene-medium-lows">2026-12-20
+— W6a fix round 3 (round-2 reviews: one hygiene Medium, Lows)</a></li>
+<li><a
 href="#2026-12-20--w6a-fix-round-after-three-code-reviews-rules-matches-prd-hygiene"
 id="toc-2026-12-20--w6a-fix-round-after-three-code-reviews-rules-matches-prd-hygiene">2026-12-20
 — W6a fix round after three code reviews (rules, matches-PRD,
@@ -343,6 +347,154 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
 W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and
 tests done 2026-12-20, real checks ~31 Dec)</p>
+<h2
+id="2026-12-20--w6a-fix-round-3-round-2-reviews-one-hygiene-medium-lows">2026-12-20
+— W6a fix round 3 (round-2 reviews: one hygiene Medium, Lows)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Fix</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>HYG-8: the album name still comes from the API tables</td>
+<td><strong>kept, documented</strong> (moving it is not trivially safe:
+<code>RunRecords.create</code> writes the name only to
+<code>albums</code>, and older jobs would need a backfill on Neon).
+Named as the one known exception in <code>album_repo.py</code>'s
+docstring; follow-up <strong>T6.7a</strong> in tasks.md (move onto
+<code>jobs</code> with the trip-name decision)</td>
+<td><code>tests/serving/test_run_record.py::ut_UploadedAlbumReadsBack::test_a_public_albums_name_reads_back_from_creation</code>
+(name reads back while the album is still queued, from
+<code>album()</code> and <code>list()</code>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>RULE2-2: r2_cors env order</td>
+<td><code>load_env()</code> before <code>load_limits()</code> (no
+override); debug log when python-dotenv is missing; <code>print</code>
+kept only for the JSON rule (commented)</td>
+<td><code>test_cors.py::ut_BucketRule::test_dry_run_changes_nothing</code>
+(stubs <code>load_env</code>, so a machine's <code>.env</code> never
+enters a test)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>RULE2-3 / HYG2-1: packages imported each other; substring match</td>
+<td><code>control.jobs.STAGE_UPLOAD</code> and
+<code>NO_READABLE_PHOTO = "stage_upload:no_photo"</code> (a
+<code>failed_step</code> code); the stager raises
+<code>NoReadablePhoto</code> and records the code;
+<code>public_error(failed_step)</code> maps codes only;
+<code>public_api</code> no longer imports
+<code>serving.upload_stager</code>, nor the stager
+<code>public_api</code></td>
+<td><code>test_upload_stager.py::ut_LaunchUploadJob::test_a_failure_fails_the_job_with_a_plain_reason</code>
+(code + public text),
+<code>test_album_reads.py::...::test_the_stored_error_text_never_reaches_the_site</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>RULE2-4 / HYG2-6: lazy import for <code>view_edge</code></td>
+<td><code>view_edge</code> keyword-required; tests pass
+<code>load_limits().view_edge</code> (production 2048)</td>
+<td><code>test_upload_stager.py</code> (27)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>RULE2-6</td>
+<td>developer step error from <code>run_steps.FAILED</code> on the
+status alone</td>
+<td><code>test_album_reads.py::ut_Developer::test_a_step_error_is_told_in_fixed_words</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>RULE2-7 / PRD2-4: no-EXIF copy could be sideways</td>
+<td>the copy's pixels are turned by the Orientation when it still reads
+(read only, never rewritten); left as stored when even that fails.
+<strong>Remaining edge case:</strong> a copy written without EXIF loses
+its capture time (the 768 px input and <code>photos.taken_at</code> keep
+it, so the website still shows the time)</td>
+<td><code>test_upload_stager.py::ut_ViewCopies::test_an_exif_that_reads_but_cannot_be_rewritten_gives_an_upright_copy</code>
+(4000x3000, Orientation 6 -&gt; 1536x2048, no EXIF);
+<code>test_a_damaged_exif_costs_only_the_exif</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>RULE2-5: types</td>
+<td><code>r2_client -&gt; BaseClient</code>;
+<code>used: Set[str]</code></td>
+<td>code</td>
+</tr>
+<tr>
+<td>8</td>
+<td>RULE2-1: long <code>calc</code></td>
+<td><code>UploadStager._stage_one</code> returns a <code>_Staged</code>
+(key, id, size, 768 px bytes, view bytes) or None</td>
+<td><code>test_upload_stager.py</code> (27)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>HYG2-2/3/5/7/8</td>
+<td><code>_discard_partial_results</code> from
+<code>DISPLAY_DIR</code>/<code>FACES_DIR</code>/<code>VIEW_DIR</code>;
+dead <code>LocalRenders.render_crop</code> removed; same-name test now 3
+x <code>IMG_0001</code> + <code>IMG_0001_2</code> (4 ids, 4 copies);
+lines over 120 wrapped in the W6a files (ruff E501 clean; two lost line
+continuations repaired); <code>test_accounts</code>,
+<code>test_limits</code>, <code>test_uploads</code> use
+<code>conftest.public_app</code> (<code>test_auth</code> keeps its own
+verifier fixture); <code>r2_signer</code> built from
+<code>r2_client</code>; ruff-removed 10 unused imports</td>
+<td>ruff <code>E501,F</code> on the W6a files: 0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>PRD2-1..3, PRD2-5: plan text</td>
+<td>tasks.md T6.1b (<code>open_photo</code>;
+<code>downsample_bytes</code>/<code>pixel_size</code> removed;
+<code>view_edge</code> required), T6.1c (<code>best_default</code>,
+<code>max_per_moment</code>, <code>cors_max_age_s</code>;
+<code>site_origins: []</code>, <code>$ALBUMIFY_SITE_ORIGINS</code>),
+T6.3b (GET/POST; PATCH with T6.7, DELETE with T6.9), T6.4b (set the
+address, apply the bucket rule); spec.md staging, upload_stager, app
+(<code>AlbumOut.name</code>), limits and public.yaml rows</td>
+<td><code>prd_lint</code> below</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changed test files green</td>
+<td><code>test_upload_stager.py</code> 27,
+<code>test_run_record.py</code> 9, <code>test_album_reads.py</code> 39,
+<code>test_cors.py</code> 14; <code>tests/public_api</code> + stager +
+run record + renders + job service: 219 passed</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td><code>tests/</code> (default markers): <strong>2084 passed, 0
+failed</strong>, 71 skipped</td>
+</tr>
+<tr>
+<td>Spec format holds</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>:
+0 errors</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-12-20--w6a-fix-round-after-three-code-reviews-rules-matches-prd-hygiene">2026-12-20
 — W6a fix round after three code reviews (rules, matches-PRD,

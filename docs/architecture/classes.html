@@ -380,7 +380,7 @@ runs. The partition is stable; the numbering was not. Pinned by
 (<code>PersonView</code>: crop thumbnail, <code>small</code>), <code>developer</code> (<code>DeveloperView</code>, <code>DeveloperPhoto</code>,
 <code>StepTiming</code>), <code>rename_person</code> (<code>job_people.label</code>); <code>AlbumNotReady</code> &rarr; 409, <code>BadBestSize</code> &rarr; 422
 (any other error 500); one reason rule <code>pick_reason</code> / <code>left_out_reason</code>; a failure in fixed words,
-<code>public_error(failed_step, error)</code> (the stored error text stays in the database and logs); developer step errors
+<code>public_error(failed_step)</code> from the <code>jobs.failed_step</code> code (<code>control.jobs.STAGE_UPLOAD</code>, <code>NO_READABLE_PHOTO</code>; the stored error text stays in the database and logs); developer step errors
 are <code>STEP_FAILED</code>; labelled columns throughout. Response models in <code>schemas.py</code>: <code>AlbumOut</code>, <code>ProgressOut</code>,
 <code>StepOut</code>, <code>PhotosOut</code>, <code>PhotoOut</code> (signed <code>display_url</code> / <code>view_url</code>), <code>PersonOut</code>
 (signed <code>crop_url</code>), <code>DeveloperOut</code>, <code>UsageOut</code> on <code>AccountOut</code>; <code>create_app(albums, links, limits,
