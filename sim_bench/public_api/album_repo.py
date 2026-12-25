@@ -20,10 +20,11 @@ else. Moving the name onto ``jobs`` belongs with the trip-name decision (a W6b f
 ``photos``, ``people`` and ``developer`` raise ``AlbumNotReady`` (409) while the album is still being made; a failed
 album answers with empty lists. Keys are returned, not links: the API signs them (``app.py``).
 
-Reasons come from one rule, :func:`pick_reason` / :func:`left_out_reason`, built from the photo's own facts (how
-many near-duplicates it beat, its place in its moment). No other wording exists; nothing here names faces, light or
-expressions, because nothing measures them. A failure is told in fixed words too (:func:`public_error`): the stored
-error text can hold storage URLs and machine paths, so it stays in the database and the logs, never in an answer.
+Reasons come from one rule, :meth:`Wording.pick` / :meth:`Wording.left`, built from the photo's own facts (how
+many near-duplicates it beat, its place in its moment); the words themselves live in ``configs/wording/en.yaml``
+(``wording.py``), never here. Nothing names faces, light or expressions, because nothing measures them. A failure
+is told in fixed words too (:meth:`Wording.error`): the stored error text can hold storage URLs and machine paths,
+so it stays in the database and the logs, never in an answer.
 """
 from __future__ import annotations
 
@@ -37,22 +38,21 @@ from sqlalchemy import Select, and_, func, select
 from sqlalchemy.engine import Row
 from sqlalchemy.orm import Session
 
-from sim_bench.album.schema import NEAR_DUP, NOT_SELECTED, PICK, SET_ASIDE
+from sim_bench.album.schema import PICK
 from sim_bench.album.tiers import AlbumTiers, TierInputs, TierPick
 from sim_bench.api.database.models import Album, PipelineRun
-from sim_bench.control.jobs import (FAILED, LOADING, NO_READABLE_PHOTO, QUEUED, RUNNING, STAGE_UPLOAD, STAGING,
-                                    SUCCEEDED, TERMINAL)
+from sim_bench.control.jobs import FAILED, LOADING, QUEUED, RUNNING, STAGING, SUCCEEDED, TERMINAL
 from sim_bench.control.models import Face, Job, Person, Photo, RunStep
 from sim_bench.control.run_steps import COMPLETED
 from sim_bench.control.run_steps import FAILED as STEP_FAILED_STATUS
 from sim_bench.public_api.limits import Limits, load_limits
+from sim_bench.public_api.wording import Wording, load_wording
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["AlbumView", "Progress", "StepState", "PhotoView", "PhotosView", "PersonView", "DeveloperView",
-           "DeveloperPhoto", "StepTiming", "PublicAlbumRepo", "AlbumNotReady", "BadBestSize", "pick_reason",
-           "left_out_reason", "public_error", "reasons_used", "ALL", "MAX_NAME", "STATES", "DONE", "SCORES",
-           "STEP_FAILED"]
+           "DeveloperPhoto", "StepTiming", "PublicAlbumRepo", "AlbumNotReady", "BadBestSize", "ALL", "MAX_NAME",
+           "STATES", "DONE", "SCORES"]
 
 ALL = "all"
 MAX_NAME = 80
@@ -60,22 +60,6 @@ DONE = "done"
 
 # jobs.status -> the state the website shows (every job status has one: tests/public_api/test_album_reads.py)
 STATES = {QUEUED: QUEUED, STAGING: STAGING, RUNNING: RUNNING, LOADING: LOADING, SUCCEEDED: DONE, FAILED: FAILED}
-
-# left-out reasons: one fixed text per status (None = removed before the album was chosen, SIGHTING-128)
-LEFT_OUT = {NEAR_DUP: "A better one was kept",
-            NOT_SELECTED: "Not in the top picks for this moment",
-            SET_ASIDE: "Set aside: looks like a screenshot, document or download",
-            None: "Left out before choosing"}
-LEFT_OUT_OTHER = "Left out"
-ONLY = "Only photo of this moment"
-ORDINAL = {1: "Best of this moment", 2: "2nd best of this moment"}
-ONE_OF_THE_BEST = "One of the best of this moment"
-
-# failures in fixed words, by the step that failed (jobs.failed_step); the stored error text is never shown
-PUBLIC_ERRORS = {STAGE_UPLOAD: "We could not prepare your photos. Please upload them again.",
-                 NO_READABLE_PHOTO: "None of the uploaded files is a photo we can read."}
-PUBLIC_ERROR_OTHER = "Something went wrong while making your album. Please try again."
-STEP_FAILED = "This step failed"
 
 # developer scores: (answer name, column), in this order
 SCORES = (("composite", Photo.composite), ("iqa", Photo.iqa), ("ava", Photo.ava), ("sharpness", Photo.sharpness),
@@ -119,7 +103,7 @@ class AlbumView:
     created_at: datetime
     n_photos: int
     n_picks: int
-    error: Optional[str]        # why it failed, in fixed public words (public_error); None unless failed
+    error: Optional[str]        # why it failed, in fixed public words (Wording.error); None unless failed
     progress: Optional[Progress] = None      # one album only, not the list
 
     @property
@@ -180,7 +164,7 @@ class StepTiming:
     started_at: Optional[datetime]
     ended_at: Optional[datetime]
     duration_ms: Optional[int]
-    error: Optional[str]        # STEP_FAILED for a failed step; the stored error text is never shown
+    error: Optional[str]        # Wording.step_failed for a failed step; the stored error text is never shown
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,49 +173,24 @@ class DeveloperView:
     steps: List[StepTiming]
 
 
-# --- the one reason rule ----------------------------------------------------------------------------------------
+# --- the repository ---------------------------------------------------------------------------------------------
 
 def _moment(scene_id: Optional[int]) -> Optional[int]:
     return scene_id if scene_id is not None and scene_id >= 0 else None
 
 
-def pick_reason(n_beaten: int, moment_size: int, place_in_moment: int) -> str:
-    """Why a pick is in: it beat ``n_beaten`` near-duplicates; its moment has ``moment_size`` in-album photos (0 =
-    in no moment); it is the ``place_in_moment``-th pick of its moment in rank order (1-based)."""
-    if n_beaten > 0:
-        return f"Best of {n_beaten + 1} nearly the same"
-    if moment_size <= 1:
-        return ONLY
-    return ORDINAL.get(place_in_moment, ONE_OF_THE_BEST)
-
-
-def left_out_reason(status: Optional[str]) -> str:
-    """Why a photo is not in the picks: one fixed text per status."""
-    return LEFT_OUT.get(status, LEFT_OUT_OTHER)
-
-
-def public_error(failed_step: Optional[str]) -> str:
-    """A failed album's reason in fixed words, from its ``jobs.failed_step`` code alone."""
-    return PUBLIC_ERRORS.get(failed_step or "", PUBLIC_ERROR_OTHER)
-
-
-def reasons_used() -> Sequence[str]:
-    """Every fixed reason text (the near-duplicate one has a number in it), for tests and the website's copy."""
-    return [ONLY, *ORDINAL.values(), ONE_OF_THE_BEST, *LEFT_OUT.values(), LEFT_OUT_OTHER]
-
-
-# --- the repository ---------------------------------------------------------------------------------------------
-
 class PublicAlbumRepo:
     """``sessions`` opens a session that may write; ``read_sessions`` one for reads only (autocommit on Postgres:
     no BEGIN/COMMIT round trips). Both default to the same factory. ``limits``: Best sizes, the default size, the
-    per-moment cap and the small-group size (``configs/public.yaml``)."""
+    per-moment cap and the small-group size (``configs/public.yaml``). ``wording``: every text a user sees
+    (``configs/wording/en.yaml``)."""
 
     def __init__(self, sessions: Callable[[], Session], read_sessions: Optional[Callable[[], Session]] = None,
-                 limits: Optional[Limits] = None):
+                 limits: Optional[Limits] = None, wording: Optional[Wording] = None):
         self._sessions = sessions
         self._reads = read_sessions or sessions
         self.limits = limits or load_limits()
+        self.wording = wording or load_wording()
         self._tiers = AlbumTiers(max_per_scene=self.limits.max_per_moment)
 
     # --- albums -------------------------------------------------------------------------------------------------
@@ -247,14 +206,13 @@ class PublicAlbumRepo:
                 .outerjoin(Album, Album.id == PipelineRun.album_id)
                 .where(Job.owner_id == account_id))
 
-    @staticmethod
-    def _album(row: Row, progress: Optional[Progress] = None) -> AlbumView:
+    def _album(self, row: Row, progress: Optional[Progress] = None) -> AlbumView:
         failed = row.status == FAILED
         if failed and row.error:
             logger.debug("album %s failed at %s: %s", row.job_id, row.failed_step, row.error)   # raw text: logs only
         return AlbumView(job_id=row.job_id, name=row.name, status=row.status, created_at=row.created_at,
                          n_photos=row.n_inputs or 0, n_picks=int(row.n_picks or 0),
-                         error=public_error(row.failed_step) if failed else None, progress=progress)
+                         error=self.wording.error(row.failed_step) if failed else None, progress=progress)
 
     def list(self, account_id: str) -> List[AlbumView]:
         """The account's albums, newest first. One query."""
@@ -347,8 +305,9 @@ class PublicAlbumRepo:
         def view(r: Row, rank: Optional[int]) -> PhotoView:
             picked = r.photo_status == PICK
             m = _moment(r.scene_id)
-            reason = (pick_reason(len(r.beat or []), moment_size.get(m, 0) if m is not None else 0, place[r.photo_id])
-                      if picked else left_out_reason(r.photo_status))
+            reason = (self.wording.pick(len(r.beat or []), moment_size.get(m, 0) if m is not None else 0,
+                                        place[r.photo_id])
+                      if picked else self.wording.left(r.photo_status))
             return PhotoView(photo_id=r.photo_id, rank=rank, picked=picked, reason=reason, scene=m,
                              taken_at=r.taken_at, display_key=r.display_key, view_key=r.view_key)
 
@@ -421,7 +380,7 @@ class PublicAlbumRepo:
         return DeveloperView(photos=photos, steps=[
             StepTiming(position=t.position, step=t.step, status=t.status, started_at=t.started_at,
                        ended_at=t.ended_at, duration_ms=t.duration_ms,
-                       error=STEP_FAILED if t.status == STEP_FAILED_STATUS else None) for t in steps])
+                       error=self.wording.step_failed if t.status == STEP_FAILED_STATUS else None) for t in steps])
 
     # --- edits --------------------------------------------------------------------------------------------------
 

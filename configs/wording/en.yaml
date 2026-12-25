@@ -1,0 +1,28 @@
+# Albumify: every text a user sees about their album, in English. Read by sim_bench/public_api/wording.py.
+# Change words here, never in code. Another language is another file next to this one (he.yaml, ...), with the
+# same keys. A missing or unknown key, or a broken {n}, stops the app at start, so a user never sees a blank.
+# Translate only the text in quotes; keep the names before the colons as they are, and keep the quotes (a colon
+# inside a text without quotes breaks the line). Only picked.near_dup may use {n}; no other text may use { }.
+
+# Why a photo is in the picks (one per photo)
+picked:
+  near_dup: "Best of {n} nearly the same"   # it beat near-duplicates; {n} = it plus the ones it beat
+  only: "Only photo of this moment"
+  first: "Best of this moment"
+  second: "2nd best of this moment"
+  other: "One of the best of this moment"    # 3rd and later picks of a moment
+
+# Why a photo is not in the picks
+left_out:
+  near_dup: "A better one was kept"
+  not_selected: "Not in the top picks for this moment"
+  set_aside: "Set aside: looks like a screenshot, document or download"
+  before_choosing: "Left out before choosing"   # removed before the album was chosen
+  other: "Left out"
+
+# Why an album failed. The stored error text is never shown: it can hold storage addresses and machine paths.
+errors:
+  upload: "We could not prepare your photos. Please upload them again."
+  no_photo: "None of the uploaded files is a photo we can read."
+  other: "Something went wrong while making your album. Please try again."
+  step_failed: "This step failed"           # a failed step on the developer page

@@ -183,7 +183,7 @@ class StepTimingOut(BaseModel):
     started_at: Optional[datetime] = None
     ended_at: Optional[datetime] = None
     duration_ms: Optional[int] = None
-    error: Optional[str] = None               # "This step failed" for a failed step; never the stored text
+    error: Optional[str] = None               # errors.step_failed (configs/wording) for a failed step; never the stored text
 
 
 class DeveloperOut(BaseModel):

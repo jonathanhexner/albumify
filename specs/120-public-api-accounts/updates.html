@@ -267,6 +267,12 @@
 id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2026-12-25--wording-file-review-round-3-reviewers-0-high"
+id="toc-2026-12-25--wording-file-review-round-3-reviewers-0-high">2026-12-25
+— Wording file: review round (3 reviewers, 0 High)</a></li>
+<li><a href="#2026-12-25--user-facing-texts-moved-into-a-wording-file"
+id="toc-2026-12-25--user-facing-texts-moved-into-a-wording-file">2026-12-25
+— User-facing texts moved into a wording file</a></li>
 <li><a
 href="#2026-12-20--w6a-fix-round-3-round-2-reviews-one-hygiene-medium-lows"
 id="toc-2026-12-20--w6a-fix-round-3-round-2-reviews-one-hygiene-medium-lows">2026-12-20
@@ -347,6 +353,179 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
 W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and
 tests done 2026-12-20, real checks ~31 Dec)</p>
+<h2
+id="2026-12-25--wording-file-review-round-3-reviewers-0-high">2026-12-25
+— Wording file: review round (3 reviewers, 0 High)</h2>
+<p>Reviewers: project rules (RULE), owner intent (FIT), hygiene and
+tests (HYG). 0 High, 7 Medium (3 of them outside the agreed scope), 23
+Low. Every finding inside the agreed scope is fixed; the ones outside it
+go to the owner (below). Review page:
+<code>reports/2026-12-25_wording_review/review.html</code>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Fix</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>HYG-1/2: <code>{n:x}</code>, <code>{n:&gt;3}</code>,
+<code>{n!r}</code>, <code>{n[0]}</code>, <code>{n.real}</code> passed or
+crashed with the wrong error</td>
+<td>only a plain <code>{n}</code> is accepted, checked before
+formatting</td>
+<td><code>test_a_near_duplicate_text_must_use_a_plain_n</code> (12
+cases)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>HYG-3 / FIT-10: <code>{...}</code> in any other text would show to
+users</td>
+<td>refused in every text but <code>picked.near_dup</code></td>
+<td><code>test_a_brace_in_any_other_text_stops_the_load</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>HYG-4: a key written twice silently kept the last</td>
+<td>loader refuses repeated keys</td>
+<td><code>test_a_key_written_twice_stops_the_load</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>FIT-7: only <code>en.yaml</code> was ever checked</td>
+<td><code>languages()</code>; a test loads every file in
+<code>configs/wording/</code></td>
+<td><code>test_every_language_file_loads</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>RULE-3: "stops the API at start" was not tested</td>
+<td><code>create_app(wording=...)</code>; a broken default file raises
+in <code>create_app</code></td>
+<td><code>test_a_broken_file_stops_the_api_at_start</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>FIT-13: the no-text-in-code scan covered one file</td>
+<td>scans every <code>sim_bench/public_api/*.py</code> (found one
+comment in <code>schemas.py</code>, fixed)</td>
+<td><code>test_no_user_text_is_left_in_the_public_api_code</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>HYG-5: wrong value types and file shapes untested</td>
+<td>int, None, list, dict values; list file; list section</td>
+<td><code>test_an_empty_or_non_text_value_stops_the_load</code>,
+<code>test_a_file_of_the_wrong_shape_stops_the_load</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>RULE-1, RULE-2, HYG-6: docs still named the old functions</td>
+<td><code>data_flow.html</code>, <code>tasks.md</code> T6.2 updated</td>
+<td>grep: no <code>pick_reason</code> / <code>public_error</code> left
+in docs or code</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Lows: hints, logger, line length, missing-path message, test copy of
+the English pattern, header for translators</td>
+<td>done</td>
+<td><code>wording.py</code> 100% covered</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Outside the agreed scope, for the owner:</strong> about 20
+other messages a user can see are still English in code: upload refusals
+(<code>uploads.py</code>), monthly limit and spend messages
+(<code>limits.py</code>), invite-only and face-grouping consent
+(<code>app.py</code>), and the 409/422 album messages. Choosing a
+language per user is not built (one <code>Wording</code> per app).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same words as before</td>
+<td>old and new rules compared over 100 reason cases, 6 statuses, 5
+failure codes: 0 differences (FIT reviewer);
+<code>test_album_reads.py</code> passing</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td>2118 passed, 0 failed, 71 skipped (was 2084; +34 wording tests)</td>
+</tr>
+<tr>
+<td><code>wording.py</code> coverage</td>
+<td>100% (94 statements)</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-25--user-facing-texts-moved-into-a-wording-file">2026-12-25
+— User-facing texts moved into a wording file</h2>
+<p>Owner on 2026-12-25: the wording must live in its own file so more
+can be added later, not inside the code. Every reason and error text
+that <code>PublicAlbumRepo</code> returns now comes from
+<code>configs/wording/en.yaml</code>, through
+<code>sim_bench/public_api/wording.py</code>. A new language is a new
+file with the same keys. The texts are the same as before; which photo
+fact picks which text stays in code. A broken wording file stops the API
+at start (<code>create_app</code> loads it). The API's host must ship
+<code>configs/wording/</code> next to <code>configs/public.yaml</code>;
+it has no deploy file yet, so that is checked when the API is first
+deployed (W7). The texts are still waiting for the owner's approval
+(documents page, card 1); an approved change is now an edit to the file
+only.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same words in every answer</td>
+<td><code>tests/public_api/test_album_reads.py</code> unchanged
+expectations, passing</td>
+</tr>
+<tr>
+<td>Every situation has a text</td>
+<td><code>tests/public_api/test_wording.py::ut_ProductionWording::test_every_situation_has_its_text</code></td>
+</tr>
+<tr>
+<td>No user text left in the album code</td>
+<td><code>test_wording.py::ut_ProductionWording::test_no_user_text_is_left_in_the_album_code</code></td>
+</tr>
+<tr>
+<td>A broken file is refused</td>
+<td><code>test_wording.py::ut_BrokenWording</code> (missing, empty,
+repeated, unknown key or section, not text, bad or stray
+<code>{n}</code>, no file)</td>
+</tr>
+<tr>
+<td>A broken file stops the API at start</td>
+<td><code>test_wording.py::ut_BrokenWording::test_a_broken_file_stops_the_api_at_start</code></td>
+</tr>
+<tr>
+<td>Every language file is checked</td>
+<td><code>test_wording.py::ut_ProductionWording::test_every_language_file_loads</code></td>
+</tr>
+<tr>
+<td>Reviewed</td>
+<td>3 code reviewers (rules, owner intent, hygiene/tests): 0 High; fixes
+in the round below</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-12-20--w6a-fix-round-3-round-2-reviews-one-hygiene-medium-lows">2026-12-20
 — W6a fix round 3 (round-2 reviews: one hygiene Medium, Lows)</h2>

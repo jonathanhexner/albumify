@@ -4,6 +4,55 @@
 
 **Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec)
 
+## 2026-12-25 — Wording file: review round (3 reviewers, 0 High)
+
+Reviewers: project rules (RULE), owner intent (FIT), hygiene and tests (HYG). 0 High, 7 Medium (3 of them outside the agreed scope), 23 Low. Every finding
+inside the agreed scope is fixed; the ones outside it go to the owner (below). Review page:
+`reports/2026-12-25_wording_review/review.html`.
+
+| # | Finding | Fix | Evidence |
+|---|---|---|---|
+| 1 | HYG-1/2: `{n:x}`, `{n:>3}`, `{n!r}`, `{n[0]}`, `{n.real}` passed or crashed with the wrong error | only a plain `{n}` is accepted, checked before formatting | `test_a_near_duplicate_text_must_use_a_plain_n` (12 cases) |
+| 2 | HYG-3 / FIT-10: `{...}` in any other text would show to users | refused in every text but `picked.near_dup` | `test_a_brace_in_any_other_text_stops_the_load` |
+| 3 | HYG-4: a key written twice silently kept the last | loader refuses repeated keys | `test_a_key_written_twice_stops_the_load` |
+| 4 | FIT-7: only `en.yaml` was ever checked | `languages()`; a test loads every file in `configs/wording/` | `test_every_language_file_loads` |
+| 5 | RULE-3: "stops the API at start" was not tested | `create_app(wording=...)`; a broken default file raises in `create_app` | `test_a_broken_file_stops_the_api_at_start` |
+| 6 | FIT-13: the no-text-in-code scan covered one file | scans every `sim_bench/public_api/*.py` (found one comment in `schemas.py`, fixed) | `test_no_user_text_is_left_in_the_public_api_code` |
+| 7 | HYG-5: wrong value types and file shapes untested | int, None, list, dict values; list file; list section | `test_an_empty_or_non_text_value_stops_the_load`, `test_a_file_of_the_wrong_shape_stops_the_load` |
+| 8 | RULE-1, RULE-2, HYG-6: docs still named the old functions | `data_flow.html`, `tasks.md` T6.2 updated | grep: no `pick_reason` / `public_error` left in docs or code |
+| 9 | Lows: hints, logger, line length, missing-path message, test copy of the English pattern, header for translators | done | `wording.py` 100% covered |
+
+**Outside the agreed scope, for the owner:** about 20 other messages a user can see are still English in code:
+upload refusals (`uploads.py`), monthly limit and spend messages (`limits.py`), invite-only and face-grouping consent
+(`app.py`), and the 409/422 album messages. Choosing a language per user is not built (one `Wording` per app).
+
+| Claim | Evidence |
+|---|---|
+| Same words as before | old and new rules compared over 100 reason cases, 6 statuses, 5 failure codes: 0 differences (FIT reviewer); `test_album_reads.py` passing |
+| Full suite | 2118 passed, 0 failed, 71 skipped (was 2084; +34 wording tests) |
+| `wording.py` coverage | 100% (94 statements) |
+
+## 2026-12-25 — User-facing texts moved into a wording file
+
+Owner on 2026-12-25: the wording must live in its own file so more can be added later, not inside the code. Every
+reason and error text that `PublicAlbumRepo` returns now comes from `configs/wording/en.yaml`, through
+`sim_bench/public_api/wording.py`. A new language is a new file with the same keys. The texts are the same as before;
+which photo fact picks which text stays in code. A broken wording file stops the API at start
+(`create_app` loads it). The API's host must ship `configs/wording/` next to `configs/public.yaml`; it has no
+deploy file yet, so that is checked when the API is first deployed (W7).
+The texts are still waiting for the owner's approval (documents page, card 1); an approved change is now an edit to
+the file only.
+
+| Claim | Evidence |
+|---|---|
+| Same words in every answer | `tests/public_api/test_album_reads.py` unchanged expectations, passing |
+| Every situation has a text | `tests/public_api/test_wording.py::ut_ProductionWording::test_every_situation_has_its_text` |
+| No user text left in the album code | `test_wording.py::ut_ProductionWording::test_no_user_text_is_left_in_the_album_code` |
+| A broken file is refused | `test_wording.py::ut_BrokenWording` (missing, empty, repeated, unknown key or section, not text, bad or stray `{n}`, no file) |
+| A broken file stops the API at start | `test_wording.py::ut_BrokenWording::test_a_broken_file_stops_the_api_at_start` |
+| Every language file is checked | `test_wording.py::ut_ProductionWording::test_every_language_file_loads` |
+| Reviewed | 3 code reviewers (rules, owner intent, hygiene/tests): 0 High; fixes in the round below |
+
 ## 2026-12-20 — W6a fix round 3 (round-2 reviews: one hygiene Medium, Lows)
 
 | # | Finding | Fix | Evidence |

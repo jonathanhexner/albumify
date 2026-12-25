@@ -379,9 +379,11 @@ runs. The partition is stable; the numbering was not. Pinned by
 <code>PhotoView</code>; Best 5/10/20/30/50 through <code>AlbumTiers(max_per_scene=2)</code> or <code>all</code>), <code>people</code>
 (<code>PersonView</code>: crop thumbnail, <code>small</code>), <code>developer</code> (<code>DeveloperView</code>, <code>DeveloperPhoto</code>,
 <code>StepTiming</code>), <code>rename_person</code> (<code>job_people.label</code>); <code>AlbumNotReady</code> &rarr; 409, <code>BadBestSize</code> &rarr; 422
-(any other error 500); one reason rule <code>pick_reason</code> / <code>left_out_reason</code>; a failure in fixed words,
-<code>public_error(failed_step)</code> from the <code>jobs.failed_step</code> code (<code>control.jobs.STAGE_UPLOAD</code>, <code>NO_READABLE_PHOTO</code>; the stored error text stays in the database and logs); developer step errors
-are <code>STEP_FAILED</code>; labelled columns throughout. Response models in <code>schemas.py</code>: <code>AlbumOut</code>, <code>ProgressOut</code>,
+(any other error 500); every user-facing text from <code>Wording</code> (<code>wording.py</code>, <code>load_wording(language)</code> reads and checks
+<code>configs/wording/en.yaml</code>: sections <code>picked</code> / <code>left_out</code> / <code>errors</code>, every key present, <code>{n}</code> alone in
+<code>picked.near_dup</code>, else the app does not start); one reason rule <code>Wording.pick</code> / <code>Wording.left</code>; a failure in fixed words,
+<code>Wording.error(failed_step)</code> from the <code>jobs.failed_step</code> code (<code>control.jobs.STAGE_UPLOAD</code>, <code>NO_READABLE_PHOTO</code>; the stored error text stays in the database and logs); developer step errors
+are <code>Wording.step_failed</code>; labelled columns throughout. Response models in <code>schemas.py</code>: <code>AlbumOut</code>, <code>ProgressOut</code>,
 <code>StepOut</code>, <code>PhotosOut</code>, <code>PhotoOut</code> (signed <code>display_url</code> / <code>view_url</code>), <code>PersonOut</code>
 (signed <code>crop_url</code>), <code>DeveloperOut</code>, <code>UsageOut</code> on <code>AccountOut</code>; <code>create_app(albums, links, limits,
 clock)</code> (the read repo made at start, the R2 signer lazily under a lock), CORS (GET, POST) from <code>Limits.site_origins</code>

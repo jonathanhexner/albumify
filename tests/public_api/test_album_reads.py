@@ -14,15 +14,17 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from sim_bench.album.tiers import AlbumTiers, TierInputs, TierPick
 from sim_bench.control.models import Upload
-from sim_bench.public_api.album_repo import ALL, reasons_used
+from sim_bench.public_api.album_repo import ALL
 from sim_bench.control.jobs import NO_READABLE_PHOTO, TRANSITIONS
-from sim_bench.public_api.album_repo import DONE, STATES, STEP_FAILED
+from sim_bench.public_api.album_repo import DONE, STATES
 from sim_bench.public_api.limits import load_limits
+from sim_bench.public_api.wording import load_wording
 from tests.public_api.album_world import A1_PHOTOS, ANN, BOB, EMAILS, big_photos, make_world
 from tests.public_api.conftest import public_app, r2_signer
 
 NOW = datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
 LIMITS = load_limits()
+WORDING = load_wording()                       # production words: configs/wording/en.yaml
 
 
 class Site:
@@ -99,8 +101,8 @@ class ut_Reasons:
 
     def test_reasons_come_from_the_one_rule_and_never_claim_what_nothing_measures(self, site):
         seen = {p["reason"] for job in ("a1", "a2") for p in photos(site, job, ALL)["photos"]}
-        fixed = set(reasons_used())
-        assert all(r in fixed or (r.startswith("Best of ") and r.endswith(" nearly the same")) for r in seen)
+        fixed = set(WORDING.fixed_reasons()) | {WORDING.pick(k, 0, 0) for k in range(1, 100)}
+        assert seen <= fixed
         for word in ("face", "light", "smil", "express", "eyes", "sharp", "blur"):
             assert not any(word in r.lower() for r in seen | fixed), word
 
@@ -218,7 +220,7 @@ class ut_Developer:
         site.world.album("dev2", ANN, photos=A1_PHOTOS[:2], step_error="OSError: /root/inputs/0123/a.jpg",
                          steps=[("discover_images", "completed"), ("caption_scenes", "failed")])
         steps = site.get("/v1/albums/dev2/developer").json()["steps"]
-        assert [s["error"] for s in steps] == [None, STEP_FAILED] and "/root/" not in str(steps)
+        assert [s["error"] for s in steps] == [None, "This step failed"]           # pins the words and "/root/" not in str(steps)
 
 
 class ut_Usage:

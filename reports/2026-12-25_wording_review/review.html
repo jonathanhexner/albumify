@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wording Review</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1d232b;--muted:#5b6573;--line:#e2e0d8;--sunk:#efede6;--accent:#2448a8;
+  --high:#c0392b;--med:#d68a1a;--low:#7a9cc6;--ok:#3e8a4b;--on-bar:#10151c;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--ink:#e8eaee;--muted:#a3acb9;
+  --line:#2d333c;--sunk:#252a32;--accent:#8eaaf5;--high:#ef7b6e;--med:#f0b25a;--low:#9ab8e0;--ok:#7cc48a}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--ink:#e8eaee;--muted:#a3acb9;--line:#2d333c;--sunk:#252a32;
+  --accent:#8eaaf5;--high:#ef7b6e;--med:#f0b25a;--low:#9ab8e0;--ok:#7cc48a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.verdict{border-left:5px solid var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--sunk);border-radius:10px;padding:12px}.kpi b{display:block;font-size:24px}
+.kpi span{color:var(--muted);font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.arrow{color:var(--muted)}
+.brow{display:grid;grid-template-columns:120px minmax(0,1fr) 150px;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.track{background:var(--sunk);height:24px;border-radius:4px;overflow:hidden}
+.stack{display:flex;height:24px}
+.stack i{display:flex;align-items:center;justify-content:center;font:700 12px var(--mono);font-style:normal;color:var(--on-bar)}
+.h{background:var(--high)}.m{background:var(--med)}.l{background:var(--low)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.tw{overflow-x:auto}
+code,.mono{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;color:var(--on-bar)}
+.pm{background:var(--med)}.pl{background:var(--low)}.pd{background:var(--ok)}
+.ask{border-left:5px solid var(--med)}
+@media (max-width:560px){.brow{grid-template-columns:90px minmax(0,1fr)}.brow .tot{grid-column:2}}
+</style>
+</head>
+<body>
+<main>
+<h1>Wording file: code review</h1>
+<p class="sub">25 Dec 2026 · Albumify · the words users see moved out of the code into their own file</p>
+
+<div class="card verdict">
+<b>Verdict: done and safe to push.</b> Three independent reviewers found nothing serious. Every finding inside what we
+agreed is fixed. Users see exactly the same words as before. One question for you is at the bottom.
+</div>
+
+<div class="kpis">
+ <div class="kpi"><b>0</b><span>serious (High) findings</span></div>
+ <div class="kpi"><b>0</b><span>words changed for users</span></div>
+ <div class="kpi"><b>2,118</b><span>tests pass, 0 fail</span></div>
+ <div class="kpi"><b>100%</b><span>of the new code run by tests</span></div>
+</div>
+
+<h2>What changed</h2>
+<div class="card">
+ <div class="flow">
+  <span class="step"><b>Before</b>: texts typed inside the Python code</span><span class="arrow">→</span>
+  <span class="step"><b>Now</b>: <code>configs/wording/en.yaml</code></span><span class="arrow">→</span>
+  <span class="step">checked when the app starts</span><span class="arrow">→</span>
+  <span class="step">album pages show the words</span>
+ </div>
+ <p>To change a word, edit that one file. To add a language, add a file with the same names (for example
+ <code>he.yaml</code>). If a text is missing, empty, written twice, or the number in "Best of {n} nearly the same" is
+ written wrong, the app refuses to start, so a user never sees a blank or a broken number.</p>
+</div>
+
+<h2>Findings by reviewer</h2>
+<div class="card">
+ <div class="legend"><span><i class="h" style="background:var(--high)"></i>High (0)</span>
+  <span><i style="background:var(--med)"></i>Medium</span><span><i style="background:var(--low)"></i>Low</span></div>
+ <div class="brow"><span>Project rules</span><div class="track"><div class="stack" style="width:61.5%">
+  <i class="m" style="flex:1">1</i><i class="l" style="flex:7">7</i></div></div><span class="tot">8 · 1 Medium</span></div>
+ <div class="brow"><span>Your intent</span><div class="track"><div class="stack" style="width:100%">
+  <i class="m" style="flex:4">4</i><i class="l" style="flex:9">9</i></div></div><span class="tot">13 · 4 Medium</span></div>
+ <div class="brow"><span>Hygiene, tests</span><div class="track"><div class="stack" style="width:69.2%">
+  <i class="m" style="flex:2">2</i><i class="l" style="flex:7">7</i></div></div><span class="tot">9 · 2 Medium</span></div>
+ <p class="sub" style="margin:8px 0 0">30 findings in all. 27 fixed; the 3 below that are outside what we agreed are
+ waiting for you.</p>
+</div>
+
+<h2>The Medium findings</h2>
+<div class="card tw">
+<table>
+<tr><th>Finding</th><th>What it meant</th><th>Status</th></tr>
+<tr><td>Number written wrong slipped through</td><td>A typo such as <code>{n:x}</code> could show users "Best of a" instead of a number</td><td><span class="pill pd">fixed</span></td></tr>
+<tr><td>Wrong error for some typos</td><td>Some broken numbers stopped the app with an unclear message</td><td><span class="pill pd">fixed</span></td></tr>
+<tr><td>Other languages not checked</td><td>A broken <code>he.yaml</code> would only fail when first used</td><td><span class="pill pd">fixed</span>: every file is tested</td></tr>
+<tr><td>One docs page out of date</td><td>It still named the old function</td><td><span class="pill pd">fixed</span></td></tr>
+<tr><td>Upload, limit and sign-up messages</td><td>~20 other texts users can see are still in the code</td><td><span class="pill pm">your call</span></td></tr>
+</table>
+</div>
+
+<h2>Also fixed (Low)</h2>
+<div class="card">
+<ul>
+ <li>A brace like <code>{</code> in any other text is refused, so users never see one.</li>
+ <li>A text written twice in the file is refused (it used to keep the last one silently).</li>
+ <li>A test proves a broken file stops the app at start, not just the loader.</li>
+ <li>The "no texts left in code" check now covers every file of the public API. It found one leftover comment, now fixed.</li>
+ <li>A note at the top of the file tells a translator to change only the text in quotes.</li>
+</ul>
+</div>
+
+<h2 id="ask">Your decision</h2>
+<div class="card ask">
+<p><b>Should the other ~20 messages move into the same file too?</b> Today only the album texts are in the file.
+These are still in code:</p>
+<ul>
+ <li><b>Upload refusals</b>: "no photos in the upload", "… MB, over the limit of …", "start the upload again"</li>
+ <li><b>Monthly limit and spend</b>: "you have made … albums this month, the limit is …", "Albumify has reached its processing limit for this month"</li>
+ <li><b>Sign-up</b>: "on the waiting list: signup is invite-only for now", the face-grouping consent message</li>
+</ul>
+<p><b>Recommended: yes.</b> It is about half a day, gets the same 3 reviewers, and keeps every user-facing word in one
+place before the website is built. Choosing a language per user (for example Hebrew) would be a separate step later.</p>
+<p class="sub">Answer on the message line: "yes, move them" or "not now".</p>
+</div>
+
+<h2>Where to look</h2>
+<div class="card">
+<p class="mono">The words: D:\sim-bench-117\configs\wording\en.yaml</p>
+<p class="mono">The loader: D:\sim-bench-117\sim_bench\public_api\wording.py</p>
+<p class="mono">The tests: D:\sim-bench-117\tests\public_api\test_wording.py</p>
+<p class="mono">Progress log: D:\sim-bench-117\specs\120-public-api-accounts\updates.md</p>
+<p class="mono">This page: D:\sim-bench-117\reports\2026-12-25_wording_review\review.html</p>
+</div>
+</main>
+</body>
+</html>

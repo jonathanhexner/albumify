@@ -34,6 +34,7 @@ from sim_bench.public_api.limits import Limits, QuotaExceeded, QuotaGuard, Spend
 from sim_bench.public_api.schemas import (AccountOut, AlbumOut, DeveloperOut, PersonOut, PhotoOut, PhotosOut,
                                           UploadCompleteOut, UploadIn, UploadTicketOut, UsageOut)
 from sim_bench.public_api.uploads import FileIn, UploadIncomplete, UploadRefused, UploadService
+from sim_bench.public_api.wording import Wording, load_wording
 from sim_bench.storage.object_store import ObjectStore, job_key
 
 logger = logging.getLogger(__name__)
@@ -55,9 +56,10 @@ def _now() -> datetime:
 def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[AccountRepo] = None,
                uploads: Optional[UploadService] = None, albums: Optional[PublicAlbumRepo] = None,
                links: Optional[ObjectStore] = None, limits: Optional[Limits] = None,
-               clock: Callable[[], datetime] = _now) -> FastAPI:
+               wording: Optional[Wording] = None, clock: Callable[[], datetime] = _now) -> FastAPI:
     """Config in, app out. Without arguments: issuer from ``CLERK_ISSUER``, database from ``DATABASE_URL``,
-    limits from ``configs/public.yaml``; uploads and photo links in the R2 bucket of ``R2_*`` (made on first use,
+    limits from ``configs/public.yaml``, the words users see from ``configs/wording/en.yaml`` (a broken file stops the
+    app here); uploads and photo links in the R2 bucket of ``R2_*`` (made on first use,
     so the app starts without R2). ``albums``: the read repository; ``links``: the store that signs photo links
     (R2 under ``jobs/``)."""
     limits = limits or load_limits()
@@ -67,7 +69,8 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
     app.state.uploads = uploads
     app.state.limits = limits
     db = app.state.accounts.db               # the album reads use the same database (spec-117 R2): made now
-    app.state.albums = albums or PublicAlbumRepo(db.session, db.read_session, limits=limits)
+    app.state.albums = albums or PublicAlbumRepo(db.session, db.read_session, limits=limits,
+                                                 wording=wording or load_wording())
     app.state.links = links                  # R2 needs R2_*: made on first use, under app.state.lazy_lock
     app.state.lazy_lock = threading.Lock()
     app.state.clock = clock

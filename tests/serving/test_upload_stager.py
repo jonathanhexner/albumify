@@ -16,12 +16,13 @@ from sim_bench.control.models import Account, Upload
 from sim_bench.serving.input_store import InputStore
 from sim_bench.serving.staging import downsample
 from sim_bench.serving.upload_stager import StageInputs, UploadStager, launch_upload_job, photo_stem
-from sim_bench.public_api.album_repo import public_error
 from sim_bench.public_api.limits import load_limits
+from sim_bench.public_api.wording import load_wording
 from sim_bench.storage.object_store import MAX_QUEUED_UPLOADS, UPLOAD_WORKERS, LocalObjectStore
 
 NOW = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
 VIEW_EDGE = load_limits().view_edge                       # production config: 2048
+WORDING = load_wording()                                  # production words: configs/wording/en.yaml
 TAKEN = "2026:07:14 10:31:05"
 
 
@@ -245,7 +246,7 @@ class ut_ViewCopies:
         assert started == [], "the GPU run must not start without every view copy"
         assert job.status == "failed" and job.failed_step == STAGE_UPLOAD
         assert job.error.startswith("preparing the photos failed")          # the stored text: logs and database
-        shown = public_error(job.failed_step)                                 # what the website gets (RULE-1)
+        shown = WORDING.error(job.failed_step)                                 # what the website gets (RULE-1)
         assert shown == "We could not prepare your photos. Please upload them again." and "R2" not in shown
 
 
@@ -349,7 +350,7 @@ class ut_LaunchUploadJob:
         job = JobRepo(db).get(up.job_id)
         assert job.status == "failed" and job.failed_step == NO_READABLE_PHOTO
         assert job.error == "preparing the photos failed: none of the uploaded files is a readable photo"
-        assert public_error(job.failed_step) == "None of the uploaded files is a photo we can read."
+        assert WORDING.error(job.failed_step) == "None of the uploaded files is a photo we can read."
 
     def test_a_job_not_being_staged_is_left_alone(self, db, tmp_path):
         up = Upl(tmp_path).add("a.jpg", jpeg())

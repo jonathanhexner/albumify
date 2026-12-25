@@ -2,6 +2,24 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-25 [REFACTOR] Wording file review round (3 reviewers, 0 High)
+**Files**: `sim_bench/public_api/{wording,app,schemas}.py`, `configs/wording/en.yaml`, `tests/public_api/{test_wording,test_album_reads}.py`,
+`docs/architecture/data_flow.html`, `specs/120-public-api-accounts/{tasks,updates}.md`, `reports/2026-12-25_wording_review/review.html`
+**Change**: only a plain `{n}` in `picked.near_dup`, no `{...}` elsewhere, repeated keys refused; every language file
+tested; `create_app(wording=...)` and a startup test; no-text scan over all of `public_api`; docs name `Wording`.
+**Reason**: review findings (7 Medium, 3 of them out of scope; 23 Low); full suite 2118 passed, 0 failed.
+
+### 2026-12-25 [REFACTOR] User-facing texts move out of code into configs/wording/en.yaml
+**Files**: `configs/wording/en.yaml` (new), `sim_bench/public_api/wording.py` (new: `Wording`, `load_wording`),
+`sim_bench/public_api/album_repo.py` (texts and `pick_reason` / `left_out_reason` / `public_error` / `reasons_used` /
+`STEP_FAILED` removed; `PublicAlbumRepo(wording=...)`), `tests/public_api/test_wording.py` (new, 15),
+`tests/public_api/test_album_reads.py`, `tests/serving/test_upload_stager.py`, `docs/architecture/classes.html`,
+`docs/architecture/data_flow.html`, `specs/120-public-api-accounts/updates.md`
+**Change**: every reason and error text a user sees is read from a wording file (one per language, same keys) and checked
+at start: a missing, empty or unknown key, or a near-duplicate text that does not use `{n}` alone, stops the app. Same
+words as before; which fact picks which text stays in code.
+**Reason**: owner 2026-12-25: wording must live in a proper place so more can be added later, not embedded in code.
+
 ### 2026-12-20 [REFACTOR] spec-120 W6a fix round 3 (round-2 reviews)
 **Files**: `sim_bench/control/jobs.py` (`STAGE_UPLOAD`, `NO_READABLE_PHOTO`), `sim_bench/serving/{upload_stager,staging,job_service,modal_app}.py`, `sim_bench/public_api/album_repo.py`, `sim_bench/control/local_renders.py`, `sim_bench/storage/object_store.py`, `scripts/r2_cors.py`; tests `tests/public_api/{conftest,album_world,test_accounts,test_album_reads,test_cors,test_limits,test_uploads}.py`, `tests/serving/{test_upload_stager,test_run_record}.py`; `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML)
 **Change**: failure codes in `jobs.failed_step` (no more substring match; `public_api` and `serving.upload_stager` no longer import each other); `UploadStager(view_edge=)` required and `_stage_one` extracted; a no-EXIF copy is turned upright by its Orientation; developer step errors by status; `r2_cors.py` reads `.env` first; dead `render_crop` removed; folder constants in `_discard_partial_results`; test helpers via `conftest.public_app`; long lines wrapped; album name kept on the API tables, documented, tested, follow-up T6.7a; plan text matches the code.

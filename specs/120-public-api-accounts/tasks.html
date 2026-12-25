@@ -555,18 +555,19 @@ order, then the rest by <code>composite</code> desc, then
 <code>developer</code> answer 409 while the job is not
 <code>succeeded</code> or <code>failed</code>; for a failed album all
 three return 200 with an empty list.</li>
-<li>Reasons, one rule <code>pick_reason</code> /
-<code>left_out_reason</code> (no other wording anywhere): a pick that
-beat n near-duplicates "Best of {n+1} nearly the same"; the only photo
-in its moment, or a photo in no moment, "Only photo of this moment";
-within a moment that has other photos, picks in <code>AlbumTiers</code>
-rank order get "Best of this moment" (1st), "2nd best of this moment"
-(2nd), "One of the best of this moment" (3rd and later) (moment size =
-in-album photos with the same <code>scene_id &gt;= 0</code>); left out
-<code>near_dup</code> "A better one was kept", <code>not_selected</code>
-"Not in the top picks for this moment", other statuses a fixed text per
-status. Reasons never name faces, light or expressions (nothing measures
-them).</li>
+<li>Reasons, one rule <code>Wording.pick</code> /
+<code>Wording.left</code> (<code>sim_bench/public_api/wording.py</code>;
+the words live only in <code>configs/wording/en.yaml</code>,
+2026-12-25): a pick that beat n near-duplicates "Best of {n+1} nearly
+the same"; the only photo in its moment, or a photo in no moment, "Only
+photo of this moment"; within a moment that has other photos, picks in
+<code>AlbumTiers</code> rank order get "Best of this moment" (1st), "2nd
+best of this moment" (2nd), "One of the best of this moment" (3rd and
+later) (moment size = in-album photos with the same
+<code>scene_id &gt;= 0</code>); left out <code>near_dup</code> "A better
+one was kept", <code>not_selected</code> "Not in the top picks for this
+moment", other statuses a fixed text per status. Reasons never name
+faces, light or expressions (nothing measures them).</li>
 <li><code>people()</code>: one query over <code>job_people</code> +
 <code>faces</code> (<code>faces.person_id</code> joins
 <code>job_people.cluster_id</code>); thumbnail = the person's face with
