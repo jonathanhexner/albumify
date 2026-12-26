@@ -1,0 +1,47 @@
+# spec-122 — Tasks
+
+**Spec:** [spec.md](spec.html) · [updates](updates.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
+
+Days are best / likely / worst: in all 23 / 31 / 40, plus share links (spec-123, 4-6). Round 1 (engineer) raised the total: the stub service, Clerk/storage/domain setup, upload resume, security headers, privacy text, example albums and the friends' trial were missing.
+
+## W0: Album-service support, in spec-120 (2 / 3 / 4 days)
+- [ ] T0.1 A machine `code` on every error body; `GET /v1/me` returns the limits — R4 R14
+- [ ] T0.2 `POST /v1/uploads/{id}/resign` (missing files by index); optional trip `name`; beta-terms acceptance recorded with consent; `DELETE /v1/me/consent` — R3 R4
+- [ ] T0.3 `GET /v1/albums?deleted=1` with `deleted_at` (amends spec-120 T6.8); a download link for Save photo; `links_expire_at` on people (PATCH is already allowed from browsers; DELETE comes with T6.9) — R6 R8 R10
+- [ ] T0.4 A failed album does not count toward the month: `QuotaGuard.used_this_month` joins the job and leaves out failed ones; test in `tests/public_api/test_quota.py` — R4
+- [ ] T0.5 `Account.terms_accepted_at`; a download option on `presigned_get`; an optional contact column on `ContentReport`; an album that finishes after its account was deleted is hidden by the worker (amends T6.9); matching rows in spec-120 tasks.md — R3 R8 R11
+
+## W1: Skeleton, sign-in, safety (3 / 4 / 5 days)
+- [ ] T1.1 `web/` Next.js App Router + TypeScript, pinned versions; Vercel project, preview per branch, production from `main`; `.gitignore` — R1
+- [ ] T1.2 Clerk (Google + email link, Clerk's screens, the token template that adds the email), a fresh token per request, `web/middleware.ts` with the public route list; only the publishable key in the browser; `scripts/check_web_secrets.py` in CI — R1
+- [ ] T1.2a Security headers (content policy, no-referrer), image service off for storage; staging address; `scripts/r2_cors.py` for production and staging — R1; test `web/tests/e2e/headers.spec.ts`
+- [ ] T1.3 `web/lib/api.ts` `ApiClient` typed from the API's OpenAPI; a stub API for tests (`web/tests/stub/`) with a contract test that it matches the OpenAPI — R1; test `web/tests/unit/api.test.ts`
+- [ ] T1.4 Waiting-list screen; first-visit consent (face grouping + beta terms); `configs/public.yaml` `site_origins` — R3; test `web/tests/e2e/signin.spec.ts`
+- [ ] T1.5 `web/lib/copy.ts` + `web/wording/en.json`: words for every API status and upload refusal; empty states — R14; test `web/tests/unit/copy.test.ts`
+- [ ] T1.5a `scripts/invite.py` (add or remove an invited email) — R3
+- [ ] T1.6 CI: type check, unit tests, Playwright against the stub in `.github/workflows/tests.yml` — R1 R15
+
+## W2: Public pages and examples (2.5 / 3.5 / 5 days)
+- [ ] T2.1 Landing, How it works, Privacy (draft text, see open question) — R2; test `web/tests/e2e/public_pages.spec.ts`
+- [ ] T2.2 Example albums from `web/lib/showcase.ts` (never imports the signed-in client), fixed album files; photos in a public storage folder, never in git; `scripts/check_no_photos.py` covers `web/` — R13; test `web/tests/e2e/showcase_sealed.spec.ts`
+
+## W3: Upload and progress (5 / 6.5 / 8 days)
+- [ ] T3.1 `web/lib/uploader.ts` `Uploader` + `UploadSession`: limits from the service checked first, reasons per refused file, parallel sends with retry and the exact file type, progress saved in the browser, resume with new links, screen kept awake — R4; test `web/tests/unit/uploader.test.ts`
+- [ ] T3.2 Upload page: phone and desktop pickers, drop zone, cost line ("uses 1 of your 3 albums"), trip name pre-filled from photo dates — R4; test `web/tests/e2e/upload.spec.ts`
+- [ ] T3.3 `web/lib/poller.ts` `ProgressPoller` (5 s, 30 s after 3 unchanged, paused when hidden, stops at done/failed) + `web/lib/states.ts` — R5; tests `web/tests/unit/poller.test.ts`, `web/tests/unit/states.test.ts`
+- [ ] T3.4 Progress view on `/albums/[id]` for every state; opens this upload's album; counts that add up — R5; test `web/tests/e2e/progress.spec.ts`
+
+## W4: Albums, album mode, photo, left out (5 / 6.5 / 8 days)
+- [ ] T4.1 Albums list with state cards and "Deleted, restorable until …" — R6; test `web/tests/e2e/albums.spec.ts`
+- [ ] T4.2 Album mode (`AlbumHeader`, side rail / bottom bar): `BestSizeSwitch` 5/10/20/30/50/All, `PhotoGrid` by moment, reason lines; `web/lib/links.ts` `LinkRefresher` — R7; tests `web/tests/unit/links.test.ts`, `web/tests/e2e/album.spec.ts`
+- [ ] T4.3 `Lightbox`: 2048 px copy, swipe/keys, why picked or left out, Save photo, Save Best N, Report this photo — R8; test `web/tests/e2e/photo.spec.ts`
+- [ ] T4.4 Left out view, kept photo first for near-copies — R9
+
+## W5: People, actions, account (3 / 4 / 5.5 days)
+- [ ] T5.1 `PeopleGrid`: Smaller groups, rename, merge select mode, not a person; "after launch" labels — R10; test `web/tests/e2e/people.spec.ts`
+- [ ] T5.2 `ConfirmDialog` and actions: re-run with cost, delete with restore, delete my account — R11; test `web/tests/e2e/actions.spec.ts`
+- [ ] T5.3 Account page and the developer tab — R12; tests `web/tests/e2e/account.spec.ts`, `web/tests/unit/numbers.test.ts`
+
+## W6: Phone, dark, access, friends' trial (2.5 / 3.5 / 4.5 days)
+- [ ] T6.1 `web/tests/e2e/layout.spec.ts`: 390 and 1400 px, light and dark, 44 px targets, no sideways scroll, keyboard; `web/tests/e2e/a11y.spec.ts` automated accessibility check — R15
+- [ ] T6.2 Against the real API once; three test users on a phone; AC1-AC10 on the production URL — R15

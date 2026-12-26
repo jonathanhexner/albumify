@@ -160,7 +160,7 @@ def lint(spec: Path, root: Path = REPO_ROOT) -> LintResult:
             continue
         if not r[1].startswith(STATUS):
             res.errors.append(f"{r[0]}: status must start with one of {' '.join(STATUS)}")
-        if not (re.search(r"`[^`]*(\.py|::|\.md|\.json)[^`]*`", r[3]) or re.search(r"\breal\b", r[3])):
+        if not (re.search(r"`[^`]*(\.py|::|\.md|\.json|\.tsx?)[^`]*`", r[3]) or re.search(r"\breal\b", r[3])):
             res.errors.append(f"{r[0]}: the check must name a test file / test, or a real-data result")
 
     plan = "\n".join(_mermaid_blocks(secs.get(SECTIONS[2], "")))

@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-122--the-public-albumify-website"
+id="toc-spec-122--the-public-albumify-website">spec-122 — The public
+Albumify website</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-requirements" id="toc-2-requirements">2.
+Requirements</a></li>
+<li><a href="#3-plan" id="toc-3-plan">3. Plan</a></li>
+<li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
+diagram</a></li>
+<li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
+<li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
+files</a></li>
+<li><a href="#owner-decisions" id="toc-owner-decisions">Owner
+decisions</a></li>
+<li><a href="#team-decisions-risks-non-goals"
+id="toc-team-decisions-risks-non-goals">Team decisions, risks,
+non-goals</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-122--the-public-albumify-website">spec-122 — The public
+Albumify website</h1>
+<p><strong>Status:</strong> Draft (rounds 1-3 reviewed) ·
+<strong>Created:</strong> 2026-12-27 · <strong>Roadmap:</strong> Stage
+C, website (next) · <strong>Continues:</strong> <a
+href="../106-albumify-web-showcase/spec.html">spec-106</a> (its front
+end and launch checks AC1-AC10), over <a
+href="../120-public-api-accounts/spec.html">spec-120</a> (the album
+service)</p>
+<p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
+
+<h2 id="1-objective">1. Objective</h2>
+<p>An invited person signs in, uploads a trip from a phone or laptop,
+watches it being made, and gets a private album: Best 5-50 with reasons,
+people, left out, save. Visitors who are not signed in see how it works,
+a privacy page and example albums. This is the last big block before
+hardening and launch: about 31 working days (range 23-40), plus 4-6 for
+share links (spec-123, to be written). The design input is the clickable
+mock (v7) and the round-1 review (23 themes, 3 test users); the site
+talks only to the album service (spec-120).</p>
+<h2 id="2-requirements">2. Requirements</h2>
+<p><strong>A user's path:</strong> visitor → landing, privacy, example
+album → sign in (or waiting list) → agree to face grouping → upload →
+progress → album (Best N, photo, left out, people) → save, re-run,
+delete / restore.</p>
+<p><strong>Words used here:</strong> <em>W0-W6</em> = the build steps in
+section 3 · <em>album service</em> = our API that the site calls
+(spec-120) · <em>Clerk</em> = the sign-in provider · <em>Vercel</em> =
+the host that runs the site · <em>stub</em> = a fake album service for
+tests · <em>AC1-AC10</em> = the 10 launch checks from spec-106 (loads
+cold, real upload works, every state designed, limits enforced, no
+crash, true progress, honest claims, privacy, phone + themes, cheap when
+idle).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Status</th>
+<th>Requirement</th>
+<th>How we know it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>○ planned</td>
+<td>Skeleton and safety: Next.js (TypeScript) in <code>web/</code>,
+Vercel's free plan (the beta is free and non-commercial; a paid plan
+only if it ever charges), a fixed staging address plus production; Clerk
+sign-in (Google + email link) with a fresh token for each request and
+one retry after a 401; only the publishable key in the browser; security
+headers (content policy, <code>Referrer-Policy: no-referrer</code> so
+photo links don't leak); photos load straight from storage, never
+through Vercel's image service</td>
+<td><code>web/tests/unit/api.test.ts</code>,
+<code>scripts/check_web_secrets.py</code> in CI,
+<code>web/tests/e2e/headers.spec.ts</code>; real: staging loads cold on
+a phone</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>○ planned</td>
+<td>Before sign-in: landing (3 steps, example albums), How it works, and
+a privacy page reachable from every page: what is kept and for how long,
+where faces are processed, friends and children in photos, consent date,
+that a shared link shows photos to anyone who has it</td>
+<td><code>web/tests/e2e/public_pages.spec.ts</code></td>
+</tr>
+<tr>
+<td>R3</td>
+<td>○ planned</td>
+<td>Sign-in states from the album service's own invite list: invited,
+waiting list (own screen), first visit asks for face grouping and the
+beta terms and both are recorded; Account can withdraw face
+grouping</td>
+<td><code>web/tests/e2e/signin.spec.ts</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>○ planned</td>
+<td>Upload: pick or drop photos on phone and desktop; limits read from
+the album service and checked first, each refused file says why; the
+cost line ("uses 1 of your 3 albums and 812 of your 3,000 photos this
+month") before sending; names and sizes listed (no HEIC preview);
+several files at a time with retry, exact file type sent; asks to keep
+the screen on while sending and keeps it awake; after the phone sleeps
+it carries on by itself with new links for the missing files; after a
+reload it asks for the same photos again, matches them by name, size and
+date, and sends only the missing ones; optional trip name pre-filled
+from photo dates</td>
+<td><code>web/tests/unit/uploader.test.ts</code> (resume, retry, refusal
+reasons), <code>web/tests/e2e/upload.spec.ts</code>; real: 1,000 photos
+from an iPhone, locked midway and unlocked, finishing without starting
+over</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>○ planned</td>
+<td>Progress: each album-service state shown in plain words (queued →
+"Waiting", staging → "Preparing photos", running → "Choosing", loading →
+"Saving", done → "Ready", failed → the fixed failure text); asks every 5
+s while visible, every 30 s after 3 unchanged answers, pauses when
+hidden, stops at done or failed, and after 2 hours with no change shows
+"taking longer than expected"; one open tab asks, others listen; "Open
+the album" opens this upload's album; photo counts add up from upload to
+album, each drop explained; links back to Albums from every state; says
+the page can be closed (the album is made on our servers)</td>
+<td><code>web/tests/unit/poller.test.ts</code>,
+<code>web/tests/unit/states.test.ts</code>,
+<code>web/tests/e2e/progress.spec.ts</code></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>○ planned</td>
+<td>Albums list: one card per album with its state; deleted albums under
+"Deleted, restorable until <date>" (from the album's
+<code>deleted_at</code>)</td>
+<td><code>web/tests/e2e/albums.spec.ts</code></td>
+</tr>
+<tr>
+<td>R7</td>
+<td>○ planned</td>
+<td>Album mode: inside an album the frame belongs to it (compact sticky
+header with the name, Best 5 / 10 / 20 / 30 / 50 / All, and the menu;
+sections as a side rail on desktop, a bottom bar on phone); photos
+grouped by moment ("up to 2 per moment"), a missing day says why, photos
+with no date under "No date"; the reason under each photo visible
+without hover; photo links fetched again before they expire</td>
+<td><code>web/tests/unit/links.test.ts</code>,
+<code>web/tests/e2e/album.spec.ts</code></td>
+</tr>
+<tr>
+<td>R8</td>
+<td>○ planned</td>
+<td>Photo view: full-screen high-quality copy, swipe or arrow keys, why
+picked or left out, "Save photo" downloads the copy without location,
+"Save Best N" saves the chosen size (one file each, as phones expect);
+"Report this photo" on example albums and the user's own, with an
+optional contact address and a line on what happens next; share links
+are spec-123</td>
+<td><code>web/tests/e2e/photo.spec.ts</code></td>
+</tr>
+<tr>
+<td>R9</td>
+<td>○ planned</td>
+<td>Left out: every photo not picked, with its reason, blurry ones
+included, the kept photo first for near-copies</td>
+<td><code>web/tests/e2e/album.spec.ts::left_out</code></td>
+</tr>
+<tr>
+<td>R10</td>
+<td>○ planned</td>
+<td>People: face pictures, "Smaller groups" listed and never hidden;
+rename, merge (select mode), "not a person"; each picked photo lists who
+is in it; a person's page shows only their photos, with their count and
+rename in place; split, move a photo and undo shown as "after
+launch"</td>
+<td><code>web/tests/e2e/people.spec.ts</code> (every person card shows a
+face picture)</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>○ planned</td>
+<td>One delete story everywhere: deleting an album hides it, keeps a
+copy 30 days with Restore, says it still counts this month, offers
+"delete for good now"; the confirm needs the album name typed (case
+ignored); deleting the account hides everything and can be undone for 30
+days (an album still being made finishes and is hidden with the rest);
+deleting an album still being made says "You can delete it once it's
+ready"; re-run shows its cost and the 7-day window; every dialog fits a
+phone screen</td>
+<td><code>web/tests/e2e/actions.spec.ts</code></td>
+</tr>
+<tr>
+<td>R12</td>
+<td>○ planned</td>
+<td>Account: this month's usage, one time estimate and a photo's place
+within the chosen Best N, the same numbers on every screen; developer
+view switch, face-grouping card, sign out, delete my account; the
+developer tab on each album (run, step times, scores, per-photo
+decisions) when switched on</td>
+<td><code>web/tests/e2e/account.spec.ts</code>,
+<code>web/tests/unit/numbers.test.ts</code></td>
+</tr>
+<tr>
+<td>R13</td>
+<td>○ planned</td>
+<td>Example albums: open signed out, read-only, from their own data
+source that never uses the signed-in client, so nothing private is
+reachable by construction; everyone shown has agreed, and people in
+photos not picked are hidden too; the examples are re-made after the
+people fix; photos in a public storage folder, never in git</td>
+<td><code>web/tests/e2e/showcase_sealed.spec.ts</code>;
+<code>scripts/check_no_photos.py</code> covers <code>web/</code></td>
+</tr>
+<tr>
+<td>R14</td>
+<td>○ planned</td>
+<td>Words: the album service owns photo reasons and failure texts
+(<code>configs/wording/en.yaml</code>); the site owns every screen word
+in <code>web/wording/en.json</code>; every error code from the album
+service maps to site words (sign in again, waiting list, consent, not
+found, not ready, monthly limit with reset date, spend cap, refused
+file); a person or album name with script in it shows as text</td>
+<td><code>web/tests/unit/copy.test.ts</code> (every code has words,
+plurals right, no developer terms),
+<code>web/tests/e2e/headers.spec.ts::script_in_a_name</code></td>
+</tr>
+<tr>
+<td>R15</td>
+<td>○ planned</td>
+<td>Phone and desktop, light and dark: 390 and 1400 px, 44 px touch
+targets, no sideways scroll, keyboard and screen reader (progress
+announced, focus kept in dialogs), an automated accessibility check;
+AC1-AC10 hold on the production address from a device that is not the
+owner's</td>
+<td><code>web/tests/e2e/layout.spec.ts</code>,
+<code>web/tests/e2e/a11y.spec.ts</code>; real: AC1-AC10 on
+production</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of done:</strong> R1-R15 checked; three friends
+make an album on their own phones (upload → album → people → save →
+delete) with no serious complaints; share links (spec-123, owner
+decision of 20 Dec) are built too, because launch needs both; REVIEW.md
+clean.</p>
+<h2 id="3-plan">3. Plan</h2>
+<pre class="mermaid"><code>flowchart TD
+  S0[&quot;&lt;b&gt;○ W0: Album-service support&lt;/b&gt;&lt;br/&gt;&lt;i&gt;sim_bench/public_api (spec-120): error codes, re-sign upload, trip name, save download, limits read, deleted list, consent withdraw&lt;/i&gt;&quot;] --&gt; C0{{&quot;check R3 R4 R14&quot;}}
+  C0 --&gt; S1[&quot;&lt;b&gt;○ W1: Skeleton, sign-in, safety&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/ (new): middleware, lib/api, lib/copy, stub; tests.yml; public.yaml; r2_cors&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R3 R14&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;○ W2: Public pages and examples&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/page, how, privacy, showcase/[slug], lib/showcase&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R2 R13&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;○ W3: Upload and progress&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/upload, lib/uploader, lib/poller, lib/states&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R4 R5&quot;}}
+  C3 --&gt; S4[&quot;&lt;b&gt;○ W4: Albums, album mode, photo, left out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/albums, components/*, lib/links&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R6 R7 R8 R9&quot;}}
+  C4 --&gt; S5[&quot;&lt;b&gt;○ W5: People, actions, account&lt;/b&gt;&lt;br/&gt;&lt;i&gt;components/PeopleGrid, ConfirmDialog; app/account&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R10 R11 R12&quot;}}
+  C5 --&gt; S6[&quot;&lt;b&gt;○ W6: Phone, dark, access, friends&#39; trial&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/tests/e2e; production&lt;/i&gt;&quot;] --&gt; C6{{&quot;check R15&quot;}}
+  classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
+  classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
+  classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
+  class S0,S1,S2,S3,S4,S5,S6 todo
+  class C0,C1,C2,C3,C4,C5,C6 check</code></pre>
+<h2 id="4-class-diagram">4. Class diagram</h2>
+<pre class="mermaid"><code>classDiagram
+  direction TB
+  class ApiClient {
+    ✚ token: () =&gt; Promise~string~
+    ✚ me() Me
+    ✚ limits() Limits
+    ✚ albums(deleted) Album[]
+    ✚ album(id) Album
+    ✚ photos(id, best) Photo[]
+    ✚ people(id) Person[]
+    ✚ renamePerson(id, pid, name) void
+    ✚ mergePeople(id, into, others) void
+    ✚ notAPerson(id, pid) void
+    ✚ rerun(id, style) Job
+    ✚ deleteAlbum(id) void
+    ✚ restoreAlbum(id) void
+    ✚ setConsent(on) void
+    ✚ createUpload(files, name) Upload
+    ✚ resign(uploadId, missing) Links
+    ✚ completeUpload(uploadId) Job
+    ✚ saveLink(id, photo) string
+    ✚ report(photo, reason, contact) void
+    ✚ deleteForGood(id) void
+    ✚ deleteAccount() void
+  }
+  class ApiError {
+    ✚ status: number
+    ✚ code: string
+    ✚ resetsOn: Date
+  }
+  class UploadSession {
+    ✚ uploadId: string
+    ✚ sent: Set~number~
+    ✚ save() void
+    ✚ resume() void
+  }
+  class Uploader {
+    ✚ check(files, limits) Checked
+    ✚ send(session, files, onProgress) void
+    ✚ parallel: number
+    ✚ retries: number
+  }
+  class ProgressPoller {
+    ✚ start(id, onChange) void
+    ✚ stop() void
+    ✚ nextDelay(unchanged) number
+  }
+  class StateWords {
+    ✚ label(state) string
+  }
+  class LinkRefresher {
+    ✚ expiresAt: Date
+    ✚ due(now) boolean
+    ✚ refetch() void
+  }
+  class ShowcaseSource {
+    ✚ album(slug) Album
+  }
+  class SiteCopy {
+    ✚ forError(err) string
+    ✚ forRefusal(reason) string
+  }
+  class AlbumPage {
+    &lt;&lt;page&gt;&gt;
+  }
+  class UploadPage {
+    &lt;&lt;page&gt;&gt;
+  }
+  class ShowcasePage {
+    &lt;&lt;page&gt;&gt;
+  }
+  class PublicAPI {
+    &lt;&lt;API&gt;&gt;
+    GET /v1/me
+    POST /v1/uploads
+    GET /v1/albums/id
+    GET /v1/albums/id/photos
+  }
+  UploadPage --&gt; Uploader
+  UploadPage --&gt; ProgressPoller
+  Uploader --&gt; UploadSession
+  ProgressPoller --&gt; StateWords
+  AlbumPage --&gt; LinkRefresher
+  ShowcasePage --&gt; ShowcaseSource
+  Uploader --&gt; ApiClient
+  ProgressPoller --&gt; ApiClient
+  ApiClient --&gt; ApiError
+  ApiError --&gt; SiteCopy
+  ApiClient --&gt; PublicAPI
+  style ApiClient fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ApiError fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style UploadSession fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style Uploader fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ProgressPoller fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style StateWords fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style LinkRefresher fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ShowcaseSource fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style SiteCopy fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AlbumPage fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style UploadPage fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ShowcasePage fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style PublicAPI fill:#EEEEEE,stroke:#888888</code></pre>
+<h2 id="5-new-files">5. New files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Methods</th>
+<th>Attributes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web/package.json</code>, <code>web/next.config.ts</code>,
+<code>web/tsconfig.json</code></td>
+<td>—</td>
+<td>the Next.js app, pinned versions, security headers, image service
+off for storage</td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/middleware.ts</code></td>
+<td>Clerk middleware</td>
+<td>signed-in routes need a session; public pages and examples never
+do</td>
+<td>—</td>
+<td>public route list</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/lib/api.ts</code></td>
+<td><code>ApiClient</code>, <code>ApiError</code></td>
+<td>one method per album-service route with a fresh Clerk token; errors
+carry status and machine code</td>
+<td><code>me</code>, <code>limits</code>, <code>albums</code>,
+<code>album</code>, <code>photos</code>, <code>people</code>,
+<code>renamePerson</code>, <code>mergePeople</code>,
+<code>notAPerson</code>, <code>rerun</code>, <code>deleteAlbum</code>,
+<code>restoreAlbum</code>, <code>deleteForGood</code>,
+<code>deleteAccount</code>, <code>setConsent</code>,
+<code>createUpload</code>, <code>resign</code>,
+<code>completeUpload</code>, <code>saveLink</code>,
+<code>report</code></td>
+<td><code>token</code>, <code>status</code>, <code>code</code>,
+<code>resetsOn</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/lib/uploader.ts</code></td>
+<td><code>Uploader</code>, <code>UploadSession</code></td>
+<td>check files against the service's limits, send several at a time,
+retry; remember progress in the browser and resume with new links</td>
+<td><code>check</code>, <code>send</code>, <code>save</code>,
+<code>resume</code></td>
+<td><code>parallel</code>, <code>retries</code>, <code>uploadId</code>,
+<code>sent</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/lib/poller.ts</code>, <code>web/lib/states.ts</code></td>
+<td><code>ProgressPoller</code>, <code>StateWords</code></td>
+<td>ask for an album's state on the fixed schedule; plain words for each
+state</td>
+<td><code>start</code>, <code>stop</code>, <code>nextDelay</code>,
+<code>label</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/lib/links.ts</code></td>
+<td><code>LinkRefresher</code></td>
+<td>fetch photo links again before <code>links_expire_at</code></td>
+<td><code>due</code>, <code>refetch</code></td>
+<td><code>expiresAt</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/lib/showcase.ts</code></td>
+<td><code>ShowcaseSource</code></td>
+<td>example albums from fixed files; never imports
+<code>api.ts</code></td>
+<td><code>album</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/lib/copy.ts</code>, <code>web/wording/en.json</code></td>
+<td><code>SiteCopy</code></td>
+<td>every screen word, one file; words for each error code and
+refusal</td>
+<td><code>forError</code>, <code>forRefusal</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/app/page.tsx</code>, <code>web/app/how/page.tsx</code>,
+<code>web/app/privacy/page.tsx</code></td>
+<td>pages</td>
+<td>landing, how it works, privacy</td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/app/showcase/[slug]/page.tsx</code></td>
+<td><code>ShowcasePage</code></td>
+<td>an example album, read-only, signed out</td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/app/albums/page.tsx</code>,
+<code>web/app/albums/[id]/page.tsx</code></td>
+<td><code>AlbumPage</code></td>
+<td>albums list; one album in album mode: progress while it runs, then
+picks, left out, people, developer</td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/app/upload/page.tsx</code></td>
+<td><code>UploadPage</code></td>
+<td>choose photos, cost, send, resume, hand over to progress</td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/app/account/page.tsx</code></td>
+<td>page</td>
+<td>usage, developer switch, face grouping, delete my account</td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/components/PhotoGrid.tsx</code>,
+<code>Lightbox.tsx</code>, <code>BestSizeSwitch.tsx</code>,
+<code>AlbumHeader.tsx</code>, <code>PeopleGrid.tsx</code>,
+<code>ConfirmDialog.tsx</code></td>
+<td>components</td>
+<td>the album's building blocks, phone first</td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/tests/stub/</code></td>
+<td>stub album service</td>
+<td>answers every route from fixed data for the Playwright tests</td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/invite.py</code></td>
+<td>—</td>
+<td>the owner adds or removes an invited email (calls
+<code>AccountRepo.invite</code>)</td>
+<td><code>main</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/check_web_secrets.py</code></td>
+<td>—</td>
+<td>fails CI if a secret key or a credentialed address appears in
+<code>web/</code></td>
+<td><code>main</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-modified-files">6. Modified files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>Today</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/public_api/app.py</code>,
+<code>schemas.py</code></td>
+<td>routes, error bodies</td>
+<td>errors are free text; 403 has two meanings; PATCH allowed from
+browsers, DELETE not yet (spec-120 T6.9 adds it)</td>
+<td>a machine <code>code</code> on every error; <code>GET /v1/me</code>
+returns the limits; <code>GET /v1/albums?deleted=1</code> returns
+deleted albums with <code>deleted_at</code> (the one read that does not
+skip them, amends T6.8); <code>DELETE /v1/me/consent</code> (W0)</td>
+<td>R3 R4 R6 R14</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/uploads.py</code></td>
+<td><code>UploadService</code></td>
+<td>links signed once, 180 min; no trip name; missing files listed by
+name</td>
+<td><code>POST /v1/uploads/{id}/resign</code> for the missing files,
+listed by index; optional <code>name</code> (with spec-120 T6.7a)
+(W0)</td>
+<td>R4</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/accounts.py</code>,
+<code>sim_bench/control/models.py</code></td>
+<td><code>AccountRepo</code>, <code>Account</code></td>
+<td>consent records face grouping only</td>
+<td>✚ <code>Account.terms_accepted_at</code> (added by
+<code>_add_missing_columns</code>, then on Neon), recorded with consent;
+withdraw face grouping (W0)</td>
+<td>R3</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/limits.py</code></td>
+<td><code>QuotaGuard.used_this_month</code></td>
+<td>counts every completed upload</td>
+<td>joins the album's job and leaves out failed ones: any failure after
+the upload counts as ours (W0)</td>
+<td>R4</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/storage/object_store.py</code></td>
+<td><code>presigned_get</code></td>
+<td>a link that opens in the browser</td>
+<td>✚ an option for a link that downloads as a file, for Save (W0)</td>
+<td>R8</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/album_repo.py</code></td>
+<td><code>PublicAlbumRepo</code></td>
+<td>photo links open in the browser; people pictures have no expiry
+time</td>
+<td>a download link for "Save photo"; <code>links_expire_at</code> on
+people too (W0)</td>
+<td>R8 R10</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>configs/public.yaml</code></td>
+<td><code>site_origins</code></td>
+<td>empty: no browser can call the service</td>
+<td>the production and staging addresses</td>
+<td>R1</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/r2_cors.py</code></td>
+<td>storage rule</td>
+<td>the preview pattern is dropped (storage takes no patterns)</td>
+<td>production and staging addresses, so uploads work from both</td>
+<td>R1 R4</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>.github/workflows/tests.yml</code></td>
+<td>CI</td>
+<td>Python tests only</td>
+<td>+ <code>web/</code> type check, unit tests, Playwright against the
+stub, accessibility check, <code>check_web_secrets.py</code></td>
+<td>R1 R15</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/check_no_photos.py</code></td>
+<td>photo guard</td>
+<td>checks the Python repo</td>
+<td>also <code>web/public/</code> and <code>web/tests/</code>
+fixtures</td>
+<td>R13</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>.gitignore</code></td>
+<td>—</td>
+<td>Python and data</td>
+<td>+ <code>web/node_modules/</code>, <code>web/.next/</code>,
+Playwright output</td>
+<td>R1</td>
+<td>○</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Also needed from spec-120 before W4-W5:</strong> people edits
+and re-run (W6b, built, in review), delete / restore and
+<code>DELETE /v1/me</code> (W6c, T6.8-T6.9), the report route (T7.2,
+with a new optional contact column on <code>ContentReport</code>, added
+in W0), the Best N ranking and reasons (spec-118 slice), face pictures
+that load (mock gap G4), the people on each picked photo (G2) and blurry
+photos in Left out (G5). W0's ~3 days are counted here, not in
+spec-120's budget; spec-120 tasks.md gets matching rows.</p>
+<h2 id="owner-decisions">Owner decisions</h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3 albums and 3,000 photos a month; 1,000 photos, 25 MB each, 6 GB an
+upload</td>
+<td>approved 2026-11-22</td>
+</tr>
+<tr>
+<td>Developer view for anyone; small people groups shown</td>
+<td>approved 2026-12-05</td>
+</tr>
+<tr>
+<td>Launch edits: rename, merge, "not a person"; re-run within 7 days,
+uses an album; Best 5-50, default 30; delete keeps a 30-day copy</td>
+<td>approved 2026-12-19</td>
+</tr>
+<tr>
+<td>High-quality photo view; save and share at launch</td>
+<td>approved 2026-12-20</td>
+</tr>
+<tr>
+<td>Album wording to the team; AI wording after launch</td>
+<td>approved 2026-12-27</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Open decision</th>
+<th>Options</th>
+<th>Our pick</th>
+<th>Cost</th>
+<th>Decide by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domain name</td>
+<td>a short <code>.app</code> or <code>.photos</code> name, or a
+<code>.com</code> with a prefix (availability to check)</td>
+<td>a short <code>.app</code> name</td>
+<td>about $15-20 a year</td>
+<td>15 Feb 2027 (staging runs on a free address until then)</td>
+</tr>
+<tr>
+<td>Which trips are the examples</td>
+<td>Slovakia26 (715 photos, about 4 people, owner reviewed every pick),
+Germany (797), Austria 24 (474), Budapest 2025 (122 photos, 8 people
+groups)</td>
+<td>Slovakia26, plus one of Germany or Austria once we know who is in
+it</td>
+<td>none</td>
+<td>19 Jan 2027</td>
+</tr>
+<tr>
+<td>How people in the examples agree</td>
+<td>ask each person; blur faces of anyone not asked; only trips without
+people</td>
+<td>ask the friends and family in them, blur anyone else</td>
+<td>an evening of messages</td>
+<td>19 Jan 2027</td>
+</tr>
+<tr>
+<td>Privacy and terms text</td>
+<td>our draft; our draft plus a lawyer's check; our draft for the
+invite-only beta, a lawyer before opening to everyone</td>
+<td>our draft now, a lawyer before opening to everyone</td>
+<td>a lawyer's fee later, not now</td>
+<td>19 Jan 2027</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Timeline (likely):</strong> people edits and delete/restore
+finish ~5 Jan, the website W0-W6 runs ~5 Jan to ~16 Feb, share links ~5
+days, then about 3 weeks of hardening (odd uploads, a 1,000-photo run,
+security and load checks, the friends' trial): <strong>launch likely
+around 17-23 March 2027</strong> (range late Feb to April). It moved
+from late Feb because round 1 found missing work: upload resume, the
+test stub, security, examples, privacy text and the friends' trial.</p>
+<h2 id="team-decisions-risks-non-goals">Team decisions, risks,
+non-goals</h2>
+<ul>
+<li><strong>Team decisions:</strong> page map (<code>/</code>, sign-in,
+welcome, <code>/albums</code>, <code>/upload</code>,
+<code>/albums/[id]</code>, <code>/account</code>,
+<code>/showcase/[slug]</code>, <code>/how</code>,
+<code>/privacy</code>); Clerk's own sign-in screens; English only; trip
+name optional; invites stay in the album service's list, added by the
+owner with a script; a failed album caused by our side does not count
+toward the month (a deleted one still does, per the owner); Vercel's
+free plan while the beta is free; "Report this photo" on examples and
+the user's own albums; the site's own words for every error, so the
+service's developer messages are never shown.</li>
+<li><strong>Risks:</strong> one developer for 23 / 31 / 40 days, plus
+4-6 for share links, is the longest block; real checks wait for the
+cloud quota (~31 Dec); phone uploads of 3-5 GB take 20-40 min at home
+speeds.</li>
+<li><strong>Non-goals at launch:</strong> payments, other languages, an
+app, the Adjust drawer, add back / remove from album, split / move /
+undo, AI wording. Save Best N and share links are their own plan but
+ship at launch.</li>
+</ul>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

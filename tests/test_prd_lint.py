@@ -76,6 +76,10 @@ class ut_PrdLint:
         assert any("status must start" in e for e in res.errors)
         assert any("must name a test" in e for e in res.errors)
 
+    def test_a_typescript_test_file_counts_as_evidence(self, repo):
+        res = _lint(repo, reqs=["| R1 | ○ | it works | `web/tests/e2e/album.spec.ts` |"])
+        assert not any("must name a test" in e for e in res.errors)
+
     def test_every_requirement_must_close_in_the_plan(self, repo):
         reqs = ["| R1 | ○ | a | real run |", "| R2 | ○ | b | real run |"]
         res = _lint(repo, reqs=reqs, plan="R1")
