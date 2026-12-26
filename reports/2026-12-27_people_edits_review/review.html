@@ -1,0 +1,95 @@
+<title>People Edits Review</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1d232b;--muted:#5b6573;--line:#e2e0d8;--sunk:#efede6;--accent:#2448a8;
+  --high:#c0392b;--med:#d68a1a;--low:#7a9cc6;--ok:#3e8a4b;--on-bar:#10151c;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--ink:#e8eaee;--muted:#a3acb9;
+  --line:#2d333c;--sunk:#252a32;--accent:#8eaaf5;--high:#ef7b6e;--med:#f0b25a;--low:#9ab8e0;--ok:#7cc48a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--ink:#e8eaee;--muted:#a3acb9;--line:#2d333c;--sunk:#252a32;
+  --accent:#8eaaf5;--high:#ef7b6e;--med:#f0b25a;--low:#9ab8e0;--ok:#7cc48a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.verdict{border-left:5px solid var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--sunk);border-radius:10px;padding:12px}.kpi b{display:block;font-size:24px}
+.kpi span{color:var(--muted);font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.arrow{color:var(--muted)}
+.brow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.track{background:var(--sunk);height:24px;border-radius:4px;overflow:hidden}
+.stack{display:flex;height:24px}
+.stack i{display:flex;align-items:center;justify-content:center;font:700 12px var(--mono);font-style:normal;color:var(--on-bar)}
+.m{background:var(--med)}.l{background:var(--low)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.tw{overflow-x:auto}
+.mono{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;color:var(--on-bar)}
+.pd{background:var(--ok)}.pm{background:var(--med)}
+@media (max-width:560px){.brow{grid-template-columns:100px minmax(0,1fr)}.brow .tot{grid-column:2}}
+</style>
+<main>
+<h1>People edits and re-run: code review</h1>
+<p class="sub">27 Dec 2026 · Albumify · the part of the album service the website will use to fix people and re-make an album</p>
+
+<div class="card verdict"><b>Verdict: done and safe to commit.</b> Three reviewers found nothing serious. Every medium
+finding is fixed and tested, except one that belongs to the website plan. Nothing here needs you.</div>
+
+<div class="kpis">
+ <div class="kpi"><b>0</b><span>serious findings</span></div>
+ <div class="kpi"><b>15 / 15</b><span>medium findings fixed or moved</span></div>
+ <div class="kpi"><b>2,226</b><span>tests pass, 0 fail</span></div>
+ <div class="kpi"><b>~31 Dec</b><span>first real test in the cloud</span></div>
+</div>
+
+<h2>What a user can now do (once the website exists)</h2>
+<div class="card"><div class="flow">
+ <span class="step">Rename a person</span><span class="arrow">·</span>
+ <span class="step">Merge two groups that are the same person</span><span class="arrow">·</span>
+ <span class="step">Mark a group "not a person"</span><span class="arrow">·</span>
+ <span class="step">Re-make the album in another style, within 7 days (uses 1 of 3 albums)</span>
+</div><p class="sub" style="margin:10px 0 0">Every edit is recorded, so an "undo" can be added after launch.</p></div>
+
+<h2>Findings by reviewer</h2>
+<div class="card">
+ <div class="legend"><span><i style="background:var(--med)"></i>Medium</span><span><i style="background:var(--low)"></i>Low</span><span>No High findings</span></div>
+ <div class="brow"><span>Project rules</span><div class="track"><div class="stack" style="width:57%"><i class="m" style="flex:3">3</i><i class="l" style="flex:5">5</i></div></div><span class="tot">8 · 3 Medium</span></div>
+ <div class="brow"><span>Matches the plan</span><div class="track"><div class="stack" style="width:86%"><i class="m" style="flex:6">6</i><i class="l" style="flex:6">6</i></div></div><span class="tot">12 · 6 Medium</span></div>
+ <div class="brow"><span>Hygiene, tests</span><div class="track"><div class="stack" style="width:100%"><i class="m" style="flex:6">6</i><i class="l" style="flex:9">9</i></div></div><span class="tot">15 · 6 Medium</span></div>
+ <p class="sub" style="margin:8px 0 0">35 findings; several were found by more than one reviewer.</p>
+</div>
+
+<h2>The ones that would have hurt users</h2>
+<div class="card tw"><table>
+ <tr><th>Problem</th><th>What a user would have seen</th><th>Status</th></tr>
+ <tr><td>Double tap on "re-run"</td><td>2 of the month's 3 albums used for one re-run</td><td><span class="pill pd">fixed</span> the second tap returns the first</td></tr>
+ <tr><td>A crash halfway through a re-run</td><td>an album that was made but never counted, or a stray failed album</td><td><span class="pill pd">fixed</span> counted from the first write; cleaned up on failure</td></tr>
+ <tr><td>Two edits at the same moment</td><td>one edit lost, or an error page</td><td><span class="pill pd">fixed</span> "someone changed this, try again"</td></tr>
+ <tr><td>Staff re-making an album in place</td><td>all the user's renames and merges wiped</td><td><span class="pill pd">fixed</span> refused while the album has user edits</td></tr>
+ <tr><td>Very long or invisible names</td><td>blank or garbled names, or a slow server</td><td><span class="pill pd">fixed</span> limits in the config file</td></tr>
+ <tr><td>Re-run in the same style</td><td>an album identical to the first, charged</td><td><span class="pill pd">fixed</span> a different style is required (your decision of 5 Dec)</td></tr>
+ <tr><td>The website couldn't show the re-run's cost and deadline</td><td>no "re-make until …"</td><td><span class="pill pd">fixed</span> the album now says until when and in which styles</td></tr>
+ <tr><td>Who is in each photo</td><td>needed by the website's People screen</td><td><span class="pill pm">moved</span> to the website plan's first step</td></tr>
+</table></div>
+
+<h2>Still open (not blocking)</h2>
+<div class="card"><ul>
+ <li>Real check in the cloud database and one real re-run, when the free allowance resets ~31 Dec.</li>
+ <li>A free "try again" for a failed album comes with the website plan's first step.</li>
+ <li>The 7-day clean-up of originals, still to be built, must keep the photos a waiting re-run needs.</li>
+</ul></div>
+
+<h2>Where to look</h2>
+<div class="card">
+<p class="mono">Reviews: D:\sim-bench-117\specs\120-public-api-accounts\review_w6b\ (rules.md, fit.md, hygiene.md)</p>
+<p class="mono">Progress log: D:\sim-bench-117\specs\120-public-api-accounts\updates.md</p>
+<p class="mono">This page: D:\sim-bench-117\reports\2026-12-27_people_edits_review\review.html</p>
+</div>
+</main>

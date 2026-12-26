@@ -1,13 +1,14 @@
 """What the website receives from the public API (spec-120). Grows step by step (W1: the account; W3: uploads;
-W6a: albums, photos with signed links, people, developer data, this month's usage)."""
+W6a: albums, photos with signed links, people, developer data, this month's usage; W6b: people edits, re-run)."""
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Annotated, Any, Dict, List, Optional, Union
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from sim_bench.control.models import Account
+from sim_bench.control.models import Account, Job, Person
+from sim_bench.public_api.limits import load_limits
 
 if TYPE_CHECKING:
     from sim_bench.public_api.album_repo import AlbumView, DeveloperView, PersonView, PhotoView, Progress
@@ -15,7 +16,7 @@ if TYPE_CHECKING:
 
 __all__ = ["AccountOut", "UsageOut", "FileSpec", "UploadIn", "SignedFileOut", "EstimateOut", "UploadTicketOut",
            "UploadCompleteOut", "StepOut", "ProgressOut", "AlbumOut", "PhotoOut", "PhotosOut", "PersonOut",
-           "DeveloperPhotoOut", "StepTimingOut", "DeveloperOut"]
+           "DeveloperPhotoOut", "StepTimingOut", "DeveloperOut", "RenameIn", "MergeIn", "RerunIn"]
 
 
 class UsageOut(BaseModel):
@@ -116,12 +117,18 @@ class AlbumOut(BaseModel):
     n_picks: int
     error: Optional[str] = None               # why it failed, in fixed public words
     progress: Optional[ProgressOut] = None    # GET /v1/albums/{id} only
+    style: Optional[str] = None               # the style (pipeline) it was made with
+    rerun_of: Optional[str] = None            # the album this one re-runs; null = made from its own upload
+    rerun_until: Optional[datetime] = None    # a re-run is offered until then; null = it cannot be re-run
+    rerun_styles: List[str] = []              # the styles it can be re-run in (never its own); [] = none
+    # a re-run costs one of the month's albums and n_photos of its photos (GET /v1/me usage shows what is left)
 
     @classmethod
     def of(cls, a: "AlbumView") -> "AlbumOut":
         return cls(job_id=a.job_id, name=a.name, status=a.status, state=a.state, created_at=a.created_at,
                    n_photos=a.n_photos, n_picks=a.n_picks, error=a.error,
-                   progress=ProgressOut.of(a.progress) if a.progress else None)
+                   progress=ProgressOut.of(a.progress) if a.progress else None, style=a.style,
+                   rerun_of=a.rerun_of, rerun_until=a.rerun_until, rerun_styles=list(a.rerun_styles))
 
 
 class PhotoOut(BaseModel):
@@ -199,3 +206,30 @@ class DeveloperOut(BaseModel):
                    steps=[StepTimingOut(position=t.position, step=t.step, status=t.status, started_at=t.started_at,
                                         ended_at=t.ended_at, duration_ms=t.duration_ms, error=t.error)
                           for t in d.steps])
+
+
+# --- W6b: people edits and re-run (R12) -------------------------------------------------------------------------
+# Bounds come from configs/public.yaml (Limits) and from the columns the values are stored in, never from literals.
+# They stop an oversized body before any query; the repository then checks the cleaned values in the file's words.
+
+_LIMITS = load_limits()
+PERSON_ID = Person.person_id.type.length            # job_people.person_id
+STYLE = Job.pipeline.type.length                    # jobs.pipeline
+RAW_NAME = 4 * _LIMITS.max_name                     # before spaces are tidied and invisible characters removed
+
+
+class RenameIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")       # a misspelled field is a 422, never ignored
+    name: str = Field(max_length=RAW_NAME)                    # cleaned and checked by PublicAlbumRepo.rename_person
+
+
+class MergeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")       # a misspelled field is a 422, never ignored
+    into: str = Field(min_length=1, max_length=PERSON_ID)     # the person who stays (job_people.person_id)
+    others: List[Annotated[str, StringConstraints(max_length=PERSON_ID)]] = Field(
+        max_length=_LIMITS.max_merge)                          # the people merged into it, then removed
+
+
+class RerunIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")       # a misspelled field is a 422, never ignored
+    style: str = Field(min_length=1, max_length=STYLE)        # one of Limits.rerun_styles (jobs.pipeline)

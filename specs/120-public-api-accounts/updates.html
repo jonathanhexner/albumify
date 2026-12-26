@@ -268,6 +268,14 @@ id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
 <li><a
+href="#2026-12-27--w6b-review-round-3-reviews-every-finding-in-scope-fixed"
+id="toc-2026-12-27--w6b-review-round-3-reviews-every-finding-in-scope-fixed">2026-12-27
+— W6b review round: 3 reviews, every finding in scope fixed</a></li>
+<li><a
+href="#2026-12-27--w6b-people-edits-and-re-run-code-and-tests-done"
+id="toc-2026-12-27--w6b-people-edits-and-re-run-code-and-tests-done">2026-12-27
+— W6b people edits and re-run: code and tests done</a></li>
+<li><a
 href="#2026-12-27--wording-decided-by-the-team-ai-wording-parked-after-launch"
 id="toc-2026-12-27--wording-decided-by-the-team-ai-wording-parked-after-launch">2026-12-27
 — Wording decided by the team; AI wording parked after launch</a></li>
@@ -356,7 +364,350 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
 <p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
 W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and
-tests done 2026-12-20, real checks ~31 Dec)</p>
+tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done
+2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec)</p>
+<h2
+id="2026-12-27--w6b-review-round-3-reviews-every-finding-in-scope-fixed">2026-12-27
+— W6b review round: 3 reviews, every finding in scope fixed</h2>
+<p>Reviews:
+<code>specs/120-public-api-accounts/review_w6b/{rules,fit,hygiene}.md</code>
+(0 High; Medium and Low below). No Neon, Modal or R2 used: SQLite and
+the local store only. The spec stays In Progress.</p>
+<table>
+<thead>
+<tr>
+<th>Finding (review)</th>
+<th>Fix</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Re-run upload row completed only after the job exists: a crash
+leaves an uncounted queued job; cleanup path untested (RULE-1, fit L3,
+hyg M3/M4)</td>
+<td><code>completed_at</code> written at insert
+(<code>_add_rerun_upload</code>); on any failure
+<code>_discard_rerun</code> removes the upload row and any job row;
+<code>rerun</code> split into <code>_rerun_source</code>,
+<code>_add_rerun_upload</code>, <code>_discard_rerun</code></td>
+<td><code>test_rerun.py::ut_RerunCrashSafety</code> (run fails after the
+job row; step plan fails; a killed process still counts)</td>
+</tr>
+<tr>
+<td>Double click charges twice; parallel calls pass the last quota slot
+(fit M3, hyg M2)</td>
+<td>a re-run of the same album and style that is queued, staging,
+running or loading is returned again (no charge); quota and spend
+checked again after the insert with this row excluded, as
+<code>complete()</code> does</td>
+<td><code>ut_RerunTwice</code> (4 statuses; after it finished a new one
+is made; a parallel one landing meanwhile -&gt; 429, row removed);
+<code>ut_RerunRoute::test_a_double_post_makes_one_album</code></td>
+</tr>
+<tr>
+<td>Concurrent merges lose counts; crossed merges end in a 500 (fit M2,
+hyg M1)</td>
+<td>people rows locked during an edit
+(<code>with_for_update(of=Person)</code>, no-op on SQLite); face count
+counted again from the faces rows; a group merged away meanwhile -&gt;
+409 <code>EditConflict</code> (<code>people.changed_meanwhile</code>), a
+<code>StaleDataError</code> at commit -&gt; the same 409</td>
+<td><code>test_people.py::ut_Conflicts</code> (crossed merges; a row
+removed between read and commit, SQLite only),
+<code>ut_Merge::test_the_face_count_is_counted_from_the_faces</code>,
+<code>ut_Routes::test_a_crossed_merge_and_a_failed_album_are_409</code>.
+Real two-session lock on Postgres: not testable here (T6.7c Neon
+run)</td>
+</tr>
+<tr>
+<td>An in-place re-load wipes public edits (fit M1, REVIEW F2)</td>
+<td><code>JobRepo.create</code> refuses (<code>EditsWouldBeLost</code>,
+logged) to re-queue a public job that has <code>user_edits</code>;
+replay noted as a later idea in T6.7c</td>
+<td><code>test_people.py::ut_NoReloadOverEdits</code> (edited public job
+refused and unchanged; unedited public and owner jobs still
+re-queue)</td>
+</tr>
+<tr>
+<td>No size bounds on bodies; <code>MAX_NAME</code> and column widths as
+literals (RULE-2, RULE-3, hyg L1, L8)</td>
+<td><code>Limits.max_name</code> 80 (&lt;= the
+<code>job_people.label</code> column) and <code>max_merge</code> 100 in
+<code>configs/public.yaml</code>;
+<code>RenameIn.name &lt;= 4 x max_name</code>,
+<code>MergeIn.others &lt;= max_merge</code>, ids and style from
+<code>Person.person_id</code> / <code>Job.pipeline</code> column
+lengths</td>
+<td><code>ut_Routes::test_oversized_bodies_are_refused_before_any_query</code>,
+<code>ut_Merge::test_too_many_others_is_refused</code></td>
+</tr>
+<tr>
+<td>A name of only invisible / control / bidi-override characters is
+accepted (hyg L2)</td>
+<td><code>PublicAlbumRepo.clean_name</code>: controls and direction
+overrides removed, a visible character required (zero-width joiners may
+stay inside a name: emoji sequences)</td>
+<td><code>ut_Rename::test_an_empty_or_long_name_is_refused_in_the_files_words</code>
+(7 cases), <code>test_any_visible_name_is_stored_as_written</code>
+(unicode, emoji sequence, override inside, script)</td>
+</tr>
+<tr>
+<td>Website cannot show the 7-day window or the styles (fit M4)</td>
+<td><code>AlbumOut.rerun_until</code> (null unless re-runnable) and
+<code>rerun_styles</code> (never the album's own), same album query
+(uploads outer-joined twice); a re-run counts from the first upload</td>
+<td><code>test_rerun.py::ut_RerunWindow</code> (4),
+<code>ut_RerunRoute::test_rerun_over_http</code>, album query still 2
+(<code>test_isolation.py</code>)</td>
+</tr>
+<tr>
+<td>"Another style" not enforced (fit L4)</td>
+<td>owner decision 14: same style -&gt; 422
+<code>rerun.same_style</code>; failed albums stay 409 (free "try again"
+with spec-122 W0 T0.4, noted in T6.7b)</td>
+<td><code>ut_RerunRefused::test_only_another_style</code>,
+<code>test_refusals_over_http</code></td>
+</tr>
+<tr>
+<td>Edits accepted on a failed album; not-a-person twice 404; merge log
+not undoable (fit L1, L2, L5)</td>
+<td>failed album -&gt; 409 <code>people.album_failed</code>; marking
+twice -&gt; 200 with the people, nothing logged again;
+<code>moved_faces</code> = {person id: face ids} and <code>before</code>
+includes the kept person</td>
+<td><code>ut_NotReady::test_an_album_that_failed_after_loading_answers_409</code>
+(3 edits), <code>ut_NotAPerson</code>,
+<code>ut_Routes::test_marking_twice_answers_200_with_the_people</code>,
+<code>ut_Merge::test_the_log_tells_which_faces_came_from_whom</code></td>
+</tr>
+<tr>
+<td>Query counts not enforced for merge, not-a-person, re-run read (hyg
+M6, RULE-8)</td>
+<td>limits added</td>
+<td><code>test_isolation.py::ut_QueryCounts</code> (merge 6, merge of
+two 6, not_a_person 3, rename 3),
+<code>test_the_rerun_lookup_is_one_query</code></td>
+</tr>
+<tr>
+<td>Missing edge tests (hyg L3, L4)</td>
+<td>added</td>
+<td>name exactly max / one over, unicode, script stored as text, same
+name logs nothing, every group not-a-person (repo and HTTP), photo quota
+exactly at the limit, one original gone, upload never completed</td>
+</tr>
+<tr>
+<td>Weak CORS test; one-transaction test only before <code>s.add</code>;
+private <code>_clock</code> set (hyg L5, RULE-6, RULE-5)</td>
+<td>real <code>OPTIONS</code> preflight on the rename path; the
+user_edits row fails at flush and at commit;
+<code>make_world(clock=)</code></td>
+<td><code>ut_Routes::test_patch_is_allowed_from_the_website</code>,
+<code>ut_OneTransaction::test_the_log_row_failing_at_flush_or_commit_changes_nothing</code>
+(2)</td>
+</tr>
+<tr>
+<td>Missing type hints (RULE-4)</td>
+<td><code>_run(inputs: RunInputs)</code>,
+<code>_default_spec() -&gt; RunSpec</code>,
+<code>_spec_for(pipeline) -&gt; RunSpec</code></td>
+<td>ruff F clean</td>
+</tr>
+<tr>
+<td><code>rerun.originals_gone</code> says "upload them again" after
+decision 19 removed it from <code>errors.upload</code> (RULE-7)</td>
+<td>kept on purpose: here the originals really are gone, so uploading
+again is the only way</td>
+<td>wording tests unchanged</td>
+</tr>
+<tr>
+<td>Retention sweep vs a queued re-run (fit M5, hyg M5); deleted albums
+(fit L6)</td>
+<td>notes in T7.1 (keep originals a queued re-run needs) and W6c (re-run
+and edits 404 for a deleted album)</td>
+<td>not code yet</td>
+</tr>
+</tbody>
+</table>
+<p>Not done (outside this pass): <code>_now()</code> defined 5 times and
+the object-key helper (hyg L6), <code>album_repo.py</code> size (597
+LOC; REVIEW F1), a re-run reusing the album name (hyg L9, waits for
+T6.7a). Website R10 "who is in each photo" (fit M6) has no read yet: it
+is spec-122 W0 work; T6.7c notes the <code>not_a_person</code> filter it
+must apply.</p>
+<p>New wording keys: <code>people.merge_too_many</code>,
+<code>people.album_failed</code>, <code>people.changed_meanwhile</code>,
+<code>rerun.same_style</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New and changed tests</td>
+<td><code>test_people.py</code> 60 (was 30), <code>test_rerun.py</code>
+39 (was 19), <code>test_isolation.py</code> 19 (+4): all passed</td>
+</tr>
+<tr>
+<td>Dirs</td>
+<td><code>tests/public_api tests/serving tests/control</code>: 580
+passed, 0 failed (after one key-order fix in
+<code>wording.KEYS</code>)</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td>2226 passed, 0 failed, 71 skipped, 138 deselected
+(<code>tests/ -q --ignore=tests/face_clustering/e2e_budapest</code>, 9
+min 24 s)</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-27--w6b-people-edits-and-re-run-code-and-tests-done">2026-12-27
+— W6b people edits and re-run: code and tests done</h2>
+<p>Owner approval: plan 2026-12-19, "go ahead with people edits"
+2026-12-27. Built T6.5, T6.6, T6.7, T6.7b; T6.7a (album name onto
+<code>jobs</code>) waits for the trip-name decision. No Neon, Modal or
+R2 used (free quota until ~31 Dec): SQLite and the local store only.</p>
+<p>Decisions made by the team (the owner can overrule):</p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edits on an album being made</td>
+<td>409, as the reads; a failed album has no people, so an edit is
+404</td>
+</tr>
+<tr>
+<td>A group marked "not a person"</td>
+<td>left out of <code>people</code> and of every later edit (404); its
+rows stay for a later undo</td>
+</tr>
+<tr>
+<td>Merge</td>
+<td>face counts summed, samples united (its own first), its name or else
+the first named other's; the log keeps each person's state before</td>
+</tr>
+<tr>
+<td>Each edit's answer</td>
+<td>the album's people after the edit (one more read)</td>
+</tr>
+<tr>
+<td>Re-run styles</td>
+<td><code>rerun_styles: [default, minimal]</code> in
+<code>configs/public.yaml</code> = pipelines of
+<code>configs/pipeline.yaml</code> (no "style" existed; the legacy
+mediapipe pipeline is not offered)</td>
+</tr>
+<tr>
+<td>Which albums can be re-run</td>
+<td>succeeded only (a failed album: 409); 410 when the first upload is
+past <code>rerun_days</code> (7) or its originals are gone; 422 for
+another style</td>
+</tr>
+<tr>
+<td>How quota and spend count it</td>
+<td>a new <code>uploads</code> row with <code>originals_of</code> = the
+first upload, counted like any upload; the stager reads
+<code>uploads/&lt;originals_of&gt;/</code> and writes the re-run's own
+view copies</td>
+</tr>
+<tr>
+<td>A re-run's album name</td>
+<td>the name of the album it re-runs</td>
+</tr>
+<tr>
+<td>New words</td>
+<td><code>configs/wording/en.yaml</code> sections <code>people</code>
+(bad_name, merge_none, merge_self, cannot_merge) and <code>rerun</code>
+(not_finished, originals_gone, unknown_style)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rename, merge, not a person change the rows and log a
+<code>user_edits</code> row in one transaction</td>
+<td><code>tests/public_api/test_people.py::ut_Rename</code>,
+<code>ut_Merge</code>, <code>ut_NotAPerson</code>,
+<code>ut_OneTransaction</code> (a failed log write leaves nothing
+changed)</td>
+</tr>
+<tr>
+<td>Merge counts and samples right</td>
+<td><code>test_people.py::ut_Merge::test_faces_move_counts_add_up_and_the_others_are_gone</code>
+(5+2+1 = 8 faces, 7 photos, faces all moved, others deleted)</td>
+</tr>
+<tr>
+<td>"Not a person" hidden from reads (R11)</td>
+<td><code>test_people.py::ut_NotAPerson::test_a_marked_group_is_left_out_of_people</code>,
+<code>ut_Routes::test_merge_and_not_a_person_answer_with_the_people</code></td>
+</tr>
+<tr>
+<td>Another user's album or person 404 (R4)</td>
+<td><code>test_people.py::ut_Ownership</code>,
+<code>ut_Routes::test_another_user_gets_404_and_a_running_album_409</code>;
+<code>test_rerun.py::ut_RerunRefused::test_another_users_album_is_not_found</code>,
+<code>ut_RerunRoute::test_refusals_over_http</code></td>
+</tr>
+<tr>
+<td>Re-run = new album from the same inputs</td>
+<td><code>test_rerun.py::ut_Rerun</code> (job <code>rerun_of</code>,
+pipeline, fixed spec, planned steps; staging reads the first upload's
+real JPEGs, writes its own view copies)</td>
+</tr>
+<tr>
+<td>Quota, spend, 7 days</td>
+<td><code>test_rerun.py::ut_RerunRefused::test_quota_counts_reruns</code>,
+<code>test_the_spend_cap_holds</code>,
+<code>test_refused_after_7_days</code> (exactly 7 days allowed)</td>
+</tr>
+<tr>
+<td>Older databases get the columns</td>
+<td><code>test_people.py::ut_Migration</code> (SQLite; Neon in
+T6.7c)</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td><code>test_people.py</code> 30, <code>test_rerun.py</code> 19: 49
+passed</td>
+</tr>
+<tr>
+<td>Dirs</td>
+<td><code>tests/public_api tests/serving tests/control</code>: 526
+passed, 0 failed</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td>2172 passed, 0 failed, 71 skipped, 138 deselected
+(<code>tests/ -x --ignore=tests/face_clustering/e2e_budapest</code>, 12
+min)</td>
+</tr>
+<tr>
+<td>Review</td>
+<td><a href="REVIEW.html">REVIEW.md</a> W6b: 0 High, 3 Medium (loader
+re-load contract, no real E2E yet, retention sweep vs a queued re-run),
+2 Low; follow-ups T6.7c, T7.1 note</td>
+</tr>
+</tbody>
+</table>
+<p>Open for the owner: allow re-running a failed album? offer
+<code>minimal</code>? (F5). Real checks: T6.7c, ~31 Dec.</p>
 <h2
 id="2026-12-27--wording-decided-by-the-team-ai-wording-parked-after-launch">2026-12-27
 — Wording decided by the team; AI wording parked after launch</h2>

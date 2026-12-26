@@ -26,3 +26,20 @@ errors:
   no_photo: "None of the uploaded files is a photo we can read."
   other: "Something went wrong while making your album. Please try again."
   step_failed: "This step failed"           # a failed step on the developer page
+
+# Why a change to the album's people was refused
+people:
+  bad_name: "A name cannot be empty or that long."
+  merge_none: "Choose at least one other group to merge."
+  merge_self: "A group cannot be merged with itself."
+  merge_too_many: "Too many groups to merge at once. Merge fewer groups."
+  cannot_merge: "These groups cannot be merged."
+  album_failed: "This album could not be made, so its people cannot be changed."
+  changed_meanwhile: "This group was just merged into another. Please reload the page and try again."
+
+# Why an album cannot be made again in another style
+rerun:
+  not_finished: "Only a finished album can be made again."
+  originals_gone: "Your original photos are no longer kept, so this album cannot be made again. Please upload them again."
+  unknown_style: "That style is not available."
+  same_style: "This album is already in that style. Choose another style."

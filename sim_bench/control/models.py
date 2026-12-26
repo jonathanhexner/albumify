@@ -51,6 +51,8 @@ class Job(ControlBase):
     owner_id: Mapped[Optional[str]] = mapped_column(String(128), index=True)
     # spec-120 R16: the run spec (steps + step configs) fixed when the run is created; the worker runs exactly this
     run_spec: Mapped[Optional[dict]] = mapped_column(JSON)
+    # spec-120 R12: the public album this job re-runs (same originals, another style); NULL = not a re-run
+    rerun_of: Mapped[Optional[str]] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
@@ -134,6 +136,9 @@ class Person(ControlBase):
     sample_ids: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     label: Mapped[str] = mapped_column(String(128), nullable=False, default="")
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)  # album order
+    # spec-120 R12: the user marked this group "not a person"; public reads leave it out. NULL (rows from before the
+    # column, added by ``_add_missing_columns``) = False
+    not_a_person: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True, default=False)
 
 
 class Scene(ControlBase):
@@ -148,14 +153,16 @@ class Scene(ControlBase):
 
 
 class UserEdit(ControlBase):
-    """An owner's change on top of the curation. Applied in order when the album is built."""
+    """An owner's change on top of the curation. Applied in order when the album is built (promote, demote,
+    rename: ``album_builder``). spec-120 R12: a public user's people edits (rename, merge, not_a_person) change the
+    job's rows at once and are logged here in the same transaction, for the record and a later undo."""
 
     __tablename__ = "user_edits"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False)
     ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    kind: Mapped[str] = mapped_column(String(16), nullable=False)    # promote | demote | rename
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)    # promote | demote | rename | merge | not_a_person
     payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
 
     __table_args__ = (Index("ix_user_edits_job", "job_id", "id"),)
@@ -212,6 +219,9 @@ class Upload(ControlBase):
     estimated_dollars: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    # spec-120 R12: a re-run's upload row (counted in quota and spend like any upload) uses the originals of this
+    # earlier upload, ``uploads/<originals_of>/``; NULL = its own originals
+    originals_of: Mapped[Optional[str]] = mapped_column(String(64))
 
     __table_args__ = (Index("ix_uploads_account_completed", "account_id", "completed_at"),
                       Index("ix_uploads_completed", "completed_at"))

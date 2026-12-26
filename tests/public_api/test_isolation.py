@@ -68,12 +68,38 @@ class ut_QueryCounts:
         event.remove(world.engine, "before_cursor_execute", on)
 
     @pytest.mark.parametrize("call,limit", [("list", 1), ("album", 2), ("photos_best", 2), ("photos_all", 2),
-                                            ("people", 2), ("developer", 2), ("rename", 2)])
+                                            ("people", 2), ("developer", 2), ("rename", 3), ("merge", 6),
+                                            ("merge_two", 6), ("not_a_person", 3)])
     def test_at_most_two_queries(self, world, count, call, limit):
+        """Edits are not reads (W6b): a rename or "not a person" is find (rows locked), change, its user_edits row;
+        a merge is find, the faces of the groups, move them, change the one kept, delete the others (one statement
+        however many), its user_edits row."""
         repo = world.repo
-        ({"list": lambda: repo.list(ANN), "rename": lambda: repo.rename_person(ANN, "a1", "person_2", "Leo")}
-         .get(call) or (lambda: READS[call](repo, ANN, "a2" if call.startswith("photos") else "a1")))()
+        edits = {"list": lambda: repo.list(ANN), "rename": lambda: repo.rename_person(ANN, "a1", "person_2", "Leon"),
+                 "merge": lambda: repo.merge_people(ANN, "a1", "person_1", ["person_2"]),
+                 "merge_two": lambda: repo.merge_people(ANN, "a1", "person_1", ["person_2", "person_3"]),
+                 "not_a_person": lambda: repo.mark_not_a_person(ANN, "a1", "person_3")}
+        (edits.get(call) or (lambda: READS[call](repo, ANN, "a2" if call.startswith("photos") else "a1")))()
         assert len(count) <= limit, count
+
+    def test_the_rerun_lookup_is_one_query(self, world, count, tmp_path):
+        """A re-run reads the album, its upload, the upload holding the originals and any re-run of it still on
+        its way in one query (the store listing of the originals is not a database query)."""
+        from datetime import datetime, timezone
+
+        from sim_bench.control.models import Account, Upload
+        from sim_bench.public_api.uploads import UploadService
+        from sim_bench.storage.object_store import LocalObjectStore
+
+        now = datetime.now(timezone.utc)
+        with world.db.session() as s:
+            s.add(Upload(id="a1", account_id=ANN, files=[], n_photos=0, total_bytes=0, runner="modal_gpu",
+                         estimated_dollars=0.0, created_at=now, completed_at=now))
+        uploads = UploadService(world.db, LocalObjectStore(tmp_path / "up"), world.repo.limits)
+        count.clear()
+        src = uploads._rerun_source(Account(id=ANN, email="ann@example.com"), "a1", "minimal")
+        assert src.first.id == "a1" and src.running is None
+        assert len(count) == 1, count
 
     def test_photos_of_a_big_album_is_one_query(self, world, count):
         """1,000 photos read in one round trip: the photos and the owner check together."""

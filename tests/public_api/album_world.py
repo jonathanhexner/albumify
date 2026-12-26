@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import List, Optional, Sequence, Tuple
+from typing import Callable, List, Optional, Sequence, Tuple
 
 from sqlalchemy.orm import sessionmaker
 
@@ -123,11 +123,13 @@ def big_photos(n_scenes: int = 20, per_scene: int = 3, n_dropped: int = 10):
     return out
 
 
-def make_world(url: str) -> World:
+def make_world(url: str, clock: Optional[Callable[[], datetime]] = None) -> World:
+    """``clock``: the repository's time (``user_edits.ts``, the re-run window); None = the real time."""
     db = ControlDB(url)
     Base.metadata.create_all(db.engine)            # the API tables (albums, pipeline_runs) beside the job tables
     sessions = sessionmaker(bind=db.engine, expire_on_commit=False)
-    w = World(db=db, repo=PublicAlbumRepo(sessions, limits=load_limits()), accounts=AccountRepo(db),
+    repo = PublicAlbumRepo(sessions, limits=load_limits(), **({"clock": clock} if clock else {}))
+    w = World(db=db, repo=repo, accounts=AccountRepo(db),
               sessions=sessions)
     w.account(ANN)
     w.account(BOB)

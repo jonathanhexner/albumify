@@ -2,6 +2,32 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-27 [FEATURE] spec-120 W6b review round: safe re-run, safe concurrent edits, bounded inputs
+**Files**: `sim_bench/public_api/{album_repo,uploads,schemas,app,limits,wording}.py`, `sim_bench/control/jobs.py`,
+`configs/public.yaml` (`max_name`, `max_merge`), `configs/wording/en.yaml` (4 keys),
+`tests/public_api/{test_people,test_rerun,test_isolation,album_world}.py`, `docs/architecture/{classes,data_flow,db_schemas}.html`,
+`specs/120-public-api-accounts/{tasks,updates,REVIEW}.md`
+**Change**: re-run upload row completed at insert, quota and spend checked again after it, removed with any job row on
+failure; a repeat while a re-run in that style is on its way returns it; same style 422. People rows locked during an edit,
+merge face count counted from the faces rows, crossed merges and failed albums 409 (`EditConflict`), not-a-person twice 200,
+merge log `moved_faces` per person, same-name rename logs nothing, names cleaned of controls and direction overrides.
+`JobRepo.create` refuses to re-queue an edited public job (`EditsWouldBeLost`). `AlbumOut.rerun_until` / `rerun_styles`.
+Request bounds from `Limits` and column widths (`MAX_NAME` removed).
+**Reason**: W6b reviews (`specs/120-public-api-accounts/review_w6b/`), 0 High; owner decision 14 (another style only).
+
+### 2026-12-27 [FEATURE] spec-120 W6b: people edits (rename, merge, not a person) and re-run in another style
+**Files**: `sim_bench/control/{models,album_builder}.py`, `sim_bench/public_api/{album_repo,app,schemas,uploads,limits,wording}.py`,
+`sim_bench/serving/{run_record,upload_stager}.py`, `configs/public.yaml`, `configs/wording/en.yaml`,
+`tests/public_api/{test_people,test_rerun}.py` (new, 30 + 19), `tests/public_api/{test_auth,test_cors,test_isolation,test_wording}.py`,
+`docs/architecture/{classes,data_flow,db_schemas}.html`, `specs/120-public-api-accounts/{spec,tasks,updates,REVIEW}.md`
+**Change**: `Person.not_a_person`, `Job.rerun_of`, `Upload.originals_of` (nullable, added on open). `PublicAlbumRepo.merge_people`,
+`mark_not_a_person`, `rename_person` each change the rows and write a `user_edits` row in one transaction; "not a person"
+groups left out of reads; 409 while the album is being made. `UploadService.rerun`: the account's finished album again from
+the same originals in a style of `rerun_styles` (`default`, `minimal`), within `rerun_days` (7), counted in quota and spend
+through its own `uploads` row. Routes `PATCH .../people/{pid}`, `POST .../people/merge`, `POST .../people/{pid}/not-a-person`,
+`POST .../rerun`; `PATCH` in CORS. Refusal texts in the wording file.
+**Reason**: owner D3 and roadmap 14 (approved 2026-12-19; people edits go-ahead 2026-12-27). Full suite 2172 passed, 0 failed, 71 skipped.
+
 ### 2026-12-27 [CONFIG] Two album texts reworded; wording decided by the team
 **Files**: `configs/wording/en.yaml`, `tests/public_api/{test_wording,test_album_reads}.py`, `tests/serving/test_upload_stager.py`, `ROADMAP.md`, `specs/120-public-api-accounts/{tasks,updates}.md`
 **Change**: "Please upload them again." -> "Please try again."; "top picks" -> "best picks". ROADMAP decisions 19 (wording) and 20 (AI wording after launch).

@@ -16,9 +16,13 @@ else. Moving the name onto ``jobs`` belongs with the trip-name decision (a W6b f
                         reason each
     people              people with a face-crop thumbnail; small groups flagged, never hidden
     developer           scores, decisions and step timings
+    rename_person / merge_people / mark_not_a_person
+                        W6b people edits (R12): the job's rows change at once and a ``user_edits`` row records the
+                        edit, in one transaction; a "not a person" group is left out of every read (R11)
 
 ``photos``, ``people`` and ``developer`` raise ``AlbumNotReady`` (409) while the album is still being made; a failed
-album answers with empty lists. Keys are returned, not links: the API signs them (``app.py``).
+album answers with empty lists. The people edits follow the same rule: 409 while the album is being made; a failed
+album has no people, so an edit finds none (404). Keys are returned, not links: the API signs them (``app.py``).
 
 Reasons come from one rule, :meth:`Wording.pick` / :meth:`Wording.left`, built from the photo's own facts (how
 many near-duplicates it beat, its place in its moment); the words themselves live in ``configs/wording/en.yaml``
@@ -29,20 +33,23 @@ so it stays in the database and the logs, never in an answer.
 from __future__ import annotations
 
 import logging
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional, Sequence, Union
 
-from sqlalchemy import Select, and_, func, select
+from sqlalchemy import Select, and_, case, func, select, update
 from sqlalchemy.engine import Row
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
+from sqlalchemy.orm.exc import StaleDataError
 
 from sim_bench.album.schema import PICK
 from sim_bench.album.tiers import AlbumTiers, TierInputs, TierPick
 from sim_bench.api.database.models import Album, PipelineRun
+from sim_bench.control.album_builder import MERGE, NOT_A_PERSON, RENAME
 from sim_bench.control.jobs import FAILED, LOADING, QUEUED, RUNNING, STAGING, SUCCEEDED, TERMINAL
-from sim_bench.control.models import Face, Job, Person, Photo, RunStep
+from sim_bench.control.models import Face, Job, Person, Photo, RunStep, Upload, UserEdit
 from sim_bench.control.run_steps import COMPLETED
 from sim_bench.control.run_steps import FAILED as STEP_FAILED_STATUS
 from sim_bench.public_api.limits import Limits, load_limits
@@ -51,12 +58,18 @@ from sim_bench.public_api.wording import Wording, load_wording
 logger = logging.getLogger(__name__)
 
 __all__ = ["AlbumView", "Progress", "StepState", "PhotoView", "PhotosView", "PersonView", "DeveloperView",
-           "DeveloperPhoto", "StepTiming", "PublicAlbumRepo", "AlbumNotReady", "BadBestSize", "ALL", "MAX_NAME",
-           "STATES", "DONE", "SCORES"]
+           "DeveloperPhoto", "StepTiming", "PublicAlbumRepo", "AlbumNotReady", "BadBestSize", "BadEdit",
+           "EditConflict", "ALL", "CHANGED", "STATES", "DONE", "SCORES", "BIDI_CONTROLS", "INVISIBLE"]
 
 ALL = "all"
-MAX_NAME = 80
 DONE = "done"
+CHANGED = "changed"          # EditConflict.status: another edit changed the same people first
+
+# characters a name may not keep: they turn the text's direction (a name shown reversed); controls (Cc) go too
+BIDI_CONTROLS = frozenset("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
+# a name of only these Unicode categories shows blank (zero-width spaces and joiners are Cf); they may stay in a
+# name with visible letters (an emoji sequence uses the zero-width joiner)
+INVISIBLE = frozenset({"Cc", "Cf", "Zs", "Zl", "Zp"})
 
 # jobs.status -> the state the website shows (every job status has one: tests/public_api/test_album_reads.py)
 STATES = {QUEUED: QUEUED, STAGING: STAGING, RUNNING: RUNNING, LOADING: LOADING, SUCCEEDED: DONE, FAILED: FAILED}
@@ -76,6 +89,23 @@ class AlbumNotReady(Exception):
 
 class BadBestSize(ValueError):
     """``best`` is not one of the offered sizes nor ``"all"`` (-> 422)."""
+
+
+class BadEdit(ValueError):
+    """A people edit that cannot be made as asked (-> 422); the message comes from the wording file."""
+
+
+class EditConflict(Exception):
+    """A people edit the album cannot take now (-> 409): it failed after loading (``status`` ``failed``), or a group
+    was merged away by another edit meanwhile (``changed``). The message comes from the wording file."""
+
+    def __init__(self, message: str, status: str):
+        super().__init__(message)
+        self.status = status
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 # --- views ------------------------------------------------------------------------------------------------------
@@ -105,6 +135,11 @@ class AlbumView:
     n_picks: int
     error: Optional[str]        # why it failed, in fixed public words (Wording.error); None unless failed
     progress: Optional[Progress] = None      # one album only, not the list
+    style: Optional[str] = None              # the pipeline it was made with (``jobs.pipeline``), W6b
+    rerun_of: Optional[str] = None           # the album it re-runs (W6b); None = made from its own upload
+    rerun_until: Optional[datetime] = None   # a re-run is offered until then (originals' upload + rerun_days);
+                                             # None = it cannot be re-run (not finished, too late, no upload)
+    rerun_styles: List[str] = field(default_factory=list)   # the styles it can be re-run in (never its own)
 
     @property
     def state(self) -> str:
@@ -183,11 +218,13 @@ class PublicAlbumRepo:
     """``sessions`` opens a session that may write; ``read_sessions`` one for reads only (autocommit on Postgres:
     no BEGIN/COMMIT round trips). Both default to the same factory. ``limits``: Best sizes, the default size, the
     per-moment cap and the small-group size (``configs/public.yaml``). ``wording``: every text a user sees
-    (``configs/wording/en.yaml``)."""
+    (``configs/wording/en.yaml``). ``clock``: the time written on each ``user_edits`` row."""
 
     def __init__(self, sessions: Callable[[], Session], read_sessions: Optional[Callable[[], Session]] = None,
-                 limits: Optional[Limits] = None, wording: Optional[Wording] = None):
+                 limits: Optional[Limits] = None, wording: Optional[Wording] = None,
+                 clock: Callable[[], datetime] = _now):
         self._sessions = sessions
+        self._clock = clock
         self._reads = read_sessions or sessions
         self.limits = limits or load_limits()
         self.wording = wording or load_wording()
@@ -199,20 +236,41 @@ class PublicAlbumRepo:
     def _album_query(account_id: str) -> Select:
         n_picks = (select(func.count()).select_from(Photo)
                    .where(Photo.job_id == Job.id, Photo.status == PICK).correlate(Job).scalar_subquery())
+        own, first = aliased(Upload), aliased(Upload)     # the job's upload; the one whose originals it reads
+        originals_done = case((own.originals_of.is_(None), own.completed_at), else_=first.completed_at)
         return (select(Job.id.label("job_id"), Album.name.label("name"), Job.status.label("status"),
                        Job.created_at.label("created_at"), Job.n_inputs.label("n_inputs"), n_picks.label("n_picks"),
-                       Job.error.label("error"), Job.failed_step.label("failed_step"))
+                       Job.error.label("error"), Job.failed_step.label("failed_step"),
+                       Job.pipeline.label("style"), Job.rerun_of.label("rerun_of"),
+                       originals_done.label("originals_done"))
                 .outerjoin(PipelineRun, PipelineRun.id == Job.id)
                 .outerjoin(Album, Album.id == PipelineRun.album_id)
+                .outerjoin(own, own.id == Job.id)
+                .outerjoin(first, first.id == own.originals_of)
                 .where(Job.owner_id == account_id))
 
     def _album(self, row: Row, progress: Optional[Progress] = None) -> AlbumView:
         failed = row.status == FAILED
         if failed and row.error:
             logger.debug("album %s failed at %s: %s", row.job_id, row.failed_step, row.error)   # raw text: logs only
+        until = self._rerun_until(row)
         return AlbumView(job_id=row.job_id, name=row.name, status=row.status, created_at=row.created_at,
                          n_photos=row.n_inputs or 0, n_picks=int(row.n_picks or 0),
-                         error=self.wording.error(row.failed_step) if failed else None, progress=progress)
+                         error=self.wording.error(row.failed_step) if failed else None, progress=progress,
+                         style=row.style, rerun_of=row.rerun_of, rerun_until=until,
+                         rerun_styles=[st for st in self.limits.rerun_styles if st != row.style] if until else [])
+
+    def _rerun_until(self, row: Row) -> Optional[datetime]:
+        """Until when the album can be re-run (``UploadService.rerun``'s window): finished, made from an upload, the
+        originals' upload completed at most ``rerun_days`` ago. Whether every original is still stored is checked
+        only by the re-run itself (it lists the store: 410 if not)."""
+        done = row.originals_done
+        if row.status != SUCCEEDED or done is None:
+            return None
+        if done.tzinfo is None:                                    # SQLite gives naive UTC times back
+            done = done.replace(tzinfo=timezone.utc)
+        until = done + timedelta(days=self.limits.rerun_days)
+        return until if self._clock() <= until else None
 
     def list(self, account_id: str) -> List[AlbumView]:
         """The account's albums, newest first. One query."""
@@ -324,13 +382,13 @@ class PublicAlbumRepo:
     # --- people -------------------------------------------------------------------------------------------------
 
     def people(self, account_id: str, job_id: str) -> Optional[List[PersonView]]:
-        """The album's people, most faces first, each with a face-crop thumbnail. None if the album is not the
-        account's. One query (``job_people`` + ``faces``)."""
+        """The album's people, most faces first, each with a face-crop thumbnail; groups marked "not a person" are
+        left out (R11). None if the album is not the account's. One query (``job_people`` + ``faces``)."""
         cols = (Person.person_id, Person.label, Person.face_count, Person.position, Face.photo_id, Face.crop_key,
                 Face.is_core, Face.det_score)
         with self._reads() as s:
             rows = s.execute(self._with_status(account_id, job_id, *cols)
-                             .outerjoin(Person, Person.job_id == Job.id)
+                             .outerjoin(Person, and_(Person.job_id == Job.id, Person.not_a_person.is_not(True)))
                              .outerjoin(Face, and_(Face.job_id == Job.id, Face.person_id == Person.cluster_id))
                              ).all()
         ready = self._ready(rows)
@@ -382,20 +440,158 @@ class PublicAlbumRepo:
                        ended_at=t.ended_at, duration_ms=t.duration_ms,
                        error=self.wording.step_failed if t.status == STEP_FAILED_STATUS else None) for t in steps])
 
-    # --- edits --------------------------------------------------------------------------------------------------
+    # --- edits (W6b, R12) ----------------------------------------------------------------------------------------
+    # Every edit: one session, the people rows locked (``FOR UPDATE`` on Postgres; SQLite has no row locks and runs
+    # one writer at a time), the change and its ``user_edits`` row committed together. Another edit that changed
+    # the same rows first is a 409 (``EditConflict``), never a 500.
+
+    def _editable(self, s: Session, account_id: str, job_id: str,
+                  person_ids: Sequence[str]) -> Optional[Dict[str, Person]]:
+        """The people among ``person_ids`` of the account's finished album, by id, locked for this transaction;
+        groups marked "not a person" included (each edit decides). None if the album is not the account's.
+        ``AlbumNotReady`` (409) while it is being made; ``EditConflict`` (409) if it failed. One query when any of
+        the people is found, two when none is."""
+        rows = s.execute(select(Job.status.label("job_status"), Person)
+                         .join(Job, and_(Job.id == Person.job_id, Job.owner_id == account_id))
+                         .where(Person.job_id == job_id, Person.person_id.in_(list(person_ids)))
+                         .with_for_update(of=Person)).all()
+        status = rows[0].job_status if rows else s.scalar(
+            select(Job.status).where(Job.id == job_id, Job.owner_id == account_id))
+        if status is None:
+            return None
+        if status not in TERMINAL:
+            raise AlbumNotReady(status)
+        if status != SUCCEEDED:            # failed after loading: its rows may exist, but the album shows nobody
+            raise EditConflict(self.wording.people["album_failed"], FAILED)
+        return {r.Person.person_id: r.Person for r in rows}
+
+    def _shown(self, s: Session, job_id: str, found: Dict[str, Person], wanted: Sequence[str]) -> bool:
+        """True if every one of ``wanted`` is found and shown. A group merged away meanwhile (a ``merge`` edit lists
+        it among its ``others``) is ``EditConflict`` (409: the page is out of date); one that never was, or one
+        marked "not a person", is False (404). The merge log is read only on this failing path."""
+        missing = [pid for pid in wanted if pid not in found]
+        if not missing:
+            return not any(found[pid].not_a_person for pid in wanted)
+        merged = {o for pay in s.scalars(select(UserEdit.payload).where(UserEdit.job_id == job_id,
+                                                                         UserEdit.kind == MERGE))
+                  for o in (pay or {}).get("others", [])}
+        if merged & set(missing):
+            raise EditConflict(self.wording.people["changed_meanwhile"], CHANGED)
+        return False
+
+    def _commit(self, s: Session) -> None:
+        """Commit; rows another edit changed or removed since they were read (no row lock on SQLite) -> 409."""
+        try:
+            s.commit()
+        except StaleDataError:
+            s.rollback()
+            raise EditConflict(self.wording.people["changed_meanwhile"], CHANGED) from None
+
+    def _log(self, s: Session, job_id: str, kind: str, payload: Dict[str, Any]) -> None:
+        """The edit's ``user_edits`` row, in the caller's transaction: committed with the change or not at all."""
+        s.add(UserEdit(job_id=job_id, ts=self._clock(), kind=kind, payload=payload))
+
+    def clean_name(self, name: str) -> str:
+        """``name`` with spaces tidied and control and direction-override characters removed (they would show a
+        name blank or reversed). ``BadEdit`` if nothing visible is left or it is longer than ``max_name``."""
+        name = "".join(ch for ch in " ".join(name.split())
+                       if ch not in BIDI_CONTROLS and unicodedata.category(ch) != "Cc")
+        name = " ".join(name.split())
+        visible = any(unicodedata.category(ch) not in INVISIBLE for ch in name)
+        if not visible or len(name) > self.limits.max_name:
+            raise BadEdit(self.wording.people["bad_name"])
+        return name
 
     def rename_person(self, account_id: str, job_id: str, person_id: str, name: str) -> Optional[str]:
-        """Rename one person of the account's album (``job_people.label``, what :meth:`people` reads); returns the
-        cleaned name, None if the album or person is not the account's. ``ValueError`` for an empty or over-long
-        name. Two queries. (W6b adds the route and the ``user_edits`` log.)"""
-        name = " ".join(name.split())
-        if not name or len(name) > MAX_NAME:
-            raise ValueError(f"a name has 1 to {MAX_NAME} characters")
+        """Rename one person of the account's album (``job_people.label``, what :meth:`people` reads) and log it;
+        returns the cleaned name, None if the album or person is not the account's (or marked "not a person").
+        ``BadEdit`` for a name :meth:`clean_name` refuses. The same name again changes and logs nothing. Three
+        queries: find, change, log."""
+        name = self.clean_name(name)
         with self._sessions() as s:
-            person = s.scalars(select(Person).join(Job, and_(Job.id == Person.job_id, Job.owner_id == account_id))
-                               .where(Person.person_id == person_id, Person.job_id == job_id)).first()
-            if person is None:
+            found = self._editable(s, account_id, job_id, [person_id])
+            if found is None or not self._shown(s, job_id, found, [person_id]):
                 return None
+            person = found[person_id]
+            if person.label == name:
+                return name
+            previous = person.label
             person.label = name
-            s.commit()
-            return name
+            self._log(s, job_id, RENAME, {"person_id": person_id, "label": name, "previous": previous})
+            self._commit(s)
+        return name
+
+    def merge_people(self, account_id: str, job_id: str, into: str, others: Sequence[str]) -> Optional[str]:
+        """Merge ``others`` into ``into``: their faces move to ``into`` (``faces.person_id``), its face count is
+        counted again from the faces rows, its samples become the union (its own first), it keeps its name or takes
+        the first named other's, and the others are deleted. Logged with what each person was (``before``) and the
+        faces each other gave (``moved_faces``: person id -> face ids), so a later undo can split them again.
+        Returns ``into``; None if the album or any of the people is not the account's (then nothing changes).
+        ``BadEdit``: no others, more than ``max_merge``, ``into`` among them, or ``into`` has no face group."""
+        others = list(dict.fromkeys(others))              # each once, order kept
+        if not others:
+            raise BadEdit(self.wording.people["merge_none"])
+        if len(others) > self.limits.max_merge:
+            raise BadEdit(self.wording.people["merge_too_many"])
+        if into in others:
+            raise BadEdit(self.wording.people["merge_self"])
+        with self._sessions() as s:
+            found = self._editable(s, account_id, job_id, [into, *others])
+            if found is None or not self._shown(s, job_id, found, [into, *others]):
+                return None
+            keep, gone = found[into], [found[o] for o in others]
+            if keep.cluster_id is None:
+                raise BadEdit(self.wording.people["cannot_merge"])
+            before = {p.person_id: _state(p) for p in (keep, *gone)}
+            moved = self._move_faces(s, job_id, keep, gone)
+            keep.sample_ids = list(dict.fromkeys([*(keep.sample_ids or []),
+                                                  *(i for p in gone for i in (p.sample_ids or []))]))
+            if not keep.label:
+                keep.label = next((p.label for p in gone if p.label), "")
+            for p in gone:
+                s.delete(p)
+            self._log(s, job_id, MERGE, {"into": into, "others": others, "moved_faces": moved, "before": before})
+            self._commit(s)
+        logger.info("album %s: merged %d people into %s (%d faces moved)", job_id, len(others), into,
+                    sum(map(len, moved.values())))
+        return into
+
+    @staticmethod
+    def _move_faces(s: Session, job_id: str, keep: Person, gone: Sequence[Person]) -> Dict[str, List[int]]:
+        """Point the faces of ``gone`` at ``keep``'s group and set ``keep.face_count`` from the faces rows (not by
+        adding stored counts). Returns person id -> the face ids it gave. One select, one update."""
+        by_cluster = {p.cluster_id: p.person_id for p in gone if p.cluster_id is not None}
+        rows = s.execute(select(Face.face_id, Face.person_id).where(
+            Face.job_id == job_id, Face.person_id.in_([keep.cluster_id, *by_cluster]))).all()
+        moved: Dict[str, List[int]] = {p.person_id: [] for p in gone}
+        for face_id, cluster in sorted(rows):
+            if cluster in by_cluster:
+                moved[by_cluster[cluster]].append(face_id)
+        if by_cluster:
+            s.execute(update(Face).where(Face.job_id == job_id, Face.person_id.in_(list(by_cluster)))
+                      .values(person_id=keep.cluster_id).execution_options(synchronize_session=False))
+        keep.face_count = len(rows)
+        return moved
+
+    def mark_not_a_person(self, account_id: str, job_id: str, person_id: str) -> Optional[str]:
+        """Mark one group "not a person" (``job_people.not_a_person``): every read leaves it out from now on (R11);
+        its rows stay, so a later undo can bring it back. Returns ``person_id``, also when it is marked already
+        (then nothing changes or is logged again); None if the album or person is not the account's."""
+        with self._sessions() as s:
+            found = self._editable(s, account_id, job_id, [person_id])
+            if found is None:
+                return None
+            if person_id in found and found[person_id].not_a_person:
+                return person_id
+            if not self._shown(s, job_id, found, [person_id]):
+                return None
+            found[person_id].not_a_person = True
+            self._log(s, job_id, NOT_A_PERSON, {"person_id": person_id})
+            self._commit(s)
+        return person_id
+
+
+def _state(p: Person) -> Dict[str, Any]:
+    """What a person was before a merge, as logged (for a later undo)."""
+    return {"cluster_id": p.cluster_id, "face_count": p.face_count, "sample_ids": list(p.sample_ids or []),
+            "label": p.label, "position": p.position}

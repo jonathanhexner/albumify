@@ -293,9 +293,10 @@ tests done 2026-11-29, real trial pending; W6 re-planned 2026-12-19 for
 owner decisions D3, D4 and roadmap 13-16, then for the owner's W6
 answers: delete keeps a 30-day copy, Best 5/10/20/30/50, re-run at
 launch; W6a code and tests done 2026-12-20, real checks wait for Neon
-~31 Dec) · <strong>Created:</strong> 2026-11-22 ·
-<strong>Roadmap:</strong> Stage C, next (productization plan steps 3-4)
-· <strong>Plan:</strong> <a
+~31 Dec; W6b code and tests done 2026-12-27 (people edits, re-run), the
+album-name move T6.7a waits for the trip-name decision) ·
+<strong>Created:</strong> 2026-11-22 · <strong>Roadmap:</strong> Stage
+C, next (productization plan steps 3-4) · <strong>Plan:</strong> <a
 href="../../docs/project/productization_plan_2026-11-22.html">productization
 plan</a> · <strong>Continues:</strong> <a
 href="../106-albumify-web-showcase/spec.html">spec-106</a> (public
@@ -432,7 +433,8 @@ a probe account opens in under 1 s on Neon</td>
 </tr>
 <tr>
 <td>R12</td>
-<td>○ planned</td>
+<td>◐ partly (code and tests done 2026-12-27; a real re-run on Modal
+waits for ~31 Dec)</td>
 <td>Launch edits (owner D3, reverses "rename only"): rename a person,
 merge people, mark a group "not a person"; each changes the rows at once
 and is logged in <code>user_edits</code>. Re-run an album with another
@@ -989,8 +991,10 @@ its job (W5)</td>
 <td><code>JobRepo.create</code></td>
 <td>job made without an owner</td>
 <td>✚ <code>owner_id</code>, <code>n_inputs</code>, set in the same
-transaction as the row</td>
-<td>R4</td>
+transaction as the row; W6b review: a public job with
+<code>user_edits</code> is never re-queued in place
+(<code>EditsWouldBeLost</code>)</td>
+<td>R4 R12</td>
 <td>●</td>
 </tr>
 <tr>
@@ -1114,9 +1118,15 @@ the owner's runs (<code>owner_id</code> NULL); steps and step count from
 <td>no re-run</td>
 <td>✚ <code>rerun</code>: the owner's album, originals still kept (7
 days), quota and spend checked, a new job with <code>rerun_of</code>
-through <code>RunRecords.create</code>, then a queue kick</td>
+through <code>RunRecords.create</code>, then a queue kick; the re-run's
+own <code>uploads</code> row (<code>originals_of</code> = the first
+upload) is what quota and spend count, and the stager reads the first
+upload's originals; <code>style</code> = one of
+<code>rerun_styles</code> (pipelines of
+<code>configs/pipeline.yaml</code>: default, minimal); 409 not finished,
+410 originals past 7 days or gone, 422 style</td>
 <td>R12</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/serving/run_watchdog.py</code></td>
@@ -1151,7 +1161,9 @@ rename only</td>
 scene, reasons); Best N (5/10/20/30/50) from <code>AlbumTiers</code>;
 deleted albums left out; signed links; ✚ <code>developer</code>, ✚
 <code>merge_people</code>, ✚ <code>mark_not_a_person</code>, each edit
-logged in <code>user_edits</code></td>
+logged in <code>user_edits</code> in the same transaction (W6b done: 409
+while the album is being made, "not a person" groups left out of
+<code>people</code>; deleted albums left out comes with W6c)</td>
 <td>R10 R11 R12</td>
 <td>◐</td>
 </tr>
@@ -1162,7 +1174,12 @@ logged in <code>user_edits</code></td>
 <td>account and upload routes</td>
 <td>✚ album, photo (signed link, reason, scene, time), person (small
 flag), developer models; album, people-edit, re-run, delete and restore
-routes, <code>DELETE /v1/me</code></td>
+routes, <code>DELETE /v1/me</code> (W6b done:
+<code>PATCH .../people/{pid}</code>, <code>POST .../people/merge</code>,
+<code>POST .../people/{pid}/not-a-person</code> answer with the people
+after the edit; <code>POST .../rerun</code> 201;
+<code>AlbumOut.style</code>, <code>rerun_of</code>; <code>PATCH</code>
+in <code>CORS_METHODS</code>)</td>
 <td>R4 R11 R12 R13</td>
 <td>◐</td>
 </tr>
@@ -1260,11 +1277,14 @@ overrides), <code>site_origin_regex</code>,
 <code>UserEdit</code>, <code>Job</code>, <code>Account</code></td>
 <td>no way to hide a group; edit kinds promote, demote, rename; no soft
 delete</td>
-<td>✚ <code>Person.not_a_person</code>, ✚ <code>Job.deleted_at</code>, ✚
-<code>Account.deleted_at</code> (added to existing tables by
-<code>_add_missing_columns</code>); ✎ kinds + merge, not_a_person</td>
+<td>✚ <code>Person.not_a_person</code>, ✚ <code>Job.rerun_of</code>, ✚
+<code>Upload.originals_of</code> (W6b, done), ✚
+<code>Job.deleted_at</code>, ✚ <code>Account.deleted_at</code> (W6c)
+(added to existing tables by <code>_add_missing_columns</code>); ✎ kinds
++ merge, not_a_person (<code>album_builder.ROW_EDIT_KINDS</code>:
+logged, already applied to the rows)</td>
 <td>R12 R13</td>
-<td>○</td>
+<td>◐</td>
 </tr>
 <tr>
 <td><code>configs/public.yaml</code>,
@@ -1278,9 +1298,32 @@ delete</td>
 <code>cors_max_age_s: 3600</code>, ✚ <code>small_group_faces: 3</code>,
 ✚ <code>best_sizes: [5, 10, 20, 30, 50]</code>, ✚
 <code>best_default: 30</code>, ✚ <code>max_per_moment: 2</code>, ✚
-<code>restore_days: 30</code>, ✚ <code>rerun_days: 7</code></td>
+<code>restore_days: 30</code> (W6c), ✚ <code>rerun_days: 7</code>, ✚
+<code>rerun_styles: [default, minimal]</code>, ✚
+<code>max_name: 80</code>, ✚ <code>max_merge: 100</code> (W6b;
+<code>rerun_days</code> may not pass <code>retention_days</code>;
+<code>max_name</code> not past the <code>job_people.label</code>
+column)</td>
 <td>R6 R10 R11 R12 R13</td>
 <td>◐</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/upload_stager.py</code>,
+<code>sim_bench/serving/run_record.py</code>,
+<code>sim_bench/public_api/wording.py</code>,
+<code>configs/wording/en.yaml</code></td>
+<td><code>StageInputs</code>, <code>RunInputs</code>,
+<code>Wording</code></td>
+<td>the stager reads only the job's own upload; no re-run on a run
+record; wording sections picked, left_out, errors</td>
+<td>✚ <code>StageInputs.originals_of</code> (a re-run reads the first
+upload's originals, writes its own view copies); ✚
+<code>RunInputs.rerun_of</code> (written to <code>jobs.rerun_of</code>
+in the same transaction as the run spec); ✚ wording sections
+<code>people</code> (bad_name, merge_none, merge_self, cannot_merge) and
+<code>rerun</code> (not_finished, originals_gone, unknown_style)</td>
+<td>R12</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>requirements.txt</code></td>

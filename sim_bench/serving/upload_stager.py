@@ -1,6 +1,7 @@
 """An upload's originals in R2 -> the job's 768 px inputs (spec-120 R10), on Modal's CPU before the GPU run.
 
-    UploadStager.calc(StageInputs)      read each original from R2 ``uploads/<job_id>/<key>``, check it is a photo,
+    UploadStager.calc(StageInputs)      read each original from R2 ``uploads/<job_id>/<key>`` (a re-run: the earlier
+                                        upload's, ``uploads/<originals_of>/<key>``), check it is a photo,
                                         768 px copy with EXIF into the shared input store (by content: a photo
                                         staged before is not redone), and the manifest the worker needs
                                         and (W6a) a 2048 px view copy without the location into the job store
@@ -56,6 +57,12 @@ def photo_stem(name: str) -> str:
 class StageInputs:
     job_id: str
     files: Sequence[Dict]          # the upload row's files: [{name, key, size, content_type}]
+    originals_of: Optional[str] = None   # a re-run (spec-120 R12): the upload whose originals these are; None = own
+
+    @property
+    def originals(self) -> str:
+        """The ``uploads/`` folder the originals are read from."""
+        return self.originals_of or self.job_id
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,7 +120,7 @@ class UploadStager:
         with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="view") as puts:
             pending: List[Future] = []
             for f in inputs.files:
-                one = self._stage_one(inputs.job_id, f, keys, used, skipped)
+                one = self._stage_one(inputs.originals, f, keys, used, skipped)
                 if one is None:
                     continue
                 used.add(one.stem)
@@ -138,13 +145,13 @@ class UploadStager:
         return StageResult(keys=keys, originals=originals, sizes=sizes, n_new=n_new, skipped=skipped,
                            n_views=n_views)
 
-    def _stage_one(self, job_id: str, f: Dict, keys: List[str], used: Set[str],
+    def _stage_one(self, originals: str, f: Dict, keys: List[str], used: Set[str],
                    skipped: List[Tuple[str, str]]) -> Optional[_Staged]:
         """Read one uploaded file and make its sizes from one decode; None (and a ``skipped`` entry) if it is
         missing, a second copy of a photo already in the upload, or not a readable photo."""
         name = f["name"]
         try:
-            data = self.uploads.get(f"{job_id}/{f['key']}")
+            data = self.uploads.get(f"{originals}/{f['key']}")
         except KeyError:
             skipped.append((name, "not in the upload"))
             return None
@@ -182,7 +189,7 @@ def launch_upload_job(db, stager: UploadStager, job_id: str, *,
             upload = s.get(Upload, job_id)
         if upload is None:
             raise ValueError("its upload is missing")
-        res = stager.calc(StageInputs(job_id=job_id, files=upload.files))
+        res = stager.calc(StageInputs(job_id=job_id, files=upload.files, originals_of=upload.originals_of))
         if mark_used is not None:
             mark_used(job_id, res.keys)
         repo.log(job_id, f"staged {len(res.keys)} photos ({res.n_new} new)"

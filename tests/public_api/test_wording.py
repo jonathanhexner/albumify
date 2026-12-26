@@ -63,7 +63,8 @@ class ut_ProductionWording:
         assert not any("{" in r for r in WORDING.fixed_reasons())
 
     def test_no_user_text_is_left_in_the_public_api_code(self):
-        texts = [*WORDING.fixed_reasons(), *WORDING.errors.values(), "nearly the same"]
+        texts = [*WORDING.fixed_reasons(), *WORDING.errors.values(), *WORDING.people.values(),
+                 *WORDING.rerun.values(), "nearly the same"]
         for path in PUBLIC_API.glob("*.py"):
             if path.name == "wording.py":
                 continue

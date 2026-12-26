@@ -2,15 +2,23 @@
 (``sim_bench.api.main``), which is never exposed to the internet.
 
 Every route except ``/health`` resolves the signed-in account first (R1); routes are added step by step (W1: account;
-W3: uploads; W6a: album reads with signed photo links, this month's usage, browser access from the website).
+W3: uploads; W6a: album reads with signed photo links, this month's usage, browser access from the website; W6b:
+people edits and re-run).
 
     GET /v1/albums                       the account's albums, newest first
     GET /v1/albums/{id}                  one album with its progress
     GET /v1/albums/{id}/photos?best=30   Best 5/10/20/30/50 or all, a true reason each, links signed for 1 hour
     GET /v1/albums/{id}/people           people with a signed face-crop thumbnail; small groups flagged
     GET /v1/albums/{id}/developer        scores, per-photo decisions, step timings
+    PATCH /v1/albums/{id}/people/{pid}             rename           } each answers with the album's people after
+    POST  /v1/albums/{id}/people/merge             merge people     } the edit; every edit is logged in user_edits
+    POST  /v1/albums/{id}/people/{pid}/not-a-person  hide a group   }
+    POST  /v1/albums/{id}/rerun          the same photos again in another style: a new album (counts in the quota)
 
-Another account's album is 404 everywhere; photos, people and developer answer 409 while the album is being made.
+Another account's album is 404 everywhere; photos, people, developer and the people edits answer 409 while the album
+is being made; an edit on a failed album, or on a group another edit just merged away, is 409 too. A re-run of an
+album that is not finished is 409, in its own style 422, after the originals are gone 410; a repeat while the first
+re-run in that style is queued or running answers with that one (nothing charged twice).
 """
 from __future__ import annotations
 
@@ -28,11 +36,12 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import QUEUED
 from sim_bench.control.models import Account
 from sim_bench.public_api.accounts import AccountRepo, ConsentRequired, NotInvited
-from sim_bench.public_api.album_repo import AlbumNotReady, BadBestSize, PublicAlbumRepo
+from sim_bench.public_api.album_repo import AlbumNotReady, BadBestSize, BadEdit, EditConflict, PublicAlbumRepo
 from sim_bench.public_api.auth import AuthError, AuthVerifier, bearer_token
 from sim_bench.public_api.limits import Limits, QuotaExceeded, QuotaGuard, SpendCapReached, load_limits, next_month
-from sim_bench.public_api.schemas import (AccountOut, AlbumOut, DeveloperOut, PersonOut, PhotoOut, PhotosOut,
-                                          UploadCompleteOut, UploadIn, UploadTicketOut, UsageOut)
+from sim_bench.public_api.schemas import (AccountOut, AlbumOut, DeveloperOut, MergeIn, PersonOut, PhotoOut,
+                                          PhotosOut, RenameIn, RerunIn, UploadCompleteOut, UploadIn,
+                                          UploadTicketOut, UsageOut)
 from sim_bench.public_api.uploads import FileIn, UploadIncomplete, UploadRefused, UploadService
 from sim_bench.public_api.wording import Wording, load_wording
 from sim_bench.storage.object_store import ObjectStore, job_key
@@ -42,8 +51,8 @@ logger = logging.getLogger(__name__)
 __all__ = ["create_app"]
 
 CORS_HEADERS = ["Authorization", "Content-Type"]
-# Only the methods a route uses today; W6b (PATCH people) and W6c (DELETE albums, account) add theirs with the routes
-CORS_METHODS = ["GET", "POST"]
+# Only the methods a route uses today; W6c (DELETE albums, account) adds its own with the routes
+CORS_METHODS = ["GET", "POST", "PATCH"]
 
 T = TypeVar("T")
 Signer = Callable[[str, Optional[str]], Optional[str]]
@@ -135,10 +144,38 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
 
     @app.get("/v1/albums/{job_id}/people", response_model=List[PersonOut])
     def get_people(job_id: str, request: Request, account: Account = Depends(current_account)):
+        return _people_out(request, account, job_id)
+
+    # --- W6b: people edits (R12) --------------------------------------------------------------------------------
+
+    @app.patch("/v1/albums/{job_id}/people/{person_id}", response_model=List[PersonOut])
+    def rename_person(job_id: str, person_id: str, body: RenameIn, request: Request,
+                      account: Account = Depends(current_account)):
         with _album_answers():
-            people = _found(album_repo(request).people(account.id, job_id))
-        sign, _ = _signer(request)
-        return [PersonOut.of(p, sign(job_id, p.crop_key)) for p in people]
+            _found(album_repo(request).rename_person(account.id, job_id, person_id, body.name))
+        return _people_out(request, account, job_id)
+
+    @app.post("/v1/albums/{job_id}/people/merge", response_model=List[PersonOut])
+    def merge_people(job_id: str, body: MergeIn, request: Request, account: Account = Depends(current_account)):
+        with _album_answers():
+            _found(album_repo(request).merge_people(account.id, job_id, body.into, body.others))
+        return _people_out(request, account, job_id)
+
+    @app.post("/v1/albums/{job_id}/people/{person_id}/not-a-person", response_model=List[PersonOut])
+    def mark_not_a_person(job_id: str, person_id: str, request: Request,
+                          account: Account = Depends(current_account)):
+        with _album_answers():
+            _found(album_repo(request).mark_not_a_person(account.id, job_id, person_id))
+        return _people_out(request, account, job_id)
+
+    # --- W6b: re-run in another style (R12) ---------------------------------------------------------------------
+
+    @app.post("/v1/albums/{job_id}/rerun", response_model=UploadCompleteOut, status_code=201)
+    def rerun_album(job_id: str, body: RerunIn, request: Request, account: Account = Depends(current_account)):
+        """The same photos again in another style: a new album, queued; counts against the month's quota."""
+        with _answers():
+            return UploadCompleteOut(job_id=upload_service(request).rerun(account, job_id, body.style),
+                                     status=QUEUED)
 
     @app.get("/v1/albums/{job_id}/developer", response_model=DeveloperOut)
     def get_developer(job_id: str, request: Request, account: Account = Depends(current_account)):
@@ -163,12 +200,21 @@ def upload_service(request: Request) -> UploadService:
         from sim_bench.serving.queue_kick import ModalQueueKick
         from sim_bench.storage.object_store import R2ObjectStore
         return UploadService(request.app.state.accounts.db, R2ObjectStore.from_env().under("uploads/"),
-                             request.app.state.limits, kick=ModalQueueKick())
+                             request.app.state.limits, kick=ModalQueueKick(),
+                             wording=request.app.state.albums.wording)
     return _lazy(request, "uploads", make)
 
 
 def album_repo(request: Request) -> PublicAlbumRepo:
     return request.app.state.albums
+
+
+def _people_out(request: Request, account: Account, job_id: str) -> List[PersonOut]:
+    """The album's people with signed thumbnails (404 not the account's, 409 still being made)."""
+    with _album_answers():
+        people = _found(album_repo(request).people(account.id, job_id))
+    sign, _ = _signer(request)
+    return [PersonOut.of(p, sign(job_id, p.crop_key)) for p in people]
 
 
 def link_store(request: Request) -> ObjectStore:
@@ -202,9 +248,9 @@ def _found(value: Optional[T]) -> T:
 def _album_answers() -> Iterator[None]:
     try:
         yield
-    except AlbumNotReady as e:
+    except (AlbumNotReady, EditConflict) as e:     # being made; or (edits) failed, or changed meanwhile
         raise HTTPException(409, {"message": str(e), "status": e.status})
-    except BadBestSize as e:                 # only the size check: any other error is a 500, not the caller's fault
+    except (BadBestSize, BadEdit) as e:      # only these checks: any other error is a 500, not the caller's fault
         raise HTTPException(422, str(e))
 
 

@@ -2,7 +2,78 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec)
+**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec)
+
+## 2026-12-27 — W6b review round: 3 reviews, every finding in scope fixed
+
+Reviews: `specs/120-public-api-accounts/review_w6b/{rules,fit,hygiene}.md` (0 High; Medium and Low below). No Neon,
+Modal or R2 used: SQLite and the local store only. The spec stays In Progress.
+
+| Finding (review) | Fix | Test |
+|---|---|---|
+| Re-run upload row completed only after the job exists: a crash leaves an uncounted queued job; cleanup path untested (RULE-1, fit L3, hyg M3/M4) | `completed_at` written at insert (`_add_rerun_upload`); on any failure `_discard_rerun` removes the upload row and any job row; `rerun` split into `_rerun_source`, `_add_rerun_upload`, `_discard_rerun` | `test_rerun.py::ut_RerunCrashSafety` (run fails after the job row; step plan fails; a killed process still counts) |
+| Double click charges twice; parallel calls pass the last quota slot (fit M3, hyg M2) | a re-run of the same album and style that is queued, staging, running or loading is returned again (no charge); quota and spend checked again after the insert with this row excluded, as `complete()` does | `ut_RerunTwice` (4 statuses; after it finished a new one is made; a parallel one landing meanwhile -> 429, row removed); `ut_RerunRoute::test_a_double_post_makes_one_album` |
+| Concurrent merges lose counts; crossed merges end in a 500 (fit M2, hyg M1) | people rows locked during an edit (`with_for_update(of=Person)`, no-op on SQLite); face count counted again from the faces rows; a group merged away meanwhile -> 409 `EditConflict` (`people.changed_meanwhile`), a `StaleDataError` at commit -> the same 409 | `test_people.py::ut_Conflicts` (crossed merges; a row removed between read and commit, SQLite only), `ut_Merge::test_the_face_count_is_counted_from_the_faces`, `ut_Routes::test_a_crossed_merge_and_a_failed_album_are_409`. Real two-session lock on Postgres: not testable here (T6.7c Neon run) |
+| An in-place re-load wipes public edits (fit M1, REVIEW F2) | `JobRepo.create` refuses (`EditsWouldBeLost`, logged) to re-queue a public job that has `user_edits`; replay noted as a later idea in T6.7c | `test_people.py::ut_NoReloadOverEdits` (edited public job refused and unchanged; unedited public and owner jobs still re-queue) |
+| No size bounds on bodies; `MAX_NAME` and column widths as literals (RULE-2, RULE-3, hyg L1, L8) | `Limits.max_name` 80 (<= the `job_people.label` column) and `max_merge` 100 in `configs/public.yaml`; `RenameIn.name <= 4 x max_name`, `MergeIn.others <= max_merge`, ids and style from `Person.person_id` / `Job.pipeline` column lengths | `ut_Routes::test_oversized_bodies_are_refused_before_any_query`, `ut_Merge::test_too_many_others_is_refused` |
+| A name of only invisible / control / bidi-override characters is accepted (hyg L2) | `PublicAlbumRepo.clean_name`: controls and direction overrides removed, a visible character required (zero-width joiners may stay inside a name: emoji sequences) | `ut_Rename::test_an_empty_or_long_name_is_refused_in_the_files_words` (7 cases), `test_any_visible_name_is_stored_as_written` (unicode, emoji sequence, override inside, script) |
+| Website cannot show the 7-day window or the styles (fit M4) | `AlbumOut.rerun_until` (null unless re-runnable) and `rerun_styles` (never the album's own), same album query (uploads outer-joined twice); a re-run counts from the first upload | `test_rerun.py::ut_RerunWindow` (4), `ut_RerunRoute::test_rerun_over_http`, album query still 2 (`test_isolation.py`) |
+| "Another style" not enforced (fit L4) | owner decision 14: same style -> 422 `rerun.same_style`; failed albums stay 409 (free "try again" with spec-122 W0 T0.4, noted in T6.7b) | `ut_RerunRefused::test_only_another_style`, `test_refusals_over_http` |
+| Edits accepted on a failed album; not-a-person twice 404; merge log not undoable (fit L1, L2, L5) | failed album -> 409 `people.album_failed`; marking twice -> 200 with the people, nothing logged again; `moved_faces` = {person id: face ids} and `before` includes the kept person | `ut_NotReady::test_an_album_that_failed_after_loading_answers_409` (3 edits), `ut_NotAPerson`, `ut_Routes::test_marking_twice_answers_200_with_the_people`, `ut_Merge::test_the_log_tells_which_faces_came_from_whom` |
+| Query counts not enforced for merge, not-a-person, re-run read (hyg M6, RULE-8) | limits added | `test_isolation.py::ut_QueryCounts` (merge 6, merge of two 6, not_a_person 3, rename 3), `test_the_rerun_lookup_is_one_query` |
+| Missing edge tests (hyg L3, L4) | added | name exactly max / one over, unicode, script stored as text, same name logs nothing, every group not-a-person (repo and HTTP), photo quota exactly at the limit, one original gone, upload never completed |
+| Weak CORS test; one-transaction test only before `s.add`; private `_clock` set (hyg L5, RULE-6, RULE-5) | real `OPTIONS` preflight on the rename path; the user_edits row fails at flush and at commit; `make_world(clock=)` | `ut_Routes::test_patch_is_allowed_from_the_website`, `ut_OneTransaction::test_the_log_row_failing_at_flush_or_commit_changes_nothing` (2) |
+| Missing type hints (RULE-4) | `_run(inputs: RunInputs)`, `_default_spec() -> RunSpec`, `_spec_for(pipeline) -> RunSpec` | ruff F clean |
+| `rerun.originals_gone` says "upload them again" after decision 19 removed it from `errors.upload` (RULE-7) | kept on purpose: here the originals really are gone, so uploading again is the only way | wording tests unchanged |
+| Retention sweep vs a queued re-run (fit M5, hyg M5); deleted albums (fit L6) | notes in T7.1 (keep originals a queued re-run needs) and W6c (re-run and edits 404 for a deleted album) | not code yet |
+
+Not done (outside this pass): `_now()` defined 5 times and the object-key helper (hyg L6), `album_repo.py` size
+(597 LOC; REVIEW F1), a re-run reusing the album name (hyg L9, waits for T6.7a). Website R10 "who is in each photo"
+(fit M6) has no read yet: it is spec-122 W0 work; T6.7c notes the `not_a_person` filter it must apply.
+
+New wording keys: `people.merge_too_many`, `people.album_failed`, `people.changed_meanwhile`, `rerun.same_style`.
+
+| Claim | Evidence |
+|---|---|
+| New and changed tests | `test_people.py` 60 (was 30), `test_rerun.py` 39 (was 19), `test_isolation.py` 19 (+4): all passed |
+| Dirs | `tests/public_api tests/serving tests/control`: 580 passed, 0 failed (after one key-order fix in `wording.KEYS`) |
+| Full suite | 2226 passed, 0 failed, 71 skipped, 138 deselected (`tests/ -q --ignore=tests/face_clustering/e2e_budapest`, 9 min 24 s) |
+
+## 2026-12-27 — W6b people edits and re-run: code and tests done
+
+Owner approval: plan 2026-12-19, "go ahead with people edits" 2026-12-27. Built T6.5, T6.6, T6.7, T6.7b; T6.7a
+(album name onto `jobs`) waits for the trip-name decision. No Neon, Modal or R2 used (free quota until ~31 Dec):
+SQLite and the local store only.
+
+Decisions made by the team (the owner can overrule):
+
+| Decision | Rule |
+|---|---|
+| Edits on an album being made | 409, as the reads; a failed album has no people, so an edit is 404 |
+| A group marked "not a person" | left out of `people` and of every later edit (404); its rows stay for a later undo |
+| Merge | face counts summed, samples united (its own first), its name or else the first named other's; the log keeps each person's state before |
+| Each edit's answer | the album's people after the edit (one more read) |
+| Re-run styles | `rerun_styles: [default, minimal]` in `configs/public.yaml` = pipelines of `configs/pipeline.yaml` (no "style" existed; the legacy mediapipe pipeline is not offered) |
+| Which albums can be re-run | succeeded only (a failed album: 409); 410 when the first upload is past `rerun_days` (7) or its originals are gone; 422 for another style |
+| How quota and spend count it | a new `uploads` row with `originals_of` = the first upload, counted like any upload; the stager reads `uploads/<originals_of>/` and writes the re-run's own view copies |
+| A re-run's album name | the name of the album it re-runs |
+| New words | `configs/wording/en.yaml` sections `people` (bad_name, merge_none, merge_self, cannot_merge) and `rerun` (not_finished, originals_gone, unknown_style) |
+
+| Claim | Evidence |
+|---|---|
+| Rename, merge, not a person change the rows and log a `user_edits` row in one transaction | `tests/public_api/test_people.py::ut_Rename`, `ut_Merge`, `ut_NotAPerson`, `ut_OneTransaction` (a failed log write leaves nothing changed) |
+| Merge counts and samples right | `test_people.py::ut_Merge::test_faces_move_counts_add_up_and_the_others_are_gone` (5+2+1 = 8 faces, 7 photos, faces all moved, others deleted) |
+| "Not a person" hidden from reads (R11) | `test_people.py::ut_NotAPerson::test_a_marked_group_is_left_out_of_people`, `ut_Routes::test_merge_and_not_a_person_answer_with_the_people` |
+| Another user's album or person 404 (R4) | `test_people.py::ut_Ownership`, `ut_Routes::test_another_user_gets_404_and_a_running_album_409`; `test_rerun.py::ut_RerunRefused::test_another_users_album_is_not_found`, `ut_RerunRoute::test_refusals_over_http` |
+| Re-run = new album from the same inputs | `test_rerun.py::ut_Rerun` (job `rerun_of`, pipeline, fixed spec, planned steps; staging reads the first upload's real JPEGs, writes its own view copies) |
+| Quota, spend, 7 days | `test_rerun.py::ut_RerunRefused::test_quota_counts_reruns`, `test_the_spend_cap_holds`, `test_refused_after_7_days` (exactly 7 days allowed) |
+| Older databases get the columns | `test_people.py::ut_Migration` (SQLite; Neon in T6.7c) |
+| New tests | `test_people.py` 30, `test_rerun.py` 19: 49 passed |
+| Dirs | `tests/public_api tests/serving tests/control`: 526 passed, 0 failed |
+| Full suite | 2172 passed, 0 failed, 71 skipped, 138 deselected (`tests/ -x --ignore=tests/face_clustering/e2e_budapest`, 12 min) |
+| Review | [REVIEW.md](REVIEW.html) W6b: 0 High, 3 Medium (loader re-load contract, no real E2E yet, retention sweep vs a queued re-run), 2 Low; follow-ups T6.7c, T7.1 note |
+
+Open for the owner: allow re-running a failed album? offer `minimal`? (F5). Real checks: T6.7c, ~31 Dec.
 
 ## 2026-12-27 — Wording decided by the team; AI wording parked after launch
 

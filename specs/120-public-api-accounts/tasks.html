@@ -652,38 +652,92 @@ updates.md with the evidence table — R10 R11</label></li>
 <h3 id="w6b-launch-edits-and-re-run-3-days">W6b: Launch edits and re-run
 (~3 days)</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" />T6.5
+<li><p><label><input type="checkbox" checked="" />T6.5
 <code>Person.not_a_person</code> (job_people) +
 <code>_add_missing_columns</code>; <code>UserEdit</code> kinds merge,
-not_a_person — R12</label></li>
-<li><label><input type="checkbox" />T6.6
+not_a_person (<code>album_builder.ROW_EDIT_KINDS</code>: logged, already
+applied to the rows); also <code>Job.rerun_of</code>,
+<code>Upload.originals_of</code> for T6.7b —
+<code>tests/public_api/test_people.py::ut_Migration</code> — R12 (done
+2026-12-27)</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T6.6
 <code>PublicAlbumRepo.rename_person</code> (job_people.label),
 <code>merge_people</code> (faces.person_id moved, counts and samples
 rebuilt, the others deleted), <code>mark_not_a_person</code>; each
-writes a <code>user_edits</code> row in the same transaction —
-R12</label></li>
-<li><label><input type="checkbox" />T6.7 Routes
+writes a <code>user_edits</code> row in the same transaction. Rules: 409
+while the album is being made (as the reads); a failed album answers 409
+(<code>EditConflict</code>, <code>people.album_failed</code>; W6b review
+round); a "not a person" group is left out of <code>people</code> and of
+every edit, and marking it again answers 200 with the people; merge =
+faces moved, the face count counted again from the faces rows, samples
+united (its own first), its name or the first named other's, logged with
+each person's state before and <code>moved_faces</code> {person id: face
+ids} (for an undo); the people rows are locked during the edit
+(<code>FOR UPDATE</code>; SQLite has none) and a group merged away
+meanwhile is 409 (<code>people.changed_meanwhile</code>); renaming to
+the same name logs nothing; names lose control and direction-override
+characters and must keep a visible one, at most
+<code>Limits.max_name</code>; a merge takes at most
+<code>Limits.max_merge</code> others; refusals (<code>BadEdit</code>,
+422) in <code>configs/wording/en.yaml</code> <code>people</code> — R12
+(done 2026-12-27; review round 2026-12-27)</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T6.7 Routes
 <code>PATCH /v1/albums/{id}/people/{pid}</code> (name),
 <code>POST .../people/merge</code>,
-<code>POST .../people/{pid}/not-a-person</code>; <code>PATCH</code>
-added to <code>app.CORS_METHODS</code>; tests
-<code>tests/public_api/test_people.py</code> — R4 R12</label></li>
-<li><label><input type="checkbox" />T6.7a Follow-up from the W6a review
-(HYG-8): the album name is the one public read still taken from the API
-tables (<code>pipeline_runs</code> -&gt; <code>albums.name</code>); move
-it onto <code>jobs</code> together with the trip-name decision (name
-given at upload),
+<code>POST .../people/{pid}/not-a-person</code> (each answers with the
+album's people after the edit); <code>PATCH</code> added to
+<code>app.CORS_METHODS</code>; tests
+<code>tests/public_api/test_people.py</code> (29) — R4 R12 (done
+2026-12-27)</label></p></li>
+<li><p><label><input type="checkbox" />T6.7a (open: waits for the
+owner's trip-name decision; a re-run copies the album name it re-runs)
+Follow-up from the W6a review (HYG-8): the album name is the one public
+read still taken from the API tables (<code>pipeline_runs</code> -&gt;
+<code>albums.name</code>); move it onto <code>jobs</code> together with
+the trip-name decision (name given at upload),
 <code>tests/serving/test_run_record.py::test_a_public_albums_name_reads_back_from_creation</code>
-keeps it honest meanwhile — R11</label></li>
-<li><label><input type="checkbox" />T6.7b
+keeps it honest meanwhile — R11</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T6.7b
 <code>UploadService.rerun(account, job_id, style)</code>: the owner's
 finished album, originals still kept (<code>rerun_days</code> 7), quota
 and spend checked, a new job with <code>rerun_of</code> through
 <code>RunRecords.create</code>, then a queue kick; route
 <code>POST /v1/albums/{id}/rerun</code>; tests
 <code>tests/public_api/test_rerun.py</code> (new album from the same
-inputs, quota counted, refused after 7 days, another user's album 404) —
-R4 R12</label></li>
+inputs, quota counted, refused after 7 days, another user's album 404).
+Built as: a new <code>uploads</code> row for the re-run
+(<code>originals_of</code> = the first upload: quota and spend count it
+like an upload; the stager reads
+<code>uploads/&lt;originals_of&gt;/</code>); <code>style</code> one of
+<code>rerun_styles: [default, minimal]</code> (configs/public.yaml,
+pipelines of <code>configs/pipeline.yaml</code>) and not the album's own
+(owner decision 14: 422 <code>rerun.same_style</code>); 409 not
+finished, 410 originals past <code>rerun_days</code> or gone, 422 style,
+429 quota, 503 spend. Review round: the re-run's upload row is completed
+at insert (a crash over-counts, never runs free), quota and spend
+checked again after the insert, the row and any job row removed on
+failure; a repeat while a re-run of the album in that style is queued or
+running returns it (no second charge); <code>GET /v1/albums/{id}</code>
+shows <code>rerun_until</code> and <code>rerun_styles</code>.
+<code>test_rerun.py</code> (39). Real re-run on Modal waits for ~31 Dec.
+A failed album stays 409: a free "try again" for failed albums comes
+with spec-122 W0 T0.4 — R4 R12 (code and tests done
+2026-12-27)</label></p></li>
+<li><p><label><input type="checkbox" />T6.7c W6b real checks and review
+follow-ups (REVIEW.md F2, F3; ~31 Dec, when Neon and Modal are back):
+the three new columns added on Neon
+(<code>test_public_api_suite_passes_on_postgres</code>); one re-run of
+the trial album in <code>minimal</code> on Modal reads back through
+<code>/v1/albums/{id}</code> and <code>/people</code> (empty). Loader
+contract: done in the review round as <em>refuse</em>
+(<code>JobRepo.create</code> raises <code>EditsWouldBeLost</code> for an
+in-place re-queue of a public job with <code>user_edits</code>, and logs
+why). Later idea, not planned: have <code>ResultsLoader</code> replay
+rename, not_a_person and merge from <code>user_edits</code> when the
+person ids still exist (logging any it cannot), so an ops re-load keeps
+the edits. The website's "who is in each photo" (122 R10) has no read
+yet; whoever adds it applies the same
+<code>not_a_person IS NOT TRUE</code> filter — R12</label></p></li>
 </ul>
 <h3 id="w6c-delete-with-a-30-day-copy-restore-purge-3-days">W6c: Delete
 with a 30-day copy, restore, purge (~3 days)</h3>
@@ -708,6 +762,14 @@ rows and the account; routes <code>DELETE /v1/albums/{id}</code>,
 <code>POST /v1/albums/{id}/restore</code>, <code>DELETE /v1/me</code>;
 <code>DELETE</code> added to <code>app.CORS_METHODS</code> —
 R13</label></li>
+</ul>
+<ul>
+<li>W6c note (W6b review): once <code>Job.deleted_at</code> exists,
+<code>UploadService.rerun</code> and the three people edits answer 404
+for a deleted album, like the reads (and a re-run of a deleted album is
+never made)</li>
+</ul>
+<ul class="task-list">
 <li><label><input type="checkbox" />T6.10 Tests
 <code>tests/public_api/test_delete.py</code> (hidden at once; restored
 on day 29; purged on day 31 with nothing left in any table or the store;
@@ -719,7 +781,11 @@ R13</label></li>
 <ul class="task-list">
 <li><label><input type="checkbox" />T7.1 <code>RetentionSweeper</code>
 in <code>sim_bench/serving/retention.py</code>; Modal <code>sweep</code>
-daily</label></li>
+daily. W6b review F4: the 7-day clean-up must keep the originals of an
+upload while a re-run that reads them
+(<code>uploads.originals_of</code>) is queued or staging
+(<code>rerun_days == retention_days</code> is allowed, so a re-run
+accepted at day 6.9 is staged after day 7)</label></li>
 <li><label><input type="checkbox" />T7.2 <code>POST /v1/reports</code> →
 <code>ContentReport</code></label></li>
 <li><label><input type="checkbox" />T7.3 Modal <code>public_api</code>

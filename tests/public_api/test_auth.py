@@ -73,7 +73,9 @@ class ut_PublicAppAuth:
         ("/v1/me", "get", 200), ("/v1/me/consent", "post", 200),
         ("/v1/uploads", "post", 422), ("/v1/uploads/x/complete", "post", 404),
         ("/v1/albums", "get", 200), ("/v1/albums/x", "get", 404), ("/v1/albums/x/photos", "get", 404),
-        ("/v1/albums/x/people", "get", 404), ("/v1/albums/x/developer", "get", 404)])
+        ("/v1/albums/x/people", "get", 404), ("/v1/albums/x/developer", "get", 404),
+        ("/v1/albums/x/people/p", "patch", 422), ("/v1/albums/x/people/merge", "post", 422),
+        ("/v1/albums/x/people/p/not-a-person", "post", 404), ("/v1/albums/x/rerun", "post", 422)])
     def test_every_other_route_needs_a_valid_token(self, client, signer, path, method, signed_in):
         call = getattr(client, method)
         assert call(path).status_code == 401
@@ -86,4 +88,6 @@ class ut_PublicAppAuth:
         paths = {r.path for r in client.app.routes if getattr(r, "include_in_schema", False)}
         assert paths == {"/health", "/v1/me", "/v1/me/consent", "/v1/uploads", "/v1/uploads/{upload_id}/complete",
                          "/v1/albums", "/v1/albums/{job_id}", "/v1/albums/{job_id}/photos",
-                         "/v1/albums/{job_id}/people", "/v1/albums/{job_id}/developer"}
+                         "/v1/albums/{job_id}/people", "/v1/albums/{job_id}/developer",
+                         "/v1/albums/{job_id}/people/{person_id}", "/v1/albums/{job_id}/people/merge",
+                         "/v1/albums/{job_id}/people/{person_id}/not-a-person", "/v1/albums/{job_id}/rerun"}

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>REVIEW</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="REVIEW.md">REVIEW.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-120--code-review"
+id="toc-spec-120--code-review">spec-120 — Code review</a>
+<ul>
+<li><a href="#w6b--people-edits-and-re-run-2026-12-27"
+id="toc-w6b--people-edits-and-re-run-2026-12-27">W6b — people edits and
+re-run (2026-12-27)</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-120--code-review">spec-120 — Code review</h1>
+<p><strong>Spec:</strong> <a href="spec.html">spec.md</a> · <a
+href="tasks.html">tasks.md</a> · <a href="updates.html">updates.md</a> ·
+checklist: <code>docs/guides/CODE_REVIEW_CHECKLIST.md</code>. The spec
+stays <strong>In Progress</strong>; this file grows one section per
+slice.</p>
+<h2 id="w6b--people-edits-and-re-run-2026-12-27">W6b — people edits and
+re-run (2026-12-27)</h2>
+<p>Scope: T6.5, T6.6, T6.7, T6.7b (uncommitted diff on
+<code>spec/120-public-api-accounts</code>). T6.7a is not built (it waits
+for the owner's trip-name decision). Not reviewed:
+<code>scripts/prd_lint.py</code>, <code>tests/test_prd_lint.py</code>
+(another session's changes),
+<code>reports/2026-12-20_launch_review/</code>.</p>
+<h3 id="part-1--how-it-works">Part 1 — How it works</h3>
+<pre><code>website --PATCH/POST--&gt; app.py routes --&gt; PublicAlbumRepo.rename_person / merge_people / mark_not_a_person
+                                            one session: _editable (jobs.status + job_people, owner in the join)
+                                            -&gt; change job_people / faces -&gt; _log (user_edits row) -&gt; commit
+                                         &lt;-- _people_out: GET people again, crop links signed
+website --POST rerun--&gt; app.py --&gt; UploadService.rerun
+                                    job (owner) -&gt; its uploads row -&gt; first upload (originals_of)
+                                    checks: style in rerun_styles, job succeeded, &lt;= rerun_days and originals stored,
+                                            QuotaGuard, SpendGuard
+                                    new uploads row (originals_of) -&gt; RunRecords.create(RunInputs(rerun_of, pipeline=style))
+                                    -&gt; QueueKick -&gt; dispatcher -&gt; stage_upload -&gt; UploadStager(StageInputs.originals_of)</code></pre>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>control/models.py</code></td>
+<td>✚ <code>Person.not_a_person</code>, <code>Job.rerun_of</code>,
+<code>Upload.originals_of</code> (nullable,
+<code>_add_missing_columns</code>)</td>
+</tr>
+<tr>
+<td><code>control/album_builder.py</code></td>
+<td>✚ <code>RENAME</code>, <code>MERGE</code>,
+<code>NOT_A_PERSON</code>, <code>ROW_EDIT_KINDS</code>;
+<code>_apply</code> skips row edits</td>
+</tr>
+<tr>
+<td><code>public_api/album_repo.py</code></td>
+<td>✚ <code>_editable</code>, <code>_log</code>,
+<code>merge_people</code>, <code>mark_not_a_person</code>,
+<code>BadEdit</code>; ✎ <code>rename_person</code> (409 rule, log),
+<code>people</code> (hides not-a-person),
+<code>AlbumView.style/rerun_of</code></td>
+</tr>
+<tr>
+<td><code>public_api/uploads.py</code></td>
+<td>✚ <code>rerun</code>, <code>_originals_kept</code>,
+<code>_album_name_of</code>, <code>_run(RunInputs)</code>;
+<code>wording</code>, <code>style_spec</code> injectable</td>
+</tr>
+<tr>
+<td><code>public_api/app.py</code>, <code>schemas.py</code></td>
+<td>4 routes; <code>RenameIn</code>, <code>MergeIn</code>,
+<code>RerunIn</code> (<code>extra="forbid"</code>);
+<code>AlbumOut.style/rerun_of</code>; <code>PATCH</code> in CORS</td>
+</tr>
+<tr>
+<td><code>public_api/limits.py</code>,
+<code>configs/public.yaml</code></td>
+<td>✚ <code>rerun_days: 7</code> (&lt;= <code>retention_days</code>,
+checked), <code>rerun_styles: [default, minimal]</code></td>
+</tr>
+<tr>
+<td><code>public_api/wording.py</code>,
+<code>configs/wording/en.yaml</code></td>
+<td>✚ sections <code>people</code> (4 keys), <code>rerun</code> (3
+keys)</td>
+</tr>
+<tr>
+<td><code>serving/run_record.py</code>,
+<code>serving/upload_stager.py</code></td>
+<td>✚ <code>RunInputs.rerun_of</code>;
+<code>StageInputs.originals_of</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="part-2--findings-per-checklist-section">Part 2 — Findings per
+checklist section</h3>
+<table>
+<thead>
+<tr>
+<th>§</th>
+<th>Verdict</th>
+<th>Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Structure</td>
+<td>pass-with-follow-up</td>
+<td><strong>F1 (Low)</strong> <code>album_repo.py</code> is 494 LOC
+(&gt; 300): one named responsibility in its docstring (every public read
+and edit, owner check in the query), but the edits could move to a
+<code>people_edits.py</code>. Fixed in review:
+<code>UploadService._run</code> had 10 parameters; it now takes a
+<code>RunInputs</code>. No dead code (ruff F clean on the changed
+files). Layering: <code>public_api</code> -&gt; <code>control</code> /
+<code>serving</code> only.</td>
+</tr>
+<tr>
+<td>2 Code quality</td>
+<td>pass</td>
+<td>One try/except (<code>rerun</code>: removes the half-made uploads
+row, then re-raises). NULL <code>not_a_person</code> = false is the one
+default, documented on the column and filtered with
+<code>IS NOT TRUE</code>. Nesting &lt;= 2.</td>
+</tr>
+<tr>
+<td>3 Naming</td>
+<td>pass</td>
+<td><code>__all__</code> updated (<code>BadEdit</code>, the request
+models). <code>rerun_of</code> / <code>originals_of</code> named for
+what they point at.</td>
+</tr>
+<tr>
+<td>4 Layering and coupling</td>
+<td>pass-with-follow-up</td>
+<td><strong>F2 (Medium)</strong> two writers of <code>job_people</code>
+/ <code>faces</code>: <code>ResultsLoader</code> (deletes and rewrites a
+job's rows) and <code>PublicAlbumRepo</code> edits. Contract today: a
+public job is loaded once (<code>WorkerPersister</code>), edits come
+after. A later re-load of a public job would drop merges and
+not-a-person marks (the <code>user_edits</code> rows stay, and are not
+replayed). Follow-up T6.7c.</td>
+</tr>
+<tr>
+<td>5 Testability</td>
+<td>pass-with-follow-up</td>
+<td>Inventory: <code>tests/public_api/test_people.py</code> 30
+unit/integration (SQLite, real repo, real FastAPI app, real boto3
+signer), <code>tests/public_api/test_rerun.py</code> 19 (real
+<code>UploadService</code>, <code>RunRecords</code>,
+<code>UploadStager</code> on real JPEG bytes; local folder store for R2,
+<code>NoKick</code>); guard tests updated: <code>test_auth</code> (+4
+routes), <code>test_cors</code> (PATCH), <code>test_isolation</code>
+(rename = 3 statements), <code>test_wording</code> (scan covers new
+sections). Mocks: the local store stands in for R2 (Modal/R2/Neon off
+until ~31 Dec), <code>monkeypatch</code> of <code>_log</code> to prove
+one transaction. <strong>F3 (Medium)</strong> no real E2E: a re-run on
+Modal (especially the <code>minimal</code> style through
+<code>WorkerPersister</code>) and the new columns on Neon are not run
+yet: follow-up T6.7c. Failure modes covered: change without log
+(<code>test_no_log_no_change</code>), hidden group shown
+(<code>test_a_marked_group_is_left_out_of_people</code>), cross-account
+edit (<code>ut_Ownership</code>,
+<code>test_another_user_gets_404...</code>), re-run past the originals
+(<code>test_refused_after_7_days</code>,
+<code>test_refused_when_the_originals_are_gone</code>), quota bypass
+(<code>test_quota_counts_reruns</code>), spend
+(<code>test_the_spend_cap_holds</code>).</td>
+</tr>
+<tr>
+<td>6 Boundary contracts</td>
+<td>pass-with-follow-up</td>
+<td>New inputs <code>RenameIn</code>, <code>MergeIn</code>,
+<code>RerunIn</code> have <code>extra="forbid"</code>
+(<code>test_an_unknown_field_is_refused</code>). Config knob -&gt;
+producer: every <code>rerun_styles</code> entry is a pipeline
+(<code>test_every_offered_style_is_a_pipeline</code>);
+<code>rerun_days &lt;= retention_days</code> enforced in
+<code>Limits</code>
+(<code>test_a_rerun_needs_the_originals_kept</code>). <strong>F4
+(Medium)</strong> the retention sweep (T7.1, not built) must not delete
+originals a queued/staging re-run still needs: a re-run accepted at day
+6.9 and staged after a day-7 sweep would fail as "no readable photo".
+Note added to T7.1.</td>
+</tr>
+<tr>
+<td>7 Documentation</td>
+<td>pass</td>
+<td>spec.md (R12, rows), tasks.md, updates.md,
+<code>db_schemas.html</code> (3 columns, edits),
+<code>classes.html</code>, <code>data_flow.html</code> (W6b section),
+CHANGES_LOG. No new failure class for LEARNINGS.</td>
+</tr>
+<tr>
+<td>8 Risk register</td>
+<td>pass-with-follow-up</td>
+<td>Deferred: T6.7a (album name), T6.7c (real checks, loader contract),
+T7.1 note. Backwards compatibility: three nullable columns added on open
+(<code>test_an_older_database_gets_the_w6b_columns</code>, SQLite; Neon
+in T6.7c). Hot path: <code>people()</code> gains one join predicate, no
+new query. <strong>F5 (Low)</strong> owner choices made by the team: a
+failed album cannot be re-run (409); <code>minimal</code> offered as a
+style; a re-run keeps the album's name.</td>
+</tr>
+</tbody>
+</table>
+<p>Lows not ticketed: the 409 "still being made" message and other
+pre-W6b refusals are still English in code (known, 2026-12-25 review,
+owner's list).</p>
+<h3 id="part-3--verdict">Part 3 — Verdict</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>People edits (T6.5-T6.7)</td>
+<td><strong>Accept with follow-up</strong> (F1, F2)</td>
+</tr>
+<tr>
+<td>Re-run (T6.7b)</td>
+<td><strong>Accept with follow-up</strong> (F3, F4, F5)</td>
+</tr>
+</tbody>
+</table>
+<p>0 High, 3 Medium (F2-F4), 2 Low. Nothing blocks; the spec stays In
+Progress (W6c, W7, real checks open).</p>
+<p>Follow-up tickets: <strong>T6.7c</strong> in tasks.md (real checks
+~31 Dec + loader re-load contract, F2, F3); <strong>T7.1</strong> note
+(F4); F1 and F5 listed for the owner in updates.md.</p>
+<h3 id="part-4--review-round-3-reviewers-2026-12-27">Part 4 — Review
+round (3 reviewers, 2026-12-27)</h3>
+<p>Reviews <code>review_w6b/{rules,fit,hygiene}.md</code>: 0 High, 12
+Medium (several the same finding seen twice), 20 Low. The finding -&gt;
+fix -&gt; test table is in <a href="updates.html">updates.md</a> (entry
+"W6b review round").</p>
+<table>
+<thead>
+<tr>
+<th>§</th>
+<th>Verdict after the round</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Structure</td>
+<td>pass-with-follow-up</td>
+<td><code>rerun</code> split into <code>_rerun_source</code> (one
+query), <code>_add_rerun_upload</code>, <code>_discard_rerun</code>;
+merge into <code>_move_faces</code>; <code>album_repo.py</code> now 597
+LOC (F1 still open: the edits could move to
+<code>people_edits.py</code>)</td>
+</tr>
+<tr>
+<td>2 Code quality</td>
+<td>pass</td>
+<td>one <code>except</code> per write path (re-run cleanup;
+<code>StaleDataError</code> -&gt; 409); a name cleaned in one place
+(<code>clean_name</code>)</td>
+</tr>
+<tr>
+<td>3 Naming</td>
+<td>pass</td>
+<td><code>EditConflict</code>, <code>EditsWouldBeLost</code>,
+<code>CHANGED</code>, <code>NOT_DONE</code>, <code>RERUN_SOURCE</code>;
+<code>MAX_NAME</code> gone (now <code>Limits.max_name</code>)</td>
+</tr>
+<tr>
+<td>4 Layering</td>
+<td>pass</td>
+<td><strong>F2 resolved</strong> as <em>refuse</em>:
+<code>JobRepo.create</code> will not re-queue an edited public job;
+replay noted in T6.7c</td>
+</tr>
+<tr>
+<td>5 Testability</td>
+<td>pass-with-follow-up</td>
+<td>+30 people tests, +20 re-run tests, +4 query-count rows; real
+<code>OPTIONS</code> preflight; commit/flush failure of the log row. F3
+open (real Modal re-run, Neon columns, the Postgres row lock:
+T6.7c)</td>
+</tr>
+<tr>
+<td>6 Boundary contracts</td>
+<td>pass-with-follow-up</td>
+<td>request bounds from <code>configs/public.yaml</code> and the column
+widths; <code>AlbumOut.rerun_until</code> / <code>rerun_styles</code>;
+F4 open (T7.1 note sharpened); W6c note: deleted albums 404 for re-run
+and edits</td>
+</tr>
+<tr>
+<td>7 Documentation</td>
+<td>pass</td>
+<td><code>classes.html</code>, <code>data_flow.html</code>,
+<code>db_schemas.html</code>, tasks.md (T6.6, T6.7b, T6.7c, W6c, T7.1),
+updates.md, CHANGES_LOG</td>
+</tr>
+<tr>
+<td>8 Risk register</td>
+<td>pass-with-follow-up</td>
+<td>F5 partly decided: same style refused (owner decision 14); failed
+albums 409 until spec-122 W0 T0.4</td>
+</tr>
+</tbody>
+</table>
+<p>0 High, 2 Medium open (F3 real checks, F4 retention sweep: both have
+tickets), 1 Low open (F1). Nothing blocks.</p>
+</div>
+</body>
+</html>

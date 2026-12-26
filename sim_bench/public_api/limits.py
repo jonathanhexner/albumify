@@ -22,7 +22,7 @@ import yaml
 from sqlalchemy import func, select
 
 from sim_bench.control.db import ControlDB
-from sim_bench.control.models import Upload
+from sim_bench.control.models import Person, Upload
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +30,7 @@ __all__ = ["Limits", "load_limits", "QuotaGuard", "SpendGuard", "QuotaExceeded",
            "CONTENT_TYPES", "month_start", "next_month", "SITE_ORIGINS_ENV"]
 
 SITE_ORIGINS_ENV = "ALBUMIFY_SITE_ORIGINS"
+NAME_COLUMN = Person.label.type.length      # the widest name the database holds
 _DEFAULT_PATH = Path(__file__).resolve().parents[2] / "configs" / "public.yaml"
 
 # accepted types: file extension -> the one content type the signed URL is made for
@@ -69,11 +70,27 @@ class Limits:
     site_origins: Tuple[str, ...] = ()       # browser origins allowed to call the API (CORS); env SITE_ORIGINS_ENV
     site_origin_regex: str = ""              # and any origin matching this (e.g. preview deploys); "" = none
     cors_max_age_s: int = 3600               # browsers may reuse a CORS answer this long (API and R2 bucket)
+    # W6b (R12): re-run an album in another style
+    rerun_days: int = 7                      # a re-run is allowed this many days after the upload; <= retention_days
+    rerun_styles: Tuple[str, ...] = ("default", "minimal")   # pipelines of configs/pipeline.yaml a re-run may use
+    # W6b (R12): people edits
+    max_name: int = 80                       # a person's name, after cleaning; <= the job_people.label column
+    max_merge: int = 100                     # groups merged into one in a single request
 
     def __post_init__(self):
         object.__setattr__(self, "types", tuple(self.types))
         object.__setattr__(self, "best_sizes", tuple(int(n) for n in self.best_sizes))
         object.__setattr__(self, "site_origins", tuple(self.site_origins))
+        object.__setattr__(self, "rerun_styles", tuple(self.rerun_styles))
+        if self.rerun_days > self.retention_days:
+            raise ValueError(f"rerun_days {self.rerun_days} is past retention_days {self.retention_days}: "
+                             "a re-run needs the originals")
+        if not self.rerun_styles:
+            raise ValueError("rerun_styles is empty")
+        if not 1 <= self.max_name <= NAME_COLUMN:
+            raise ValueError(f"max_name {self.max_name} must be 1..{NAME_COLUMN} (the job_people.label column)")
+        if self.max_merge < 1:
+            raise ValueError(f"max_merge must be >= 1, got {self.max_merge}")
         if self.best_default not in self.best_sizes:
             raise ValueError(f"best_default {self.best_default} is not one of best_sizes {list(self.best_sizes)}")
         if self.max_per_moment < 1:

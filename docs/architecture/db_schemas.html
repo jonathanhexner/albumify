@@ -391,7 +391,13 @@ listings. R2 layout of a public job: <code>uploads/&lt;job&gt;/&lt;nnnn&gt;.&lt;
 <code>jobs/&lt;job&gt;/view/&lt;photo&gt;.jpg</code> (2048 px, no GPS, <code>UploadStager</code>),
 <code>jobs/&lt;job&gt;/faces/&lt;face_id&gt;.jpg</code> (crops), <code>jobs/&lt;job&gt;/results/</code>. The public API reads
 <code>photos</code>, <code>faces</code>, <code>job_people</code> and <code>run_steps</code> (<code>PublicAlbumRepo</code>) and hands out
-signed links only.</p>
+signed links only. <strong>spec-120 W6b:</strong> nullable <code>job_people.not_a_person</code> (BOOLEAN; NULL on older rows =
+false): the user marked the group "not a person", every public read leaves it out; a merge moves <code>faces.person_id</code>
+to the kept person's <code>cluster_id</code> and deletes the merged <code>job_people</code> rows; every people edit writes a
+<code>user_edits</code> row (kind <code>rename</code> / <code>merge</code> / <code>not_a_person</code>, payload with the state before;
+a merge's payload also has <code>moved_faces</code> = merged person id &rarr; its face ids, for a later undo) in the same
+transaction (<code>PublicAlbumRepo</code>). A public job with <code>user_edits</code> rows is never re-queued in place
+(<code>JobRepo.create</code>: a re-load would rewrite <code>job_people</code> / <code>faces</code>).</p>
 <table>
   <thead><tr><th>Column</th><th>Type</th><th>Description</th><th>Producer (upstream value)</th></tr></thead>
   <tbody>
@@ -408,6 +414,7 @@ signed links only.</p>
     <tr><td><code>n_inputs, error, failed_step</code></td><td>INTEGER / TEXT / VARCHAR</td><td>Photo count; failure text and step.</td><td><code>JobService</code>.</td></tr>
     <tr><td><code>theme, album_created_at</code></td><td>JSON / VARCHAR</td><td>Album theme (spec-108), album timestamp.</td><td><code>ResultsLoader</code>.</td></tr>
     <tr><td><code>created_at, started_at, finished_at</code></td><td>DATETIME (UTC)</td><td>Lifecycle times.</td><td><code>JobRepo</code>.</td></tr>
+    <tr><td><code>rerun_of</code> <span class="pill">spec-120 W6b</span></td><td>VARCHAR(64) nullable</td><td>The public album this job re-runs in another style (same originals); NULL = not a re-run. Shown as <code>AlbumOut.rerun_of</code>.</td><td><code>UploadService.rerun</code> &rarr; <code>RunRecords.create</code> (<code>RunInputs.rerun_of</code>).</td></tr>
   </tbody>
 </table>
 
@@ -426,6 +433,7 @@ UTC calendar month.</p>
     <tr><td><code>uploads.id</code> <span class="pill pk">PK</span></td><td>VARCHAR(64)</td><td><code>up-&lt;time&gt;-&lt;hex&gt;</code>; becomes the job id on complete. Files in R2 <code>uploads/&lt;id&gt;/&lt;nnnn&gt;.&lt;ext&gt;</code>.</td><td><code>UploadService.create</code>.</td></tr>
     <tr><td><code>uploads.account_id</code> FK (cascade), <code>files</code> JSON</td><td>VARCHAR / JSON</td><td>Owner; <code>[{name, key, size, content_type}]</code> (user file names are never keys).</td><td><code>POST /v1/uploads</code> body, checked against <code>configs/public.yaml</code>.</td></tr>
     <tr><td><code>uploads.n_photos</code>, <code>total_bytes</code> (BIGINT), <code>runner</code>, <code>estimated_dollars</code></td><td>INT / BIGINT / VARCHAR / FLOAT</td><td>Size, where it runs (&ge; 300 photos GPU), the estimate counted against the spend cap.</td><td><code>UploadService.estimate</code>.</td></tr>
+    <tr><td><code>uploads.originals_of</code> <span class="pill">W6b</span></td><td>VARCHAR(64) nullable</td><td>A re-run's upload row: the earlier upload whose originals it uses (R2 <code>uploads/&lt;originals_of&gt;/</code>); NULL = its own. The row counts in quota and spend like any upload.</td><td><code>UploadService.rerun</code>; read by <code>launch_upload_job</code>.</td></tr>
     <tr><td><code>uploads.created_at</code>, <code>completed_at</code></td><td>TIMESTAMPTZ</td><td>Completed = every file arrived at its size and the job was queued.</td><td><code>UploadService.complete</code>.</td></tr>
   </tbody>
 </table>

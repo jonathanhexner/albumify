@@ -53,3 +53,15 @@ site_origins: []
 site_origin_regex: ""
 # Browsers may reuse a CORS answer this long (seconds)
 cors_max_age_s: 3600
+
+# Re-run an album in another style (W6b, R12; roadmap 14). Same photos, a new album, counted against the quota.
+# Allowed only while the originals are kept: rerun_days may not pass retention_days.
+rerun_days: 7
+# The styles a re-run may use: pipeline names of configs/pipeline.yaml (default = with people, minimal = scenes
+# only, no faces). The legacy mediapipe pipeline is not offered.
+rerun_styles: [default, minimal]
+
+# People edits (W6b, R12). A person's name, at most this many characters after spaces are tidied (the database
+# column holds 128); and at most this many groups merged into one in a single request.
+max_name: 80
+max_merge: 100

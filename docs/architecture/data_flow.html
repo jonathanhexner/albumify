@@ -484,9 +484,48 @@ GET /v1/albums/{id}           album + progress {state, steps (run_steps, in orde
 GET /v1/albums/{id}/people    job_people + faces in one query; thumbnail = a core face's crop, then highest det_score
 GET /v1/albums/{id}/developer photos' scores + decisions, run_steps timings                               2 queries
 GET /v1/me                    account + usage (QuotaGuard.used_this_month)                                   1 query
-Browser access: CORSMiddleware(site_origins, site_origin_regex; GET + POST until W6b/W6c); R2 bucket rule by
+Browser access: CORSMiddleware(site_origins, site_origin_regex; GET + POST + PATCH, DELETE with W6c); R2 bucket rule by
                 scripts/r2_cors.py (GET + PUT); one max age (cors_max_age_s) for both
 Failed album: AlbumOut.error = Wording.error(failed_step), fixed words (configs/wording/en.yaml) from the failed_step code; the stored text stays in logs and DB
+</pre>
+
+<h2>spec-120 W6b &mdash; people edits and re-run</h2>
+<pre>
+PATCH /v1/albums/{id}/people/{pid} {name}         PublicAlbumRepo.rename_person -&gt; job_people.label
+POST  /v1/albums/{id}/people/merge {into, others}  PublicAlbumRepo.merge_people  -&gt; faces.person_id moved to into's
+                                                    cluster; into.face_count counted again from the faces rows,
+                                                    sample_ids united; others deleted; log moved_faces {pid: [face ids]}
+POST  /v1/albums/{id}/people/{pid}/not-a-person    PublicAlbumRepo.mark_not_a_person -&gt; job_people.not_a_person = true
+   each: ONE transaction = find (job_people JOIN jobs, owner in the join, rows locked FOR UPDATE on Postgres)
+         + change + user_edits row; the same name again / marking twice: nothing written, 200
+   bodies bounded first (schemas.py): name &lt;= 4 x Limits.max_name, others &lt;= Limits.max_merge, ids &lt;= the
+         job_people.person_id column; the name cleaned (controls and direction overrides removed, &lt;= max_name)
+   404 another account's album or person (or one marked not a person); 409 while the album is being made;
+   409 EditConflict: the album failed (people.album_failed) or a group was merged away meanwhile
+         (people.changed_meanwhile; on SQLite a StaleDataError at commit); 422 BadEdit (words: people)
+   answer = GET .../people after the edit
+JobRepo.create(same id) refuses (EditsWouldBeLost) to re-queue a public job that has user_edits: a re-load
+   would rewrite job_people / faces and drop the edits
+GET /v1/albums/{id}/people leaves out not_a_person groups (R11)
+GET /v1/albums/{id} (and the list): AlbumOut.rerun_until = the originals' upload completed_at + rerun_days
+   (null unless succeeded and still inside it), rerun_styles = rerun_styles minus the album's own; same query
+   (uploads outer-joined twice)
+
+POST /v1/albums/{id}/rerun {style}   UploadService.rerun
+   job (owner in the query) -&gt; its uploads row -&gt; the FIRST upload (originals_of, for a re-run of a re-run)
+   _rerun_source: ONE query = job + its uploads row + the FIRST upload + a re-run in this style still on its way
+   404 not the account's | 422 style not in rerun_styles, or the album's own style (rerun.same_style)
+   | 409 not succeeded | a re-run in this style queued/staging/running/loading -&gt; that job id again (no charge)
+   | 410 past rerun_days or an original gone
+   QuotaGuard.check + SpendGuard.check (429 / 503)
+   uploads row (new id, files of the first upload, originals_of = first, completed_at = now at insert: counted
+      from the insert, so a crash can over-count but never run free)
+   QuotaGuard.check + SpendGuard.check again, this row excluded (a parallel re-run took the last slot -&gt; 429)
+   RunRecords.create(RunInputs(pipeline=style, spec=SpecBuilder.spec(style), rerun_of=id))  -&gt; jobs.rerun_of
+   any failure -&gt; the uploads row and any job row removed
+   QueueKick.kick -&gt; JobDispatcher -&gt; Modal stage_upload -&gt; launch_upload_job
+      UploadStager.calc(StageInputs(new id, files, originals_of)) reads R2 uploads/&lt;first&gt;/..., writes
+      jobs/&lt;new id&gt;/view/... (each job owns its copies); 768 px inputs found by content, not redone
 </pre>
 
 <h2>Related documents</h2>

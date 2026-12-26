@@ -8,6 +8,10 @@ proves nothing was lost in loading. Edits are applied on top, in the order they 
     demote   {photo_id}            a pick leaves ("removed by you"), still shown, re-promotable
     rename   {person_id, label}    name a person
 
+spec-120 R12 adds two people edits made by public users (``PublicAlbumRepo``): ``merge`` and ``not_a_person``.
+They change the job's rows (``faces``, ``job_people``) at once and are logged here for the record, so building
+the album has nothing to apply for them.
+
 Edits live in their own table, so re-running the curation (re-load) never loses them.
 """
 from __future__ import annotations
@@ -27,9 +31,11 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.models import Job, Person, Photo, UserEdit
 
 __all__ = ["AlbumBuilder", "BuildInputs", "EditError", "EDIT_KINDS", "record_edit",
-           "DEMOTED_DETAIL"]
+           "DEMOTED_DETAIL", "RENAME", "MERGE", "NOT_A_PERSON", "ROW_EDIT_KINDS"]
 
-EDIT_KINDS = ("promote", "demote", "rename")
+RENAME, MERGE, NOT_A_PERSON = "rename", "merge", "not_a_person"
+EDIT_KINDS = ("promote", "demote", RENAME)          # what ``record_edit`` (the owner's app) records
+ROW_EDIT_KINDS = (MERGE, NOT_A_PERSON)              # already applied to the rows when logged (spec-120 R12)
 DEMOTED_DETAIL = "removed by you"
 
 
@@ -107,7 +113,9 @@ def _scene(row: Photo) -> int:
 
 def _apply(edit: UserEdit, work: Dict[str, _P], labels: Dict[str, str]) -> None:
     p = edit.payload or {}
-    if edit.kind == "rename":
+    if edit.kind in ROW_EDIT_KINDS:
+        return   # spec-120: merge / not_a_person changed the rows themselves; nothing to apply here
+    if edit.kind == RENAME:
         if p.get("person_id") in labels:
             labels[p["person_id"]] = str(p.get("label", ""))
         return
