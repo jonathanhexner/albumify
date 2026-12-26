@@ -2,6 +2,16 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-27 [CONFIG] Two album texts reworded; wording decided by the team
+**Files**: `configs/wording/en.yaml`, `tests/public_api/{test_wording,test_album_reads}.py`, `tests/serving/test_upload_stager.py`, `ROADMAP.md`, `specs/120-public-api-accounts/{tasks,updates}.md`
+**Change**: "Please upload them again." -> "Please try again."; "top picks" -> "best picks". ROADMAP decisions 19 (wording) and 20 (AI wording after launch).
+**Reason**: owner delegated the wording; review found text 11 gave wrong advice when our side fails. 202 tests passed.
+
+### 2026-12-26 [DOCS] Drawn screens for the wording approval
+**Files**: `reports/2026-12-26_wording_mock/wording_mock.html`
+**Change**: each of the 14 album texts drawn on a phone screen with when it shows; the other ~20 messages quoted word for word.
+**Reason**: owner could not tell what card 1 asked them to approve; checked by 3 reviewers (owner reading, code accuracy, phone layout).
+
 ### 2026-12-25 [REFACTOR] Wording file review round (3 reviewers, 0 High)
 **Files**: `sim_bench/public_api/{wording,app,schemas}.py`, `configs/wording/en.yaml`, `tests/public_api/{test_wording,test_album_reads}.py`,
 `docs/architecture/data_flow.html`, `specs/120-public-api-accounts/{tasks,updates}.md`, `reports/2026-12-25_wording_review/review.html`

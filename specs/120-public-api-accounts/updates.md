@@ -4,6 +4,18 @@
 
 **Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec)
 
+## 2026-12-27 — Wording decided by the team; AI wording parked after launch
+
+The owner left the 14 texts to the team (ROADMAP decision 19). Changed after the drawn-screen review
+(`reports/2026-12-26_wording_mock/wording_mock.html`): `errors.upload` "Please upload them again." -> "Please try again." (it
+also fires when the GPU run fails to start, `upload_stager.py`), `left_out.not_selected` "top picks" -> "best picks".
+The owner's AI-wording idea is decision 20, after launch.
+
+| Claim | Evidence |
+|---|---|
+| Texts changed in one file only | `configs/wording/en.yaml`; tests updated to pin the new words |
+| Nothing else broke | `tests/public_api` + `tests/serving/test_upload_stager.py`: 202 passed, 0 failed |
+
 ## 2026-12-25 — Wording file: review round (3 reviewers, 0 High)
 
 Reviewers: project rules (RULE), owner intent (FIT), hygiene and tests (HYG). 0 High, 7 Medium (3 of them outside the agreed scope), 23 Low. Every finding

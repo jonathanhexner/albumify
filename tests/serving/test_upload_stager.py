@@ -247,7 +247,7 @@ class ut_ViewCopies:
         assert job.status == "failed" and job.failed_step == STAGE_UPLOAD
         assert job.error.startswith("preparing the photos failed")          # the stored text: logs and database
         shown = WORDING.error(job.failed_step)                                 # what the website gets (RULE-1)
-        assert shown == "We could not prepare your photos. Please upload them again." and "R2" not in shown
+        assert shown == "We could not prepare your photos. Please try again." and "R2" not in shown
 
 
 class ut_UploadStager:

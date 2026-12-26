@@ -15,14 +15,14 @@ picked:
 # Why a photo is not in the picks
 left_out:
   near_dup: "A better one was kept"
-  not_selected: "Not in the top picks for this moment"
+  not_selected: "Not in the best picks for this moment"
   set_aside: "Set aside: looks like a screenshot, document or download"
   before_choosing: "Left out before choosing"   # removed before the album was chosen
   other: "Left out"
 
 # Why an album failed. The stored error text is never shown: it can hold storage addresses and machine paths.
 errors:
-  upload: "We could not prepare your photos. Please upload them again."
+  upload: "We could not prepare your photos. Please try again."
   no_photo: "None of the uploaded files is a photo we can read."
   other: "Something went wrong while making your album. Please try again."
   step_failed: "This step failed"           # a failed step on the developer page

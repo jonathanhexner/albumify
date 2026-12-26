@@ -49,10 +49,10 @@ class ut_ProductionWording:
             "Best of this moment", "2nd best of this moment", "One of the best of this moment",
             "One of the best of this moment"]
         assert {s: WORDING.left(s) for s in (NEAR_DUP, NOT_SELECTED, SET_ASIDE, None, "unknown")} == {
-            NEAR_DUP: "A better one was kept", NOT_SELECTED: "Not in the top picks for this moment",
+            NEAR_DUP: "A better one was kept", NOT_SELECTED: "Not in the best picks for this moment",
             SET_ASIDE: "Set aside: looks like a screenshot, document or download", None: "Left out before choosing",
             "unknown": "Left out"}
-        assert WORDING.error(STAGE_UPLOAD) == "We could not prepare your photos. Please upload them again."
+        assert WORDING.error(STAGE_UPLOAD) == "We could not prepare your photos. Please try again."
         assert WORDING.error(NO_READABLE_PHOTO) == "None of the uploaded files is a photo we can read."
         assert WORDING.error(None) == WORDING.error("caption_scenes") == (
             "Something went wrong while making your album. Please try again.")

@@ -93,7 +93,7 @@ class ut_Reasons:
             "p01": "A better one was kept", "p02": "A better one was kept", "p03": "A better one was kept",
             "p10": "Only photo of this moment",
             "p20": "Best of this moment", "p21": "2nd best of this moment", "p22": "One of the best of this moment",
-            "p23": "Not in the top picks for this moment",
+            "p23": "Not in the best picks for this moment",
             "p90": "Only photo of this moment",                      # in no moment
             "p95": "Set aside: looks like a screenshot, document or download",
             "p99": "Left out before choosing",
@@ -136,7 +136,7 @@ class ut_Progress:
 
     def test_a_failed_album_has_its_error_and_empty_reads(self, site):
         a = site.get("/v1/albums/fail1").json()
-        assert a["state"] == "failed" and a["error"] == "We could not prepare your photos. Please upload them again."
+        assert a["state"] == "failed" and a["error"] == "We could not prepare your photos. Please try again."
         assert a["progress"]["steps"] == [{"step": "discover_images", "status": "failed"}]
         body = photos(site, "fail1", 30)
         assert body["photos"] == [] and body["n_photos"] == 0
