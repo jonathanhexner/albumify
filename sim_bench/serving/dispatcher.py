@@ -14,7 +14,7 @@ function loses nothing. The owner's own runs (``owner_id`` NULL) are never touch
 from __future__ import annotations
 
 import logging
-from typing import Callable, List, Optional
+from typing import Callable, List
 
 from sqlalchemy import func, select, update
 
@@ -49,7 +49,9 @@ class JobDispatcher:
 
     def queued(self, limit: int) -> List[str]:
         with self.db.read_session() as s:
-            return list(s.scalars(select(Job.id).where(Job.owner_id.is_not(None), Job.status == QUEUED)
+            # a queued job of a deleted account is not started (spec-120 R13); restoring the account requeues it
+            return list(s.scalars(select(Job.id).where(Job.owner_id.is_not(None), Job.status == QUEUED,
+                                                       Job.deleted_at.is_(None))
                                   .order_by(Job.created_at, Job.id).limit(limit)))
 
     def _claim(self, job_id: str) -> bool:

@@ -2,7 +2,45 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec)
+**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28)
+
+## 2026-12-28 — W6c delete, restore, purge: code and tests done (real R2 purge ~31 Dec)
+
+Owner authorization 2026-12-28 (ROADMAP decisions 21-25: ask once, then build). Built T6.8, T6.9, T6.10 and the W6b
+review note. No Neon, Modal or R2 used (Neon quota until ~31 Dec): SQLite and the local folder stores only.
+
+Decisions made by the team (the owner can overrule):
+
+| Decision | Rule |
+|---|---|
+| Delete twice | the same answer (204), the first deletion time kept |
+| Deleting an album being made | 409 `album.busy` (queued too: it has used its quota and is about to run) |
+| Deleting the account while an album is being made | allowed; the run finishes and the album stays hidden (spec-122 T0.5); a queued one is never started (the dispatcher skips deleted jobs), and starts if the account is restored |
+| Which albums an account restore brings back | the ones hidden with the account (same `deleted_at` as the account); albums deleted before stay deleted |
+| A deleted account | signs in (so the website can offer restore), `GET /v1/me` shows `deleted_at` and `restore_until`; uploads, re-runs and consent answer 409 `album.account_deleted` |
+| Purge and the quota | an album whose upload counts in this month's quota is held until the month is over, so delete-and-retry never beats the quota |
+| Purge and a running album | held (the next sweep tries again); a failure part-way leaves the job row, so the next sweep finishes it |
+| What an account purge keeps | the invite (the owner's list) |
+| `AccountRepo.delete_everything` | folded into `AlbumDeleter.delete_account` (one place) |
+| How the purge removes a run | its own light code (`api/database/run_rows.py`, now also used by `PipelineService.delete_run`): `PipelineService` and `JobService` import torch, and the sweep runs on Modal's small image |
+| Content reports of a purged album | removed with it (they name its photos) |
+
+| Claim | Evidence |
+|---|---|
+| Deleted album hidden from every read, people edit and re-run (R13, W6b note) | `tests/public_api/test_delete.py::ut_DeleteAlbum::test_a_deleted_album_is_hidden_from_every_read_and_edit`, `ut_Routes::test_people_edits_and_rerun_of_a_deleted_album_are_404` (PATCH, merge, not-a-person, rerun, 4 reads: 404) |
+| 409 while being made; another user's 404; quota still counts it | `ut_DeleteAlbum::test_an_album_being_made_cannot_be_deleted` (4 statuses), `test_another_users_album_is_not_found_and_unchanged`, `test_the_quota_still_counts_a_deleted_album` |
+| Restored on day 29 (and 30), refused on day 31 | `ut_RestoreAlbum::test_restored_on_day_29_as_it_was`, `test_allowed_on_day_30_too_late_on_day_31` |
+| Account: albums hidden, a running one finishes hidden, a queued one not started | `ut_DeleteAccount` (5 tests) |
+| Purged on day 31 with nothing left in any table or the store | `ut_Purge::test_nothing_is_left_on_day_31` (every row of every job and API table read: none names the job; both stores empty; inputs claim released with the right keys) |
+| Purge safety | `ut_Purge::test_an_album_counted_this_month_waits_for_the_next_month`, `test_a_failure_part_way_is_finished_by_the_next_sweep`, `test_a_lost_inputs_claim_never_stops_the_purge`, `test_a_reruns_purge_keeps_the_first_albums_originals`, `test_an_account_goes_with_everything_in_it` |
+| HTTP routes and words | `ut_Routes` (4); `test_auth.py` now checks every (path, method) needs a token; `test_cors.py` DELETE allowed |
+| Older databases get the columns | `test_delete.py::ut_Migration` (SQLite; Neon in T6.7c) |
+| Query counts | `test_isolation.py::ut_QueryCounts` `list_deleted` 1 |
+| New tests | `test_delete.py` 33 passed |
+| Dirs | `tests/public_api tests/serving tests/control` + `tests/api`: 653 + 99 passed, 0 failed |
+| Not ours, found on the way | SIGHTING-166 (flaky owner job-id test: 2-byte suffix), fixed |
+
+Real check left (~31 Dec): purge the trial album on Neon + R2 and list `uploads/<id>/`, `jobs/<id>/` (both empty).
 
 ## 2026-12-27 — W6b review round: 3 reviews, every finding in scope fixed
 

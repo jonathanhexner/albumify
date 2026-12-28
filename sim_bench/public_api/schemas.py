@@ -1,5 +1,6 @@
 """What the website receives from the public API (spec-120). Grows step by step (W1: the account; W3: uploads;
-W6a: albums, photos with signed links, people, developer data, this month's usage; W6b: people edits, re-run)."""
+W6a: albums, photos with signed links, people, developer data, this month's usage; W6b: people edits, re-run;
+W6c: deleted albums and accounts)."""
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -35,11 +36,15 @@ class AccountOut(BaseModel):
     face_consent_at: Optional[datetime] = None
     created_at: datetime
     usage: Optional[UsageOut] = None          # on GET /v1/me
+    deleted_at: Optional[datetime] = None     # W6c: the account was deleted; the website offers to restore it
+    restore_until: Optional[datetime] = None  # until then (POST /v1/me/restore); after it everything is removed
 
     @classmethod
-    def of(cls, account: Account, usage: Optional[UsageOut] = None) -> "AccountOut":
+    def of(cls, account: Account, usage: Optional[UsageOut] = None,
+           restore_until: Optional[datetime] = None) -> "AccountOut":
         return cls(id=account.id, email=account.email, face_consent=account.face_consent_at is not None,
-                   face_consent_at=account.face_consent_at, created_at=account.created_at, usage=usage)
+                   face_consent_at=account.face_consent_at, created_at=account.created_at, usage=usage,
+                   deleted_at=account.deleted_at, restore_until=restore_until)
 
 
 class FileSpec(BaseModel):
@@ -122,13 +127,16 @@ class AlbumOut(BaseModel):
     rerun_until: Optional[datetime] = None    # a re-run is offered until then; null = it cannot be re-run
     rerun_styles: List[str] = []              # the styles it can be re-run in (never its own); [] = none
     # a re-run costs one of the month's albums and n_photos of its photos (GET /v1/me usage shows what is left)
+    deleted_at: Optional[datetime] = None     # W6c: only in GET /v1/albums?deleted=true
+    restore_until: Optional[datetime] = None  # a deleted album can be restored until then
 
     @classmethod
     def of(cls, a: "AlbumView") -> "AlbumOut":
         return cls(job_id=a.job_id, name=a.name, status=a.status, state=a.state, created_at=a.created_at,
                    n_photos=a.n_photos, n_picks=a.n_picks, error=a.error,
                    progress=ProgressOut.of(a.progress) if a.progress else None, style=a.style,
-                   rerun_of=a.rerun_of, rerun_until=a.rerun_until, rerun_styles=list(a.rerun_styles))
+                   rerun_of=a.rerun_of, rerun_until=a.rerun_until, rerun_styles=list(a.rerun_styles),
+                   deleted_at=a.deleted_at, restore_until=a.restore_until)
 
 
 class PhotoOut(BaseModel):

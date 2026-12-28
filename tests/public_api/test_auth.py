@@ -69,13 +69,17 @@ class ut_PublicAppAuth:
         assert client.get("/health").status_code == 200
 
     # path, method, the answer with a valid token (past sign-in: 422 = no body sent, 404 = no such upload)
-    @pytest.mark.parametrize("path,method,signed_in", [
+    ROUTES = [
         ("/v1/me", "get", 200), ("/v1/me/consent", "post", 200),
         ("/v1/uploads", "post", 422), ("/v1/uploads/x/complete", "post", 404),
         ("/v1/albums", "get", 200), ("/v1/albums/x", "get", 404), ("/v1/albums/x/photos", "get", 404),
         ("/v1/albums/x/people", "get", 404), ("/v1/albums/x/developer", "get", 404),
         ("/v1/albums/x/people/p", "patch", 422), ("/v1/albums/x/people/merge", "post", 422),
-        ("/v1/albums/x/people/p/not-a-person", "post", 404), ("/v1/albums/x/rerun", "post", 422)])
+        ("/v1/albums/x/people/p/not-a-person", "post", 404), ("/v1/albums/x/rerun", "post", 422),
+        ("/v1/albums/x", "delete", 404), ("/v1/albums/x/restore", "post", 404), ("/v1/me", "delete", 200),
+        ("/v1/me/restore", "post", 200)]
+
+    @pytest.mark.parametrize("path,method,signed_in", ROUTES)
     def test_every_other_route_needs_a_valid_token(self, client, signer, path, method, signed_in):
         call = getattr(client, method)
         assert call(path).status_code == 401
@@ -84,10 +88,14 @@ class ut_PublicAppAuth:
         assert call(path, headers={"Authorization": f"Bearer {signer.token()}"}).status_code == signed_in
 
     def test_every_route_is_covered(self, client):
-        """A new route must be added to the 401 test above (or be /health)."""
-        paths = {r.path for r in client.app.routes if getattr(r, "include_in_schema", False)}
-        assert paths == {"/health", "/v1/me", "/v1/me/consent", "/v1/uploads", "/v1/uploads/{upload_id}/complete",
-                         "/v1/albums", "/v1/albums/{job_id}", "/v1/albums/{job_id}/photos",
-                         "/v1/albums/{job_id}/people", "/v1/albums/{job_id}/developer",
-                         "/v1/albums/{job_id}/people/{person_id}", "/v1/albums/{job_id}/people/merge",
-                         "/v1/albums/{job_id}/people/{person_id}/not-a-person", "/v1/albums/{job_id}/rerun"}
+        """A new route, or a new method on a path, must be added to the 401 test above (or be /health)."""
+        routes = {(r.path, m.lower()) for r in client.app.routes if getattr(r, "include_in_schema", False)
+                  for m in r.methods}
+        names = {"x": "{job_id}", "p": "{person_id}"}
+
+        def template(path: str) -> str:
+            parts = [names.get(part, part) for part in path.split("/")]
+            return "/".join(parts).replace("/uploads/{job_id}", "/uploads/{upload_id}")
+
+        tested = {(template(path), method) for path, method, _ in self.ROUTES}
+        assert routes - {("/health", "get")} == tested

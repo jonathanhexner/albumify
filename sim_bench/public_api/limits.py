@@ -76,6 +76,8 @@ class Limits:
     # W6b (R12): people edits
     max_name: int = 80                       # a person's name, after cleaning; <= the job_people.label column
     max_merge: int = 100                     # groups merged into one in a single request
+    # W6c (R13): a deleted album or account can be restored this many days, then the daily sweep purges it
+    restore_days: int = 30
 
     def __post_init__(self):
         object.__setattr__(self, "types", tuple(self.types))
@@ -89,6 +91,8 @@ class Limits:
             raise ValueError("rerun_styles is empty")
         if not 1 <= self.max_name <= NAME_COLUMN:
             raise ValueError(f"max_name {self.max_name} must be 1..{NAME_COLUMN} (the job_people.label column)")
+        if self.restore_days < 1:
+            raise ValueError(f"restore_days must be >= 1, got {self.restore_days}")
         if self.max_merge < 1:
             raise ValueError(f"max_merge must be >= 1, got {self.max_merge}")
         if self.best_default not in self.best_sizes:

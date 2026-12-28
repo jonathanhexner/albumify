@@ -4,6 +4,20 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-166: owner job ids carry a 2-byte random suffix; their collision test fails about 1 run in 50
+**Status**: RESOLVED 2026-12-28 (found while running spec-120 W6c tests; fix applied, see below)
+**Severity**: Low (a flaky test; in production two submits of one folder in one second would very rarely clash)
+**Persona**: Serving
+
+**Problem**: `tests/control/test_job_service.py::ut_ReviewFixes::test_job_ids_of_one_folder_in_one_second_differ`
+failed once in `tests/public_api tests/serving tests/control` and passed alone.
+**Root cause**: `new_job_id` (`sim_bench/serving/job_service.py`) adds `secrets.token_hex(2)`: 65,536 values. The
+test draws 50 ids in one second, so two match with probability 50*49/2/65,536 = 1.9 %. Not a spec-120 change.
+**Fix**: `token_hex(3)` (16.8 M values: the same test now clashes about 7 in 100,000 runs). The longest id is
+40 + 1 + 15 + 1 + 6 = 63 characters, inside `jobs.id` String(64).
+**Prevention**: the test's docstring states the odds; a random-suffix test must show its odds are negligible.
+**Reproduction**: run the test 200 times: about 4 failures before the fix.
+
 ### SIGHTING-165: Google sign-in gives no account choice and shows "Access blocked"
 **Status**: OPEN 2026-12-28 (fix: spec-124; check in code, Clerk + Google settings are owner steps)
 **Severity**: High for launch (a person with two Google accounts, or a work account, cannot sign in); no users yet

@@ -186,6 +186,7 @@ class UploadService:
     # -- create / complete --------------------------------------------------------------------------------------
 
     def create(self, account: Account, files: Sequence[FileIn]) -> UploadTicket:
+        AccountRepo.require_active(account)                        # R13: a deleted account makes nothing
         AccountRepo.require_consent(account)                       # R3
         checked = self._checked(files)                             # R5
         total = sum(f["size"] for f in checked)
@@ -209,6 +210,7 @@ class UploadService:
     def complete(self, account: Account, upload_id: str) -> str:
         """Every file arrived at its declared size -> the job ``upload_id`` is queued; returns its id.
         Calling it again after success returns the same id. Another account's upload is ``KeyError`` (404)."""
+        AccountRepo.require_active(account)
         with self.db.read_session() as s:
             upload = s.get(Upload, upload_id)
         if upload is None or upload.account_id != account.id:
@@ -261,9 +263,11 @@ class UploadService:
         queued or running, it returns that one (a double click is charged once). Another account's album is
         ``KeyError`` (404); ``UploadRefused``: a style not in ``rerun_styles`` or the album's own style (422), an
         album not finished (409), its originals past ``rerun_days`` or no longer stored (410). A re-run of a re-run
-        reads the first upload's originals."""
+        reads the first upload's originals. A deleted album (W6c) is ``KeyError`` too, and a deleted account is
+        ``AccountDeleted`` (409)."""
         from sim_bench.serving.run_record import RunInputs
 
+        AccountRepo.require_active(account)
         AccountRepo.require_consent(account)                       # R3, as for any upload
         src = self._rerun_source(account, job_id, style)
         if src.running is not None:
@@ -304,7 +308,8 @@ class UploadService:
             row = s.execute(select(Job, own, first, running.label("running"))
                             .outerjoin(own, own.id == Job.id)
                             .outerjoin(first, first.id == func.coalesce(own.originals_of, own.id))
-                            .where(Job.id == job_id, Job.owner_id == account.id)).first()
+                            .where(Job.id == job_id, Job.owner_id == account.id,
+                                   Job.deleted_at.is_(None))).first()        # a deleted album: 404 (W6c)
         if row is None:
             raise KeyError(job_id)
         job, upload = row[0], row[2]

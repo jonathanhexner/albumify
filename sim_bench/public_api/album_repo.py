@@ -20,6 +20,9 @@ else. Moving the name onto ``jobs`` belongs with the trip-name decision (a W6b f
                         W6b people edits (R12): the job's rows change at once and a ``user_edits`` row records the
                         edit, in one transaction; a "not a person" group is left out of every read (R11)
 
+A deleted album (W6c, ``jobs.deleted_at``) is left out of every read and edit, as if it were someone else's (404);
+``list(deleted=True)`` lists the ones that can still be restored.
+
 ``photos``, ``people`` and ``developer`` raise ``AlbumNotReady`` (409) while the album is still being made; a failed
 album answers with empty lists. The people edits follow the same rule: 409 while the album is being made; a failed
 album has no people, so an edit finds none (404). Keys are returned, not links: the API signs them (``app.py``).
@@ -140,6 +143,8 @@ class AlbumView:
     rerun_until: Optional[datetime] = None   # a re-run is offered until then (originals' upload + rerun_days);
                                              # None = it cannot be re-run (not finished, too late, no upload)
     rerun_styles: List[str] = field(default_factory=list)   # the styles it can be re-run in (never its own)
+    deleted_at: Optional[datetime] = None    # W6c: deleted (listed only with ``deleted=True``); None = not deleted
+    restore_until: Optional[datetime] = None  # a deleted album can be restored until then
 
     @property
     def state(self) -> str:
@@ -210,6 +215,10 @@ class DeveloperView:
 
 # --- the repository ---------------------------------------------------------------------------------------------
 
+def _utc(t: datetime) -> datetime:
+    return t if t.tzinfo is not None else t.replace(tzinfo=timezone.utc)     # SQLite gives naive UTC times back
+
+
 def _moment(scene_id: Optional[int]) -> Optional[int]:
     return scene_id if scene_id is not None and scene_id >= 0 else None
 
@@ -233,7 +242,8 @@ class PublicAlbumRepo:
     # --- albums -------------------------------------------------------------------------------------------------
 
     @staticmethod
-    def _album_query(account_id: str) -> Select:
+    def _album_query(account_id: str, deleted: bool = False) -> Select:
+        """The account's albums; ``deleted``: the deleted ones instead (W6c), else those are left out."""
         n_picks = (select(func.count()).select_from(Photo)
                    .where(Photo.job_id == Job.id, Photo.status == PICK).correlate(Job).scalar_subquery())
         own, first = aliased(Upload), aliased(Upload)     # the job's upload; the one whose originals it reads
@@ -242,23 +252,27 @@ class PublicAlbumRepo:
                        Job.created_at.label("created_at"), Job.n_inputs.label("n_inputs"), n_picks.label("n_picks"),
                        Job.error.label("error"), Job.failed_step.label("failed_step"),
                        Job.pipeline.label("style"), Job.rerun_of.label("rerun_of"),
-                       originals_done.label("originals_done"))
+                       originals_done.label("originals_done"), Job.deleted_at.label("deleted_at"))
                 .outerjoin(PipelineRun, PipelineRun.id == Job.id)
                 .outerjoin(Album, Album.id == PipelineRun.album_id)
                 .outerjoin(own, own.id == Job.id)
                 .outerjoin(first, first.id == own.originals_of)
-                .where(Job.owner_id == account_id))
+                .where(Job.owner_id == account_id,
+                       Job.deleted_at.is_not(None) if deleted else Job.deleted_at.is_(None)))
 
     def _album(self, row: Row, progress: Optional[Progress] = None) -> AlbumView:
         failed = row.status == FAILED
         if failed and row.error:
             logger.debug("album %s failed at %s: %s", row.job_id, row.failed_step, row.error)   # raw text: logs only
-        until = self._rerun_until(row)
+        until = None if row.deleted_at is not None else self._rerun_until(row)
+        deleted = _utc(row.deleted_at) if row.deleted_at is not None else None
         return AlbumView(job_id=row.job_id, name=row.name, status=row.status, created_at=row.created_at,
                          n_photos=row.n_inputs or 0, n_picks=int(row.n_picks or 0),
                          error=self.wording.error(row.failed_step) if failed else None, progress=progress,
                          style=row.style, rerun_of=row.rerun_of, rerun_until=until,
-                         rerun_styles=[st for st in self.limits.rerun_styles if st != row.style] if until else [])
+                         rerun_styles=[st for st in self.limits.rerun_styles if st != row.style] if until else [],
+                         deleted_at=deleted,
+                         restore_until=deleted + timedelta(days=self.limits.restore_days) if deleted else None)
 
     def _rerun_until(self, row: Row) -> Optional[datetime]:
         """Until when the album can be re-run (``UploadService.rerun``'s window): finished, made from an upload, the
@@ -267,15 +281,17 @@ class PublicAlbumRepo:
         done = row.originals_done
         if row.status != SUCCEEDED or done is None:
             return None
-        if done.tzinfo is None:                                    # SQLite gives naive UTC times back
-            done = done.replace(tzinfo=timezone.utc)
-        until = done + timedelta(days=self.limits.rerun_days)
+        until = _utc(done) + timedelta(days=self.limits.rerun_days)
         return until if self._clock() <= until else None
 
-    def list(self, account_id: str) -> List[AlbumView]:
-        """The account's albums, newest first. One query."""
+    def list(self, account_id: str, deleted: bool = False) -> List[AlbumView]:
+        """The account's albums, newest first. ``deleted``: instead the deleted ones that can still be restored (the
+        website's "recently deleted", spec-122 T0.3), each with ``deleted_at`` and ``restore_until``. One query."""
+        q = self._album_query(account_id, deleted).order_by(Job.created_at.desc())
+        if deleted:
+            q = q.where(Job.deleted_at >= self._clock() - timedelta(days=self.limits.restore_days))
         with self._reads() as s:
-            rows = s.execute(self._album_query(account_id).order_by(Job.created_at.desc())).all()
+            rows = s.execute(q).all()
         return [self._album(r) for r in rows]
 
     def album(self, account_id: str, job_id: str) -> Optional[AlbumView]:
@@ -293,15 +309,16 @@ class PublicAlbumRepo:
 
     @staticmethod
     def _steps_query(account_id: str, job_id: str, *columns: Any) -> Select:
-        return (select(*columns).join(Job, and_(Job.id == RunStep.job_id, Job.owner_id == account_id))
+        return (select(*columns).join(Job, and_(Job.id == RunStep.job_id, Job.owner_id == account_id,
+                                                Job.deleted_at.is_(None)))
                 .where(RunStep.job_id == job_id).order_by(RunStep.position))
 
     @staticmethod
     def _with_status(account_id: str, job_id: str, *columns: Any) -> Select:
         """``jobs.status`` (as ``job_status``) plus the job's rows of ``columns``' table in one query; no row = not
-        the account's album."""
+        the account's album, or deleted (W6c)."""
         return (select(Job.status.label("job_status"), *columns).select_from(Job)
-                .where(Job.id == job_id, Job.owner_id == account_id))
+                .where(Job.id == job_id, Job.owner_id == account_id, Job.deleted_at.is_(None)))
 
     @staticmethod
     def _ready(rows: Sequence[Row]) -> Optional[bool]:
@@ -452,11 +469,12 @@ class PublicAlbumRepo:
         ``AlbumNotReady`` (409) while it is being made; ``EditConflict`` (409) if it failed. One query when any of
         the people is found, two when none is."""
         rows = s.execute(select(Job.status.label("job_status"), Person)
-                         .join(Job, and_(Job.id == Person.job_id, Job.owner_id == account_id))
+                         .join(Job, and_(Job.id == Person.job_id, Job.owner_id == account_id,
+                                         Job.deleted_at.is_(None)))
                          .where(Person.job_id == job_id, Person.person_id.in_(list(person_ids)))
                          .with_for_update(of=Person)).all()
         status = rows[0].job_status if rows else s.scalar(
-            select(Job.status).where(Job.id == job_id, Job.owner_id == account_id))
+            select(Job.status).where(Job.id == job_id, Job.owner_id == account_id, Job.deleted_at.is_(None)))
         if status is None:
             return None
         if status not in TERMINAL:

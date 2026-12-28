@@ -67,7 +67,7 @@ class ut_QueryCounts:
         yield seen
         event.remove(world.engine, "before_cursor_execute", on)
 
-    @pytest.mark.parametrize("call,limit", [("list", 1), ("album", 2), ("photos_best", 2), ("photos_all", 2),
+    @pytest.mark.parametrize("call,limit", [("list", 1), ("list_deleted", 1), ("album", 2), ("photos_best", 2), ("photos_all", 2),
                                             ("people", 2), ("developer", 2), ("rename", 3), ("merge", 6),
                                             ("merge_two", 6), ("not_a_person", 3)])
     def test_at_most_two_queries(self, world, count, call, limit):
@@ -75,7 +75,7 @@ class ut_QueryCounts:
         a merge is find, the faces of the groups, move them, change the one kept, delete the others (one statement
         however many), its user_edits row."""
         repo = world.repo
-        edits = {"list": lambda: repo.list(ANN), "rename": lambda: repo.rename_person(ANN, "a1", "person_2", "Leon"),
+        edits = {"list": lambda: repo.list(ANN), "list_deleted": lambda: repo.list(ANN, deleted=True), "rename": lambda: repo.rename_person(ANN, "a1", "person_2", "Leon"),
                  "merge": lambda: repo.merge_people(ANN, "a1", "person_1", ["person_2"]),
                  "merge_two": lambda: repo.merge_people(ANN, "a1", "person_1", ["person_2", "person_3"]),
                  "not_a_person": lambda: repo.mark_not_a_person(ANN, "a1", "person_3")}

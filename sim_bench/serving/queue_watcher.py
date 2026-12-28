@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass
 from typing import Callable
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 
 from sim_bench.control.jobs import LIVE, QUEUED
 from sim_bench.control.models import Job
@@ -43,10 +43,12 @@ class QueueWatcher:
         self._clock, self._sleep = clock, sleep
 
     def has_work(self) -> bool:
-        """A public job is queued or live (the owner's own runs, ``owner_id`` NULL, never count)."""
+        """A public job is live, or queued and not deleted (the dispatcher never starts a deleted one); the owner's
+        own runs, ``owner_id`` NULL, never count."""
         with self.dispatcher.db.read_session() as s:
-            n = s.scalar(select(func.count(Job.id)).where(Job.owner_id.is_not(None),
-                                                          Job.status.in_(LIVE | {QUEUED})))
+            n = s.scalar(select(func.count(Job.id)).where(
+                Job.owner_id.is_not(None),
+                or_(Job.status.in_(LIVE), and_(Job.status == QUEUED, Job.deleted_at.is_(None)))))
         return bool(n)
 
     def run(self) -> WatchResult:

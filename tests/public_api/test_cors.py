@@ -58,10 +58,10 @@ class ut_Cors:
         assert "access-control-allow-origin" not in preflight(client(signer, control_db_url, load_limits()),
                                                               DEV_SITE).headers
 
-    @pytest.mark.parametrize("method,allowed", [("GET", True), ("POST", True), ("PATCH", True), ("DELETE", False),
+    @pytest.mark.parametrize("method,allowed", [("GET", True), ("POST", True), ("PATCH", True), ("DELETE", True),
                                                 ("PUT", False)])
     def test_only_the_methods_routes_use_today(self, signer, control_db_url, limits, method, allowed):
-        """PATCH came with the people rename (W6b); DELETE comes with its routes (W6c)."""
+        """PATCH came with the people rename (W6b), DELETE with deleting albums and the account (W6c)."""
         r = preflight(client(signer, control_db_url, limits), DEV_SITE, method)
         assert (r.status_code == 200) is allowed
 

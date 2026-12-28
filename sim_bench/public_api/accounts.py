@@ -1,10 +1,11 @@
 """Public accounts (spec-120 R2, R3): created on first sign-in, only for invited emails; face-grouping consent is
-recorded before any upload. ``delete_everything`` comes with the album endpoints (W5)."""
+recorded before any upload. Deleting and restoring an account is ``AlbumDeleter`` (``deleter.py``, R13): a deleted
+account still signs in (to restore it within 30 days) but makes and changes nothing (``require_active``)."""
 from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
-from typing import Callable
+from typing import Callable, Optional
 
 from sqlalchemy import select
 
@@ -14,7 +15,7 @@ from sim_bench.public_api.auth import Claims
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["AccountRepo", "ConsentRequired", "NotInvited"]
+__all__ = ["AccountRepo", "ConsentRequired", "NotInvited", "AccountDeleted"]
 
 
 class NotInvited(Exception):
@@ -23,6 +24,10 @@ class NotInvited(Exception):
 
 class ConsentRequired(Exception):
     """The account has not agreed to face grouping yet (-> 403); nothing is uploaded before it does."""
+
+
+class AccountDeleted(Exception):
+    """The account is deleted (restorable for 30 days): no upload or re-run until it is restored (-> 409)."""
 
 
 def _now() -> datetime:
@@ -55,6 +60,10 @@ class AccountRepo:
             logger.info("account created for an invited email")
             return account
 
+    def get(self, account_id: str) -> Optional[Account]:
+        with self.db.read_session() as s:
+            return s.get(Account, account_id)
+
     def record_consent(self, account_id: str) -> Account:
         with self.db.session() as s:
             account = s.get(Account, account_id)
@@ -68,3 +77,8 @@ class AccountRepo:
     def require_consent(account: Account) -> None:
         if account.face_consent_at is None:
             raise ConsentRequired(account.id)
+
+    @staticmethod
+    def require_active(account: Account) -> None:
+        if account.deleted_at is not None:
+            raise AccountDeleted(account.id)

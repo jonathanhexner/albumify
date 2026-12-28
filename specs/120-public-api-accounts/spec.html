@@ -449,7 +449,8 @@ inputs, quota counted, refused after 7 days, another user's album
 </tr>
 <tr>
 <td>R13</td>
-<td>○ planned</td>
+<td>◐ partly (code and tests done 2026-12-28; real R2 purge ~31
+Dec)</td>
 <td>Deleting an album hides it at once (reads 404, gone from the list)
 and keeps a copy for 30 days, during which the user can restore it;
 after 30 days the daily sweep removes its rows, display copies, face
@@ -531,7 +532,7 @@ photos from upload to album on the deployed API,
   S6 --&gt; C6{{&quot;check R10 R11&quot;}}
   C6 --&gt; S6b[&quot;&lt;b&gt;○ W6b: Launch edits and re-run&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/album_repo.py, public_api/uploads.py, public_api/app.py; control/models.py&lt;/i&gt;&quot;]
   S6b --&gt; C6b{{&quot;check R4 R12&quot;}}
-  C6b --&gt; S6c[&quot;&lt;b&gt;○ W6c: Delete with a 30-day copy, restore, purge&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/deleter.py (new), public_api/accounts.py, public_api/app.py; control/models.py&lt;/i&gt;&quot;]
+  C6b --&gt; S6c[&quot;&lt;b&gt;◐ W6c: Delete with a 30-day copy, restore, purge&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/deleter.py (new), public_api/accounts.py, public_api/app.py; control/models.py&lt;/i&gt;&quot;]
   S6c --&gt; C6c{{&quot;check R13&quot;}}
   C6c --&gt; S7[&quot;&lt;b&gt;◐ W7: Retention, reports, deploy; event-started queue&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/retention.py, serving/queue_watcher.py, serving/queue_kick.py (new); serving/modal_app.py&lt;/i&gt;&quot;]
   S7 --&gt; C7{{&quot;check R9 R14 R15&quot;}}
@@ -559,7 +560,7 @@ photos from upload to album on the deployed API,
   class AccountRepo {
     ✚ get_or_create(claims) Account
     ✚ record_consent(account_id)
-    ✚ delete_everything(account_id) int
+    ✚ require_active(account)
   }
   class UploadService {
     ✚ create(account, files) UploadTicket
@@ -582,7 +583,8 @@ photos from upload to album on the deployed API,
     ✚ delete_album(account_id, job_id)
     ✚ restore_album(account_id, job_id)
     ✚ delete_account(account_id)
-    ✚ purge_expired(now) int
+    ✚ restore_account(account_id) int
+    ✚ purge_expired(now) PurgeResult
   }
   class LocalRenders {
     ✎ calc(inputs) LocalRendersResult
@@ -825,18 +827,33 @@ table)</td>
 </tr>
 <tr>
 <td><code>sim_bench/public_api/deleter.py</code></td>
-<td><code>AlbumDeleter</code></td>
+<td><code>AlbumDeleter</code>, <code>DeleteRefused</code>,
+<code>PurgeResult</code></td>
 <td>Delete hides an album (<code>jobs.deleted_at</code>), restore clears
-it within 30 days; <code>purge_expired</code> removes albums deleted
-over 30 days ago everywhere (job rows via
-<code>JobService.delete_job</code>, run rows,
-<code>uploads/&lt;id&gt;/</code>, the album row, its Modal inputs claim)
-and accounts deleted over 30 days ago; 409 while running</td>
+it within 30 days; the account the same (its albums share its
+<code>deleted_at</code>); <code>purge_expired</code> removes albums
+deleted over 30 days ago everywhere (<code>uploads/&lt;id&gt;/</code>
+and the row, <code>jobs/&lt;id&gt;/</code>, the run and album rows via
+<code>run_rows.py</code>, reports, the job row last, its Modal inputs
+claim) and accounts deleted over 30 days ago; holds an album still
+counted this month or being made; 409 while being made</td>
 <td><code>delete_album</code>, <code>restore_album</code>,
-<code>delete_account</code>, <code>purge_expired</code></td>
-<td><code>db</code>, <code>jobs</code>, <code>uploads_store</code>,
-<code>release_inputs</code></td>
-<td>○</td>
+<code>delete_account</code>, <code>restore_account</code>,
+<code>purge_expired</code>, <code>restore_until</code></td>
+<td><code>db</code>, <code>limits</code>, <code>jobs_store</code>,
+<code>uploads_store</code>, <code>release_inputs</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/api/database/run_rows.py</code></td>
+<td>—</td>
+<td>A run's rows in the API tables and its album once unused, removed
+one way (light: the purge on Modal's small image and
+<code>PipelineService.delete_run</code> share it)</td>
+<td><code>delete_run_rows</code>,
+<code>delete_album_if_empty</code></td>
+<td>—</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>scripts/r2_cors.py</code></td>
@@ -1187,10 +1204,12 @@ in <code>CORS_METHODS</code>)</td>
 <td><code>sim_bench/public_api/accounts.py</code></td>
 <td><code>AccountRepo</code></td>
 <td>no delete</td>
-<td>✚ <code>delete_everything</code> (through
-<code>AlbumDeleter</code>)</td>
+<td>✚ <code>require_active</code> (<code>AccountDeleted</code>, 409), ✚
+<code>get</code>; deleting everything is
+<code>AlbumDeleter.delete_account</code> (one place;
+<code>delete_everything</code> folded into it)</td>
 <td>R13</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/control/local_renders.py</code></td>

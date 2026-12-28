@@ -268,6 +268,11 @@ id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
 <li><a
+href="#2026-12-28--w6c-delete-restore-purge-code-and-tests-done-real-r2-purge-31-dec"
+id="toc-2026-12-28--w6c-delete-restore-purge-code-and-tests-done-real-r2-purge-31-dec">2026-12-28
+— W6c delete, restore, purge: code and tests done (real R2 purge ~31
+Dec)</a></li>
+<li><a
 href="#2026-12-27--w6b-review-round-3-reviews-every-finding-in-scope-fixed"
 id="toc-2026-12-27--w6b-review-round-3-reviews-every-finding-in-scope-fixed">2026-12-27
 — W6b review round: 3 reviews, every finding in scope fixed</a></li>
@@ -365,7 +370,163 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
 W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and
 tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done
-2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec)</p>
+2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code
+and tests done 2026-12-28)</p>
+<h2
+id="2026-12-28--w6c-delete-restore-purge-code-and-tests-done-real-r2-purge-31-dec">2026-12-28
+— W6c delete, restore, purge: code and tests done (real R2 purge ~31
+Dec)</h2>
+<p>Owner authorization 2026-12-28 (ROADMAP decisions 21-25: ask once,
+then build). Built T6.8, T6.9, T6.10 and the W6b review note. No Neon,
+Modal or R2 used (Neon quota until ~31 Dec): SQLite and the local folder
+stores only.</p>
+<p>Decisions made by the team (the owner can overrule):</p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delete twice</td>
+<td>the same answer (204), the first deletion time kept</td>
+</tr>
+<tr>
+<td>Deleting an album being made</td>
+<td>409 <code>album.busy</code> (queued too: it has used its quota and
+is about to run)</td>
+</tr>
+<tr>
+<td>Deleting the account while an album is being made</td>
+<td>allowed; the run finishes and the album stays hidden (spec-122
+T0.5); a queued one is never started (the dispatcher skips deleted
+jobs), and starts if the account is restored</td>
+</tr>
+<tr>
+<td>Which albums an account restore brings back</td>
+<td>the ones hidden with the account (same <code>deleted_at</code> as
+the account); albums deleted before stay deleted</td>
+</tr>
+<tr>
+<td>A deleted account</td>
+<td>signs in (so the website can offer restore), <code>GET /v1/me</code>
+shows <code>deleted_at</code> and <code>restore_until</code>; uploads,
+re-runs and consent answer 409 <code>album.account_deleted</code></td>
+</tr>
+<tr>
+<td>Purge and the quota</td>
+<td>an album whose upload counts in this month's quota is held until the
+month is over, so delete-and-retry never beats the quota</td>
+</tr>
+<tr>
+<td>Purge and a running album</td>
+<td>held (the next sweep tries again); a failure part-way leaves the job
+row, so the next sweep finishes it</td>
+</tr>
+<tr>
+<td>What an account purge keeps</td>
+<td>the invite (the owner's list)</td>
+</tr>
+<tr>
+<td><code>AccountRepo.delete_everything</code></td>
+<td>folded into <code>AlbumDeleter.delete_account</code> (one
+place)</td>
+</tr>
+<tr>
+<td>How the purge removes a run</td>
+<td>its own light code (<code>api/database/run_rows.py</code>, now also
+used by <code>PipelineService.delete_run</code>):
+<code>PipelineService</code> and <code>JobService</code> import torch,
+and the sweep runs on Modal's small image</td>
+</tr>
+<tr>
+<td>Content reports of a purged album</td>
+<td>removed with it (they name its photos)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deleted album hidden from every read, people edit and re-run (R13,
+W6b note)</td>
+<td><code>tests/public_api/test_delete.py::ut_DeleteAlbum::test_a_deleted_album_is_hidden_from_every_read_and_edit</code>,
+<code>ut_Routes::test_people_edits_and_rerun_of_a_deleted_album_are_404</code>
+(PATCH, merge, not-a-person, rerun, 4 reads: 404)</td>
+</tr>
+<tr>
+<td>409 while being made; another user's 404; quota still counts it</td>
+<td><code>ut_DeleteAlbum::test_an_album_being_made_cannot_be_deleted</code>
+(4 statuses),
+<code>test_another_users_album_is_not_found_and_unchanged</code>,
+<code>test_the_quota_still_counts_a_deleted_album</code></td>
+</tr>
+<tr>
+<td>Restored on day 29 (and 30), refused on day 31</td>
+<td><code>ut_RestoreAlbum::test_restored_on_day_29_as_it_was</code>,
+<code>test_allowed_on_day_30_too_late_on_day_31</code></td>
+</tr>
+<tr>
+<td>Account: albums hidden, a running one finishes hidden, a queued one
+not started</td>
+<td><code>ut_DeleteAccount</code> (5 tests)</td>
+</tr>
+<tr>
+<td>Purged on day 31 with nothing left in any table or the store</td>
+<td><code>ut_Purge::test_nothing_is_left_on_day_31</code> (every row of
+every job and API table read: none names the job; both stores empty;
+inputs claim released with the right keys)</td>
+</tr>
+<tr>
+<td>Purge safety</td>
+<td><code>ut_Purge::test_an_album_counted_this_month_waits_for_the_next_month</code>,
+<code>test_a_failure_part_way_is_finished_by_the_next_sweep</code>,
+<code>test_a_lost_inputs_claim_never_stops_the_purge</code>,
+<code>test_a_reruns_purge_keeps_the_first_albums_originals</code>,
+<code>test_an_account_goes_with_everything_in_it</code></td>
+</tr>
+<tr>
+<td>HTTP routes and words</td>
+<td><code>ut_Routes</code> (4); <code>test_auth.py</code> now checks
+every (path, method) needs a token; <code>test_cors.py</code> DELETE
+allowed</td>
+</tr>
+<tr>
+<td>Older databases get the columns</td>
+<td><code>test_delete.py::ut_Migration</code> (SQLite; Neon in
+T6.7c)</td>
+</tr>
+<tr>
+<td>Query counts</td>
+<td><code>test_isolation.py::ut_QueryCounts</code>
+<code>list_deleted</code> 1</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td><code>test_delete.py</code> 33 passed</td>
+</tr>
+<tr>
+<td>Dirs</td>
+<td><code>tests/public_api tests/serving tests/control</code> +
+<code>tests/api</code>: 653 + 99 passed, 0 failed</td>
+</tr>
+<tr>
+<td>Not ours, found on the way</td>
+<td>SIGHTING-166 (flaky owner job-id test: 2-byte suffix), fixed</td>
+</tr>
+</tbody>
+</table>
+<p>Real check left (~31 Dec): purge the trial album on Neon + R2 and
+list <code>uploads/&lt;id&gt;/</code>, <code>jobs/&lt;id&gt;/</code>
+(both empty).</p>
 <h2
 id="2026-12-27--w6b-review-round-3-reviews-every-finding-in-scope-fixed">2026-12-27
 — W6b review round: 3 reviews, every finding in scope fixed</h2>

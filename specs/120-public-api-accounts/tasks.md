@@ -94,11 +94,22 @@ their columns); grouping steps into user phases and the time-left text belong to
   `not_a_person IS NOT TRUE` filter — R12
 
 ### W6c: Delete with a 30-day copy, restore, purge (~3 days)
-- [ ] T6.8 `Job.deleted_at`, `Account.deleted_at`; `AlbumDeleter.delete_album` sets it (409 while running), `restore_album` clears it within `restore_days` (30); every read skips deleted albums; the quota still counts them. `purge_expired(now)`, run by the daily sweep, removes albums deleted over 30 days ago: `JobService.delete_job` (rows + `<job_id>/` in R2), run rows (`PipelineService.delete_run` parts), `uploads/<id>/`, the `albums` row, the Modal inputs claim (`delete_inputs` spawned; a failure is logged and swept by `purge_inputs`) — R13
-- [ ] T6.9 `AlbumDeleter.delete_account` + `AccountRepo.delete_everything`: hides every album and marks the account; signing in within 30 days offers restore; `purge_expired` then removes the albums, `uploads` rows and the account; routes `DELETE /v1/albums/{id}`, `POST /v1/albums/{id}/restore`, `DELETE /v1/me`; `DELETE` added to `app.CORS_METHODS` — R13
-- W6c note (W6b review): once `Job.deleted_at` exists, `UploadService.rerun` and the three people edits answer 404
-  for a deleted album, like the reads (and a re-run of a deleted album is never made)
-- [ ] T6.10 Tests `tests/public_api/test_delete.py` (hidden at once; restored on day 29; purged on day 31 with nothing left in any table or the store; running album 409; another user's 404; quota still counts a deleted album); real: R2 listing empty after purging the trial album — R13
+- [x] T6.8 `Job.deleted_at`, `Account.deleted_at`; `AlbumDeleter.delete_album` sets it (409 while running), `restore_album` clears it within `restore_days` (30); every read skips deleted albums; the quota still counts them. `purge_expired(now)`, run by the daily sweep, removes albums deleted over 30 days ago: `JobService.delete_job` (rows + `<job_id>/` in R2), run rows (`PipelineService.delete_run` parts), `uploads/<id>/`, the `albums` row, the Modal inputs claim (`delete_inputs` spawned; a failure is logged and swept by `purge_inputs`) — R13
+  (done 2026-12-28. Built as: `AlbumDeleter` in `public_api/deleter.py`; the purge does the job's parts itself in a
+  light module (`PipelineService` imports torch, and the sweep runs on Modal's small image): `uploads/<id>/` and the
+  row, `jobs/<id>/`, the API run and album rows through `api/database/run_rows.py` (now shared with
+  `PipelineService.delete_run`), content reports, the job row last; `release_inputs(job, keys)` drops the Modal claim
+  (on Modal: `input_retention.release` on the mounted volume). Held: an album still counted in this month's quota
+  (purged in the next month, so delete-and-retry never beats the quota) or still being made. Amends from spec-122
+  T0.3: `GET /v1/albums?deleted=true` with `deleted_at`, `restore_until`)
+- [x] T6.9 `AlbumDeleter.delete_account` (+ `restore_account`; `AccountRepo.delete_everything` folded into it, one place): hides every album and marks the account; signing in within 30 days offers restore; `purge_expired` then removes the albums, `uploads` rows and the account; routes `DELETE /v1/albums/{id}`, `POST /v1/albums/{id}/restore`, `DELETE /v1/me`, `POST /v1/me/restore`; `DELETE` added to `app.CORS_METHODS` — R13
+  (done 2026-12-28; spec-122 T0.5 part: an album still running when the account is deleted finishes, hidden; a queued
+  one is never started; restoring the account brings back only the albums hidden with it; a deleted account signs
+  in, sees `deleted_at` / `restore_until` on `/v1/me`, and every upload, re-run or consent answers 409)
+- [x] W6c note (W6b review): once `Job.deleted_at` exists, `UploadService.rerun` and the three people edits answer
+  404 for a deleted album, like the reads (and a re-run of a deleted album is never made) — `test_delete.py::ut_Routes::test_people_edits_and_rerun_of_a_deleted_album_are_404` (done 2026-12-28)
+- [~] T6.10 Tests `tests/public_api/test_delete.py` (hidden at once; restored on day 29; purged on day 31 with nothing left in any table or the store; running album 409; another user's 404; quota still counts a deleted album); real: R2 listing empty after purging the trial album — R13
+  (tests done 2026-12-28: 33; the real R2 listing waits for ~31 Dec)
 
 ## W7: Retention, reports, deploy
 - [ ] T7.1 `RetentionSweeper` in `sim_bench/serving/retention.py`; Modal `sweep` daily. W6b review F4: the 7-day

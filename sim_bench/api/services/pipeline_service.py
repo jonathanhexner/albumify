@@ -20,7 +20,7 @@ from typing import Dict, List, Optional
 from sqlalchemy import func
 from sqlalchemy.orm import Session, contains_eager
 
-from sim_bench.api.database.models import (Album, FaceMetricRow, ImageMetricRow, Person, PipelineRun,
+from sim_bench.api.database.models import (Album, Person, PipelineRun,
                                            PipelineResult)
 from sim_bench.api.schemas.pipeline import RunRow
 from sim_bench.api.services.config_service import ConfigService
@@ -221,9 +221,8 @@ class PipelineService:
             raise KeyError(run_id)
         files = self._service.delete_job(run_id) if has_job else 0     # refuses a live job, before any delete
         if run is not None:
-            for model in (FaceMetricRow, ImageMetricRow):       # no ORM cascade from the run to these
-                self._session.query(model).filter(model.run_id == run_id).delete(synchronize_session=False)
-            self._session.delete(run)                           # result, people, events, overrides cascade
+            from sim_bench.api.database.run_rows import delete_run_rows
+            delete_run_rows(self._session, run_id)              # shared with the public site's purge (spec-120)
             self._session.commit()
         return {"run_id": run_id, "deleted_files": files, "deleted_run": run is not None}
 

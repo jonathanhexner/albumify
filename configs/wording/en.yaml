@@ -43,3 +43,9 @@ rerun:
   originals_gone: "Your original photos are no longer kept, so this album cannot be made again. Please upload them again."
   unknown_style: "That style is not available."
   same_style: "This album is already in that style. Choose another style."
+
+# Why an album or the account cannot be deleted or restored now
+album:
+  busy: "This album is still being made. You can delete it once it is finished."
+  too_late: "This was deleted too long ago and can no longer be restored."
+  account_deleted: "Your account is being deleted. Restore it first to make or change albums."

@@ -65,3 +65,8 @@ rerun_styles: [default, minimal]
 # column holds 128); and at most this many groups merged into one in a single request.
 max_name: 80
 max_merge: 100
+
+# Delete (W6c, R13). A deleted album, or a deleted account with all its albums, is hidden at once and can be
+# restored for this many days; then the daily sweep removes its rows, copies, face crops and uploads. A deleted
+# album still counts against the month's quota.
+restore_days: 30

@@ -48,8 +48,9 @@ def _pixel_size(photo: Path) -> list:
 
 def new_job_id(source: Path) -> str:
     slug = re.sub(r"[^A-Za-z0-9]+", "-", Path(source).name).strip("-")[:40] or "job"
-    # random suffix: two submits of one folder in the same second must not collide (review L4)
-    return f"{slug}-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
+    # random suffix: two submits of one folder in the same second must not collide (review L4); 3 bytes, not 2
+    # (SIGHTING-166: 2 bytes made 50 ids in one second clash 1.9 % of the time); longest id 63 <= jobs.id 64
+    return f"{slug}-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(3)}"
 
 
 class RemoteError(RuntimeError):

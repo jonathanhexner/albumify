@@ -417,5 +417,9 @@ class ut_ReviewFixes:
             svc.cancel("l")
 
     def test_job_ids_of_one_folder_in_one_second_differ(self, tmp_path):
-        """L4."""
+        """L4. 50 ids over a 3-byte suffix clash with probability 50*49/2/2**24 = 7e-5 (SIGHTING-166: 2 bytes, 1.9 %)."""
         assert len({new_job_id(tmp_path / "trip") for _ in range(50)}) == 50
+
+    def test_the_longest_job_id_fits_the_column(self, tmp_path):
+        from sim_bench.control.models import Job
+        assert len(new_job_id(tmp_path / ("x" * 200))) <= Job.id.type.length

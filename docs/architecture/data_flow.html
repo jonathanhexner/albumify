@@ -526,6 +526,24 @@ POST /v1/albums/{id}/rerun {style}   UploadService.rerun
    QueueKick.kick -&gt; JobDispatcher -&gt; Modal stage_upload -&gt; launch_upload_job
       UploadStager.calc(StageInputs(new id, files, originals_of)) reads R2 uploads/&lt;first&gt;/..., writes
       jobs/&lt;new id&gt;/view/... (each job owns its copies); 768 px inputs found by content, not redone
+
+W6c (R13): delete with a 30-day copy, restore, purge     AlbumDeleter (sim_bench/public_api/deleter.py)
+DELETE /v1/albums/{id}     jobs.deleted_at = now (204; 409 while queued/staging/running/loading; 404 not yours)
+   every read, edit and re-run filters jobs.deleted_at IS NULL -&gt; 404; quota still counts it (uploads row)
+GET /v1/albums?deleted=true   the deleted ones inside restore_days, with deleted_at + restore_until
+POST /v1/albums/{id}/restore  within restore_days (30) -&gt; jobs.deleted_at = NULL; later 410 (album.too_late)
+DELETE /v1/me              accounts.deleted_at = now, and every album not yet deleted gets the SAME time
+   a running album goes on and finishes hidden (spec-122 T0.5); a queued one is never started
+   (JobDispatcher.queued and QueueWatcher.has_work skip deleted queued jobs); uploads, re-runs, consent -&gt; 409
+POST /v1/me/restore        within restore_days: the account + the albums whose deleted_at equals the account's
+daily sweep -&gt; AlbumDeleter.purge_expired(now)
+   albums deleted &gt; restore_days ago (held while staging/running/loading, or while their upload counts this month)
+      uploads/&lt;id&gt;/ objects -&gt; jobs/&lt;id&gt;/ objects -&gt; pipeline_runs + albums rows (run_rows.py) -&gt; uploads row,
+      content_reports -&gt; the jobs row LAST (photos, faces, job_people, scenes, user_edits, run_steps, job_events
+      cascade) -&gt; release_inputs(job, keys) (Modal input claim; a failure is logged, purge_inputs catches it)
+      any error -&gt; failed, the job row stays, the next sweep finishes it
+   accounts deleted &gt; restore_days ago: every job as above, every uploads row + files (never-completed too),
+      reports, the account row (the invite stays)
 </pre>
 
 <h2>Related documents</h2>

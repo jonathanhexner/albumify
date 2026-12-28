@@ -2,6 +2,26 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-28 [FEATURE] spec-120 W6c: delete an album or the account with a 30-day restorable copy, restore, purge
+**Files**: `sim_bench/public_api/deleter.py` (new), `sim_bench/api/database/run_rows.py` (new),
+`sim_bench/public_api/{app,album_repo,accounts,uploads,schemas,limits,wording}.py`, `sim_bench/control/models.py`
+(`jobs.deleted_at`, `accounts.deleted_at`), `sim_bench/serving/{dispatcher,queue_watcher}.py`,
+`sim_bench/api/services/pipeline_service.py` (`delete_run` uses `run_rows.delete_run_rows`), `configs/public.yaml`
+(`restore_days: 30`), `configs/wording/en.yaml` (section `album`), `tests/public_api/test_delete.py` (new, 33),
+`tests/public_api/{test_auth,test_cors,test_isolation}.py`, docs/architecture `db_schemas.html`, `classes.html`,
+`data_flow.html`
+**Change**: `DELETE /v1/albums/{id}` hides an album at once (409 while being made); `POST .../restore` within 30 days
+(410 after); `GET /v1/albums?deleted=true`; `DELETE /v1/me` hides the account and every album (a running one finishes
+hidden, a queued one is never started), `POST /v1/me/restore`; every read, people edit and re-run 404s a deleted
+album; `AlbumDeleter.purge_expired` removes everything after 30 days (held while counted this month or running).
+DELETE added to CORS. The route-coverage test now checks every (path, method).
+**Reason**: R13 (owner 2026-12-19: delete keeps a 30-day copy); W6b review note (edits and re-run 404 once deleted).
+
+### 2026-12-28 [BUGFIX] SIGHTING-166: owner job ids get a 3-byte random suffix (was 2)
+**Files**: `sim_bench/serving/job_service.py` (`new_job_id`), `tests/control/test_job_service.py`, `docs/project/SIGHTINGS.md`
+**Change**: `secrets.token_hex(3)`; new test that the longest id fits `jobs.id` (64).
+**Reason**: 50 ids in one second clashed 1.9 % of the time, so the test failed about 1 run in 50.
+
 ### 2026-12-28 [DOCS] Park six specs stuck in Code Review since May-July
 **Files**: `specs/{041,068,070,071,093,099}-*/spec.md`, `docs/project/stale_specs_2026-12-28.md`
 **Change**: status set to `Parked 2026-12-28 (owner; was: Code Review ...)`.

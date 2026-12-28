@@ -742,40 +742,62 @@ yet; whoever adds it applies the same
 <h3 id="w6c-delete-with-a-30-day-copy-restore-purge-3-days">W6c: Delete
 with a 30-day copy, restore, purge (~3 days)</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" />T6.8 <code>Job.deleted_at</code>,
-<code>Account.deleted_at</code>; <code>AlbumDeleter.delete_album</code>
-sets it (409 while running), <code>restore_album</code> clears it within
-<code>restore_days</code> (30); every read skips deleted albums; the
-quota still counts them. <code>purge_expired(now)</code>, run by the
-daily sweep, removes albums deleted over 30 days ago:
-<code>JobService.delete_job</code> (rows + <code>&lt;job_id&gt;/</code>
-in R2), run rows (<code>PipelineService.delete_run</code> parts),
+<li><label><input type="checkbox" checked="" />T6.8
+<code>Job.deleted_at</code>, <code>Account.deleted_at</code>;
+<code>AlbumDeleter.delete_album</code> sets it (409 while running),
+<code>restore_album</code> clears it within <code>restore_days</code>
+(30); every read skips deleted albums; the quota still counts them.
+<code>purge_expired(now)</code>, run by the daily sweep, removes albums
+deleted over 30 days ago: <code>JobService.delete_job</code> (rows +
+<code>&lt;job_id&gt;/</code> in R2), run rows
+(<code>PipelineService.delete_run</code> parts),
 <code>uploads/&lt;id&gt;/</code>, the <code>albums</code> row, the Modal
 inputs claim (<code>delete_inputs</code> spawned; a failure is logged
-and swept by <code>purge_inputs</code>) — R13</label></li>
-<li><label><input type="checkbox" />T6.9
-<code>AlbumDeleter.delete_account</code> +
-<code>AccountRepo.delete_everything</code>: hides every album and marks
-the account; signing in within 30 days offers restore;
-<code>purge_expired</code> then removes the albums, <code>uploads</code>
-rows and the account; routes <code>DELETE /v1/albums/{id}</code>,
-<code>POST /v1/albums/{id}/restore</code>, <code>DELETE /v1/me</code>;
-<code>DELETE</code> added to <code>app.CORS_METHODS</code> —
-R13</label></li>
-</ul>
-<ul>
-<li>W6c note (W6b review): once <code>Job.deleted_at</code> exists,
+and swept by <code>purge_inputs</code>) — R13 (done 2026-12-28. Built
+as: <code>AlbumDeleter</code> in <code>public_api/deleter.py</code>; the
+purge does the job's parts itself in a light module
+(<code>PipelineService</code> imports torch, and the sweep runs on
+Modal's small image): <code>uploads/&lt;id&gt;/</code> and the row,
+<code>jobs/&lt;id&gt;/</code>, the API run and album rows through
+<code>api/database/run_rows.py</code> (now shared with
+<code>PipelineService.delete_run</code>), content reports, the job row
+last; <code>release_inputs(job, keys)</code> drops the Modal claim (on
+Modal: <code>input_retention.release</code> on the mounted volume).
+Held: an album still counted in this month's quota (purged in the next
+month, so delete-and-retry never beats the quota) or still being made.
+Amends from spec-122 T0.3: <code>GET /v1/albums?deleted=true</code> with
+<code>deleted_at</code>, <code>restore_until</code>)</label></li>
+<li><label><input type="checkbox" checked="" />T6.9
+<code>AlbumDeleter.delete_account</code> (+
+<code>restore_account</code>; <code>AccountRepo.delete_everything</code>
+folded into it, one place): hides every album and marks the account;
+signing in within 30 days offers restore; <code>purge_expired</code>
+then removes the albums, <code>uploads</code> rows and the account;
+routes <code>DELETE /v1/albums/{id}</code>,
+<code>POST /v1/albums/{id}/restore</code>, <code>DELETE /v1/me</code>,
+<code>POST /v1/me/restore</code>; <code>DELETE</code> added to
+<code>app.CORS_METHODS</code> — R13 (done 2026-12-28; spec-122 T0.5
+part: an album still running when the account is deleted finishes,
+hidden; a queued one is never started; restoring the account brings back
+only the albums hidden with it; a deleted account signs in, sees
+<code>deleted_at</code> / <code>restore_until</code> on
+<code>/v1/me</code>, and every upload, re-run or consent answers
+409)</label></li>
+<li><label><input type="checkbox" checked="" />W6c note (W6b review):
+once <code>Job.deleted_at</code> exists,
 <code>UploadService.rerun</code> and the three people edits answer 404
 for a deleted album, like the reads (and a re-run of a deleted album is
-never made)</li>
+never made) —
+<code>test_delete.py::ut_Routes::test_people_edits_and_rerun_of_a_deleted_album_are_404</code>
+(done 2026-12-28)</label></li>
 </ul>
-<ul class="task-list">
-<li><label><input type="checkbox" />T6.10 Tests
-<code>tests/public_api/test_delete.py</code> (hidden at once; restored
-on day 29; purged on day 31 with nothing left in any table or the store;
-running album 409; another user's 404; quota still counts a deleted
-album); real: R2 listing empty after purging the trial album —
-R13</label></li>
+<ul>
+<li>[~] T6.10 Tests <code>tests/public_api/test_delete.py</code> (hidden
+at once; restored on day 29; purged on day 31 with nothing left in any
+table or the store; running album 409; another user's 404; quota still
+counts a deleted album); real: R2 listing empty after purging the trial
+album — R13 (tests done 2026-12-28: 33; the real R2 listing waits for
+~31 Dec)</li>
 </ul>
 <h2 id="w7-retention-reports-deploy">W7: Retention, reports, deploy</h2>
 <ul class="task-list">

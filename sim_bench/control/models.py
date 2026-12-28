@@ -53,6 +53,9 @@ class Job(ControlBase):
     run_spec: Mapped[Optional[dict]] = mapped_column(JSON)
     # spec-120 R12: the public album this job re-runs (same originals, another style); NULL = not a re-run
     rerun_of: Mapped[Optional[str]] = mapped_column(String(64))
+    # spec-120 R13: when the account deleted this public album; every public read skips it, it can be restored for
+    # restore_days (30), then the daily sweep purges it; NULL = not deleted
+    deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
@@ -179,6 +182,9 @@ class Account(ControlBase):
     email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True)   # lower-case
     face_consent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # spec-120 R13: the user deleted the account; every album is hidden with it, signing in within restore_days
+    # offers to restore it, then the daily sweep removes the account and everything in it; NULL = active
+    deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
 
 class Invite(ControlBase):
