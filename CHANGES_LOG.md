@@ -2,6 +2,16 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-28 [FEATURE] spec-124 W1-W2: check that Google sign-in shows the account picker and uses our own client
+**Files**: `sim_bench/public_api/signin_probe.py` (new), `configs/signin.yaml` (new), `scripts/check_google_signin.py` (new),
+`tests/public_api/test_signin_probe.py` (new, 27), `specs/124-google-sign-in/*` (new), `specs/122-public-website/spec.md`,
+`docs/project/SIGHTINGS.md` (SIGHTING-165), `ROADMAP.md`
+**Change**: `GoogleSignInProbe` asks the real Clerk app (public Frontend API, no secret) where "Continue with Google" goes
+and checks: Google and email sign-in on, account picker (`prompt=select_account`), Albumify's own Google client, return
+to our Clerk host, basic scopes only. ASCII PASS/FAIL, exit 1 on any failure.
+**Reason**: owner could not choose a Google account and saw "Access blocked" (SIGHTING-165): the Clerk app runs on
+Clerk's shared Google client with the picker off. The fix itself is Clerk + Google settings (owner steps in brief.html).
+
 ### 2026-12-27 [FEATURE] spec-120 W6b review round: safe re-run, safe concurrent edits, bounded inputs
 **Files**: `sim_bench/public_api/{album_repo,uploads,schemas,app,limits,wording}.py`, `sim_bench/control/jobs.py`,
 `configs/public.yaml` (`max_name`, `max_merge`), `configs/wording/en.yaml` (4 keys),

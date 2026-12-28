@@ -4,6 +4,21 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-165: Google sign-in gives no account choice and shows "Access blocked"
+**Status**: OPEN 2026-12-28 (fix: spec-124; check in code, Clerk + Google settings are owner steps)
+**Severity**: High for launch (a person with two Google accounts, or a work account, cannot sign in); no users yet
+**Persona**: Backend / product
+
+**Problem**: on the Clerk app `mighty-tuna-4814`, "Continue with Google" signs in whichever Google account the browser
+has open, offers no way to switch, and Google shows "Access blocked".
+**Symptoms**: `python -m scripts.check_google_signin` (2026-12-28): no `prompt=select_account`; Google client
+`787459168867-...` is Clerk's shared development client; Google returns to `clerk.shared.lcl.dev`, not our host.
+**Root cause**: the Clerk app (created 2026-12-18) was left on Clerk's defaults: shared Google credentials, account
+selector off. Facebook and LinkedIn are also on (not in roadmap decision 11).
+**Why it was missed**: no sign-in of ours is built yet (spec-122), and spec-120 tests sign tokens with a local key.
+**Reproduction**: `.venv/Scripts/python -m scripts.check_google_signin`.
+**Prevention**: spec-124 check against the real app, and spec-122 R1 runs the same check on the site's Google button.
+
 ### SIGHTING-164: the 30-second `dispatch` poller keeps Neon awake 24/7 and used up the free compute quota
 **Status**: FIX IN CODE 2026-12-19 (owner approved option D; spec-120 T7.5). Not deployed: `albumify-curator-cpu` stays stopped until the Neon quota resets (~2026-12-31); resolved once Neon is seen sleeping after the real trial
 **Severity**: High (blocks every cloud run until the quota resets ~2026-12-31; at launch it would cost money with zero users)

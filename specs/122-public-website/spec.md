@@ -1,5 +1,5 @@
 # spec-122 — The public Albumify website
-**Status:** Draft (rounds 1-3 reviewed) · **Created:** 2026-12-27 · **Roadmap:** Stage C, website (next) · **Continues:** [spec-106](../106-albumify-web-showcase/spec.html) (its front end and launch checks AC1-AC10), over [spec-120](../120-public-api-accounts/spec.html) (the album service)
+**Status:** Approved 2026-12-28 (owner; rounds 1-3 reviewed) · **Created:** 2026-12-27 · **Roadmap:** Stage C, website (next) · **Continues:** [spec-106](../106-albumify-web-showcase/spec.html) (its front end and launch checks AC1-AC10), over [spec-120](../120-public-api-accounts/spec.html) (the album service)
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -213,6 +213,7 @@ classDiagram
 **Timeline (likely):** people edits and delete/restore finish ~5 Jan, the website W0-W6 runs ~5 Jan to ~16 Feb, share links ~5 days, then about 3 weeks of hardening (odd uploads, a 1,000-photo run, security and load checks, the friends' trial): **launch likely around 17-23 March 2027** (range late Feb to April). It moved from late Feb because round 1 found missing work: upload resume, the test stub, security, examples, privacy text and the friends' trial.
 
 ## Team decisions, risks, non-goals
+- **Google sign-in (spec-124, 2026-12-28):** R1's sign-in test also runs the spec-124 judge (`GoogleSignInProbe.judge`) on the site's own Google button: account picker shown, Albumify's own Google client, basic scopes only. See [spec-124](../124-google-sign-in/spec.html).
 - **Team decisions:** page map (`/`, sign-in, welcome, `/albums`, `/upload`, `/albums/[id]`, `/account`, `/showcase/[slug]`, `/how`, `/privacy`); Clerk's own sign-in screens; English only; trip name optional; invites stay in the album service's list, added by the owner with a script; a failed album caused by our side does not count toward the month (a deleted one still does, per the owner); Vercel's free plan while the beta is free; "Report this photo" on examples and the user's own albums; the site's own words for every error, so the service's developer messages are never shown.
 - **Risks:** one developer for 23 / 31 / 40 days, plus 4-6 for share links, is the longest block; real checks wait for the cloud quota (~31 Dec); phone uploads of 3-5 GB take 20-40 min at home speeds.
 - **Non-goals at launch:** payments, other languages, an app, the Adjust drawer, add back / remove from album, split / move / undo, AI wording. Save Best N and share links are their own plan but ship at launch.

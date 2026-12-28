@@ -1,0 +1,891 @@
+[
+ {
+  "scrollW": 980,
+  "vw": 980,
+  "hscroll": false,
+  "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA · BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 · Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 · We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 · Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "p_raw_no_viewport_meta",
+  "note": "file as shipped: no meta viewport, phone lays out at 980px",
+  "shot": "00_p_raw_no_viewport_meta.png",
+  "hash": "welcome"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA · BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 · Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 · We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 · Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "p_welcome",
+  "note": "first thing Dana sees (viewport meta injected)",
+  "shot": "01_p_welcome.png",
+  "hash": "welcome"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nLisbon in four days\nExample album · read only · 30 of 510 photos\nJ\nAll 30 picks\nAlfama\nDay 1 · 8 of 90 photos\nBest group shot of the day\nBest group shot of the day\nEveryone's eyes open, best of 5\nStrongest view of the scene\nEveryone's eyes open, best of 7\nOnly photo of this place\nBest group shot of the day\nEveryone's eyes open, best of 4\nBelém\nDay 2 · 8 of 80 photos\nSharpest of 6 similar shots\nBest group shot of the day\nSharpest of 2 similar shots\nOnly photo of this place\nStrongest view of the scene\nBest group shot of the day\nClear faces, natural expressions\nGood light and a level horizon\nSintra\nDay 3 · 8 of 90 photos\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nOnly photo of this place\nOnly photo of this place\nEveryone's eyes open, best of 7\nGood light and a level horizon\nOnly photo of this place\nSunset at the river\nDay 4 · 6 of 60 photos\nOnly photo of this place\nBest photo of this place\nStrongest view of the scene\nOnly photo of this place\nGood light and a level horizon\nStrongest view of the scene",
+  "small": [
+   "Lisbon in four days 155x22",
+   "J 25x34"
+  ],
+  "wide": [],
+  "step": "p_example_album",
+  "note": "See an example album",
+  "shot": "02_p_example_album.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n1\n29 of 30\n‹\n›\nWhy this photo\nBest group shot of the day.\nRank\n29 of 30\nScene\nAlfama\nTaken\nDay 1\nSAME MOMENT, NOT PICKED\nEyes closed\nBlurry\nNear-duplicate of a pick\nEyes closed\nReport this photo\n?",
+  "small": [],
+  "wide": [],
+  "step": "p_example_photo",
+  "note": "tap a photo in the example",
+  "shot": "03_p_example_photo.png",
+  "hash": "photo"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA · BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 · Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 · We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 · Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "p_example_back",
+  "note": "back arrow from example album",
+  "shot": "04_p_example_back.png",
+  "hash": "welcome"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nAlbumify\nSign in\nSign in\nAlbumify is invite-only for now. Sign in with the email your invite went to.\nContinue with Google\nor\nEmail\nSend me a sign-in link\nSign-in is handled by Clerk. We never see your password. Mock: the toolbar's Account switch decides whether this email is on the invite list.",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [
+   "DIV.auth card",
+   "H2.title",
+   "SPAN.sub",
+   "BUTTON.prov",
+   "DIV.or",
+   "DIV.field"
+  ],
+  "step": "p_signin",
+  "note": "",
+  "shot": "05_p_signin.png",
+  "hash": "signin"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n1\nAlbumify\nJ\nBEFORE YOUR FIRST ALBUM\nTwo things to agree to\nGroup people by their faces.\nTo make the People view, Albumify measures faces in your photos and groups the same person together. The face data stays with your album and is deleted with it. It is never used to identify anyone by name.\nThe terms of the beta. ?\nUpload only photos you have the right to use. Originals are deleted 7 days after upload; your album stays until you delete it. Limits: 3 albums and 3,000 photos a month.\nContinue\nYou can't upload until both are ticked.\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28",
+   "INPUT 13x13",
+   "INPUT 13x13"
+  ],
+  "wide": [],
+  "step": "p_consent_untouched",
+  "note": "after Continue with Google",
+  "shot": "06_p_consent_untouched.png",
+  "hash": "consent"
+ },
+ {
+  "step": "TAP-FAIL",
+  "note": "#cGo [0]: Locator.click: Timeout 3000ms exceeded.\nCall log:\n  - waiting for locator(\"#cGo\").filter(visible=True).first\n    - locator resolved to <button id=\"cGo\" disabled"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n1\nAlbumify\nJ\nBEFORE YOUR FIRST ALBUM\nTwo things to agree to\nGroup people by their faces.\nTo make the People view, Albumify measures faces in your photos and groups the same person together. The face data stays with your album and is deleted with it. It is never used to identify anyone by name.\nThe terms of the beta. ?\nUpload only photos you have the right to use. Originals are deleted 7 days after upload; your album stays until you delete it. Limits: 3 albums and 3,000 photos a month.\nContinue\nYou can't upload until both are ticked.\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28",
+   "INPUT 13x13",
+   "INPUT 13x13"
+  ],
+  "wide": [],
+  "step": "p_consent_continue_disabled",
+  "note": "tapped Continue before ticking",
+  "shot": "08_p_consent_continue_disabled.png",
+  "hash": "consent"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n1\nAlbumify\nJ\nBEFORE YOUR FIRST ALBUM\nTwo things to agree to\nGroup people by their faces.\nTo make the People view, Albumify measures faces in your photos and groups the same person together. The face data stays with your album and is deleted with it. It is never used to identify anyone by name.\nThe terms of the beta. ?\nUpload only photos you have the right to use. Originals are deleted 7 days after upload; your album stays until you delete it. Limits: 3 albums and 3,000 photos a month.\nContinue\nYou can't upload until both are ticked.\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28",
+   "INPUT 13x13",
+   "INPUT 13x13"
+  ],
+  "wide": [],
+  "step": "p_consent_ticked",
+  "note": "",
+  "shot": "09_p_consent_ticked.png",
+  "hash": "consent"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n2\nAlbumify\nJ\nNEW ALBUM\nUpload a trip\nTrip name ?\nDrop photos here, or choose a folder\nJPEG, HEIC, PNG or WebP · up to 1,000 photos · 25 MB each · 6 GB in total\nChoose photos\nUse a sample selection (mock)\n\nYour originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. ?\n\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "p_upload_empty",
+  "note": "",
+  "shot": "10_p_upload_empty.png",
+  "hash": "upload"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n2\nAlbumify\nJ\nNEW ALBUM\nUpload a trip\nTrip name ?\nDrop photos here, or choose a folder\nJPEG, HEIC, PNG or WebP · up to 1,000 photos · 25 MB each · 6 GB in total\nChoose photos\nUse a sample selection (mock)\n3 photos ready\n✓\n3 photos pass the checks (0.0 GB)\n×\n1 files aren't photos (videos or documents) and will be skipped.\n~1 min\nto upload on your connection\n~3 min\nto choose the best photos on a GPU\n3 of 3\nalbums used this month after this one\n\nThis album uses 1 of your 3 albums this month and 3 of your 1,807 photos left.\n\nMake album\nKeep this tab open until the upload finishes. After that you can close it.\n\nYour originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. ?\n\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "p_upload_own_files",
+  "note": "picked 3 jpg + 1 mp4 via file input",
+  "shot": "11_p_upload_own_files.png",
+  "hash": "upload"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n2\nAlbumify\nJ\nNEW ALBUM\nUpload a trip\nTrip name ?\nDrop photos here, or choose a folder\nJPEG, HEIC, PNG or WebP · up to 1,000 photos · 25 MB each · 6 GB in total\nChoose photos\nUse a sample selection (mock)\n242 photos ready\n✓\n242 photos pass the checks (1.1 GB)\n!\n2 files are over 25 MB and will be skipped. See which\n×\n3 files aren't photos (videos or documents) and will be skipped.\n~1 min\nto upload on your connection\n~4 min\nto choose the best photos on a GPU\n3 of 3\nalbums used this month after this one\n\nThis album uses 1 of your 3 albums this month and 242 of your 1,807 photos left.\n\nMake album\nKeep this tab open until the upload finishes. After that you can close it.\n\nYour originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. ?\n\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28",
+   "See which 65x17"
+  ],
+  "wide": [],
+  "step": "p_upload_sample",
+  "note": "sample selection 247 files",
+  "shot": "12_p_upload_sample.png",
+  "hash": "upload"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nFamily trip Crete\n20–23 Nov 2026 · 245 photos · being made\nJ\n4% · about 11 min left\nMaking Family trip Crete\n\nYou can close this page. The album appears in Albums when it's ready.\n\nEmail me when it's ready\n1\nUpload\nYour photos reach our storage\nnow\n2\nCheck files\nSkip anything that isn't a usable photo\n3\nPrepare copies\nSmaller working copies, dates and places kept\n4\nFind faces\nSo the album can show people\n5\nGroup into scenes\nBy time and place\n6\nScore every photo\nSharpness, light, faces, near-duplicates\n7\nChoose your best 30\nSpread across the trip, each with a reason\n\n245 photos · runs on a GPU in the cloud · queued behind 0 other albums\n\nPhotos\nPeople\nLeft out",
+  "small": [
+   "Family trip Crete 200x22",
+   "J 30x34",
+   "INPUT 13x13"
+  ],
+  "wide": [],
+  "step": "p_job_start",
+  "note": "right after Make album",
+  "shot": "13_p_job_start.png",
+  "hash": "job"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nFamily trip Crete\n20–23 Nov 2026 · 245 photos · being made\nJ\n7% · about 10 min left\nMaking Family trip Crete\n\nYou can close this page. The album appears in Albums when it's ready.\n\nEmail me when it's ready\n1\nUpload\nYour photos reach our storage\nnow\n2\nCheck files\nSkip anything that isn't a usable photo\n3\nPrepare copies\nSmaller working copies, dates and places kept\n4\nFind faces\nSo the album can show people\n5\nGroup into scenes\nBy time and place\n6\nScore every photo\nSharpness, light, faces, near-duplicates\n7\nChoose your best 30\nSpread across the trip, each with a reason\n\n245 photos · runs on a GPU in the cloud · queued behind 0 other albums\n\nPhotos\nPeople\nLeft out",
+  "small": [
+   "Family trip Crete 200x22",
+   "J 30x34",
+   "INPUT 13x13"
+  ],
+  "wide": [],
+  "step": "p_job_progress_4s",
+  "note": "",
+  "shot": "14_p_job_progress_4s.png",
+  "hash": "job"
+ },
+ {
+  "step": "TAP-FAIL",
+  "note": ".bnav [data-tab] [0]: Locator.click: Timeout 3000ms exceeded.\nCall log:\n  - waiting for locator(\".bnav [data-tab]\").filter(visible=True).first\n    - locator resolved to <button disab"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nFamily trip Crete\n20–23 Nov 2026 · 245 photos · being made\nJ\n10% · about 10 min left\nMaking Family trip Crete\n\nYou can close this page. The album appears in Albums when it's ready.\n\nEmail me when it's ready\n1\nUpload\nYour photos reach our storage\nnow\n2\nCheck files\nSkip anything that isn't a usable photo\n3\nPrepare copies\nSmaller working copies, dates and places kept\n4\nFind faces\nSo the album can show people\n5\nGroup into scenes\nBy time and place\n6\nScore every photo\nSharpness, light, faces, near-duplicates\n7\nChoose your best 30\nSpread across the trip, each with a reason\n\n245 photos · runs on a GPU in the cloud · queued behind 0 other albums\n\nPhotos\nPeople\nLeft out",
+  "small": [
+   "Family trip Crete 200x22",
+   "J 30x34",
+   "INPUT 13x13"
+  ],
+  "wide": [],
+  "step": "p_job_tap_disabled_tab",
+  "note": "tapping a disabled tab while it runs",
+  "shot": "16_p_job_tap_disabled_tab.png",
+  "hash": "job"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n2\nAlbumify\nJ\nNEW ALBUM\nUpload a trip\nTrip name ?\nDrop photos here, or choose a folder\nJPEG, HEIC, PNG or WebP · up to 1,000 photos · 25 MB each · 6 GB in total\nChoose photos\nUse a sample selection (mock)\n242 photos ready\n✓\n242 photos pass the checks (1.1 GB)\n!\n2 files are over 25 MB and will be skipped. See which\n×\n3 files aren't photos (videos or documents) and will be skipped.\n~1 min\nto upload on your connection\n~4 min\nto choose the best photos on a GPU\n3 of 3\nalbums used this month after this one\n\nThis album uses 1 of your 3 albums this month and 242 of your 1,807 photos left.\n\nMake album\nKeep this tab open until the upload finishes. After that you can close it.\n\nYour originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. ?\n\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28",
+   "See which 65x17"
+  ],
+  "wide": [],
+  "step": "p_job_back_arrow",
+  "note": "back arrow from the job page",
+  "shot": "17_p_job_back_arrow.png",
+  "hash": "upload"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nAlbumify\nJ\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 10 min\nFamily trip Crete\n20–23 Nov 2026 · 245 photos\nHigh Tatras\n14–21 Aug 2026 · Best 30 of 812\nBudapest\n6–9 Jun 2025 · Best 30 of 340\nWeekend in Brno\n3–4 Oct 2026 · all 7 picks of 41\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "p_albums_while_running",
+  "note": "My albums while the album is made",
+  "shot": "18_p_albums_while_running.png",
+  "hash": "albums"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nAlbumify\nJ\nAlbums\nPrivate to you. Nobody else can see them.\nReady\nFamily trip Crete\n20–23 Nov 2026 · 245 photos\nHigh Tatras\n14–21 Aug 2026 · Best 30 of 812\nBudapest\n6–9 Jun 2025 · Best 30 of 340\nWeekend in Brno\n3–4 Oct 2026 · all 7 picks of 41\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "p_albums_job_done",
+  "note": "",
+  "shot": "19_p_albums_job_done.png",
+  "hash": "albums"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nFamily trip Crete\n20–23 Nov 2026 · 245 photos · ready\nJ\nReady\nFamily trip Crete is ready\n\nBest 30 of 238 usable photos, from 11 scenes.\n\nOpen the album\n✓\nUpload\nYour photos reach our storage\n3 min\n✓\nCheck files\nSkip anything that isn't a usable photo\n20 s\n✓\nPrepare copies\nSmaller working copies, dates and places kept\n1 min\n✓\nFind faces\nSo the album can show people\n3 min\n✓\nGroup into scenes\nBy time and place\n30 s\n✓\nScore every photo\nSharpness, light, faces, near-duplicates\n4 min\n✓\nChoose your best 30\nSpread across the trip, each with a reason\n20 s\n\n245 photos · runs on a GPU in the cloud · queued behind 0 other albums\n\nPhotos\nPeople\nLeft out",
+  "small": [
+   "Family trip Crete 198x22"
+  ],
+  "wide": [],
+  "step": "p_job_done",
+  "note": "",
+  "shot": "20_p_job_done.png",
+  "hash": "job"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\n10\n30\nAll 33\nChain Bridge\nDay 1 · 6 of 62 photos\nSharpest of 2 similar shots\nSharpest of 6 similar shots\nSharpest of 7 similar shots\nSharpest of 6 similar shots\nBest photo of this place\nClear faces, natural expressions\nFisherman's Bastion\nDay 1 · 6 of 58 photos\nSharpest of 4 similar shots\nClear faces, natural expressions\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest group shot of the day\nThermal baths\nDay 2 · 5 of 49 photos\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nMargaret Island\nDay 2 · 5 of 51 photos\nClear faces, natural expressions\nBest group shot of the day\nBest photo of Person 2\nBest photo of this place\nGood light and a level horizon\nRuin bars\nDay 3 · 4 of 70 photos\nOnly photo of this place\nOnly photo of this place\nStrongest view of the scene\nSharpest of 4 similar shots\nGreat Market Hall\nDay 4 · 4 of 50 photos\nClear faces, natural expressions\nGood light and a level horizon\nGood light and a level horizon\nOnly photo of this place\nShow 3 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [],
+  "step": "p_album_opened",
+  "note": "Open the album",
+  "shot": "21_p_album_opened.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 10 of 340 photos\nJ\n10\n30\nAll 33\nChain Bridge\nDay 1 · 1 of 62 photos\nSharpest of 2 similar shots\nFisherman's Bastion\nDay 1 · 3 of 58 photos\nSharpest of 4 similar shots\nBest group shot of the day\nBest group shot of the day\nThermal baths\nDay 2 · 3 of 49 photos\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nMargaret Island\nDay 2 · 1 of 51 photos\nGood light and a level horizon\nGreat Market Hall\nDay 4 · 2 of 50 photos\nClear faces, natural expressions\nOnly photo of this place\nShow 23 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [],
+  "step": "p_album_tier_10",
+  "note": "",
+  "shot": "22_p_album_tier_10.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 33 of 340 photos\nJ\n10\n30\nAll 33\nChain Bridge\nDay 1 · 6 of 62 photos\nSharpest of 2 similar shots\nSharpest of 6 similar shots\nSharpest of 7 similar shots\nSharpest of 6 similar shots\nBest photo of this place\nClear faces, natural expressions\nFisherman's Bastion\nDay 1 · 6 of 58 photos\nSharpest of 4 similar shots\nClear faces, natural expressions\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest group shot of the day\nThermal baths\nDay 2 · 5 of 49 photos\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nMargaret Island\nDay 2 · 5 of 51 photos\nClear faces, natural expressions\nBest group shot of the day\nBest photo of Person 2\nBest photo of this place\nGood light and a level horizon\nRuin bars\nDay 3 · 6 of 70 photos\nOnly photo of this place\nOnly photo of this place\nStrongest view of the scene\nStrongest view of the scene\nBest group shot of the day\nSharpest of 4 similar shots\nGreat Market Hall\nDay 4 · 5 of 50 photos\nClear faces, natural expressions\nGood light and a level horizon\nGood light and a level horizon\nGood light and a level horizon\nOnly photo of this place\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [],
+  "step": "p_album_tier_all",
+  "note": "",
+  "shot": "23_p_album_tier_all.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\n10\n30\nAll 33\nChain Bridge\nDay 1 · 6 of 62 photos\nSharpest of 2 similar shots\nSharpest of 6 similar shots\nSharpest of 7 similar shots\nSharpest of 6 similar shots\nBest photo of this place\nClear faces, natural expressions\nFisherman's Bastion\nDay 1 · 6 of 58 photos\nSharpest of 4 similar shots\nClear faces, natural expressions\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest group shot of the day\nThermal baths\nDay 2 · 5 of 49 photos\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nMargaret Island\nDay 2 · 5 of 51 photos\nClear faces, natural expressions\nBest group shot of the day\nBest photo of Person 2\nBest photo of this place\nGood light and a level horizon\nRuin bars\nDay 3 · 4 of 70 photos\nOnly photo of this place\nOnly photo of this place\nStrongest view of the scene\nSharpest of 4 similar shots\nGreat Market Hall\nDay 4 · 4 of 50 photos\nClear faces, natural expressions\nGood light and a level horizon\nGood light and a level horizon\nOnly photo of this place\nShow 3 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [],
+  "step": "p_album_tier_30",
+  "note": "",
+  "shot": "24_p_album_tier_30.png",
+  "hash": "album"
+ },
+ {
+  "step": "TAP-FAIL",
+  "note": "[data-reasons] [0]: Locator.click: Timeout 3000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-reasons]\").filter(visible=True).first\n"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\n10\n30\nAll 33\nChain Bridge\nDay 1 · 6 of 62 photos\nSharpest of 2 similar shots\nSharpest of 6 similar shots\nSharpest of 7 similar shots\nSharpest of 6 similar shots\nBest photo of this place\nClear faces, natural expressions\nFisherman's Bastion\nDay 1 · 6 of 58 photos\nSharpest of 4 similar shots\nClear faces, natural expressions\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest group shot of the day\nThermal baths\nDay 2 · 5 of 49 photos\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nMargaret Island\nDay 2 · 5 of 51 photos\nClear faces, natural expressions\nBest group shot of the day\nBest photo of Person 2\nBest photo of this place\nGood light and a level horizon\nRuin bars\nDay 3 · 4 of 70 photos\nOnly photo of this place\nOnly photo of this place\nStrongest view of the scene\nSharpest of 4 similar shots\nGreat Market Hall\nDay 4 · 4 of 50 photos\nClear faces, natural expressions\nGood light and a level horizon\nGood light and a level horizon\nOnly photo of this place\nShow 3 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [],
+  "step": "p_album_reasons_on",
+  "note": "Reasons toggle",
+  "shot": "26_p_album_reasons_on.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n27 of 33\n‹\n›\nWhy this photo\nSharpest of 7 similar shots.\nRank\n27 of 33\nScene\nChain Bridge\nTaken\nDay 1\nSAME MOMENT, NOT PICKED\nBlurry\nBlurry\nBlurry\nSame moment, weaker framing",
+  "small": [],
+  "wide": [],
+  "step": "p_photo_full",
+  "note": "tap third photo",
+  "shot": "27_p_photo_full.png",
+  "hash": "photo"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n28 of 33\n‹\n›\nWhy this photo\nOnly photo of this place.\nRank\n28 of 33\nScene\nThermal baths\nTaken\nDay 2\nSAME MOMENT, NOT PICKED\nSame moment, weaker framing\nToo dark\nBlurry\nSame moment, weaker framing",
+  "small": [],
+  "wide": [],
+  "step": "p_photo_next",
+  "note": "",
+  "shot": "28_p_photo_next.png",
+  "hash": "photo"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n28 of 33\n‹\n›",
+  "small": [],
+  "wide": [],
+  "step": "p_photo_info_off",
+  "note": "",
+  "shot": "29_p_photo_info_off.png",
+  "hash": "photo"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\n10\n30\nAll 33\nChain Bridge\nDay 1 · 6 of 62 photos\nSharpest of 2 similar shots\nSharpest of 6 similar shots\nSharpest of 7 similar shots\nSharpest of 6 similar shots\nBest photo of this place\nClear faces, natural expressions\nFisherman's Bastion\nDay 1 · 6 of 58 photos\nSharpest of 4 similar shots\nClear faces, natural expressions\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest group shot of the day\nThermal baths\nDay 2 · 5 of 49 photos\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nMargaret Island\nDay 2 · 5 of 51 photos\nClear faces, natural expressions\nBest group shot of the day\nBest photo of Person 2\nBest photo of this place\nGood light and a level horizon\nRuin bars\nDay 3 · 4 of 70 photos\nOnly photo of this place\nOnly photo of this place\nStrongest view of the scene\nSharpest of 4 similar shots\nGreat Market Hall\nDay 4 · 4 of 50 photos\nClear faces, natural expressions\nGood light and a level horizon\nGood light and a level horizon\nOnly photo of this place\nShow 3 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [],
+  "step": "p_after_close_photo",
+  "note": "",
+  "shot": "30_p_after_close_photo.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\nPeople · 4\nPerson 1\n25 photos\nPerson 2\n29 photos\nPerson 3\n29 photos\nPerson 4\n23 photos\nPhotos\nPeople",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [],
+  "step": "p_people",
+  "note": "",
+  "shot": "31_p_people.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\nPeople\n/ Person 2\nPerson 2\nSave name\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest photo of Person 2\nSharpest of 6 similar shots\nClear faces, natural expressions\nSharpest of 4 similar shots\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nPhotos\nPeople",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34",
+   "People 40x20"
+  ],
+  "wide": [],
+  "step": "p_person",
+  "note": "",
+  "shot": "32_p_person.png",
+  "hash": "person"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\nPeople\n/ Person 2\nGrandma\nSave name\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest photo of Person 2\nSharpest of 6 similar shots\nClear faces, natural expressions\nSharpest of 4 similar shots\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nPhotos\nPeople\nName saved",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34",
+   "People 40x20"
+  ],
+  "wide": [],
+  "step": "p_person_renamed",
+  "note": "",
+  "shot": "33_p_person_renamed.png",
+  "hash": "person"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\nPeople · 4\nPerson 1\n25 photos\nGrandma\n29 photos\nPerson 3\n29 photos\nPerson 4\n23 photos\nPhotos\nPeople\nName saved",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [],
+  "step": "p_people_after_rename",
+  "note": "look for merge / not a person / smaller groups",
+  "shot": "34_p_people_after_rename.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\nPeople\n/ Person 1\nPerson 1\nSave name\nSharpest of 6 similar shots\nBest group shot of the day\nOnly photo of this place\nOnly photo of this place\nPhotos\nPeople",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34",
+   "People 40x20"
+  ],
+  "wide": [],
+  "step": "p_people_longpress",
+  "note": "long-press a person card to select (Android habit)",
+  "shot": "35_p_people_longpress.png",
+  "hash": "person"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\n10\n30\nAll 33\nChain Bridge\nDay 1 · 6 of 62 photos\nSharpest of 2 similar shots\nSharpest of 6 similar shots\nSharpest of 7 similar shots\nSharpest of 6 similar shots\nBest photo of this place\nClear faces, natural expressions\nFisherman's Bastion\nDay 1 · 6 of 58 photos\nSharpest of 4 similar shots\nClear faces, natural expressions\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest group shot of the day\nThermal baths\nDay 2 · 5 of 49 photos\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nMargaret Island\nDay 2 · 5 of 51 photos\nClear faces, natural expressions\nBest group shot of the day\nBest photo of Person 2\nBest photo of this place\nGood light and a level horizon\nRuin bars\nDay 3 · 4 of 70 photos\nOnly photo of this place\nOnly photo of this place\nStrongest view of the scene\nSharpest of 4 similar shots\nGreat Market Hall\nDay 4 · 4 of 50 photos\nClear faces, natural expressions\nGood light and a level horizon\nGood light and a level horizon\nOnly photo of this place\nShow 3 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople\nRename\nChoose again on the GPU\nDownload album\nDelete album",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [],
+  "step": "p_album_menu",
+  "note": "",
+  "shot": "36_p_album_menu.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\n10\n30\nAll 33\nChain Bridge\nDay 1 · 6 of 62 photos\nSharpest of 2 similar shots\nSharpest of 6 similar shots\nSharpest of 7 similar shots\nSharpest of 6 similar shots\nBest photo of this place\nClear faces, natural expressions\nFisherman's Bastion\nDay 1 · 6 of 58 photos\nSharpest of 4 similar shots\nClear faces, natural expressions\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest group shot of the day\nThermal baths\nDay 2 · 5 of 49 photos\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nMargaret Island\nDay 2 · 5 of 51 photos\nClear faces, natural expressions\nBest group shot of the day\nBest photo of Person 2\nBest photo of this place\nGood light and a level horizon\nRuin bars\nDay 3 · 4 of 70 photos\nOnly photo of this place\nOnly photo of this place\nStrongest view of the scene\nSharpest of 4 similar shots\nGreat Market Hall\nDay 4 · 4 of 50 photos\nClear faces, natural expressions\nGood light and a level horizon\nGood light and a level horizon\nOnly photo of this place\nShow 3 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [],
+  "step": "p_rerun_attempt",
+  "note": "Choose again on the GPU",
+  "shot": "37_p_rerun_attempt.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\n10\n30\nAll 33\nChain Bridge\nDay 1 · 6 of 62 photos\nSharpest of 2 similar shots\nSharpest of 6 similar shots\nSharpest of 7 similar shots\nSharpest of 6 similar shots\nBest photo of this place\nClear faces, natural expressions\nFisherman's Bastion\nDay 1 · 6 of 58 photos\nSharpest of 4 similar shots\nClear faces, natural expressions\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest group shot of the day\nThermal baths\nDay 2 · 5 of 49 photos\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nMargaret Island\nDay 2 · 5 of 51 photos\nClear faces, natural expressions\nBest group shot of the day\nBest photo of Person 2\nBest photo of this place\nGood light and a level horizon\nRuin bars\nDay 3 · 4 of 70 photos\nOnly photo of this place\nOnly photo of this place\nStrongest view of the scene\nSharpest of 4 similar shots\nGreat Market Hall\nDay 4 · 4 of 50 photos\nClear faces, natural expressions\nGood light and a level horizon\nGood light and a level horizon\nOnly photo of this place\nShow 3 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople\nOpen questions in this mock\nPurple dashed chips mark them on the screens. Comment on any of them, or answer here in a comment.\nDisplay copies for all photos or only the Best 30?\nAffects storage cost and whether 'Show all picks' and 'all photos' can open full size.\nAsk for a trip name at upload, or name it from places and dates?\nThe mock asks for a name and pre-fills a guess.\nShow rank numbers on photos?\nThe mock hides ranks in the grid and shows them in the photo view.\nWho can report a photo: anyone on example albums only, or also album owners?\nspec-120 R15 says 'a user can report an album photo'.\nDoes a failed job count toward the monthly quota?\nNot decided anywhere yet.\nOffer 'Download Best 30'?\nNot in any spec. Common ask; costs bandwidth.\nDomain name and the terms text\nOwner decision; placeholders used here.\nDoes an album you delete give its monthly slot back?\nFollows from 'a re-run uses a monthly album' (decided 5 Dec).\nDecided 5 Dec\nDeveloper view\nAnyone can switch it on.\nRe-run with a new style\nUses one of the 3 monthly albums.\nFixing the album\nUsers can fix face groups (merge, split off, move a photo, mark a group as not a person, undo) and edit everything else in the album.\nSmall people groups\nShown, never hidden (see the note o",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [
+   "DIV.modal",
+   "H2.title",
+   "SPAN.sub",
+   "DIV.stack",
+   "DIV.note",
+   "SMALL."
+  ],
+  "step": "p_download_attempt",
+  "note": "",
+  "shot": "38_p_download_attempt.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\n10\n30\nAll 33\nChain Bridge\nDay 1 · 6 of 62 photos\nSharpest of 2 similar shots\nSharpest of 6 similar shots\nSharpest of 7 similar shots\nSharpest of 6 similar shots\nBest photo of this place\nClear faces, natural expressions\nFisherman's Bastion\nDay 1 · 6 of 58 photos\nSharpest of 4 similar shots\nClear faces, natural expressions\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest group shot of the day\nThermal baths\nDay 2 · 5 of 49 photos\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nMargaret Island\nDay 2 · 5 of 51 photos\nClear faces, natural expressions\nBest group shot of the day\nBest photo of Person 2\nBest photo of this place\nGood light and a level horizon\nRuin bars\nDay 3 · 4 of 70 photos\nOnly photo of this place\nOnly photo of this place\nStrongest view of the scene\nSharpest of 4 similar shots\nGreat Market Hall\nDay 4 · 4 of 50 photos\nClear faces, natural expressions\nGood light and a level horizon\nGood light and a level horizon\nOnly photo of this place\nShow 3 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople\nDelete Budapest?\n\nEvery photo, face group and name in it is removed for good. Type the album name to confirm.\n\nCancel\nDelete album",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [
+   "DIV.modal",
+   "H2.title",
+   "P.sub",
+   "INPUT.",
+   "DIV.row",
+   "BUTTON.btn danger solid"
+  ],
+  "step": "p_delete_modal",
+  "note": "",
+  "shot": "39_p_delete_modal.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nBudapest\n6–9 Jun 2025 · 30 of 340 photos\nJ\n10\n30\nAll 33\nChain Bridge\nDay 1 · 6 of 62 photos\nSharpest of 2 similar shots\nSharpest of 6 similar shots\nSharpest of 7 similar shots\nSharpest of 6 similar shots\nBest photo of this place\nClear faces, natural expressions\nFisherman's Bastion\nDay 1 · 6 of 58 photos\nSharpest of 4 similar shots\nClear faces, natural expressions\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nBest group shot of the day\nThermal baths\nDay 2 · 5 of 49 photos\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nBest group shot of the day\nOnly photo of this place\nMargaret Island\nDay 2 · 5 of 51 photos\nClear faces, natural expressions\nBest group shot of the day\nBest photo of Person 2\nBest photo of this place\nGood light and a level horizon\nRuin bars\nDay 3 · 4 of 70 photos\nOnly photo of this place\nOnly photo of this place\nStrongest view of the scene\nSharpest of 4 similar shots\nGreat Market Hall\nDay 4 · 4 of 50 photos\nClear faces, natural expressions\nGood light and a level horizon\nGood light and a level horizon\nOnly photo of this place\nShow 3 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople\nDelete Budapest?\n\nEvery photo, face group and name in it is removed for good. Type the album name to confirm.\n\nCancel\nDelete album",
+  "small": [
+   "Budapest 150x22",
+   "J 30x34"
+  ],
+  "wide": [
+   "DIV.modal",
+   "H2.title",
+   "P.sub",
+   "INPUT.",
+   "DIV.row",
+   "BUTTON.btn danger solid"
+  ],
+  "step": "p_delete_lowercase",
+  "note": "typed the name in lower case as on a phone keyboard",
+  "shot": "40_p_delete_lowercase.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nAlbumify\nJ\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 7 min\nVienna\n20–23 Nov 2026 · 245 photos\nHigh Tatras\n14–21 Aug 2026 · Best 30 of 812\nBudapest\n6–9 Jun 2025 · Best 30 of 340\nWeekend in Brno\n3–4 Oct 2026 · all 7 picks of 41\nAlbums\nNew\nAccount\nAlbum deleted",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "p_albums_after_delete",
+  "note": "look for Restore",
+  "shot": "41_p_albums_after_delete.png",
+  "hash": "albums"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nAlbumify\nJ\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 7 min\nVienna\n20–23 Nov 2026 · 245 photos\nHigh Tatras\n14–21 Aug 2026 · Best 30 of 812\nBudapest\n6–9 Jun 2025 · Best 30 of 340\nWeekend in Brno\n3–4 Oct 2026 · all 7 picks of 41\nAlbums\nNew\nAccount\nAlbum deleted\nAccount\nHow it works\nDeveloper view\noff\nSign out",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "p_avatar_menu",
+  "note": "",
+  "shot": "42_p_avatar_menu.png",
+  "hash": "albums"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nHigh Tatras\n14–21 Aug 2026 · 30 of 812 photos\nJ\n10\n30\nAll 62\nBratislava old town\nDay 1 · 14 Aug · 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 · 14 Aug · 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 · 15 Aug · 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\nŠtrbské Pleso\nDay 2 · 15 Aug · 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradské\nDay 3 · 16 Aug · 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 · 16 Aug · 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 · 18 Aug · 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpiš Castle\nDay 6 · 19 Aug · 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevoča square\nDay 6 · 19 Aug · 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 · 20 Aug · 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 · 20 Aug · 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 · 21 Aug · 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "small": [
+   "High Tatras 152x22",
+   "J 28x34"
+  ],
+  "wide": [],
+  "step": "p_album_dev_on",
+  "note": "developer view on",
+  "shot": "43_p_album_dev_on.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n1\nAlbumify\nJ\nAccount\nThis month\nAlbums\n2 of 3\nPhotos\n1,193 of 3,000\nLimits reset on 1 January. Albums you already have don't count against next month.\nWhat we keep, and for how long\nYour original uploads\ndeleted after 7 days\nAlbum copies (smaller, for viewing)\nuntil you delete the album\nFace groups and names\nuntil you delete the album\nYour albums are private. There is no sharing link. ?\nDeveloper view\nShow scores, every step's decision, run details and a Developer tab in each album.\nFor testing and tuning. The album itself doesn't change. Anyone can turn it on.\nSigned in as\nyou@example.com · Sign out\nDelete your account\nRemoves every album, photo, face group and name. This can't be undone, and a check confirms nothing is left.\nDelete my account…\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28",
+   "INPUT 13x13",
+   "Sign out 56x18"
+  ],
+  "wide": [],
+  "step": "p_account",
+  "note": "",
+  "shot": "44_p_account.png",
+  "hash": "account"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n1\nAlbumify\nJ\nAccount\nThis month\nAlbums\n2 of 3\nPhotos\n1,193 of 3,000\nLimits reset on 1 January. Albums you already have don't count against next month.\nWhat we keep, and for how long\nYour original uploads\ndeleted after 7 days\nAlbum copies (smaller, for viewing)\nuntil you delete the album\nFace groups and names\nuntil you delete the album\nYour albums are private. There is no sharing link. ?\nDeveloper view\nShow scores, every step's decision, run details and a Developer tab in each album.\nFor testing and tuning. The album itself doesn't change. Anyone can turn it on.\nSigned in as\nyou@example.com · Sign out\nDelete your account\nRemoves every album, photo, face group and name. This can't be undone, and a check confirms nothing is left.\nDelete my account…\nAlbums\nNew\nAccount\nDelete your account?\n\nAll 3 albums, 1,193 photos, face groups and names are removed for good. Type DELETE to confirm.\n\nCancel\nDelete account",
+  "small": [
+   "Albumify 113x28",
+   "INPUT 13x13",
+   "Sign out 56x18"
+  ],
+  "wide": [
+   "DIV.modal",
+   "H2.title",
+   "P.sub",
+   "INPUT.",
+   "DIV.row",
+   "BUTTON.btn danger solid"
+  ],
+  "step": "p_delete_account_modal",
+  "note": "",
+  "shot": "45_p_delete_account_modal.png",
+  "hash": "account"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nAlbumify\nJ\nHOW IT WORKS\nFrom a camera roll to an album\n1\nUpload\nYour photos reach our storage\n2\nCheck files\nSkip anything that isn't a usable photo\n3\nPrepare copies\nSmaller working copies, dates and places kept\n4\nFind faces\nSo the album can show people\n5\nGroup into scenes\nBy time and place\n6\nScore every photo\nSharpness, light, faces, near-duplicates\n7\nChoose your best 30\nSpread across the trip, each with a reason\nPrivacy in four lines\nAlbums are private to your account. Nobody browses them, including other users.\nFaces are grouped only inside one album, never matched to names or to other people's albums.\nOriginals are deleted 7 days after upload.\nDelete an album or your whole account at any time; everything goes.\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "p_how",
+  "note": "",
+  "shot": "46_p_how.png",
+  "hash": "how"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nHigh Tatras\n14–21 Aug 2026 · 30 of 812 photos\nJ\n10\n30\nAll 62\nBratislava old town\nDay 1 · 14 Aug · 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 · 14 Aug · 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 · 15 Aug · 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\nŠtrbské Pleso\nDay 2 · 15 Aug · 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradské\nDay 3 · 16 Aug · 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 · 16 Aug · 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 · 18 Aug · 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpiš Castle\nDay 6 · 19 Aug · 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevoča square\nDay 6 · 19 Aug · 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 · 20 Aug · 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 · 20 Aug · 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 · 21 Aug · 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "small": [
+   "High Tatras 152x22",
+   "J 28x34"
+  ],
+  "wide": [],
+  "step": "p_route_leftout",
+  "note": "direct route (not reachable by tapping)",
+  "shot": "47_p_route_leftout.png",
+  "hash": "leftout"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nHigh Tatras\n14–21 Aug 2026 · 30 of 812 photos\nJ\n10\n30\nAll 62\nBratislava old town\nDay 1 · 14 Aug · 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 · 14 Aug · 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 · 15 Aug · 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\nŠtrbské Pleso\nDay 2 · 15 Aug · 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradské\nDay 3 · 16 Aug · 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 · 16 Aug · 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 · 18 Aug · 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpiš Castle\nDay 6 · 19 Aug · 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevoča square\nDay 6 · 19 Aug · 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 · 20 Aug · 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 · 20 Aug · 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 · 21 Aug · 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "small": [
+   "High Tatras 152x22",
+   "J 28x34"
+  ],
+  "wide": [],
+  "step": "p_route_scenes",
+  "note": "direct route (not reachable by tapping)",
+  "shot": "48_p_route_scenes.png",
+  "hash": "scenes"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nHigh Tatras\n14–21 Aug 2026 · 30 of 812 photos\nJ\n10\n30\nAll 62\nBratislava old town\nDay 1 · 14 Aug · 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 · 14 Aug · 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 · 15 Aug · 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\nŠtrbské Pleso\nDay 2 · 15 Aug · 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradské\nDay 3 · 16 Aug · 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 · 16 Aug · 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 · 18 Aug · 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpiš Castle\nDay 6 · 19 Aug · 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevoča square\nDay 6 · 19 Aug · 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 · 20 Aug · 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 · 20 Aug · 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 · 21 Aug · 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "small": [
+   "High Tatras 152x22",
+   "J 28x34"
+  ],
+  "wide": [],
+  "step": "p_route_devtab",
+  "note": "direct route (not reachable by tapping)",
+  "shot": "49_p_route_devtab.png",
+  "hash": "devtab"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nAlbumify\nSign in\nNot on the invite list yet\nYou're on the waiting list\n\nyou@example.com isn't invited yet. We let people in a few at a time while we test. You don't need to do anything; we'll email this address when your invite is ready.\n\nLook at an example album\nUse another email",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [
+   "DIV.auth card"
+  ],
+  "step": "p_waitlist",
+  "note": "email link sign-in, not invited",
+  "shot": "50_p_waitlist.png",
+  "hash": "waitlist"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\n1\nVienna\n20–23 Nov 2026 · 245 photos · stopped\nJ\nStopped\nWe couldn't finish Vienna\n\nFinding faces stopped on our side. Your uploaded photos are safe and nothing needs re-uploading. ?\n\nTry again\nDelete this album\n✓\nUpload\nYour photos reach our storage\n3 min\n✓\nCheck files\nSkip anything that isn't a usable photo\n20 s\n✓\nPrepare copies\nSmaller working copies, dates and places kept\n1 min\n!\nFind faces\nSo the album can show people\nstopped\n5\nGroup into scenes\nBy time and place\n6\nScore every photo\nSharpness, light, faces, near-duplicates\n7\nChoose your best 30\nSpread across the trip, each with a reason\n\n245 photos · runs on a GPU in the cloud · queued behind 0 other albums\n\nPhotos\nPeople\nLeft out",
+  "small": [
+   "Vienna 199x22",
+   "J 31x34"
+  ],
+  "wide": [],
+  "step": "p_job_failed",
+  "note": "",
+  "shot": "51_p_job_failed.png",
+  "hash": "job"
+ },
+ {
+  "scrollW": 390,
+  "vw": 390,
+  "hscroll": false,
+  "text": "M\nAlbumify\nJ\nYour first album starts with a trip\n\nUpload up to 1,000 photos from one trip. You'll get back the best 30, with the rest a tap away.\n\nUpload a trip\nAlbums\nNew\nAccount",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "p_albums_empty",
+  "note": "",
+  "shot": "52_p_albums_empty.png",
+  "hash": "albums"
+ },
+ {
+  "scrollW": 1400,
+  "vw": 1400,
+  "hscroll": false,
+  "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA · BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 · Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 · We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 · Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "d_welcome",
+  "note": "",
+  "shot": "53_d_welcome.png",
+  "hash": "welcome"
+ },
+ {
+  "scrollW": 1400,
+  "vw": 1400,
+  "hscroll": false,
+  "text": "M\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums · 1,193 of 3,000 photos\nResets 1 Jan\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 7 min\nVienna\n20–23 Nov 2026 · 245 photos\nHigh Tatras\n14–21 Aug 2026 · Best 30 of 812\nBudapest\n6–9 Jun 2025 · Best 30 of 340\nWeekend in Brno\n3–4 Oct 2026 · all 7 picks of 41",
+  "small": [
+   "Albumify 113x28"
+  ],
+  "wide": [],
+  "step": "d_albums",
+  "note": "",
+  "shot": "54_d_albums.png",
+  "hash": "albums"
+ },
+ {
+  "scrollW": 1400,
+  "vw": 1400,
+  "hscroll": false,
+  "text": "M\nAlbums\n/\nHigh Tatras\n14–21 Aug 2026 · 30 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 · 14 Aug · 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 · 14 Aug · 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 · 15 Aug · 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\nŠtrbské Pleso\nDay 2 · 15 Aug · 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradské\nDay 3 · 16 Aug · 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 · 16 Aug · 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 · 18 Aug · 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpiš Castle\nDay 6 · 19 Aug · 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevoča square\nDay 6 · 19 Aug · 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 · 20 Aug · 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 · 20 Aug · 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 · 21 Aug · 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.",
+  "small": [
+   "Albums 43x19",
+   "High Tatras 93x26"
+  ],
+  "wide": [],
+  "step": "d_album",
+  "note": "",
+  "shot": "55_d_album.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 1400,
+  "vw": 1400,
+  "hscroll": false,
+  "text": "M\n22 of 62\n‹\n›\nWhy this photo\nEveryone's eyes open, best of 2.\nRank\n22 of 62\nScene\nBratislava old town\nTaken\nDay 1 · 14 Aug\nSAME MOMENT, NOT PICKED\nToo dark\nToo dark\nSame moment, weaker framing\nToo dark",
+  "small": [],
+  "wide": [],
+  "step": "d_photo",
+  "note": "",
+  "shot": "56_d_photo.png",
+  "hash": "photo"
+ },
+ {
+  "scrollW": 1400,
+  "vw": 1400,
+  "hscroll": false,
+  "text": "M\nAlbums\n/\nHigh Tatras\n14–21 Aug 2026 · 30 of 812 photos\nJ\nPhotos\nPeople\n6\nPeople · 6\nPerson 1\n31 photos\nPerson 2\n33 photos\nPerson 3\n19 photos\nPerson 4\n11 photos\nPerson 5\n16 photos\nPerson 6\n26 photos",
+  "small": [
+   "Albums 43x19",
+   "High Tatras 93x26"
+  ],
+  "wide": [],
+  "step": "d_people",
+  "note": "",
+  "shot": "57_d_people.png",
+  "hash": "album"
+ },
+ {
+  "scrollW": 1400,
+  "vw": 1400,
+  "hscroll": false,
+  "text": "M\n2\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums · 1,193 of 3,000 photos\nResets 1 Jan\nNEW ALBUM\nUpload a trip\nTrip name ?\nDrop photos here, or choose a folder\nJPEG, HEIC, PNG or WebP · up to 1,000 photos · 25 MB each · 6 GB in total\nChoose photos\nUse a sample selection (mock)\n242 photos ready\n✓\n242 photos pass the checks (1.1 GB)\n!\n2 files are over 25 MB and will be skipped. See which\n×\n3 files aren't photos (videos or documents) and will be skipped.\n~1 min\nto upload on your connection\n~4 min\nto choose the best photos on a GPU\n3 of 3\nalbums used this month after this one\n\nThis album uses 1 of your 3 albums this month and 242 of your 1,807 photos left.\n\nMake album\nKeep this tab open until the upload finishes. After that you can close it.\n\nYour originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. ?",
+  "small": [
+   "Albumify 113x28",
+   "See which 65x17"
+  ],
+  "wide": [],
+  "step": "d_upload_checks",
+  "note": "",
+  "shot": "58_d_upload_checks.png",
+  "hash": "upload"
+ },
+ {
+  "scrollW": 1400,
+  "vw": 1400,
+  "hscroll": false,
+  "text": "M\n1\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums · 1,193 of 3,000 photos\nResets 1 Jan\nAccount\nThis month\nAlbums\n2 of 3\nPhotos\n1,193 of 3,000\nLimits reset on 1 January. Albums you already have don't count against next month.\nWhat we keep, and for how long\nYour original uploads\ndeleted after 7 days\nAlbum copies (smaller, for viewing)\nuntil you delete the album\nFace groups and names\nuntil you delete the album\nYour albums are private. There is no sharing link. ?\nDeveloper view\nShow scores, every step's decision, run details and a Developer tab in each album.\nFor testing and tuning. The album itself doesn't change. Anyone can turn it on.\nSigned in as\nyou@example.com · Sign out\nDelete your account\nRemoves every album, photo, face group and name. This can't be undone, and a check confirms nothing is left.\nDelete my account…",
+  "small": [
+   "Albumify 113x28",
+   "INPUT 13x13",
+   "Sign out 56x18"
+  ],
+  "wide": [],
+  "step": "d_account",
+  "note": "",
+  "shot": "59_d_account.png",
+  "hash": "account"
+ },
+ {
+  "step": "s_mocks_phone",
+  "text": "Design to approve\n\nThe full website design is mock v7 ↗ (built on the real Slovakia26 run, 15-issue UI review folded in). Below: the four screens your W6 answers add or change. Photo tiles are placeholders.\n\nAlbumify\nSlovakia, Jun 2026\nBest 30 of 715\n5\n10\n20\n30\n50\nAll\nRanked across 29 scenes, at most 2 per scene. Tap a photo for full size.\nBest N buttons (Q2 answer): 5, 10, 20, 30, 50 or All; 30 is the default.\n‹ Best 30\n12 / 30\n2048 px\nWHY PICKED\nSharp, eyes open, best of 4 near-duplicates in \"Old town, morning\"\nSat 14 Jun · 09:12\nFull view (your choice B): tap opens a 2048 px high-quality copy, with its reason.\n‹ Album\nPeople\nPeople · 6\nNoa\n142 photos\nPerson 2\n88 photos · Rename\n2 selected\nMERGE\nSmaller groups (3) ▾\nNot a person\nPeople edits (D3 core): rename, merge two groups, mark \"not a person\"; smaller groups listed, never hidden.\nAlbumify\nMy albums\nMy albums\nBudapest, Mar 2026\nBest 30 ready · 340 photos\nSlovakia, Jun 2026\nDeleted · kept until 19 Jan, then gone for good\nRestore\nTHIS MONTH\n2 of 3 albums used (a deleted one still counts)\nDelete and restore (Q1 answer): a deleted album shows a Restore button for 30 days."
+ }
+]

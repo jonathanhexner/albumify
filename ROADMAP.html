@@ -392,6 +392,20 @@ caveat), short technical write-up</td>
 </table>
 <h2 id="current-position">Current position</h2>
 <ul>
+<li><strong>2026-12-28 — website plan (spec-122) approved by the
+owner.</strong> Next: Neon trial ~31 Dec (SIGHTING-160), spec-120 W6c +
+W7, merge to main, then website W0-W6 from early January. Product Desk
+now opens this worktree
+(<code>D:/sim-bench-117/.desk/desk.yaml</code>).</li>
+<li><strong>2026-12-28 — <a
+href="specs/124-google-sign-in/spec.html">spec-124</a> Google sign-in
+fixed in plan, check built.</strong> Owner: Google sign-in gives no
+account choice and shows "Access blocked" (SIGHTING-165). Cause: the
+Clerk app runs on Clerk's shared Google client with the account picker
+off. <code>scripts/check_google_signin.py</code> checks the real app
+(now 4 PASS / 3 FAIL). Next: owner's ~15 min of Clerk + Google settings
+(<a href="specs/124-google-sign-in/brief.html">steps</a>), then a
+two-account trial.</li>
 <li><strong>2026-12-06 — spec-118 launch slice in Code Review
 (uncommitted, branch <code>spec/118-album-tiers</code>).</strong> Scenes
 cut at 3 h gaps and near-duplicates from a real similarity + 10-minute
@@ -672,8 +686,78 @@ build; builds on the existing per-photo caption step (off by
 default)</td>
 </tr>
 <tr>
+<td>21</td>
+<td>Working mode</td>
+<td><strong>Decided 2026-12-28 (owner, <a
+href="docs/project/decisions_2026-12-28.html">decision
+page</a>):</strong> ask once, then build. Claude finishes approved plans
+alone, commits and pushes to the work branch, daily update. Still asks
+for: merge to main, going public, deleting real data, spend over the
+cap, legal or privacy text</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Cloud test spend</td>
+<td><strong>Decided 2026-12-28:</strong> Claude may spend up to $5 a day
+on cloud test runs (Modal, R2, Neon), logged in the daily update. Users'
+$50/month cap unchanged</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Neon quota</td>
+<td><strong>Decided 2026-12-28:</strong> wait for the free-plan reset
+(~31 Dec); build on the local database meanwhile</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Merge to main</td>
+<td><strong>Decided 2026-12-28:</strong> spec-120 branch merges after
+the real proof run (SIGHTING-160) and a clean code review; Claude opens
+the PR, the owner clicks merge</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Trip name at upload</td>
+<td><strong>Decided 2026-12-28 (pick accepted):</strong> optional; empty
+= named by its dates. Unblocks spec-120 T6.7a</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Originals kept</td>
+<td><strong>Re-confirmed 2026-12-28:</strong> 7 days (privacy: full-size
+photos carry GPS; not cost)</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Google sign-in settings</td>
+<td><strong>Decided 2026-12-28:</strong> owner's ~15 min of Clerk +
+Google settings when website W1 builds sign-in (spec-124 parked until
+then)</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Stale specs</td>
+<td><strong>Decided 2026-12-28:</strong> specs still marked In Progress
+but inactive become Parked; list in the daily update</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Product Desk</td>
+<td><strong>Decided 2026-12-28:</strong> Albumify gets feature cards,
+rendered spec pages, a trimmed navigator; the old
+<code>D:/sim-bench</code> entry is renamed "Albumify (old branch)", not
+removed</td>
+</tr>
+<tr>
 <td>—</td>
-<td>Open (2026-12-04)</td>
+<td>Open (2026-12-28)</td>
+<td>domain name (by 15 Feb) · example trips + consent · privacy and
+terms text (by 19 Jan) · close 109/110, park 102/103/107 P3-P4/108
+P2/111</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Was open (2026-12-04)</td>
 <td>display copies for every photo or Best 30 only · trip name at upload
 · domain name · terms text · spec-118 launch slice vs whole · 3 showcase
 trips + consent · close 109/110, park 102/103/107 P3-P4/108 P2/111</td>
@@ -747,13 +831,25 @@ mode (Best 5-50, reasons, moments), photo + save, left out, people
 edits, delete / restore, account, sealed example albums, privacy
 page</td>
 <td>C · website (next)</td>
-<td><strong>Draft 2026-12-27</strong>, reviewed in 3 rounds (engineer,
-coverage, owner view); 15 requirements; ~31 days (23-40) incl. W0
-album-service support; 4 owner questions on the <a
+<td><strong>Approved 2026-12-28</strong> (owner), reviewed in 3 rounds
+(engineer, coverage, owner view); 15 requirements; ~31 days (23-40)
+incl. W0 album-service support; 4 owner questions on the <a
 href="reports/2026-12-27_website_plan_guide/guide.html">guide page</a>
 (domain, example trips, consent in examples, privacy text)</td>
 <td><a href="specs/122-public-website/updates.html">updates</a> · <a
 href="specs/122-public-website/tasks.html">tasks</a></td>
+</tr>
+<tr>
+<td><a href="specs/124-google-sign-in/spec.html">124</a></td>
+<td>Google sign-in that lets you choose the account: account picker
+always shown, Albumify's own Google client (no "Access blocked"),
+checked against the real Clerk app; SIGHTING-165</td>
+<td>C · before 122 W1</td>
+<td>In Progress 2026-12-28: check built (27 tests), real check 4 PASS /
+3 FAIL until the owner's Clerk + Google steps</td>
+<td><a href="specs/124-google-sign-in/updates.html">updates</a> · <a
+href="specs/124-google-sign-in/tasks.html">tasks</a> · <a
+href="specs/124-google-sign-in/brief.html">brief</a></td>
 </tr>
 <tr>
 <td>123</td>

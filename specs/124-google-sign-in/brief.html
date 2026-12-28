@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec-124 Google Sign-in</title>
+<style>
+/* Layout: one reading column. L1 (owner) always visible: what, why, your steps. Then one tab per role with drill-downs. */
+:root{
+  --bg:#f3f5f8;--surface:#fff;--sunk:#e8ecf2;--fg:#16202e;--muted:#566377;--line:#d3dae4;
+  --accent:#2448a8;--accent-soft:#e1e8f8;--ok:#22744a;--bad:#a83232;--warn:#9a6200;
+  --body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151d;--surface:#171e29;--sunk:#1e2734;--fg:#e4e9f1;--muted:#97a3b6;--line:#2c3746;
+  --accent:#8eaaf5;--accent-soft:#1f2b45;--ok:#6cc595;--bad:#ee8a8a;--warn:#e2ad55;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151d;--surface:#171e29;--sunk:#1e2734;--fg:#e4e9f1;--muted:#97a3b6;--line:#2c3746;
+  --accent:#8eaaf5;--accent-soft:#1f2b45;--ok:#6cc595;--bad:#ee8a8a;--warn:#e2ad55;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding:0 16px 56px}
+main{max-width:900px;margin:0 auto;display:grid;gap:28px}
+header{padding:28px 0 10px;border-bottom:2px solid var(--fg)}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
+p{margin:0 0 8px;max-width:75ch}.meta{color:var(--muted);font-size:13px}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);padding:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);padding:12px 14px}
+.tile b{display:block;font-size:15px}.tile span{font-size:13px;color:var(--muted)}
+.k{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;color:var(--muted)}
+.wrap{overflow-x:auto}
+ol.steps{margin:0;padding-left:22px}ol.steps li{margin:0 0 8px}
+.where{font:600 12px var(--mono);color:var(--accent)}
+details{border:1px solid var(--line);background:var(--surface);padding:10px 14px;margin-top:8px}
+summary{cursor:pointer;font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.panel[hidden]{display:none}
+svg text{fill:var(--fg);font:12px var(--body)}
+svg .box{fill:var(--surface);stroke:var(--line)}svg .badbox{fill:var(--surface);stroke:var(--bad)}svg .goodbox{fill:var(--surface);stroke:var(--ok)}
+svg .ln{stroke:var(--muted);fill:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Google sign-in that lets you choose the account</h1>
+  <p class="meta">spec-124 · 2026-12-28 · fixes SIGHTING-165 · <a href="spec.html">spec</a> · <a href="tasks.html">tasks</a> · <a href="updates.html">updates</a></p>
+</header>
+
+<section>
+  <h2>What is wrong, measured on the real Clerk app today</h2>
+  <div class="tiles">
+    <div class="tile"><span class="k bad">FAIL</span><b>No account picker</b><span>Google silently uses the account the browser has open.</span></div>
+    <div class="tile"><span class="k bad">FAIL</span><b>Clerk's shared Google client</b><span>Client <code>787459168867-…</code>, returns via <code>clerk.shared.lcl.dev</code>. Google shows this as "Access blocked".</span></div>
+    <div class="tile"><span class="k ok">PASS</span><b>Google on, email sign-in on, basic scopes</b><span>Email works by one-time code, the way in if Google refuses.</span></div>
+    <div class="tile"><span class="k warn">NOTE</span><b>Facebook and LinkedIn are on too</b><span>Clerk defaults, not in the plan (Google + email). Turning them off is recommended.</span></div>
+  </div>
+  <p class="meta" style="margin-top:8px">Run it yourself: <code>.venv/Scripts/python -m scripts.check_google_signin</code> from <code>D:\sim-bench-117</code>.</p>
+</section>
+
+<section class="card">
+  <h2>Where it goes wrong, and the fix</h2>
+  <svg viewBox="0 0 860 150" width="100%" role="img" aria-label="Today: Continue with Google goes through Clerk's shared client and picks the open account. After: our own client and the account picker.">
+    <text x="0" y="20" font-weight="600">Today</text>
+    <rect class="box" x="60" y="5" width="150" height="34" rx="4"/><text x="72" y="27">Continue with Google</text>
+    <rect class="badbox" x="260" y="5" width="230" height="34" rx="4"/><text x="270" y="27">Clerk's shared client (not ours)</text>
+    <rect class="badbox" x="540" y="5" width="300" height="34" rx="4"/><text x="550" y="27">open account used, or "Access blocked"</text>
+    <path class="ln" d="M210 22H258M490 22H538"/>
+    <text x="0" y="100" font-weight="600">After</text>
+    <rect class="box" x="60" y="85" width="150" height="34" rx="4"/><text x="72" y="107">Continue with Google</text>
+    <rect class="goodbox" x="260" y="85" width="230" height="34" rx="4"/><text x="270" y="107">Albumify's own Google client</text>
+    <rect class="goodbox" x="540" y="85" width="300" height="34" rx="4"/><text x="550" y="107">"Choose an account" → signed in</text>
+    <path class="ln" d="M210 102H258M490 102H538"/>
+  </svg>
+</section>
+
+<section class="card">
+  <h2>Your steps (about 15 minutes, only you can do these)</h2>
+  <p class="meta">They need your Google and Clerk logins. Do them in an incognito window if the wrong Google account keeps appearing.</p>
+
+  <h3>A. Google Cloud: create Albumify's own sign-in client</h3>
+  <p class="where">console.cloud.google.com, signed in as the account that should own Albumify</p>
+  <ol class="steps">
+    <li>Top bar → project picker → <b>New project</b> → name <code>Albumify</code> → Create, then select it.</li>
+    <li><b>APIs &amp; Services → OAuth consent screen</b> (may be called <b>Google Auth Platform</b>) → Get started. App name <code>Albumify</code>, your support email, Audience <b>External</b>, contact email → Create.</li>
+    <li><b>Data access</b>: keep only <code>openid</code>, <code>…/auth/userinfo.email</code>, <code>…/auth/userinfo.profile</code>. Add nothing else (extra scopes trigger Google's app review).</li>
+    <li><b>Audience → Publish app</b> → confirm. Status must read <b>In production</b>; "Testing" blocks every account not on the test list.</li>
+    <li><b>Clients → Create client</b> → type <b>Web application</b>, name <code>Albumify Clerk</code>.
+      Authorized JavaScript origins: <code>https://mighty-tuna-4814.accounts.dev</code>.
+      Authorized redirect URI: the one Clerk shows in step B2 (it should be <code>https://mighty-tuna-4814.clerk.accounts.dev/v1/oauth_callback</code>). Create.</li>
+    <li>Copy the <b>Client ID</b> and the <b>Client secret</b>. The secret goes only into Clerk, never into chat or the repo.</li>
+  </ol>
+
+  <h3>B. Clerk: use that client and always show the picker</h3>
+  <p class="where">dashboard.clerk.com → app with <code>mighty-tuna-4814</code> → Development</p>
+  <ol class="steps">
+    <li><b>Configure → SSO connections → Google</b> → settings (gear).</li>
+    <li>Turn on <b>Use custom credentials</b>. Paste the Client ID and Client secret. Copy the <b>Authorized Redirect URI</b> it shows into Google step A5 if it differs.</li>
+    <li>Turn on <b>Always show account selector prompt</b>. Save.</li>
+    <li>Recommended: turn off <b>Facebook</b> and <b>LinkedIn</b> in SSO connections (not in the plan).</li>
+  </ol>
+
+  <h3>C. Tell me the Client ID</h3>
+  <p>Paste only the Client ID (it ends in <code>.apps.googleusercontent.com</code>; it is public). I put it in <code>configs/signin.yaml</code> and run the check; it must print 7 PASS.</p>
+
+  <h3>D. Two-account trial (5 minutes)</h3>
+  <ol class="steps">
+    <li>In your normal browser, with two personal Google accounts signed in, open <code>https://mighty-tuna-4814.accounts.dev/sign-in</code> → Continue with Google. <b>Expect:</b> "Choose an account" listing both.</li>
+    <li>Sign in as the first, sign out, sign in as the second. <b>Expect:</b> Clerk dashboard → Users shows two users.</li>
+    <li>Try one work or school account. <b>Expect:</b> it signs in, or Google shows its admin's message. Then "use email" with that address must still get you in.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Deeper layers</h2>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-p="eng">Head of SW engineering</button>
+    <button role="tab" aria-selected="false" data-p="arch">Architect</button>
+    <button role="tab" aria-selected="false" data-p="app">App designer</button>
+    <button role="tab" aria-selected="false" data-p="prod">Product designer</button>
+  </div>
+  <div class="panel card" id="eng">
+    <p><b>Why it was missed:</b> no sign-in of ours exists yet (the website is spec-122) and spec-120 tests sign tokens with a local key, so nothing looked at Clerk's Google settings.</p>
+    <p><b>Prevention:</b> a check against the real app now, and spec-122 R1 runs the same judge on the website's own button.</p>
+    <details><summary>Evidence</summary>
+      <table><tr><th>Claim</th><th>Evidence</th></tr>
+      <tr><td>Check logic</td><td><code>tests/public_api/test_signin_probe.py</code>: 27 passed, no network</td></tr>
+      <tr><td>Real app today</td><td>script: 4 PASS, 3 FAIL (picker, own client, return host)</td></tr></table>
+    </details>
+  </div>
+  <div class="panel card" id="arch" hidden>
+    <p><code>GoogleSignInProbe</code> (<code>sim_bench/public_api/signin_probe.py</code>) makes the same public calls Clerk's button makes: <code>/v1/dev_browser</code>, <code>/v1/environment</code>, <code>/v1/client/sign_ins</code> with <code>strategy=oauth_google</code>. It reads the Google link Clerk hands back and judges it. Nothing is signed in, no secret is needed.</p>
+    <details><summary>The 7 checks</summary>
+      <table><tr><th>Check</th><th>Passes when</th></tr>
+      <tr><td>Google on</td><td><code>user_settings.social.oauth_google.enabled</code></td></tr>
+      <tr><td>email sign-in on</td><td>email link or one-time code is a first factor</td></tr>
+      <tr><td>goes to Google</td><td>link host is <code>accounts.google.com</code></td></tr>
+      <tr><td>account picker</td><td><code>prompt</code> contains <code>select_account</code></td></tr>
+      <tr><td>own Google client</td><td><code>client_id</code> = <code>configs/signin.yaml</code></td></tr>
+      <tr><td>returns to Clerk</td><td><code>redirect_uri</code> host = our Clerk host</td></tr>
+      <tr><td>basic scopes</td><td>only openid, email, profile</td></tr></table>
+    </details>
+  </div>
+  <div class="panel card" id="app" hidden>
+    <p>The website uses Clerk's own sign-in screens (spec-122 team decision). With the picker on, Google always shows "Choose an account", including "Use another account". Nothing to build on our side for that.</p>
+  </div>
+  <div class="panel card" id="prod" hidden>
+    <p>Family members often share a laptop with several Google accounts open; work accounts are common on phones. Both now get a choice, and email sign-in stays as the way in when an employer blocks outside apps.</p>
+  </div>
+</section>
+</main>
+<script>
+document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+  document.querySelectorAll('.panel').forEach(function(p){p.hidden=p.id!==b.dataset.p});
+});});
+</script>
+</body>
+</html>

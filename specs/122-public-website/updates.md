@@ -2,7 +2,12 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** Draft 2026-12-27 (rounds 1-3 reviewed)
+**Status:** Approved 2026-12-28 (owner; rounds 1-3 reviewed)
+
+## 2026-12-28 — Owner approved the plan
+
+Owner: "I approved the plan." Build starts after spec-120 closes (W0 lives in spec-120). Still open on the guide page:
+domain, example trips, consent in examples, privacy text (needed by W2). Google sign-in settings (spec-124) join W1.
 
 ## 2026-12-27 — Review round 3 (final check) and revision
 

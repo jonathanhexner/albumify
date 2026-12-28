@@ -1,0 +1,43 @@
+[
+ {
+  "step": "P1 phone albums",
+  "hash": "#albums",
+  "text": "Albumify\nJ\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 7 min\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 Best 30 of 812\nBudapest\n6\u20139 Jun 2025 \u00b7 Best 30 of 340\nWeekend in Brno\n3\u20134 Oct 2026 \u00b7 all 7 picks of 41\nAlbums\nNew\nAccount",
+  "scrollWidth": 390,
+  "shot": "p01_albums.png"
+ },
+ {
+  "step": "P2 phone album",
+  "hash": "#album",
+  "text": "High Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\nJ\n10\n30\nAll 62\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nPhotos\nPeople",
+  "scrollWidth": 390,
+  "shot": "p02_album.png"
+ },
+ {
+  "step": "P3 phone photo view",
+  "hash": "#photo",
+  "text": "22 of 62\n\u2039\n\u203a\nWhy this photo\nEveryone's eyes open, best of 2.\nRank\n22 of 62\nScene\nBratislava old town\nTaken\nDay 1 \u00b7 14 Aug\nSAME MOMENT, NOT PICKED\nToo dark\nToo dark\nSame moment, weaker framing\nToo dark",
+  "shot": "p03_photo.png"
+ },
+ {
+  "step": "P3b phone close photo",
+  "result": "tap ok"
+ },
+ {
+  "step": "P4 phone people",
+  "hash": "#album",
+  "text": "High Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\nJ\nPeople \u00b7 6\nPerson 1\n31 photos\nPerson 2\n33 photos\nPerson 3\n19 photos\nPerson 4\n11 photos\nPerson 5\n16 photos\nPerson 6\n26 photos\nPhotos\nPeople",
+  "shot": "p04_people.png"
+ },
+ {
+  "step": "P5 phone avatar menu",
+  "hash": "#album",
+  "text": "High Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\nJ\nPeople \u00b7 6\nPerson 1\n31 photos\nPerson 2\n33 photos\nPerson 3\n19 photos\nPerson 4\n11 photos\nPerson 5\n16 photos\nPerson 6\n26 photos\nPhotos\nPeople",
+  "shot": "p05_avatar.png"
+ },
+ {
+  "step": "S1 signoff mocks",
+  "text": "Design to approve\n\nThe full website design is mock v7 \u2197 (built on the real Slovakia26 run, 15-issue UI review folded in). Below: the four screens your W6 answers add or change. Photo tiles are placeholders.\n\nAlbumify\nSlovakia, Jun 2026\nBest 30 of 715\n5\n10\n20\n30\n50\nAll\nRanked across 29 scenes, at most 2 per scene. Tap a photo for full size.\nBest N buttons (Q2 answer): 5, 10, 20, 30, 50 or All; 30 is the default.\n\u2039 Best 30\n12 / 30\n2048 px\nWHY PICKED\nSharp, eyes open, best of 4 near-duplicates in \"Old town, morning\"\nSat 14 Jun \u00b7 09:12\nFull view (your choice B): tap opens a 2048 px high-quality copy, with its reason.\n\u2039 Album\nPeople\nPeople \u00b7 6\nNoa\n142 photos\nPerson 2\n88 photos \u00b7 Rename\n2 selected\nMERGE\nSmaller groups (3) \u25be\nNot a person\nPeople edits (D3 core): rename, merge two groups, mark \"not a person\"; smaller groups listed, never hidden.\nAlbumify\nMy albums\nMy albums\nBudapest, Mar 2026\nBest 30 ready \u00b7 340 photos\nSlovakia, Jun 2026\nDeleted \u00b7 kept until 19 Jan, then gone for good\nRestore\nTHIS MONTH\n2 of 3 albums used (a deleted one still counts)\nDelete and restore (Q1 answer): a deleted album shows a Restore button for 30 days.",
+  "shot": "s01_signoff_mocks.png"
+ }
+]
