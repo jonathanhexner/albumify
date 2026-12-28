@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albumify Status</title>
+<style>
+/* Layout: one column. Verdict tiles -> stage track (you are here) -> album service build board -> calendar -> what happened today -> next steps -> decisions -> risks -> developer footer. */
+:root{
+  --bg:#f5f6f4;--surface:#fff;--sunk:#e9ece8;--fg:#1c2421;--muted:#5d6a65;--line:#d9dfdb;
+  --accent:#1f6f5c;--soft:#e2f0eb;--ok:#2f7d4f;--warn:#a86b00;--bad:#b23a3a;--todo:#9aa39f;--track:#e7ebe8;
+  --body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141917;--surface:#1c2320;--sunk:#232b28;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+  --accent:#5cc2a4;--soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#5f6a66;--track:#26302c;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917;--surface:#1c2320;--sunk:#232b28;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+  --accent:#5cc2a4;--soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#5f6a66;--track:#26302c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding:0 16px 56px}
+main{max-width:980px;margin:0 auto;display:grid;gap:34px}
+main>*{min-width:0}
+header{padding:28px 0 12px;border-bottom:2px solid var(--fg)}
+h1{font-size:27px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}
+p{margin:0 0 8px;max-width:75ch}.meta{color:var(--muted);font-size:13px}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.k{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.todo{color:var(--todo)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);padding:14px 16px;display:grid;gap:4px;align-content:start}
+.tile b{font-size:16px;line-height:1.3}.tile span{font-size:13.5px;color:var(--muted)}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--surface)}
+.stage{padding:14px;border-right:1px solid var(--line);display:grid;gap:6px;align-content:start;min-width:0}
+.stage:last-child{border-right:0}.stage.here{background:var(--soft)}
+.bar{height:6px;background:var(--track);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%}
+.stage b{font-size:14px}.stage span{font-size:12.5px;color:var(--muted)}
+@media (max-width:760px){.track{grid-template-columns:1fr}.stage{border-right:0;border-bottom:1px solid var(--line)}}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.board{grid-template-columns:1fr}}
+.col{background:var(--surface);border:1px solid var(--line);padding:12px;display:grid;gap:8px;align-content:start}
+.col h3{margin:0;font-size:13px}
+.item{border:1px solid var(--line);border-left:4px solid var(--todo);padding:7px 9px;font-size:13.5px;background:var(--bg)}
+.item.d{border-left-color:var(--ok)}.item.n{border-left-color:var(--warn)}
+.item small{display:block;color:var(--muted);font-size:12px}
+.gantt{background:var(--surface);border:1px solid var(--line);padding:14px;overflow-x:auto}
+.gin{min-width:680px;display:grid;gap:7px}
+.grow{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
+.lane{position:relative;height:18px;background:var(--track)}
+.lane i{position:absolute;top:0;bottom:0;background:var(--accent)}
+.lane i.y{background:var(--warn)}.lane i.l{background:var(--todo)}
+.lane .now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad)}
+.axis{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;font:11px var(--mono);color:var(--muted)}
+.ticks{display:flex;justify-content:space-between}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;color:var(--muted)}
+.wrap{overflow-x:auto;border:1px solid var(--line)}
+.who{font:600 11px var(--mono);padding:2px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Albumify: where we are</h1>
+  <p class="meta">28 Dec 2026, evening · replaces the 4 Dec and 18 Dec pages · live repo <code>D:\sim-bench-117</code></p>
+</header>
+
+<section class="tiles">
+  <div class="tile"><span class="k warn">Building now</span><b>Album service: last 3 pieces</b><span>Delete + 30-day restore, trip name, auto-delete of originals, report a photo, new queue starter. Running on the local database.</span></div>
+  <div class="tile"><span class="k bad">One launch blocker</span><b>Uploaded albums read back empty</b><span>Fix written and tested; the real proof run waits for the cloud database to reset (~31 Dec).</span></div>
+  <div class="tile"><span class="k ok">Approved today</span><b>Website plan</b><span>7 steps, about 31 working days, from early January.</span></div>
+  <div class="tile"><span class="k">Launch</span><b>Likely 17-23 March 2027</b><span>Range late Feb to April. Unchanged since 27 Dec.</span></div>
+</section>
+
+<section>
+  <h2>The road to launch</h2>
+  <div class="track">
+    <div class="stage"><span class="k ok">Done</span><b>Engine</b><div class="bar"><i style="width:100%;background:var(--ok)"></i></div><span>Photos in, album out; cloud GPU, database and file store.</span></div>
+    <div class="stage here"><span class="k warn">You are here</span><b>Album service</b><div class="bar"><i style="width:80%;background:var(--warn)"></i></div><span>Of 15 requirements: 4 done, 8 built and waiting for their real check, 3 being built now.</span></div>
+    <div class="stage"><span class="k">Next</span><b>Website</b><div class="bar"><i style="width:0"></i></div><span>Sign in, upload, progress, album, people, account; then share links.</span></div>
+    <div class="stage"><span class="k">Then</span><b>Harden + launch</b><div class="bar"><i style="width:0"></i></div><span>Odd uploads, a 1,000-photo run, security and load checks, friends' trial.</span></div>
+  </div>
+  <p class="meta">Picks quality (Gate 1) moved to after launch on 22 Nov; the one trip reviewed already meets the bar (Best 30: 28 of 30 kept).</p>
+</section>
+
+<section>
+  <h2>Album service, piece by piece</h2>
+  <div class="board">
+    <div class="col"><h3 class="ok">Done and tested</h3>
+      <div class="item d">Accounts, invite list, private albums<small>sign-in tokens checked; one user can't see another's album</small></div>
+      <div class="item d">Uploads with limits, monthly quota, $50 spend cap</div>
+      <div class="item d">Cloud GPU queue; one run record per album</div>
+      <div class="item d">Album reads: Best 5-50, reasons, full-size view, signed photo links</div>
+      <div class="item d">People edits: rename, merge, "not a person"; re-run in another style</div>
+      <div class="item d">2,226 tests pass, 0 fail (27 Dec)</div>
+    </div>
+    <div class="col"><h3 class="warn">Building now (agent at work)</h3>
+      <div class="item n">Delete an album, keep a copy 30 days, restore</div>
+      <div class="item n">Trip name: optional, named by dates when empty</div>
+      <div class="item n">Originals auto-deleted after 7 days</div>
+      <div class="item n">Report a photo</div>
+      <div class="item n">Queue starts on each upload (no more 30-second polling that used up the free database)</div>
+      <div class="item n">Code review of all of it</div>
+    </div>
+    <div class="col"><h3>Waiting for ~31 Dec (database reset)</h3>
+      <div class="item">Real 50-photo proof run: uploaded album reads back with photos and people</div>
+      <div class="item">Real checks of album reads, people edits, re-run</div>
+      <div class="item">Put the service live on the cloud</div>
+      <div class="item">Then: merge request; you click merge</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Calendar (likely dates)</h2>
+  <div class="gantt"><div class="gin">
+    <div class="axis"><span></span><div class="ticks"><span>28 Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span></div></div>
+    <div class="grow"><span>Album service</span><div class="lane"><i style="left:0;width:8%"></i><span class="now" style="left:0"></span></div></div>
+    <div class="grow"><span>Proof run + merge</span><div class="lane"><i class="y" style="left:3%;width:5%"></i></div></div>
+    <div class="grow"><span>Website (7 steps)</span><div class="lane"><i style="left:8%;width:46%"></i></div></div>
+    <div class="grow"><span>Share links</span><div class="lane"><i style="left:54%;width:6%"></i></div></div>
+    <div class="grow"><span>Harden + friends' trial</span><div class="lane"><i class="l" style="left:60%;width:22%"></i></div></div>
+    <div class="grow"><span>Launch</span><div class="lane"><i class="y" style="left:82%;width:4%"></i></div></div>
+  </div>
+  <p class="meta" style="margin:10px 0 0">Red line = today. Website ~5 Jan to ~16 Feb; share links ~5 days; ~3 weeks of hardening; launch 17-23 March. Holidays not deducted.</p></div>
+</section>
+
+<section>
+  <h2>What happened today</h2>
+  <div class="wrap"><table>
+    <tr><th>What</th><th>Result</th></tr>
+    <tr><td>Website plan</td><td>Approved by you.</td></tr>
+    <tr><td>Your decisions 1-9</td><td>Recorded in the roadmap: I build approved plans without asking per step, push to the work branch, up to $5/day on cloud tests; we wait for the database reset; merge after the proof run, you click merge.</td></tr>
+    <tr><td>Google sign-in</td><td>Real problem confirmed by a new check (no account picker, Clerk's shared test client). Your ~15 minutes of settings parked until the website builds sign-in.</td></tr>
+    <tr><td>Old plans</td><td>27 inactive plans marked Parked, 1 Superseded (list: <code>docs\project\stale_specs_2026-12-28.html</code>).</td></tr>
+    <tr><td>Product Desk</td><td>Live repo added; 5 feature cards with stages; plans open as drawn pages; old folder renamed "Albumify (old branch)".</td></tr>
+    <tr><td>Commits</td><td>All of today's work is pushed to the work branch. Main last merged 20 Nov.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Next steps</h2>
+  <div class="wrap"><table>
+    <tr><th>Who</th><th>What</th><th>When</th></tr>
+    <tr><td><span class="who warn">Claude</span></td><td>Finish the album service's last pieces and their code review; report</td><td>now</td></tr>
+    <tr><td><span class="who warn">Claude</span></td><td>Real proof run and real checks on the cloud (within $5/day)</td><td>~31 Dec</td></tr>
+    <tr><td><span class="who ok">You</span></td><td>Click merge on the pull request</td><td>~first week of Jan</td></tr>
+    <tr><td><span class="who warn">Claude</span></td><td>Website step 1: skeleton, sign-in, safety</td><td>early Jan</td></tr>
+    <tr><td><span class="who ok">You</span></td><td>Google + Clerk settings (~15 min, guide ready)</td><td>during website step 1</td></tr>
+    <tr><td><span class="who ok">You</span></td><td>Allow the desk's page-rendering command once, when it asks</td><td>first time a plan changes</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Decisions still open (none blocks work now)</h2>
+  <div class="wrap"><table>
+    <tr><th>Decision</th><th>Our pick</th><th>By</th></tr>
+    <tr><td>Which trip is the example album</td><td>Slovakia26, plus Germany or Austria once we know who is in it</td><td>19 Jan</td></tr>
+    <tr><td>How people in the examples agree</td><td>Ask friends and family in them, blur anyone else</td><td>19 Jan</td></tr>
+    <tr><td>Privacy and terms text</td><td>Our draft for the invite-only beta; a lawyer before opening to everyone</td><td>19 Jan</td></tr>
+    <tr><td>The website's address</td><td>A short .app name, about $15-20 a year</td><td>15 Feb</td></tr>
+  </table></div>
+  <p class="meta">They're also cards in Product Desk (website feature page), one tap each.</p>
+</section>
+
+<section>
+  <h2>Risks</h2>
+  <div class="wrap"><table>
+    <tr><th>Risk</th><th>What we do</th></tr>
+    <tr><td>The proof run fails on the real cloud</td><td>It's the first thing on 31 Dec; ~2 days of slack before the website starts.</td></tr>
+    <tr><td>The website is a new code base on a new stack</td><td>Plan uses the likely estimate (31 days), not the back end's faster pace.</td></tr>
+    <tr><td>5 weeks of work unmerged</td><td>Pushed to GitHub; merge right after the proof run.</td></tr>
+    <tr><td>Free cloud plans run out again</td><td>Queue now starts only on uploads; daily spend logged.</td></tr>
+  </table></div>
+</section>
+
+<footer>
+  For the developer: album service = spec-120 (W6c, T6.7a, W7 in progress; R13 R14 R15 planned), proof run = SIGHTING-160, database quota = SIGHTING-164, website = spec-122, share links = spec-123 (not written), Google sign-in = spec-124. Work branch <code>spec/120-public-api-accounts</code>. Decisions: ROADMAP 21-29.
+</footer>
+</main>
+</body>
+</html>
