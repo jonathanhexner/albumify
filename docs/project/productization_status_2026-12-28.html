@@ -87,7 +87,21 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 </section>
 
 <section>
-  <h2>Album service, piece by piece</h2>
+  <h2>Which plan is which</h2>
+  <div class="wrap"><table>
+    <tr><th>Plan</th><th>What it is</th><th>State</th><th>Waiting for you</th></tr>
+    <tr><td><b>Album service</b><br><span class="meta">spec-120</span></td><td>The server behind the website: accounts, uploads, limits, albums, people edits, delete, auto-delete</td><td class="warn">Building the last pieces; real proof run ~31 Dec</td><td>Click merge, ~first week of Jan</td></tr>
+    <tr><td><b>Better picks for launch</b><br><span class="meta">spec-118</span></td><td>Best N, honest reasons, scenes by time, true near-duplicates</td><td class="ok">Built (merges with the album service)</td><td>Nothing</td></tr>
+    <tr><td><b>Google sign-in</b><br><span class="meta">spec-124</span></td><td>Account picker always shown; Albumify's own Google client</td><td>Check built; settings wait for website step 1</td><td>~15 min of settings, early Jan</td></tr>
+    <tr><td><b>Website</b><br><span class="meta">spec-122</span></td><td>What people use: sign in, upload, progress, album, people, account</td><td>Approved; starts early Jan</td><td>4 decisions by 19 Jan / 15 Feb (below)</td></tr>
+    <tr><td><b>Share links</b><br><span class="meta">spec-123</span></td><td>A link family can open without an account</td><td class="todo">Not written yet</td><td>Nothing yet</td></tr>
+    <tr><td><b>Harden + launch</b><br><span class="meta">no plan yet</span></td><td>1,000-photo run, security and load checks, friends' trial</td><td class="todo">March</td><td>Nothing yet</td></tr>
+  </table></div>
+  <p class="meta">Right now nothing waits for you except allowing Product Desk's page-rendering command once, when it asks.</p>
+</section>
+
+<section>
+  <h2>Album service (spec-120), piece by piece</h2>
   <div class="board">
     <div class="col"><h3 class="ok">Done and tested</h3>
       <div class="item d">Accounts, invite list, private albums<small>sign-in tokens checked; one user can't see another's album</small></div>
