@@ -70,7 +70,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 </header>
 
 <section class="tiles">
-  <div class="tile"><span class="k warn">Building now</span><b>Album service: last 3 pieces</b><span>Delete + 30-day restore, trip name, auto-delete of originals, report a photo, new queue starter. Running on the local database.</span></div>
+  <div class="tile"><span class="k ok">Built tonight</span><b>Album service: all pieces built</b><span>Delete + 30-day restore, trip name, auto-delete of originals, report a photo. 2,359 tests pass, 0 fail; code review: 0 serious findings.</span></div>
   <div class="tile"><span class="k bad">One launch blocker</span><b>Uploaded albums read back empty</b><span>Fix written and tested; the real proof run waits for the cloud database to reset (~31 Dec).</span></div>
   <div class="tile"><span class="k ok">Approved today</span><b>Website plan</b><span>7 steps, about 31 working days, from early January.</span></div>
   <div class="tile"><span class="k">Launch</span><b>Likely 17-23 March 2027</b><span>Range late Feb to April. Unchanged since 27 Dec.</span></div>
@@ -80,7 +80,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <h2>The road to launch</h2>
   <div class="track">
     <div class="stage"><span class="k ok">Done</span><b>Engine</b><div class="bar"><i style="width:100%;background:var(--ok)"></i></div><span>Photos in, album out; cloud GPU, database and file store.</span></div>
-    <div class="stage here"><span class="k warn">You are here</span><b>Album service</b><div class="bar"><i style="width:80%;background:var(--warn)"></i></div><span>Of 15 requirements: 4 done, 8 built and waiting for their real check, 3 being built now.</span></div>
+    <div class="stage here"><span class="k warn">You are here</span><b>Album service</b><div class="bar"><i style="width:80%;background:var(--warn)"></i></div><span>All 15 requirements built and tested; the real cloud checks run ~31 Dec.</span></div>
     <div class="stage"><span class="k">Next</span><b>Website</b><div class="bar"><i style="width:0"></i></div><span>Sign in, upload, progress, album, people, account; then share links.</span></div>
     <div class="stage"><span class="k">Then</span><b>Harden + launch</b><div class="bar"><i style="width:0"></i></div><span>Odd uploads, a 1,000-photo run, security and load checks, friends' trial.</span></div>
   </div>
@@ -91,7 +91,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <h2>Which plan is which</h2>
   <div class="wrap"><table>
     <tr><th>Plan</th><th>What it is</th><th>State</th><th>Waiting for you</th></tr>
-    <tr><td><b>Album service</b><br><span class="meta">spec-120</span></td><td>The server behind the website: accounts, uploads, limits, albums, people edits, delete, auto-delete</td><td class="warn">Building the last pieces; real proof run ~31 Dec</td><td>Click merge, ~first week of Jan</td></tr>
+    <tr><td><b>Album service</b><br><span class="meta">spec-120</span></td><td>The server behind the website: accounts, uploads, limits, albums, people edits, delete, auto-delete</td><td class="ok">All built; real proof run ~31 Dec</td><td>Click merge, ~first week of Jan</td></tr>
     <tr><td><b>Better picks for launch</b><br><span class="meta">spec-118</span></td><td>Best N, honest reasons, scenes by time, true near-duplicates</td><td class="ok">Built (merges with the album service)</td><td>Nothing</td></tr>
     <tr><td><b>Google sign-in</b><br><span class="meta">spec-124</span></td><td>Account picker always shown; Albumify's own Google client</td><td>Check built; settings wait for website step 1</td><td>~15 min of settings, early Jan</td></tr>
     <tr><td><b>Website</b><br><span class="meta">spec-122</span></td><td>What people use: sign in, upload, progress, album, people, account</td><td>Approved; starts early Jan</td><td>4 decisions by 19 Jan / 15 Feb (below)</td></tr>
@@ -112,13 +112,13 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <div class="item d">People edits: rename, merge, "not a person"; re-run in another style</div>
       <div class="item d">2,226 tests pass, 0 fail (27 Dec)</div>
     </div>
-    <div class="col"><h3 class="warn">Building now (agent at work)</h3>
-      <div class="item n">Delete an album, keep a copy 30 days, restore</div>
-      <div class="item n">Trip name: optional, named by dates when empty</div>
-      <div class="item n">Originals auto-deleted after 7 days</div>
-      <div class="item n">Report a photo</div>
-      <div class="item n">Queue starts on each upload (no more 30-second polling that used up the free database)</div>
-      <div class="item n">Code review of all of it</div>
+    <div class="col"><h3 class="ok">Built tonight (28 Dec)</h3>
+      <div class="item d">Delete an album, keep a copy 30 days, restore</div>
+      <div class="item d">Trip name: optional, named by dates when empty</div>
+      <div class="item d">Originals auto-deleted after 7 days</div>
+      <div class="item d">Report a photo</div>
+      <div class="item d">Queue starts on each upload (no more 30-second polling that used up the free database)</div>
+      <div class="item d">Code review of all of it</div>
     </div>
     <div class="col"><h3>Waiting for ~31 Dec (database reset)</h3>
       <div class="item">Real 50-photo proof run: uploaded album reads back with photos and people</div>
@@ -160,7 +160,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <h2>Next steps</h2>
   <div class="wrap"><table>
     <tr><th>Who</th><th>What</th><th>When</th></tr>
-    <tr><td><span class="who warn">Claude</span></td><td>Finish the album service's last pieces and their code review; report</td><td>now</td></tr>
+    <tr><td><span class="who ok">Done</span></td><td>Album service last pieces + code review (2,359 tests pass)</td><td>28 Dec</td></tr>
     <tr><td><span class="who warn">Claude</span></td><td>Real proof run and real checks on the cloud (within $5/day)</td><td>~31 Dec</td></tr>
     <tr><td><span class="who ok">You</span></td><td>Click merge on the pull request</td><td>~first week of Jan</td></tr>
     <tr><td><span class="who warn">Claude</span></td><td>Website step 1: skeleton, sign-in, safety</td><td>early Jan</td></tr>

@@ -98,7 +98,7 @@ flowchart TD
   classDef n fill:#fbf0d9,stroke:#a86b00,stroke-width:2px,color:#1c2421
   classDef t fill:#f1f3f2,stroke:#8a948f,stroke-dasharray:5 4,color:#1c2421
   class API,GPU,ENG,R2,DB d
-  class Q n
+  class Q d
   class W,SH,CK t
   </pre></div>
   <p class="meta">The album service is green although its last pieces are amber: most of it is built. The website is grey: approved, not started.</p>
@@ -117,8 +117,8 @@ flowchart TD
   F --> G["5 · Album: Best 5-50 with reasons, full-size photo, left out<br/><i>Website W4 · Album service: album reads · Better picks spec-118</i>"]:::d
   G --> H["6 · People: rename, merge, 'not a person'; re-run in another style<br/><i>Website W5 · Album service: people edits</i>"]:::d
   H --> I["7 · Save photos; share a link<br/><i>Website W4 · Share links spec-123</i>"]:::t
-  H --> J["8 · Delete album, restore within 30 days<br/><i>Album service W6c</i>"]:::n
-  E --> K["Day 7: originals deleted automatically<br/><i>Album service W7</i>"]:::n
+  H --> J["8 · Delete album, restore within 30 days<br/><i>Album service W6c</i>"]:::d
+  E --> K["Day 7: originals deleted automatically<br/><i>Album service W7</i>"]:::d
   classDef d fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
   classDef n fill:#fbf0d9,stroke:#a86b00,stroke-width:2px,color:#1c2421
   classDef t fill:#f1f3f2,stroke:#8a948f,stroke-dasharray:5 4,color:#1c2421
@@ -130,16 +130,16 @@ flowchart TD
 <h2>3 · The plans, one by one</h2>
 
 <article class="card n" id="s120">
-  <div class="cardhead"><h2>Album service <span class="meta">spec-120</span></h2><span class="pill warn">BUILDING THE LAST PIECES</span></div>
+  <div class="cardhead"><h2>Album service <span class="meta">spec-120</span></h2><span class="pill warn">BUILT · REAL CHECKS ~31 DEC</span></div>
   <p class="plain"><b>What it is:</b> the server behind the website. It knows who is signed in, accepts uploads within the limits, queues the GPU work, serves the finished album and people, and handles edits and deletes. The website can't do anything without it.</p>
   <p class="plain"><b>Why now:</b> the website is built on top of it, so it has to be finished and proven on the real cloud first.</p>
 
   <h3>Build steps (W = work step)</h3>
-  <div class="steps"><div class="s d"><b>W1 · built</b>Accounts + sign-in</div><div class="s d"><b>W2 · built</b>Private albums, fast reads</div><div class="s d"><b>W3 · built</b>Uploads, limits, quota, $50 cap</div><div class="s d"><b>W4 · built</b>GPU queue</div><div class="s d"><b>W5 · built</b>One run record per album<small>real check ~31 Dec</small></div><div class="s d"><b>W6a · built</b>Album reads, full-size view, photo links<small>real check ~31 Dec</small></div><div class="s d"><b>W6b · built</b>People edits, re-run<small>real check ~31 Dec</small></div><div class="s n"><b>W6c · building</b>Delete + 30-day restore</div><div class="s n"><b>W7 · building</b>Auto-delete originals, report a photo, queue starter, go live</div><div class="s n"><b>~31 Dec</b>Real proof run<small>the one launch blocker</small></div><div class="s "><b>Then</b>Merge: you click</div></div>
+  <div class="steps"><div class="s d"><b>W1 · built</b>Accounts + sign-in</div><div class="s d"><b>W2 · built</b>Private albums, fast reads</div><div class="s d"><b>W3 · built</b>Uploads, limits, quota, $50 cap</div><div class="s d"><b>W4 · built</b>GPU queue</div><div class="s d"><b>W5 · built</b>One run record per album<small>real check ~31 Dec</small></div><div class="s d"><b>W6a · built</b>Album reads, full-size view, photo links<small>real check ~31 Dec</small></div><div class="s d"><b>W6b · built</b>People edits, re-run<small>real check ~31 Dec</small></div><div class="s d"><b>W6c · built</b>Delete + 30-day restore<small>real check ~31 Dec</small></div><div class="s d"><b>W7 · built</b>Auto-delete originals, report a photo, queue starter<small>go live ~31 Dec</small></div><div class="s n"><b>~31 Dec</b>Real proof run<small>the one launch blocker</small></div><div class="s "><b>Then</b>Merge: you click</div></div>
   <p class="meta">W5-W6b are built and tested; each waits for its real check on the cloud (~31 Dec). The proof run checks the one launch blocker: uploaded albums read back empty (SIGHTING-160).</p>
 
   <h3>Main parts of the code (class diagram, simplified)</h3>
-  <p class="hint">Wide diagram: scroll sideways inside the box. Green = built, amber = being built now.</p>
+  <p class="hint">Wide diagram: scroll sideways inside the box. All parts are built and tested; the real cloud checks run ~31 Dec.</p>
   <div class="diagram"><pre class="mermaid">
 classDiagram
   direction TB
@@ -216,9 +216,9 @@ classDiagram
   style UploadStager fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
   style WorkerPersister fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
   style R2ObjectStore fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
-  style AlbumDeleter fill:#fbf0d9,stroke:#a86b00,stroke-width:2px,color:#1c2421
-  style RetentionSweeper fill:#fbf0d9,stroke:#a86b00,stroke-width:2px,color:#1c2421
-  style QueueWatcher fill:#fbf0d9,stroke:#a86b00,stroke-width:2px,color:#1c2421
+  style AlbumDeleter fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style RetentionSweeper fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style QueueWatcher fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
   </pre></div>
 
   <div class="two">
@@ -353,7 +353,7 @@ classDiagram
   <p>Diamonds are checkpoints. Orange boxes are decisions only you can make. Everything else I do without asking (your 28 Dec answer).</p>
   <div class="diagram"><pre class="mermaid">
 flowchart TD
-  N(["Now: album service last pieces"]) --> P{"~31 Dec<br/>Proof run passes?"}
+  N(["Now: album service built; real checks next"]) --> P{"~31 Dec<br/>Proof run passes?"}
   P -- "no" --> FIX["I fix and re-run<br/>(within $5/day)"] --> P
   P -- "yes" --> MR["You: click merge"]:::you
   MR --> W1["Website W1: sign-in"]
