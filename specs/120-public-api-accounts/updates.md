@@ -4,6 +4,20 @@
 
 **Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and tests done 2026-12-28, deploy and real checks ~31 Dec)
 
+## 2026-12-28 — Code review of W6c + T6.7a + W7: 0 High, one Medium fixed
+
+[REVIEW.md](REVIEW.html) section 2026-12-28 walks all 8 checklist sections. Found and fixed: **M1** an upload
+completed in the instant its account is deleted gets a job without `deleted_at`; the dispatcher would have started
+and paid for it. Now `JobDispatcher.queued` and `QueueWatcher.has_work` leave out jobs of deleted accounts. Also
+`INPUTS_PREFIX` no longer defined twice, and a test no longer sets a private attribute. Open: F6 (Medium, the real
+checks ~31 Dec, listed in the W7 entry below), Lows R1-R3 in TODO.md, R4-R5 documented in REVIEW.md.
+
+| Claim | Evidence |
+|---|---|
+| M1 fixed | `tests/public_api/test_delete.py::ut_DeleteAccount::test_a_job_queued_as_the_account_was_deleted_is_not_started` |
+| Album list cost with the date-name subqueries | 6.2 ms for 15 albums, 10 with 1,000 dated photos (SQLite, measured); still 1 query |
+| Full suite (final code) | **2359 passed, 0 failed**, 71 skipped, 138 deselected (`tests/ -q --ignore=tests/face_clustering/e2e_budapest`, 9 min) |
+
 ## 2026-12-28 — W7 retention, reports, sweep and API on Modal: code and tests done; deploy ~31 Dec
 
 T7.1, T7.2 done; T7.3 code and config ready (no deploy: Neon quota until ~31 Dec, Modal and R2 not called); T7.4

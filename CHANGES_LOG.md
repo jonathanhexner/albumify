@@ -2,6 +2,13 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-28 [BUGFIX] spec-120 review M1: a job queued as its account is deleted is never started
+**Files**: `sim_bench/serving/{dispatcher,queue_watcher}.py`, `sim_bench/public_api/deleter.py`, `tests/public_api/test_delete.py`,
+`specs/120-public-api-accounts/{REVIEW,updates}.md`, `TODO.md`, `docs/project/LEARNINGS.md`, `ROADMAP.md` (spec-120 row)
+**Change**: the dispatcher and queue watcher leave out queued jobs of deleted accounts; `INPUTS_PREFIX` imported from
+`job_store`; REVIEW.md section for W6c + T6.7a + W7 (0 High; F6 real checks open; R1-R3 in TODO.md).
+**Reason**: code review 2026-12-28: an upload completed in that instant would have been started and paid for.
+
 ### 2026-12-28 [FEATURE] spec-120 W7: retention sweep, photo reports, public API and daily sweep on Modal (deploy ready)
 **Files**: `sim_bench/serving/retention.py` (new), `sim_bench/public_api/reports.py` (new), `scripts/secret_scan.py`
 (new), `sim_bench/serving/modal_app.py` (`sweep`, `public_api`, `api_image`), `sim_bench/public_api/{app,schemas,

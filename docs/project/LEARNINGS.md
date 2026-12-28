@@ -6,6 +6,10 @@ This file tracks lessons learned from bugs and issues to prevent repeating past 
 
 <!-- Add new entries at the top, newest first -->
 
+### 2026-12-28: a test over random ids must show its odds are negligible (SIGHTING-166)
+**What happened**: `test_job_ids_of_one_folder_in_one_second_differ` drew 50 ids with a 2-byte random suffix: they clash 1.9 % of the time, so the full suite failed about 1 run in 50 and passed when the test ran alone.
+**Prevention**: suffix 3 bytes (7e-5 for the same test), a test that the longest id fits its column, and the odds written in the test's docstring. For any random-collision test, compute n*(n-1)/2/space before trusting it.
+
 ### 2026-12-20: a library's logging setup in one test silences every later log test (SIGHTING-090)
 **What happened**: two `caplog` tests (spend alert, queue kick) passed alone and failed only in the full suite. `test_orm_models_in_sync_with_alembic.py` called `alembic.command.check` without `cfg.attributes["configure_logger"] = False`, so `alembic/env.py` ran `logging.config.fileConfig`, whose default `disable_existing_loggers=True` disabled every logger already created (pytest imports all modules first). Open since 2026-05-30 as "test pollution".
 **Prevention**: both in-process Alembic test callers now opt out (as `ensure_schema` already did); `tests/architecture/test_alembic_keeps_loggers.py` fails any `alembic.command` caller without the opt-out. When a log test fails only in the full run, bisect with the suspect first (`pytest <suspect> <failing test>`) and check `logger.disabled`, not handlers.

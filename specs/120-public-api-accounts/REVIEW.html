@@ -269,6 +269,11 @@ id="toc-spec-120--code-review">spec-120 — Code review</a>
 <li><a href="#w6b--people-edits-and-re-run-2026-12-27"
 id="toc-w6b--people-edits-and-re-run-2026-12-27">W6b — people edits and
 re-run (2026-12-27)</a></li>
+<li><a
+href="#2026-12-28--w6c-delete-restore-purge-t67a-album-name-w7-retention-reports-sweep-and-api-on-modal"
+id="toc-2026-12-28--w6c-delete-restore-purge-t67a-album-name-w7-retention-reports-sweep-and-api-on-modal">2026-12-28
+— W6c (delete, restore, purge), T6.7a (album name), W7 (retention,
+reports, sweep and API on Modal)</a></li>
 </ul></li>
 </ul>
 </nav>
@@ -574,6 +579,256 @@ albums 409 until spec-122 W0 T0.4</td>
 </table>
 <p>0 High, 2 Medium open (F3 real checks, F4 retention sweep: both have
 tickets), 1 Low open (F1). Nothing blocks.</p>
+<h2
+id="2026-12-28--w6c-delete-restore-purge-t67a-album-name-w7-retention-reports-sweep-and-api-on-modal">2026-12-28
+— W6c (delete, restore, purge), T6.7a (album name), W7 (retention,
+reports, sweep and API on Modal)</h2>
+<p>Scope: commits <code>c16cfc7</code> (W6c), <code>e3ad4dd</code>
+(T6.7a), <code>d26fd84</code> (W7) and the review-fix commit after them,
+against <code>afcad2a</code>: 22 code/config files, +1,020 / -105 lines;
+tests 4 new files + 6 changed. No Neon, Modal or R2 used (Neon quota
+until ~31 Dec, owner decision 23). The spec stays <strong>In
+Progress</strong>: the real checks are pending.</p>
+<h3 id="part-1--how-it-works-1">Part 1 — How it works</h3>
+<pre><code>website --HTTPS--&gt; PublicApp (app.py)
+   DELETE /v1/albums/{id}, POST .../restore, GET /v1/albums?deleted=true, DELETE /v1/me, POST /v1/me/restore
+        -&gt; AlbumDeleter (deleter.py)          rows only: jobs.deleted_at, accounts.deleted_at
+   POST /v1/uploads {files, name?}  -&gt; UploadService (names.clean_text) -&gt; uploads.name -&gt; RunRecords -&gt; jobs.name
+   GET /v1/albums[/{id}]           -&gt; PublicAlbumRepo: deleted filtered; name = jobs.name or names.dates_name
+   POST /v1/reports                -&gt; ReportService (reports.py) -&gt; content_reports
+Modal cpu app
+   sweep (daily)      RetentionSweeper (serving/retention.py) -&gt; R2 uploads/&lt;id&gt;/, uploads.originals_deleted_at
+                      AlbumDeleter.purge_expired -&gt; uploads, jobs/&lt;id&gt;/, run_rows.py (API rows), reports, job row,
+                      input_retention.release (the Modal inputs claim)
+   public_api (asgi)  create_app() on api_image (no torch)
+JobDispatcher / QueueWatcher: skip deleted queued jobs and jobs of deleted accounts</code></pre>
+<p>Layering: <code>public_api/deleter.py</code> -&gt;
+<code>control</code>, <code>storage</code>,
+<code>serving.job_store</code> (a constant),
+<code>api.database.run_rows</code> (lazy);
+<code>serving/retention.py</code> -&gt; <code>control</code>,
+<code>storage</code>; <code>api/services/pipeline_service.py</code>
+-&gt; <code>api.database.run_rows</code>. No module of
+<code>control/</code> or <code>storage/</code> imports
+<code>public_api/</code> (grep).</p>
+<h3 id="part-2--findings-by-checklist-section">Part 2 — Findings by
+checklist section</h3>
+<table>
+<thead>
+<tr>
+<th>§</th>
+<th>Verdict</th>
+<th>Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Structure</td>
+<td>pass-with-follow-up</td>
+<td>New modules small and single-purpose (<code>deleter.py</code> 265,
+<code>retention.py</code> 98, <code>reports.py</code> 79,
+<code>names.py</code> 64, <code>run_rows.py</code> 47 LOC).
+<code>album_repo.py</code> grew 597 -&gt; 611 (F1 still open: TODO R2).
+No function past 4 parameters except keyword-only constructors. No dead
+code (ruff F clean on the changed files).</td>
+</tr>
+<tr>
+<td>2 Code quality</td>
+<td>pass</td>
+<td>Each <code>try</code> wraps a store or DB write that can fail and is
+retried by the next sweep (<code>_purge_job</code>,
+<code>_purge_account</code>, <code>RetentionSweeper.calc</code>), logged
+with <code>logger.exception</code>; the inputs-claim release is the one
+swallowed error, by design (<code>purge_inputs</code> catches it after 7
+days; <code>test_a_lost_inputs_claim_never_stops_the_purge</code>).
+Nesting &lt;= 2. <code>restore_days</code>, <code>max_album_name</code>,
+<code>max_report</code>, <code>reports_per_day</code> come from
+<code>configs/public.yaml</code>, checked in <code>Limits</code>.</td>
+</tr>
+<tr>
+<td>3 Naming</td>
+<td>pass</td>
+<td><code>__all__</code> on every new module;
+<code>DeleteRefused.key</code> names its wording key;
+<code>originals_deleted_at</code>, <code>deleted_at</code>,
+<code>name</code> say what they hold.</td>
+</tr>
+<tr>
+<td>4 Layering and coupling</td>
+<td>pass-with-follow-up</td>
+<td><strong>Single writers</strong>: <code>jobs.deleted_at</code> /
+<code>accounts.deleted_at</code> only <code>AlbumDeleter</code>;
+<code>jobs.name</code> only <code>RunRecords.create</code>;
+<code>uploads.originals_deleted_at</code> only
+<code>RetentionSweeper</code>. <strong>Duplication removed</strong>:
+run-row deletion is one function (<code>run_rows.py</code>) for
+<code>PipelineService.delete_run</code> and the purge; one cleaning rule
+for person and album names (<code>names.clean_text</code>);
+<code>INPUTS_PREFIX</code> imported from <code>job_store</code> (review
+fix). <strong>R1 (Low)</strong> <code>_now()</code> is defined 8 times
+and <code>_utc()</code> twice in <code>public_api/</code> +
+<code>retention.py</code> (pre-existing hyg L6, grown): TODO R1.</td>
+</tr>
+<tr>
+<td>5 Testability</td>
+<td>pass-with-follow-up</td>
+<td>Inventory (new): <code>test_delete.py</code> 34 integration (real
+<code>UploadService</code>, <code>RunRecords</code>,
+<code>AlbumDeleter</code>, <code>JobDispatcher</code>,
+<code>QueueWatcher</code>, FastAPI app; SQLite; local folder stores for
+R2), <code>test_album_name.py</code> 27 (unit + integration + HTTP),
+<code>test_retention.py</code> 13 integration,
+<code>test_reports.py</code> 18 (unit + HTTP),
+<code>test_modal_images.py</code> 3 (subprocess import guard),
+<code>test_secret_scan.py</code> 3 (throwaway git repo); changed guards:
+<code>test_auth</code> (every (path, method) needs a token),
+<code>test_cors</code>, <code>test_isolation</code> (query counts),
+<code>test_no_fast_db_schedule</code> (daily <code>sweep</code>),
+<code>test_run_record</code>, <code>test_job_service</code>. Mocks: none
+beyond the local store for R2 and two <code>monkeypatch</code>ed store
+failures (to prove the retry path). "Nothing left" is checked by reading
+every row of every table, not by naming tables. <strong>F6
+(Medium)</strong> no real E2E on Neon / R2 / Modal for any of the three
+pieces: the purge on real R2, the retention sweep, the deployed API.
+Listed as real checks 1-10 in updates.md (~31 Dec). Failure modes and
+their tests: deleted album still readable or editable
+(<code>test_a_deleted_album_is_hidden_from_every_read_and_edit</code>,
+<code>test_people_edits_and_rerun_of_a_deleted_album_are_404</code>);
+delete-and-retry beats the quota
+(<code>test_the_quota_still_counts_a_deleted_album</code>,
+<code>test_an_album_counted_this_month_waits_for_the_next_month</code>);
+purge leaves data (<code>test_nothing_is_left_on_day_31</code>,
+<code>test_an_account_goes_with_everything_in_it</code>); half purge
+(<code>test_a_failure_part_way_is_finished_by_the_next_sweep</code>);
+originals deleted under a queued re-run, W6b F4
+(<code>test_kept_while_a_rerun_accepted_on_day_7_is_queued</code>); a
+deleted account's job started and charged
+(<code>test_a_queued_album_is_not_started_until_the_account_is_restored</code>,
+review M1
+<code>test_a_job_queued_as_the_account_was_deleted_is_not_started</code>);
+deploy fails on a missing package
+(<code>test_the_image_installs_what_its_code_imports</code>); flaky id
+test (SIGHTING-166).</td>
+</tr>
+<tr>
+<td>6 Boundary contracts</td>
+<td>pass</td>
+<td><code>ReportIn</code> <code>extra="forbid"</code>, bounds from
+<code>Limits</code> and column widths; <code>UploadIn.name</code>
+bounded (4 x <code>max_album_name</code>) and cleaned
+(<code>UploadIn</code> itself predates <code>extra="forbid"</code>,
+unchanged). Config knob -&gt; producer: <code>retention_days</code> now
+has its consumer (<code>RetentionSweeper</code>; it was unused before
+W7); <code>restore_days</code> feeds the deleter and
+<code>list(deleted=True)</code>;
+<code>max_album_name &lt;= jobs.name</code> and
+<code>max_name &lt;= job_people.label</code> enforced in
+<code>Limits</code>; <code>album.months</code> must be 12 words or the
+wording file is refused at start. W6b <strong>F4 resolved</strong>
+(<code>RetentionSweeper</code> keeps originals a queued or staging job
+reads).</td>
+</tr>
+<tr>
+<td>7 Documentation</td>
+<td>pass</td>
+<td>spec.md (R13-R15 status, new-files and modified-files rows, class
+diagram), tasks.md (T6.7a, T6.8-T6.10, W6c note, T7.1-T7.5), updates.md
+(three dated entries with Claim -&gt; Evidence tables and the real-check
+commands), <code>db_schemas.html</code> (5 columns,
+<code>content_reports</code>), <code>classes.html</code>,
+<code>data_flow.html</code> (three new sections), CHANGES_LOG (4
+entries), SIGHTING-166, LEARNINGS (random-id tests).</td>
+</tr>
+<tr>
+<td>8 Risk register</td>
+<td>pass-with-follow-up</td>
+<td>Backwards compatibility: 5 nullable columns added on open
+(<code>ut_Migration</code> in <code>test_delete.py</code>,
+<code>test_album_name.py</code>, <code>test_retention.py</code>; SQLite;
+Neon in real check 1); older public jobs without <code>jobs.name</code>
+read as their dates (no backfill). Hot path: the album list gains two
+correlated min/max subqueries over <code>photos</code>: 6.2 ms for 15
+albums, 10 of them with 1,000 dated photos (SQLite, measured
+2026-12-28), still one query (<code>ut_QueryCounts</code>). <strong>R3
+(Low)</strong> a job queued in the instant its account is deleted is
+visible to that deleted account (never started, purged with it): TODO
+R3. <strong>R4 (Low)</strong> a re-run accepted in the last microseconds
+of day 7 while the sweep runs could lose its originals (only when
+<code>rerun_days == retention_days</code>). <strong>R5 (Low)</strong>
+reports are counted then inserted: two parallel requests can pass the
+20-a-day bound by one.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Review fixes applied (same session):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Severity</th>
+<th>Fix</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1: an upload completed while the account is being deleted makes a
+job with no <code>deleted_at</code>; the dispatcher would start and pay
+for it</td>
+<td>Medium</td>
+<td><code>JobDispatcher.queued</code> and
+<code>QueueWatcher.has_work</code> leave out jobs whose owner account is
+deleted (<code>DELETED_OWNERS</code>)</td>
+<td><code>test_delete.py::ut_DeleteAccount::test_a_job_queued_as_the_account_was_deleted_is_not_started</code></td>
+</tr>
+<tr>
+<td><code>INPUTS_PREFIX</code> defined twice</td>
+<td>Low</td>
+<td>imported from <code>serving/job_store.py</code></td>
+<td>suite</td>
+</tr>
+<tr>
+<td>a test set the private <code>_release</code></td>
+<td>Low</td>
+<td>builds its own <code>AlbumDeleter(release_inputs=...)</code></td>
+<td><code>ut_Purge::test_a_lost_inputs_claim_never_stops_the_purge</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="part-3--verdict-1">Part 3 — Verdict</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W6c delete / restore / purge</td>
+<td><strong>Accept with follow-up</strong> (F6 real purge on R2;
+R3)</td>
+</tr>
+<tr>
+<td>T6.7a album name</td>
+<td><strong>Accept</strong></td>
+</tr>
+<tr>
+<td>W7 retention, reports</td>
+<td><strong>Accept with follow-up</strong> (F6 real sweep; R4, R5)</td>
+</tr>
+<tr>
+<td>W7 deploy (T7.3)</td>
+<td><strong>Accept as code ready</strong>; the deploy itself is real
+check 2-3</td>
+</tr>
+</tbody>
+</table>
+<p>0 High, 1 Medium open (F6: the real checks, ticketed in updates.md
+and tasks T6.4b / T6.7c / T6.10 / T7.3-T7.5), 5 Low (R1-R3 in TODO.md,
+R4-R5 documented here). M1 found and fixed. Nothing blocks; spec-120
+stays In Progress until the real checks pass (owner decision 24: merge
+after the SIGHTING-160 proof run and a clean review).</p>
 </div>
 </body>
 </html>

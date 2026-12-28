@@ -392,6 +392,13 @@ caveat), short technical write-up</td>
 </table>
 <h2 id="current-position">Current position</h2>
 <ul>
+<li><strong>2026-12-28 — spec-120 W6c, T6.7a and W7 built (code + tests,
+SQLite only).</strong> Delete/restore/purge, optional trip name (else
+named by dates), originals deleted after 7 days, photo reports, daily
+Modal sweep and the public API ready to deploy; code review 0 High.
+Next: the real checks ~31 Dec (<a
+href="specs/120-public-api-accounts/updates.html">updates</a>), then the
+PR.</li>
 <li><strong>2026-12-28 — website plan (spec-122) approved by the
 owner.</strong> Next: Neon trial ~31 Dec (SIGHTING-160), spec-120 W6c +
 W7, merge to main, then website W0-W6 from early January. Product Desk
@@ -809,13 +816,13 @@ spec.md + updates.md (rendered .html); spec-119 onward also a layered
 to 1,000 photos and keep their albums; quota, spend cap, durable queue,
 R2 uploads; old API frozen</td>
 <td>C · public API (active)</td>
-<td>In Progress — W1-W5 built (accounts, ownership + fast reads, uploads
-+ limits, quota, spend cap, queue + staging on Modal, one run record +
-<code>run_steps</code>); W5 committed; its real trial (closes
-SIGHTING-160) waits for the Neon quota reset (~31 Dec, SIGHTING-164
-fixed in code); W6 re-planned 2026-12-19 (D3, D4, roadmap 13-16) and
-approved with changes (30-day delete copy, Best 5/10/20/30/50, re-run at
-launch), next to build; W7 retention + deploy open</td>
+<td>In Progress — W1-W7 code and tests done 2026-12-28 (accounts, reads,
+uploads + limits, queue + staging, run record, album reads + view
+copies, people edits + re-run, delete with a 30-day copy + purge,
+optional trip name (named by dates otherwise), 7-day originals sweep,
+reports, Modal sweep + public API deploy-ready); real checks
+(SIGHTING-160 trial, deploy, Neon columns) wait for the Neon quota reset
+~31 Dec</td>
 <td><a href="specs/120-public-api-accounts/updates.html">updates</a> ·
 <a href="specs/120-public-api-accounts/tasks.html">tasks</a> · <a
 href="specs/120-public-api-accounts/brief.html">brief</a> · <a

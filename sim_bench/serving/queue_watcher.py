@@ -20,7 +20,7 @@ from sqlalchemy import and_, func, or_, select
 
 from sim_bench.control.jobs import LIVE, QUEUED
 from sim_bench.control.models import Job
-from sim_bench.serving.dispatcher import JobDispatcher
+from sim_bench.serving.dispatcher import DELETED_OWNERS, JobDispatcher
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +48,8 @@ class QueueWatcher:
         with self.dispatcher.db.read_session() as s:
             n = s.scalar(select(func.count(Job.id)).where(
                 Job.owner_id.is_not(None),
-                or_(Job.status.in_(LIVE), and_(Job.status == QUEUED, Job.deleted_at.is_(None)))))
+                or_(Job.status.in_(LIVE), and_(Job.status == QUEUED, Job.deleted_at.is_(None),
+                                               Job.owner_id.not_in(DELETED_OWNERS)))))
         return bool(n)
 
     def run(self) -> WatchResult:

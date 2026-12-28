@@ -20,11 +20,13 @@ from sqlalchemy import func, select, update
 
 from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import LIVE, QUEUED, STAGING, JobRepo, this_worker
-from sim_bench.control.models import Job, JobEvent
+from sim_bench.control.models import Account, Job, JobEvent
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["JobDispatcher"]
+__all__ = ["JobDispatcher", "DELETED_OWNERS"]
+
+DELETED_OWNERS = select(Account.id).where(Account.deleted_at.is_not(None)).scalar_subquery()
 
 
 def _now():
@@ -49,9 +51,10 @@ class JobDispatcher:
 
     def queued(self, limit: int) -> List[str]:
         with self.db.read_session() as s:
-            # a queued job of a deleted account is not started (spec-120 R13); restoring the account requeues it
+            # a deleted queued job is not started (spec-120 R13), nor one of a deleted account: a job queued in the
+            # moment the account was deleted has no deleted_at of its own (review 2026-12-28 M1)
             return list(s.scalars(select(Job.id).where(Job.owner_id.is_not(None), Job.status == QUEUED,
-                                                       Job.deleted_at.is_(None))
+                                                       Job.deleted_at.is_(None), Job.owner_id.not_in(DELETED_OWNERS))
                                   .order_by(Job.created_at, Job.id).limit(limit)))
 
     def _claim(self, job_id: str) -> bool:

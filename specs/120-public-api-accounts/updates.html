@@ -268,6 +268,10 @@ id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
 <li><a
+href="#2026-12-28--code-review-of-w6c--t67a--w7-0-high-one-medium-fixed"
+id="toc-2026-12-28--code-review-of-w6c--t67a--w7-0-high-one-medium-fixed">2026-12-28
+— Code review of W6c + T6.7a + W7: 0 High, one Medium fixed</a></li>
+<li><a
 href="#2026-12-28--w7-retention-reports-sweep-and-api-on-modal-code-and-tests-done-deploy-31-dec"
 id="toc-2026-12-28--w7-retention-reports-sweep-and-api-on-modal-code-and-tests-done-deploy-31-dec">2026-12-28
 — W7 retention, reports, sweep and API on Modal: code and tests done;
@@ -383,6 +387,44 @@ tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done
 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code
 and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and
 tests done 2026-12-28, deploy and real checks ~31 Dec)</p>
+<h2
+id="2026-12-28--code-review-of-w6c--t67a--w7-0-high-one-medium-fixed">2026-12-28
+— Code review of W6c + T6.7a + W7: 0 High, one Medium fixed</h2>
+<p><a href="REVIEW.html">REVIEW.md</a> section 2026-12-28 walks all 8
+checklist sections. Found and fixed: <strong>M1</strong> an upload
+completed in the instant its account is deleted gets a job without
+<code>deleted_at</code>; the dispatcher would have started and paid for
+it. Now <code>JobDispatcher.queued</code> and
+<code>QueueWatcher.has_work</code> leave out jobs of deleted accounts.
+Also <code>INPUTS_PREFIX</code> no longer defined twice, and a test no
+longer sets a private attribute. Open: F6 (Medium, the real checks ~31
+Dec, listed in the W7 entry below), Lows R1-R3 in TODO.md, R4-R5
+documented in REVIEW.md.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 fixed</td>
+<td><code>tests/public_api/test_delete.py::ut_DeleteAccount::test_a_job_queued_as_the_account_was_deleted_is_not_started</code></td>
+</tr>
+<tr>
+<td>Album list cost with the date-name subqueries</td>
+<td>6.2 ms for 15 albums, 10 with 1,000 dated photos (SQLite, measured);
+still 1 query</td>
+</tr>
+<tr>
+<td>Full suite (final code)</td>
+<td><strong>2359 passed, 0 failed</strong>, 71 skipped, 138 deselected
+(<code>tests/ -q --ignore=tests/face_clustering/e2e_budapest</code>, 9
+min)</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-12-28--w7-retention-reports-sweep-and-api-on-modal-code-and-tests-done-deploy-31-dec">2026-12-28
 — W7 retention, reports, sweep and API on Modal: code and tests done;

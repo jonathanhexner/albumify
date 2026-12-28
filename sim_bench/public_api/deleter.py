@@ -36,6 +36,7 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import LIVE, TERMINAL
 from sim_bench.control.models import Account, ContentReport, Job, Photo, Upload
 from sim_bench.public_api.limits import Limits, load_limits, month_start
+from sim_bench.serving.job_store import INPUTS_PREFIX   # photos.input_key of a staged input: inputs/<sha16>/<photo>
 from sim_bench.storage.object_store import ObjectStore
 
 logger = logging.getLogger(__name__)
@@ -44,7 +45,6 @@ __all__ = ["AlbumDeleter", "DeleteRefused", "PurgeResult", "BUSY", "TOO_LATE", "
 
 # wording keys (configs/wording/en.yaml, section album)
 BUSY, TOO_LATE, ACCOUNT_DELETED = "busy", "too_late", "account_deleted"
-INPUTS_PREFIX = "inputs/"          # photos.input_key of a staged input: inputs/<sha16>/<photo>.jpg (JobStore)
 
 ReleaseInputs = Callable[[str, List[str]], object]
 

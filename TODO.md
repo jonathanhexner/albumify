@@ -8,6 +8,11 @@
 - `[x]` DONE - Completed
 - `[!]` BLOCKED - Waiting on something
 
+## spec-120 W6c / T6.7a / W7 — REVIEW.md follow-ups (2026-12-28)
+- [ ] spec-120 R1: one `_now()` / `_utc()` helper for `public_api/` and `serving/retention.py` (now 8 copies of `_now`, 2 of `_utc`; was hyg L6). | 2026-12-28 | Claude
+- [ ] spec-120 R2 (F1 still open): move the people edits out of `album_repo.py` (611 LOC) into `public_api/people_edits.py`. | 2026-12-28 | Claude
+- [ ] spec-120 R3: a deleted account still sees an album queued in the moment it was deleted (it is never started and is purged with the account); hide it in the reads too if the website shows it. | 2026-12-28 | Claude
+
 ## spec-118 launch slice — REVIEW.md follow-ups (2026-12-06)
 - [ ] spec-118 F1: split `sim_bench/pipeline/steps/select_best.py` (635 lines) into a thin step + a `face_cluster`-style selection helper with `calc()` (spec-053 convention; pre-existing size). | 2026-12-06 | Claude
 - [ ] spec-118 F2: release note — deploy the Modal worker before an API whose `pipeline.yaml` adds `cluster_scenes.max_gap_hours` (`extra="forbid"` in older workers); never start a second-branch API against the shared DB without restoring the `default` profile after. | 2026-12-06 | Claude

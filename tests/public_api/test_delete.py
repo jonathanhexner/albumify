@@ -261,6 +261,22 @@ class ut_DeleteAccount:
         world.deleter.restore_account(acc.id)
         assert dispatcher.tick() == 1 and started == [job]
 
+    def test_a_job_queued_as_the_account_was_deleted_is_not_started(self, world):
+        """Review M1: an upload completed in the moment the account was deleted makes a job without deleted_at;
+        the dispatcher and the queue watcher still leave it alone (no spend), the account purge removes it."""
+        from sim_bench.control.models import Account
+        from sim_bench.serving.queue_watcher import QueueWatcher
+
+        acc = world.account()
+        job = world.album(acc, status="queued")
+        with world.db.session() as s:                           # the race: the account marked, this job missed
+            s.get(Account, acc.id).deleted_at = T0
+        started = []
+        dispatcher = JobDispatcher(world.db, start=lambda j: started.append(j) or "call")
+        assert dispatcher.tick() == 0 and started == [] and not QueueWatcher(dispatcher).has_work()
+        world.clock = T0 + 31 * DAY
+        assert world.deleter.purge_expired().accounts == [acc.id] and world.rows_naming(job) == []
+
     def test_restore_brings_back_only_the_albums_deleted_with_the_account(self, world):
         acc = world.account()
         before, with_account = world.album(acc), world.album(acc)
@@ -340,8 +356,9 @@ class ut_Purge:
 
         def unreachable(job_id, keys):
             raise ConnectionError("Modal down")
-        world.deleter._release = unreachable
-        assert world.deleter.purge_expired().albums == [job] and world.rows_naming(job) == []
+        deleter = AlbumDeleter(world.db, limits=LIMITS, clock=lambda: world.clock, jobs_store=world.jobs_store,
+                               uploads_store=world.uploads_store, release_inputs=unreachable)
+        assert deleter.purge_expired().albums == [job] and world.rows_naming(job) == []
 
     def test_a_reruns_purge_keeps_the_first_albums_originals(self, world):
         acc = world.account()

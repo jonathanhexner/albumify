@@ -80,3 +80,64 @@ finding -> fix -> test table is in [updates.md](updates.html) (entry "W6b review
 | 8 Risk register | pass-with-follow-up | F5 partly decided: same style refused (owner decision 14); failed albums 409 until spec-122 W0 T0.4 |
 
 0 High, 2 Medium open (F3 real checks, F4 retention sweep: both have tickets), 1 Low open (F1). Nothing blocks.
+
+## 2026-12-28 — W6c (delete, restore, purge), T6.7a (album name), W7 (retention, reports, sweep and API on Modal)
+
+Scope: commits `c16cfc7` (W6c), `e3ad4dd` (T6.7a), `d26fd84` (W7) and the review-fix commit after them, against
+`afcad2a`: 22 code/config files, +1,020 / -105 lines; tests 4 new files + 6 changed. No Neon, Modal or R2 used (Neon
+quota until ~31 Dec, owner decision 23). The spec stays **In Progress**: the real checks are pending.
+
+### Part 1 — How it works
+
+```
+website --HTTPS--> PublicApp (app.py)
+   DELETE /v1/albums/{id}, POST .../restore, GET /v1/albums?deleted=true, DELETE /v1/me, POST /v1/me/restore
+        -> AlbumDeleter (deleter.py)          rows only: jobs.deleted_at, accounts.deleted_at
+   POST /v1/uploads {files, name?}  -> UploadService (names.clean_text) -> uploads.name -> RunRecords -> jobs.name
+   GET /v1/albums[/{id}]           -> PublicAlbumRepo: deleted filtered; name = jobs.name or names.dates_name
+   POST /v1/reports                -> ReportService (reports.py) -> content_reports
+Modal cpu app
+   sweep (daily)      RetentionSweeper (serving/retention.py) -> R2 uploads/<id>/, uploads.originals_deleted_at
+                      AlbumDeleter.purge_expired -> uploads, jobs/<id>/, run_rows.py (API rows), reports, job row,
+                      input_retention.release (the Modal inputs claim)
+   public_api (asgi)  create_app() on api_image (no torch)
+JobDispatcher / QueueWatcher: skip deleted queued jobs and jobs of deleted accounts
+```
+
+Layering: `public_api/deleter.py` -> `control`, `storage`, `serving.job_store` (a constant), `api.database.run_rows`
+(lazy); `serving/retention.py` -> `control`, `storage`; `api/services/pipeline_service.py` -> `api.database.run_rows`.
+No module of `control/` or `storage/` imports `public_api/` (grep).
+
+### Part 2 — Findings by checklist section
+
+| § | Verdict | Findings |
+|---|---|---|
+| 1 Structure | pass-with-follow-up | New modules small and single-purpose (`deleter.py` 265, `retention.py` 98, `reports.py` 79, `names.py` 64, `run_rows.py` 47 LOC). `album_repo.py` grew 597 -> 611 (F1 still open: TODO R2). No function past 4 parameters except keyword-only constructors. No dead code (ruff F clean on the changed files). |
+| 2 Code quality | pass | Each `try` wraps a store or DB write that can fail and is retried by the next sweep (`_purge_job`, `_purge_account`, `RetentionSweeper.calc`), logged with `logger.exception`; the inputs-claim release is the one swallowed error, by design (`purge_inputs` catches it after 7 days; `test_a_lost_inputs_claim_never_stops_the_purge`). Nesting <= 2. `restore_days`, `max_album_name`, `max_report`, `reports_per_day` come from `configs/public.yaml`, checked in `Limits`. |
+| 3 Naming | pass | `__all__` on every new module; `DeleteRefused.key` names its wording key; `originals_deleted_at`, `deleted_at`, `name` say what they hold. |
+| 4 Layering and coupling | pass-with-follow-up | **Single writers**: `jobs.deleted_at` / `accounts.deleted_at` only `AlbumDeleter`; `jobs.name` only `RunRecords.create`; `uploads.originals_deleted_at` only `RetentionSweeper`. **Duplication removed**: run-row deletion is one function (`run_rows.py`) for `PipelineService.delete_run` and the purge; one cleaning rule for person and album names (`names.clean_text`); `INPUTS_PREFIX` imported from `job_store` (review fix). **R1 (Low)** `_now()` is defined 8 times and `_utc()` twice in `public_api/` + `retention.py` (pre-existing hyg L6, grown): TODO R1. |
+| 5 Testability | pass-with-follow-up | Inventory (new): `test_delete.py` 34 integration (real `UploadService`, `RunRecords`, `AlbumDeleter`, `JobDispatcher`, `QueueWatcher`, FastAPI app; SQLite; local folder stores for R2), `test_album_name.py` 27 (unit + integration + HTTP), `test_retention.py` 13 integration, `test_reports.py` 18 (unit + HTTP), `test_modal_images.py` 3 (subprocess import guard), `test_secret_scan.py` 3 (throwaway git repo); changed guards: `test_auth` (every (path, method) needs a token), `test_cors`, `test_isolation` (query counts), `test_no_fast_db_schedule` (daily `sweep`), `test_run_record`, `test_job_service`. Mocks: none beyond the local store for R2 and two `monkeypatch`ed store failures (to prove the retry path). "Nothing left" is checked by reading every row of every table, not by naming tables. **F6 (Medium)** no real E2E on Neon / R2 / Modal for any of the three pieces: the purge on real R2, the retention sweep, the deployed API. Listed as real checks 1-10 in updates.md (~31 Dec). Failure modes and their tests: deleted album still readable or editable (`test_a_deleted_album_is_hidden_from_every_read_and_edit`, `test_people_edits_and_rerun_of_a_deleted_album_are_404`); delete-and-retry beats the quota (`test_the_quota_still_counts_a_deleted_album`, `test_an_album_counted_this_month_waits_for_the_next_month`); purge leaves data (`test_nothing_is_left_on_day_31`, `test_an_account_goes_with_everything_in_it`); half purge (`test_a_failure_part_way_is_finished_by_the_next_sweep`); originals deleted under a queued re-run, W6b F4 (`test_kept_while_a_rerun_accepted_on_day_7_is_queued`); a deleted account's job started and charged (`test_a_queued_album_is_not_started_until_the_account_is_restored`, review M1 `test_a_job_queued_as_the_account_was_deleted_is_not_started`); deploy fails on a missing package (`test_the_image_installs_what_its_code_imports`); flaky id test (SIGHTING-166). |
+| 6 Boundary contracts | pass | `ReportIn` `extra="forbid"`, bounds from `Limits` and column widths; `UploadIn.name` bounded (4 x `max_album_name`) and cleaned (`UploadIn` itself predates `extra="forbid"`, unchanged). Config knob -> producer: `retention_days` now has its consumer (`RetentionSweeper`; it was unused before W7); `restore_days` feeds the deleter and `list(deleted=True)`; `max_album_name <= jobs.name` and `max_name <= job_people.label` enforced in `Limits`; `album.months` must be 12 words or the wording file is refused at start. W6b **F4 resolved** (`RetentionSweeper` keeps originals a queued or staging job reads). |
+| 7 Documentation | pass | spec.md (R13-R15 status, new-files and modified-files rows, class diagram), tasks.md (T6.7a, T6.8-T6.10, W6c note, T7.1-T7.5), updates.md (three dated entries with Claim -> Evidence tables and the real-check commands), `db_schemas.html` (5 columns, `content_reports`), `classes.html`, `data_flow.html` (three new sections), CHANGES_LOG (4 entries), SIGHTING-166, LEARNINGS (random-id tests). |
+| 8 Risk register | pass-with-follow-up | Backwards compatibility: 5 nullable columns added on open (`ut_Migration` in `test_delete.py`, `test_album_name.py`, `test_retention.py`; SQLite; Neon in real check 1); older public jobs without `jobs.name` read as their dates (no backfill). Hot path: the album list gains two correlated min/max subqueries over `photos`: 6.2 ms for 15 albums, 10 of them with 1,000 dated photos (SQLite, measured 2026-12-28), still one query (`ut_QueryCounts`). **R3 (Low)** a job queued in the instant its account is deleted is visible to that deleted account (never started, purged with it): TODO R3. **R4 (Low)** a re-run accepted in the last microseconds of day 7 while the sweep runs could lose its originals (only when `rerun_days == retention_days`). **R5 (Low)** reports are counted then inserted: two parallel requests can pass the 20-a-day bound by one. |
+
+**Review fixes applied (same session):**
+
+| Finding | Severity | Fix | Test |
+|---|---|---|---|
+| M1: an upload completed while the account is being deleted makes a job with no `deleted_at`; the dispatcher would start and pay for it | Medium | `JobDispatcher.queued` and `QueueWatcher.has_work` leave out jobs whose owner account is deleted (`DELETED_OWNERS`) | `test_delete.py::ut_DeleteAccount::test_a_job_queued_as_the_account_was_deleted_is_not_started` |
+| `INPUTS_PREFIX` defined twice | Low | imported from `serving/job_store.py` | suite |
+| a test set the private `_release` | Low | builds its own `AlbumDeleter(release_inputs=...)` | `ut_Purge::test_a_lost_inputs_claim_never_stops_the_purge` |
+
+### Part 3 — Verdict
+
+| Area | Verdict |
+|---|---|
+| W6c delete / restore / purge | **Accept with follow-up** (F6 real purge on R2; R3) |
+| T6.7a album name | **Accept** |
+| W7 retention, reports | **Accept with follow-up** (F6 real sweep; R4, R5) |
+| W7 deploy (T7.3) | **Accept as code ready**; the deploy itself is real check 2-3 |
+
+0 High, 1 Medium open (F6: the real checks, ticketed in updates.md and tasks T6.4b / T6.7c / T6.10 / T7.3-T7.5),
+5 Low (R1-R3 in TODO.md, R4-R5 documented here). M1 found and fixed. Nothing blocks; spec-120 stays In Progress until
+the real checks pass (owner decision 24: merge after the SIGHTING-160 proof run and a clean review).
