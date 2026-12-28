@@ -2,7 +2,11 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · [REVIEW.md](REVIEW.html) · roadmap stage: **B / v1.5** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress — P0 + P1 Implemented; P2 code-complete, awaiting live VLM on the GPU worker.
+**Status:** Parked 2026-12-28 (was: In Progress) — P0 + P1 Implemented; P2 code-complete, awaiting live VLM on the GPU worker.
+
+## 2026-12-28 — Parked (owner decision 28)
+
+Not active; status was 'In Progress'. New status: Parked 2026-12-28. Reason: P0-P1 done and used; ROADMAP: P2 captions v1.5, park. List: [stale specs 2026-12-28](../../docs/project/stale_specs_2026-12-28.html).
 
 ## 2026-12-04 — Status check against the roadmap (management review)
 

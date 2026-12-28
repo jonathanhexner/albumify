@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#spec-023-image-detail-view--face-clustering-app-integration"
+id="toc-spec-023-image-detail-view--face-clustering-app-integration">spec-023:
+Image Detail View &amp; Face Clustering App Integration</a>
+<ul>
+<li><a href="#problem" id="toc-problem">Problem</a></li>
+<li><a href="#user-stories" id="toc-user-stories">User Stories</a></li>
+<li><a href="#scope" id="toc-scope">Scope</a></li>
+<li><a href="#acceptance-criteria"
+id="toc-acceptance-criteria">Acceptance Criteria</a></li>
+<li><a href="#implementation-status"
+id="toc-implementation-status">Implementation Status</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="spec-023-image-detail-view--face-clustering-app-integration">spec-023:
+Image Detail View &amp; Face Clustering App Integration</h1>
+<p><strong>Status</strong>: Parked 2026-12-28 (was: In Progress)
+<strong>Date</strong>: 2026-05-02 <strong>Sightings</strong>: 039, 046,
+052, 053, 055</p>
+<h2 id="problem">Problem</h2>
+<ol type="1">
+<li><p><strong>No unified image detail view.</strong> When clicking an
+image anywhere in the app, the user should see ALL information about
+that image in one place: bounding boxes, quality metrics,
+filter/selection decisions, cluster membership, face assignments.
+Currently fragmented or missing.</p></li>
+<li><p><strong>Face Clustering App integration broken.</strong> Exports
+from the main app are missing data the FC app needs: face crop images,
+merged cluster CSVs, base cluster exemplars. Face thumbnails don't
+appear in Merge Analysis.</p></li>
+<li><p><strong>Performance.</strong> Image detail must be instant — all
+data precomputed and cached, not fetched on demand.</p></li>
+</ol>
+<h2 id="user-stories">User Stories</h2>
+<ol type="1">
+<li><p>As a user, I click any image in the app and immediately see:</p>
+<ul>
+<li>The image with face bounding boxes drawn on it</li>
+<li>Whether it was filtered out or selected, and WHY (decision reason
+from pipeline)</li>
+<li>All quality metrics: IQA, AVA, sharpness, composite score</li>
+<li>Which scene cluster it belongs to, and what other images are in that
+cluster</li>
+<li>Which face(s) belong to which person(s), with face cluster info</li>
+<li>Per-face scores: pose, eyes, expression, detection confidence</li>
+</ul></li>
+<li><p>As a user, I open the Face Clustering App via the deep-link and
+see:</p>
+<ul>
+<li>Face crop thumbnails in every tab (Clusters, Merge Analysis, Cluster
+Analysis)</li>
+<li>Merge Analysis with face thumbnails for both clusters in each merge
+pair</li>
+<li>Clusters (Merged) showing the post-merge state when merges
+occurred</li>
+</ul></li>
+<li><p>As a user, the image detail popup opens instantly (&lt;200ms)
+with no loading delay.</p></li>
+</ol>
+<h2 id="scope">Scope</h2>
+<h3 id="part-a-image-detail-popup-main-app">Part A: Image Detail Popup
+(main app)</h3>
+<p><strong>Where it appears</strong> (every location that shows an
+image):</p>
+<ul>
+<li>Results gallery — click any image</li>
+<li>Explore tabs — click any thumbnail row</li>
+<li>People &amp; Faces — click any image in person detail</li>
+<li>Scene Clustering — click any cluster image</li>
+</ul>
+<p><strong>Content layout</strong> (two columns):</p>
+<ul>
+<li>Left: image with face bounding boxes (green for selected person,
+gray for others)</li>
+<li>Right: all metadata organized in sections:
+<ul>
+<li>Quality Scores: IQA, AVA, sharpness, composite (with visual
+bars)</li>
+<li>Status: selected/rejected + reason (from StepDecision)</li>
+<li>Pipeline Decisions: filter_quality, select_best decisions for this
+image</li>
+<li>Scene Cluster: cluster ID, cluster size, link to other images in
+cluster</li>
+<li>Faces: per-face table with pose/eyes/expression scores, person
+assignment</li>
+</ul></li>
+</ul>
+<p><strong>Data source</strong>: <code>image_metrics</code> JSON in
+PipelineResult (already includes most fields). Face bbox data added via
+pipeline_service fix (bbox field in filter_scores).</p>
+<p><strong>Performance</strong>: All data comes from a single API call
+(<code>get_result</code> or <code>list_results</code>). No additional
+API calls when popup opens. Image thumbnail cached via
+<code>@st.cache_data</code>.</p>
+<h3 id="part-b-face-clustering-app-integration">Part B: Face Clustering
+App Integration</h3>
+<p><strong>Export must include</strong>:</p>
+<ul>
+<li><code>faces.csv</code> — base (pre-merge) cluster assignments</li>
+<li><code>clusters.csv</code> — base cluster metadata with
+exemplars</li>
+<li><code>faces_merged.csv</code> — post-merge cluster assignments (when
+merges occurred)</li>
+<li><code>clusters_merged.csv</code> — post-merge cluster metadata</li>
+<li><code>clusters_stage_base.csv</code> — snapshot of pre-merge
+clusters (for provenance)</li>
+<li><code>crop_manifest.json</code> — maps face_id → crop file path</li>
+<li><code>crops/</code> — 112x112 face crop JPEGs</li>
+<li><code>merge_log.json</code> — with proper float types (not
+strings)</li>
+<li><code>merge_metadata.json</code></li>
+<li><code>pipeline_run.json</code> — with
+<code>stages.merge.status: done</code> when merge ran</li>
+</ul>
+<p><strong>Root cause of missing face thumbnails</strong>: Export wrote
+post-merge <code>clusters.csv</code> as base. The FC app's
+<code>_exemplar_face_ids()</code> looks up cluster IDs from merge_log in
+base cluster exemplars. Post-merge cluster IDs don't match base IDs →
+empty exemplar lists → no face thumbnails.</p>
+<p><strong>Fix</strong>: Export base cluster result BEFORE merging, then
+export merged result separately via
+<code>export_merged_results()</code>.</p>
+<h3 id="part-c-bounding-boxes-everywhere">Part C: Bounding Boxes
+Everywhere</h3>
+<p>Bounding boxes must appear in:</p>
+<ol type="1">
+<li>Image detail popup (Part A) — ✓ code exists, needs bbox data in API
+response</li>
+<li>People &amp; Faces person detail — ✓ implemented</li>
+<li>Explore → Face Detection tab — face crops with bboxes per row</li>
+<li>Results gallery — optional overlay on multi-face images</li>
+</ol>
+<p><strong>Technical</strong>: <code>bbox_overlay.py</code> utility
+exists. Draws after resize (not before) so lines are visible. Supports
+both normalized (0-1) and pixel coordinates.</p>
+<h2 id="acceptance-criteria">Acceptance Criteria</h2>
+<ol type="1">
+<li>Click any image in Results → popup shows with bounding boxes, all
+scores, selection reason</li>
+<li>Click any image in Explore tabs → same popup</li>
+<li>Click any image in People detail → same popup</li>
+<li>Open FC app via deep-link → Clusters (Base) shows face crops</li>
+<li>FC app Merge Analysis → face thumbnails visible for both clusters in
+each pair</li>
+<li>FC app Clusters (Merged) → shows merged cluster state when merges
+occurred</li>
+<li>Image detail popup opens in &lt;200ms (all data precomputed)</li>
+<li>Bounding boxes visible with clear colored rectangles around detected
+faces</li>
+</ol>
+<h2 id="implementation-status">Implementation Status</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bbox_overlay.py</code> utility</td>
+<td>Done</td>
+<td>Resize-first, normalized+pixel coords</td>
+</tr>
+<tr>
+<td>People detail bbox</td>
+<td>Done</td>
+<td>Green rectangle visible</td>
+</tr>
+<tr>
+<td>Face crop generation in export</td>
+<td>Done</td>
+<td>411 crops, manifest populated</td>
+</tr>
+<tr>
+<td>Merge log with proper types</td>
+<td>Done</td>
+<td><code>_numpy_safe</code> serializer</td>
+</tr>
+<tr>
+<td>Base vs merged cluster export</td>
+<td>Done</td>
+<td><code>deepcopy</code> before merge, separate exports</td>
+</tr>
+<tr>
+<td><code>pipeline_run.json</code> stages</td>
+<td>Done</td>
+<td>Includes merge stage</td>
+</tr>
+<tr>
+<td>Bbox data in API image_metrics</td>
+<td>Done</td>
+<td><code>filter_scores[].bbox</code> field added</td>
+</tr>
+<tr>
+<td>Image popup component</td>
+<td>Partial</td>
+<td>Component exists, not wired to all galleries</td>
+</tr>
+<tr>
+<td>Popup with StepDecision data</td>
+<td>Not done</td>
+<td>Needs to read step_decisions for this image</td>
+</tr>
+<tr>
+<td>Popup in Results gallery</td>
+<td>Partial</td>
+<td>Button exists but Streamlit dialog click issues</td>
+</tr>
+<tr>
+<td>Popup in Explore tabs</td>
+<td>Partial</td>
+<td>Detail button exists</td>
+</tr>
+<tr>
+<td>FC app face thumbnails in Merge Analysis</td>
+<td>Blocked</td>
+<td>Requires new run with base cluster export</td>
+</tr>
+<tr>
+<td>Explore Face Detection tab with bboxes</td>
+<td>Not done</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

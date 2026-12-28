@@ -2,7 +2,11 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap tier: **v1.5 (COULD)** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** Draft (spec) — P0 + P1 core built 2026-10-05 ahead of the roadmap's v1.5 placement. Needs an explicit owner call (ROADMAP decision #4).
+**Status:** Parked 2026-12-28 (was: Draft (spec)) — P0 + P1 core built 2026-10-05 ahead of the roadmap's v1.5 placement. Needs an explicit owner call (ROADMAP decision #4).
+
+## 2026-12-28 — Parked (owner decision 28)
+
+Not active; status was 'In Progress'. New status: Parked 2026-12-28. Reason: ROADMAP: v1.5 after launch, park. List: [stale specs 2026-12-28](../../docs/project/stale_specs_2026-12-28.html).
 
 ## 2026-12-04 — Status check against the roadmap (management review)
 

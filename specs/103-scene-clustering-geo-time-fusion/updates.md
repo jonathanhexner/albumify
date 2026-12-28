@@ -2,7 +2,11 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **B (optional)** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress since 2026-07-22 — `build_scene_distance` step wired, gated off by default. Labels (T1) and ARI metric (T4) open.
+**Status:** Parked 2026-12-28 (was: In Progress) since 2026-07-22 — `build_scene_distance` step wired, gated off by default. Labels (T1) and ARI metric (T4) open.
+
+## 2026-12-28 — Parked (owner decision 28)
+
+Not active; status was 'In Progress'. New status: Parked 2026-12-28. Reason: geo-time scenes; ROADMAP: parked (spec-118 after-launch backlog). List: [stale specs 2026-12-28](../../docs/project/stale_specs_2026-12-28.html).
 
 ## 2026-12-04 — Status check against the roadmap (management review)
 

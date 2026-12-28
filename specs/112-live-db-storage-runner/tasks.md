@@ -1,6 +1,6 @@
 # spec-112 — Tasks (Live DB + storage, runner as config)
 
-**Status:** In Progress — Phase A A1–A5 built 2026-10-10 (63 new tests); A6 real-data proof closes with spec-115 W5. Phase A2 moved to spec-115.
+**Status:** Implemented 2026-11-20 (was: In Progress) — Phase A A1–A5 built 2026-10-10 (63 new tests); A6 real-data proof closes with spec-115 W5. Phase A2 moved to spec-115.
 **Spec:** [spec.md](spec.html) · [updates](updates.html) · roadmap stage **C** · [ROADMAP.md](../../ROADMAP.html)
 
 ## Design notes

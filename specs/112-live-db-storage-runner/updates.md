@@ -2,7 +2,7 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress — Phase A proven on Slovakia26 via Modal for AC1–AC4 (AC5 by tests); SIGHTING-132 fixed by spec-113, the re-run is folded into Phase A2's proof. Phase A2 (album workbench) moved to [spec-115](../115-album-workbench/spec.html) on 2026-10-23.
+**Status:** Implemented 2026-11-20 (was: In Progress) — Phase A proven on Slovakia26 via Modal for AC1–AC4 (AC5 by tests); SIGHTING-132 fixed by spec-113, the re-run is folded into Phase A2's proof. Phase A2 (album workbench) moved to [spec-115](../115-album-workbench/spec.html) on 2026-10-23.
 
 ## 2026-12-04 — Status check against the roadmap (management review)
 

@@ -299,14 +299,15 @@ to validity</a></li>
 id="spec-103-scene-clustering--time-backbone--optional-geo-fusion-graceful-degradation">Spec
 103: Scene clustering — time-backbone + optional-geo fusion (graceful
 degradation)</h1>
-<p><strong>Status</strong>: In Progress · 2026-07-22 · step wired into
-the pipeline (gated off); labels (T1) + ARI (T4) still open
-<strong>Design update (2026-07-22 — supersedes D3)</strong>: exploration
-on Budapest/Austria/Germany showed the D3 <strong>additive</strong>
-blend <code>w_v·cos + w_t·time + w_g·geo</code>
-<strong>over-merges</strong> — its symmetric time term pushes
-visually-distinct shots a few minutes apart together. The shipped
-builder is <strong>Path A</strong> (<code>SceneDistanceBuilder</code>):
+<p><strong>Status</strong>: Parked 2026-12-28 (was: In Progress) ·
+2026-07-22 · step wired into the pipeline (gated off); labels (T1) + ARI
+(T4) still open <strong>Design update (2026-07-22 — supersedes
+D3)</strong>: exploration on Budapest/Austria/Germany showed the D3
+<strong>additive</strong> blend
+<code>w_v·cos + w_t·time + w_g·geo</code> <strong>over-merges</strong> —
+its symmetric time term pushes visually-distinct shots a few minutes
+apart together. The shipped builder is <strong>Path A</strong>
+(<code>SceneDistanceBuilder</code>):
 <code>d = visual_cos · (1 − boost·exp(−dt_sec/τ))</code> — a
 <strong>one-sided short-range time boost</strong> that only ever pulls
 near-simultaneous photos together (τ≈60 s), never separates distant

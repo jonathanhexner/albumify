@@ -2,9 +2,13 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **A (prove the picks)** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress — harness + 3-trip runs done; **no human verdict** (Gate 1 still open).
+**Status:** Parked 2026-12-28 (was: In Progress) — harness + 3-trip runs done; **no human verdict** (Gate 1 still open).
 
 Newest first. Every entry says what was done and how it was verified.
+
+## 2026-12-28 — Parked (owner decision 28)
+
+Not active; status was 'In Progress'. New status: Parked 2026-12-28. Reason: VLM A/B; ROADMAP: after launch (narrative). List: [stale specs 2026-12-28](../../docs/project/stale_specs_2026-12-28.html).
 
 ## 2026-12-04 — Status check against the roadmap (management review)
 

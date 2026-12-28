@@ -308,18 +308,18 @@ may spawn</a></li>
 id="spec-102-albumify-vs-vlm--curation-within-cluster-pick-and-annotation-value-add">Spec
 102: Albumify vs VLM — curation, within-cluster pick, and annotation
 value-add</h1>
-<p><strong>Status</strong>: In Progress — 2026-07-17 (T1 harness done;
-Budapest pilot prepped, 122 imgs) <strong>2026-12-04:</strong> after
-launch — Gate 1 moved after launch (plan 2026-11-22); feeds the vs-VLM
-narrative. <strong>Type</strong>: Experiment (produces
-<code>reports/</code> HTML; <strong>no production code path</strong>).
-Findings may spawn feature specs (VLM annotation, VLM reranker) as
-follow-ups. <strong>Depends on</strong>: Albumify pipeline
-(<code>face_cluster/pipeline.py</code>, <code>select_best</code>,
-clustering), the three trip datasets on disk. <strong>Reviewed at draft
-time by</strong>: a senior CV researcher and a senior album editor
-(personas). Their critiques are folded into the design below and
-preserved in <code>EXPERT_REVIEW.md</code>.</p>
+<p><strong>Status</strong>: Parked 2026-12-28 (was: In Progress) —
+2026-07-17 (T1 harness done; Budapest pilot prepped, 122 imgs)
+<strong>2026-12-04:</strong> after launch — Gate 1 moved after launch
+(plan 2026-11-22); feeds the vs-VLM narrative. <strong>Type</strong>:
+Experiment (produces <code>reports/</code> HTML; <strong>no production
+code path</strong>). Findings may spawn feature specs (VLM annotation,
+VLM reranker) as follow-ups. <strong>Depends on</strong>: Albumify
+pipeline (<code>face_cluster/pipeline.py</code>,
+<code>select_best</code>, clustering), the three trip datasets on disk.
+<strong>Reviewed at draft time by</strong>: a senior CV researcher and a
+senior album editor (personas). Their critiques are folded into the
+design below and preserved in <code>EXPERT_REVIEW.md</code>.</p>
 <h2 id="goal-the-real-one">Goal (the real one)</h2>
 <p>Not "does Albumify beat a VLM" as a leaderboard. The goal is
 <strong>to scout where a VLM belongs in this project</strong> —

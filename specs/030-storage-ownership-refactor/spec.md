@@ -1,7 +1,7 @@
 # Feature Specification: Storage Ownership Refactor (RunStore / RunExporter)
 
 **Created**: 2026-05-09
-**Status**: In Progress
+**Status**: Parked 2026-12-28 (was: In Progress)
 **Resolves**: SIGHTING-058 (merge log data loss); completes spec-026 Phase 3
 **Architecture audit**: [`architecture_audit.html`](architecture_audit.html) (in this spec directory)
 

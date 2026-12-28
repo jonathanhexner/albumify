@@ -2,6 +2,15 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-28 [DOCS] Stale specs parked (owner decision 28); Product Desk set up for Albumify (decision 29)
+**Files**: `specs/{010,017,022,023,025,026,030,034,040,067,079-albumify-shared-core,084,089,090,097,102,103,106,108,109,110,111}-*/spec.md`
+(+ their tasks.md / updates.md status lines and updates.md entries where present), tasks/updates headers of `specs/{094,112,116,117}-*`,
+rendered `.html` of each, `docs/project/stale_specs_2026-12-28.{md,html}` (new)
+**Change**: status value only: 21 specs `Parked 2026-12-28 (was: In Progress)`, spec-106 `Superseded 2026-12-28 by spec-122`;
+headers of already-Implemented specs aligned with their spec.md. Product Desk (local, git-excluded `.desk/`): feature pages
+launch, album-service-120, website-122, google-sign-in-124; desk.yaml renders .md via md2html, navigator trimmed.
+**Reason**: specs said In Progress while inactive, so the desk and readers counted ~25 specs in progress instead of ~3.
+
 ### 2026-12-28 [FEATURE] spec-124 W1-W2: check that Google sign-in shows the account picker and uses our own client
 **Files**: `sim_bench/public_api/signin_probe.py` (new), `configs/signin.yaml` (new), `scripts/check_google_signin.py` (new),
 `tests/public_api/test_signin_probe.py` (new, 27), `specs/124-google-sign-in/*` (new), `specs/122-public-website/spec.md`,

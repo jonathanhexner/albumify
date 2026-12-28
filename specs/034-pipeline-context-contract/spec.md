@@ -1,6 +1,6 @@
 # spec-034 — Pipeline Context Contract
 
-**Status**: In Progress
+**Status**: Parked 2026-12-28 (was: In Progress)
 **Date**: 2026-05-15
 **Triggered by**: spec-033 P-B (master plan: `specs/033-data-integrity/MASTER_PLAN.md`)
 **Related**: spec-012 (StepDecision), spec-030 (Storage Ownership), spec-032 (FilterContext)

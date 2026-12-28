@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#feature-specification-unified-pipeline-framework"
+id="toc-feature-specification-unified-pipeline-framework">Feature
+Specification: Unified Pipeline Framework</a>
+<ul>
+<li><a href="#status-table-2026-05-19"
+id="toc-status-table-2026-05-19">Status table (2026-05-19)</a></li>
+<li><a href="#problem-statement" id="toc-problem-statement">Problem
+Statement</a></li>
+<li><a href="#user-stories" id="toc-user-stories">User Stories</a></li>
+<li><a href="#edge-cases" id="toc-edge-cases">Edge Cases</a></li>
+<li><a href="#requirements-brief"
+id="toc-requirements-brief">Requirements (brief)</a></li>
+<li><a href="#non-goals" id="toc-non-goals">Non-Goals</a></li>
+<li><a href="#locked-architectural-constraints"
+id="toc-locked-architectural-constraints">Locked architectural
+constraints</a></li>
+<li><a href="#risks" id="toc-risks">Risks</a></li>
+<li><a href="#sequencing-high-level--full-plan-in-tasksmd"
+id="toc-sequencing-high-level--full-plan-in-tasksmd">Sequencing
+(high-level — full plan in tasks.md)</a></li>
+<li><a href="#open-questions" id="toc-open-questions">Open
+Questions</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="feature-specification-unified-pipeline-framework">Feature
+Specification: Unified Pipeline Framework</h1>
+<p><strong>Created</strong>: 2026-05-16 <strong>Status</strong>: Parked
+2026-12-28 (was: In Progress) — Phases 0, 2, 6 fully done; Phases 1, 3,
+4, 5 <strong>partially complete</strong> (scaffolding shipped,
+load-bearing pieces gapped — see "Open findings" below and
+<code>REVIEW.md</code>). Phase 7 (legacy retirement) gated on closing
+those gaps + 2-week equivalence-test burn-in; Phase 8 (final doc
+collapse) deferred until Phase 7 lands. <strong>Resolves</strong>: the
+structural root cause behind SIGHTING-058 / -059 / -060 / -061 / -062 /
+-064 / -065 / -066 and the spec-033 follow-up backlog
+<strong>Branch</strong>: <code>unification/spec-040</code> (active —
+created 2026-05-16 off main <code>740403d</code>)</p>
+<h2 id="status-table-2026-05-19">Status table (2026-05-19)</h2>
+<p>Status flag meaning:</p>
+<ul>
+<li>✅ <strong>Done</strong> — phase shipped what
+<code>CONCRETE_PLAN.md</code> said it would; no open REVIEW.md findings
+against it.</li>
+<li>⚠️ <strong>Partial</strong> — phase shipped scaffolding; one or more
+load-bearing pieces (producer writes, UI surface, deprecation signal,
+real logic) are gapped. Specific gaps tagged with REVIEW.md finding
+IDs.</li>
+<li>⏳ <strong>Not started</strong> — gated on prior phases.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>What landed</th>
+<th>Status</th>
+<th>Gap (what's missing)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>tests/face_clustering/test_albumify_e2e.py</code> (FR-033-1)
+on main</td>
+<td>✅ Done</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>face_cluster_legacy/</code> re-export package (virtual
+rename)</td>
+<td>⚠️ Partial</td>
+<td>Bridge import and legacy shim re-exports don't emit
+<code>DeprecationWarning</code>, so old import paths still work silently
+and callers get no migration signal. (<strong>B1, B2</strong>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>16 Pydantic step configs registered in
+<code>STEP_CONFIG_MODELS</code></td>
+<td>✅ Done</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3</td>
+<td>8 unified clustering steps on <code>context.face_records</code>;
+producer dual-write closed 2026-05-19</td>
+<td>⚠️ Partial</td>
+<td><code>apply_diameter_cap</code> step body is a no-op stub — the
+spec-031 cap logic in <code>face_cluster/cluster_diameter_cap.py</code>
+is never invoked (<strong>C3</strong>). Chain ordering is also
+duplicated between step <code>depends_on</code> metadata and the
+<code>UNIFIED_CLUSTERING_STEPS</code> literal in
+<code>fc_app_runner.py</code> (<strong>B7</strong>).</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Schema v5 DDL: <code>images</code> / <code>scene_clusters</code> /
+<code>scene_cluster_assignments</code> tables + <code>area_ratio</code>
+/ <code>bbox_*_ratio</code> columns + Pandera schemas</td>
+<td>⚠️ Partial</td>
+<td><code>RunExporter</code> has no write methods for the three new
+tables and emits <code>None</code> for the new ratio columns, so every
+fresh v5 run produces empty tables and NULL columns despite the schema
+being in place. The three new Pandera schemas are defined but never
+called. (<strong>B3, B6</strong>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>face_cluster/fc_app_runner.py</code> (5a) + minimum-viable v2
+UI at <code>app/face_clustering_v2/</code> (5b)</td>
+<td>⚠️ Partial</td>
+<td>5a (runner) ✅. 5b shipped 2 of 7 tabs promised in
+<code>CONCRETE_PLAN.md</code>: <strong>Run</strong> (drives the v2
+pipeline + writes producer=fc_app_v2 to action_log) and
+<strong>Clusters</strong> (read-only RunStore viewer).
+<code>scripts/migrate_fc_profiles.py</code> ships with idempotent v1 →
+v2 reshape. Remaining tabs (Recluster, Merge Analysis, Merge ML,
+Quality, Gallery) deferred. REVIEW.md B4 now reads "wired into a UI" —
+closed; tab-fidelity gap is a separate follow-up.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>tests/face_clustering/test_legacy_vs_v2_equivalence.py</code>
+— real-fixture equivalence; A2 closed 2026-05-19</td>
+<td>✅ Done</td>
+<td>—</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Delete <code>face_cluster_legacy/</code>,
+<code>face_cluster_bridge.py</code>, original
+<code>app/face_clustering/</code> (after v2 supersedes it)</td>
+<td>⏳ Not started</td>
+<td>Gated on Phase 5b UI (B4) + 2-week burn-in of the equivalence
+sweep.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Final doc collapse (drop legacy-vs-v2 comparison columns from
+<code>db_schemas.html</code> / <code>classes.html</code>)</td>
+<td>⏳ Not started</td>
+<td>Gated on Phase 7.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="open-findings-from-reviewmd">Open findings (from
+<code>REVIEW.md</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Phase</th>
+<th>One-liner</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>Critical</td>
+<td>3</td>
+<td>No producer writes to <code>context.face_records</code></td>
+<td>✅ Closed 2026-05-19 (commit <code>966f641</code>)</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>Critical</td>
+<td>6</td>
+<td>Equivalence test runs on synthetic data only</td>
+<td>✅ Closed 2026-05-19 (commit <code>0974c0f</code>)</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>Major</td>
+<td>1</td>
+<td>Bridge file has no DeprecationWarning</td>
+<td>🔓 Open</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>Major</td>
+<td>1</td>
+<td><code>face_cluster_legacy/</code> re-exports without warning</td>
+<td>🔓 Open</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>Major</td>
+<td>4</td>
+<td>New schema columns / tables are write-but-NULL</td>
+<td>🔓 Open</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>Major</td>
+<td>5</td>
+<td><code>FCAppRunner</code> isn't wired into any UI</td>
+<td>✅ Closed 2026-05-20 (MVP UI at
+<code>app/face_clustering_v2/</code>; remaining tabs deferred)</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>Major</td>
+<td>3</td>
+<td><code>_build_fc_config()</code> is a residual translator
+(doc-only)</td>
+<td>🔓 Open (recommend spec-text update only)</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>Major</td>
+<td>4</td>
+<td>New Pandera schemas never invoked</td>
+<td>🔓 Open</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>Major</td>
+<td>3</td>
+<td>Two sources of truth for chain order</td>
+<td>🔓 Open</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>Minor</td>
+<td>3</td>
+<td><code>apply_diameter_cap</code> is a no-op</td>
+<td>🔓 Open</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>Minor</td>
+<td>6</td>
+<td>No equivalence test with <code>merge_enabled=True</code></td>
+<td>✅ Closed 2026-05-19 (subsumed by A2 sweep)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Flipping spec-040 to <code>Implemented</code> requires
+closing all Major findings (B1–B7) — Critical findings already
+cleared.</strong> Minor findings (C3 et al.) do not block but are
+tracked.</p>
+<p><strong>Companion docs in this dir</strong>:</p>
+<ul>
+<li><code>spec.md</code> (this file) — what &amp; why</li>
+<li><code>tasks.md</code> — phase-by-phase checklist</li>
+<li><code>CONCRETE_PLAN.md</code> — file-level migration (target
+architecture, per-phase file changes, test gates, rollback notes, risk
+register, open questions)</li>
+<li><code>COVERAGE.md</code> — cross-reference: which other PRDs /
+sightings / open items this spec absorbs or makes moot</li>
+</ul>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>sim-bench has <strong>two pipeline frameworks</strong> that produce
+face-clustering output:</p>
+<ol type="1">
+<li><strong>Albumify</strong> — <code>sim_bench/pipeline/</code> with
+<code>PipelineContext</code> (a ~30-field dataclass holding nested
+dicts) and steps that read/write that context.</li>
+<li><strong>FC App standalone</strong> —
+<code>face_cluster/pipeline.py</code> with <code>_RunContext</code> (a
+17-field dataclass) and a hand-written stage runner.</li>
+</ol>
+<p>They share the <strong>clustering engine</strong>
+(<code>face_cluster/{knn_graph, clustering, exemplars, merge, quality}.py</code>)
+but reach it through completely different paths.
+<code>face_cluster_bridge.py</code> is the adapter that converts
+Albumify's nested context dicts into face_cluster's
+<code>FaceRecord</code> and <code>PipelineConfig</code>.</p>
+<p>Every problem the spec-033 refactor surfaced traces back to this
+dual-framework structure:</p>
+<ul>
+<li><strong>SIGHTING-058</strong> — JSON+SQLite drift because two
+writers existed.</li>
+<li><strong>SIGHTING-059</strong> — bridge dropped 5 fields; gates
+force-disabled.</li>
+<li><strong>SIGHTING-060</strong> — same column (<code>face.area</code>)
+in different units depending on which producer wrote it.</li>
+<li><strong>SIGHTING-061</strong> — bridge unblocked a gate against data
+the Albumify path doesn't compute.</li>
+<li><strong>SIGHTING-062</strong> — two write paths producing
+<code>filter_decisions</code> rows on Albumify because the bridge
+connects them.</li>
+<li><strong>SIGHTING-064 / -065</strong> — DB columns whose origin
+differs between the two pipelines.</li>
+<li><strong>spec-033 P-F</strong> — config_diff CLI exists
+<em>because</em> the two pipelines have different config shapes.</li>
+</ul>
+<p>Spec-033 added boundary contracts (Pydantic, Pandera). They catch
+shape mismatches but not graph mismatches. As long as two frameworks
+exist, every contract needs to be enforced on both sides, every signal
+needs a producer on both sides, and the bridge keeps being the silent
+gap.</p>
+<p><strong>This spec collapses the two pipelines into one.</strong> The
+output is one framework, one context type, one config schema, one step
+abstraction. The bridge is deleted. FC App standalone becomes a thin
+wrapper that drives the same framework with a different list of
+steps.</p>
+<h2 id="user-stories">User Stories</h2>
+<h3 id="us1--one-context-type-priority-p1">US1 — One context type
+(Priority: P1)</h3>
+<p>As a step author, I want one place to read from and one place to
+write to, so that "where does field X come from" has one answer
+regardless of which app invokes the pipeline.</p>
+<p><strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li>A single <code>PipelineContext</code> dataclass replaces both
+today's <code>PipelineContext</code> and <code>_RunContext</code>.
+spec-034's field contract extends to the unified type.</li>
+<li>No code path constructs both types; the legacy
+<code>_RunContext</code> is removed.</li>
+<li>Architecture test <code>test_one_context_type.py</code> asserts the
+union of context types in the codebase is
+<code>{PipelineContext}</code>.</li>
+</ul>
+<h3 id="us2--one-config-schema-priority-p1">US2 — One config schema
+(Priority: P1)</h3>
+<p>As a UI widget, I want my value to flow to exactly one config field
+that exactly one step reads, so that profile load/save, config diff, and
+validation all work the same way on both apps.</p>
+<p><strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li>Every face-clustering step (filter_<em>, cluster_people,
+score_</em>, align_<em>, insightface_</em>, extract_*) has a Pydantic
+<code>BaseModel</code> config with <code>extra="forbid"</code>
+(extending spec-033 P-G to every step, closing FR-033-6).</li>
+<li>The FC App's <code>face_cluster/config.py::PipelineConfig</code>
+dataclass is removed; FC App invocations construct the same per-step
+models the Albumify path uses.</li>
+<li><code>config_diff</code> CLI loses its
+<code>effective_config_from_albumify</code> /
+<code>effective_config_from_fc_config</code> split — there's one
+canonical shape.</li>
+</ul>
+<h3 id="us3--one-step-abstraction-priority-p1">US3 — One step
+abstraction (Priority: P1)</h3>
+<p>As an engineer adding a step, I want one base class, one registry,
+one set of conventions, so that a step works identically when invoked by
+either app.</p>
+<p><strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li>Both apps invoke steps via <code>sim_bench.pipeline.registry</code>.
+The FC App's hand-written stage runner in
+<code>face_cluster/pipeline.py::FaceClusteringPipeline</code> is
+removed; FC App becomes a wrapper that calls
+<code>PipelineService</code> (or equivalent) with a face-clustering-only
+step list.</li>
+<li><code>face_cluster/pipeline.py</code> shrinks dramatically —
+clustering logic stays, the framework code goes.</li>
+</ul>
+<h3 id="us4--bridge-deleted-priority-p1">US4 — Bridge deleted (Priority:
+P1)</h3>
+<p>As a debugger, I want no adapter between the two halves of the
+system, because the adapter is where bugs live.</p>
+<p><strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li><code>sim_bench/pipeline/steps/face_cluster_bridge.py</code> is
+deleted.</li>
+<li>The functions inside it (<code>faces_to_face_records</code>,
+<code>build_fc_config</code>, <code>run_face_cluster_knn</code>) are
+absorbed into proper pipeline steps that operate directly on the unified
+context.</li>
+<li>Architecture test ensures the file does not return.</li>
+</ul>
+<h3 id="us5--single-facerecord-origin-priority-p1">US5 — Single
+FaceRecord origin (Priority: P1)</h3>
+<p>As <code>db_schemas.html</code> reader, I want each DB column to have
+one "Origin" entry, not "Albumify origin" vs "FC App origin".</p>
+<p><strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li>All FaceRecord fields are populated by the same producer step
+regardless of which app invokes the pipeline (e.g.,
+<code>blur_score</code> comes from <code>insightface_score_blur</code>
+step on both paths).</li>
+<li><code>db_schemas.html</code> collapses its two-origin column back to
+one.</li>
+<li>SIGHTING-060 / -064 / -065 resolved as part of this work:
+<code>area_ratio</code>, dedicated <code>images</code> table, single
+unit convention.</li>
+</ul>
+<h3
+id="us6--both-apps-still-work-end-to-end-priority-p1-regression-only">US6
+— Both apps still work end-to-end (Priority: P1, regression-only)</h3>
+<p>Albumify's <code>default_pipeline</code> and the FC App's standalone
+run both produce the same artifacts they do today (or strictly more,
+never less), with the same observable quality.</p>
+<p><strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li>spec-035's E2E test (Albumify on a 5-image fixture) passes before
+AND after the refactor.</li>
+<li>A new FC App E2E test asserts standalone run produces identical
+output for the same input (modulo run_id / timestamps).</li>
+<li><code>RunStore.image_detail(path)</code> on a unified-pipeline run
+is non-empty for any face-bearing image.</li>
+</ul>
+<h2 id="edge-cases">Edge Cases</h2>
+<ul>
+<li><strong>Steps unique to one app</strong> — e.g.,
+<code>select_best</code> is Albumify-only; <code>manual_merge</code> is
+FC-App-only. Both apps share the framework but assemble different step
+lists; that's expected.</li>
+<li><strong>Identity refinement</strong> — currently invoked only on
+Albumify path. After unification, FC App can opt in if desired.</li>
+<li><strong>Caching layer</strong> — <code>universal_cache</code> is
+keyed by <code>(image_path, feature_type, model_name)</code>.
+Unification keeps the same cache; cache keys don't change.</li>
+<li><strong>Legacy v4 DBs</strong> — schema gets a v5 bump (collapsing
+two-origin columns, adding <code>area_ratio</code>, splitting
+<code>images</code> out). One-shot migration script for existing
+runs.</li>
+<li><strong>In-flight runs</strong> — refactor doesn't preserve
+in-flight runs across the migration; document that scheduled runs must
+complete or be re-started.</li>
+</ul>
+<h2 id="requirements-brief">Requirements (brief)</h2>
+<ul>
+<li>FR-001: Single <code>PipelineContext</code> definition;
+<code>_RunContext</code> removed.</li>
+<li>FR-002: Every face-clustering step has a Pydantic config model
+registered in <code>STEP_CONFIG_MODELS</code>. Closes FR-033-6.</li>
+<li>FR-003: <code>face_cluster_bridge.py</code> deleted; its
+responsibilities absorbed into named steps.</li>
+<li>FR-004: FC App standalone is a thin wrapper over the unified
+framework (≤200 LOC of glue + a step list).</li>
+<li>FR-005: <code>face_cluster/config.py::PipelineConfig</code>
+dataclass removed; callers migrated to per-step Pydantic models.</li>
+<li>FR-006: <code>face_cluster/pipeline.py</code> shrinks; framework
+code removed, clustering logic kept.</li>
+<li>FR-007: DB schema v5: collapse two-origin columns to one origin; add
+<code>images</code> table (SIGHTING-065); add <code>*_ratio</code>
+columns (SIGHTING-064); one-shot migration script.</li>
+<li>FR-008: <code>db_schemas.html</code> collapses to single-origin
+column.</li>
+<li>FR-009: spec-035's Albumify E2E test passes throughout. New FC App
+E2E test added; both green at the end.</li>
+<li>FR-010: spec-036's config-to-producer contract still passes (with
+the waiver list empty — every gate has a producer in the unified
+pipeline, including blur via specs/037).</li>
+<li>FR-011: Branch-merge gate: <code>unification/spec-040</code> does
+not merge to main until both E2E tests green and a 2-week burn-in on at
+least one real album.</li>
+</ul>
+<h2 id="non-goals">Non-Goals</h2>
+<ul>
+<li><strong>Not rewriting the clustering algorithm.</strong>
+<code>face_cluster/{knn_graph, clustering, exemplars, merge, quality}.py</code>
+stay as-is. This is a framework refactor, not an algorithm
+refactor.</li>
+<li><strong>Not changing pipeline-yaml format.</strong> Step list
+ordering, config keys, and defaults stay compatible.</li>
+<li><strong>Not migrating non-face-clustering steps</strong> (e.g.,
+<code>select_best</code>, <code>cluster_by_identity</code>) — they
+continue to use whatever pattern they had; only the face-clustering
+subset is unified.</li>
+<li><strong>Not changing the UI surface.</strong> Tooltips, sliders,
+profile load/save stay where they are; their backing store
+consolidates.</li>
+</ul>
+<h2 id="locked-architectural-constraints">Locked architectural
+constraints</h2>
+<ul>
+<li><strong>NO bridge / adapter / translator classes between
+<code>PipelineContext</code> and step code.</strong> Producers write
+Pydantic objects directly onto context. Consumers read those same
+Pydantic objects. The only translation in the entire pipeline is the
+Pydantic-object → DataFrame → SQL row chain at write time (and its
+reverse at read time), with Pandera as the single validation hop.
+Specifically:
+<ul>
+<li><strong><code>face_cluster_bridge.py</code> is deleted</strong>
+(Phase 7 — already in the plan).</li>
+<li><strong>No <code>assemble_face_records</code> step.</strong> The
+plan previously had this as a "convert insightface_faces dict to
+FaceRecord list" translator step. Removed. Instead,
+<code>insightface_detect_faces</code> writes
+<code>context.face_records: List[FaceRecord]</code> directly.</li>
+<li><strong>No <code>context.insightface_faces</code>
+dict-of-dicts.</strong> Replaced by
+<code>context.face_records: List[FaceRecord]</code>. Scoring steps
+mutate Pydantic attributes, not dict keys.</li>
+<li><strong>No <code>context.face_embeddings</code> dict.</strong>
+Replaced by <code>face.embedding</code> attribute on each
+<code>FaceRecord</code> (set by <code>extract_face_embeddings</code>
+directly on the existing records).</li>
+<li><strong>Same rule for the scene side</strong>:
+<code>cluster_scenes</code> writes
+<code>context.scene_clusters: List[SceneClusterRecord]</code> directly.
+No <code>context.scene_clusters</code> dict-of-lists or separate
+<code>scene_cluster_labels</code> dict.</li>
+</ul></li>
+<li><strong>Documented exception — the algorithm-layer
+<code>FCConfig</code> boundary.</strong> The clustering algorithms in
+<code>face_cluster/{quality,knn_graph,clustering,exemplars,merge,attach}.py</code>
+still consume a <code>face_cluster.config.PipelineConfig</code> (aka
+<code>FCConfig</code>) dataclass, not the per-step Pydantic models. The
+unified clustering steps therefore call a small private
+<code>_build_fc_config(config: dict) -&gt; FCConfig</code> helper at the
+top of each step (in
+<code>sim_bench/pipeline/steps/face_clustering_steps.py</code>) to
+translate the per-step dict into <code>FCConfig</code>. This is
+<strong>the only translator in the new architecture</strong>, it lives
+inside the consumer steps rather than as a separate class, and is
+acceptable until a future spec replaces <code>FCConfig</code> with
+per-algorithm Pydantic configs (out of scope for spec-040). REVIEW.md B5
+documents the residual exception; no other bridge is permitted.</li>
+<li><strong>One canonical Python representation per concept.</strong>
+<code>FaceRecord</code>, <code>ImageRecord</code>,
+<code>SceneClusterRecord</code> are the only face/image/scene shapes
+that exist mid-pipeline. The DB row is a direct serialization of those
+shapes (Pandera-validated).</li>
+<li><strong>Cross-package imports of shared types are OK.</strong>
+<code>sim_bench/pipeline/steps/insightface_detect_faces.py</code> may
+import from <code>face_cluster.types</code> —
+<code>face_cluster.types</code> is the shared contract module, not a
+layer to be hidden.</li>
+</ul>
+<h2 id="risks">Risks</h2>
+<ul>
+<li><strong>Blast radius is large.</strong> Every face-clustering step
+is touched. Mitigation: lockstep with the FR-033-1 E2E test (must land
+on main first; serves as regression net throughout).</li>
+<li><strong>Schema v5 migration is one-shot.</strong> Mitigation: write
+the migration script + a "before/after" assertion test on a snapshot
+DB.</li>
+<li><strong>FC App users with saved profiles</strong> — profile shape
+changes. Mitigation: a profile-migration utility that re-shapes existing
+JSONs at first load.</li>
+<li><strong>Hidden coupling</strong> discovered mid-refactor.
+Mitigation: 2-week timebox per phase; if a phase blows scope, file a
+sighting and reduce scope.</li>
+</ul>
+<h2 id="sequencing-high-level--full-plan-in-tasksmd">Sequencing
+(high-level — full plan in tasks.md)</h2>
+<ol type="1">
+<li><strong>Phase 0</strong> — Land FR-033-1 E2E test on main. Block on
+it.</li>
+<li><strong>Phase 1</strong> — Branch <code>unification/spec-040</code>.
+Define unified <code>PipelineContext</code> + add to spec-034. No code
+migrations yet — just the type.</li>
+<li><strong>Phase 2</strong> — Migrate every face-clustering step to
+Pydantic config (extends spec-033 P-G to the long tail). Closes FR-033-6
+in passing.</li>
+<li><strong>Phase 3</strong> — Replace
+<code>face_cluster_bridge.faces_to_face_records</code> with proper named
+pipeline steps. Bridge file shrinks.</li>
+<li><strong>Phase 4</strong> — Schema v5 migration: collapse origins,
+add <code>images</code> table, add <code>*_ratio</code> columns.
+One-shot script + Pandera updates.</li>
+<li><strong>Phase 5</strong> — Remove
+<code>face_cluster/pipeline.py::FaceClusteringPipeline</code> and
+<code>face_cluster/config.py::PipelineConfig</code>. FC App becomes a
+wrapper.</li>
+<li><strong>Phase 6</strong> — Delete the bridge file. Architecture test
+prevents its return.</li>
+<li><strong>Phase 7</strong> — <code>db_schemas.html</code> and
+<code>classes.html</code> collapse two-origin columns.
+<code>config_diff</code> simplified. Docs reviewed.</li>
+<li><strong>Phase 8</strong> — 2-week burn-in on a real album. Then
+merge to main.</li>
+</ol>
+<h2 id="open-questions">Open Questions</h2>
+<ul>
+<li>[NEEDS CLARIFICATION] Does the FC App keep its own Streamlit UI, or
+does it become a "face-clustering mode" toggle inside the Albumify
+Streamlit app? Recommendation: keep separate UIs (different audiences),
+share backend.</li>
+<li>[NEEDS CLARIFICATION] Schema v5 migration: do we re-run old DBs
+through a migrator, or treat them as read-only (with new runs going to
+v5)? Recommendation: read-only legacy; new runs to v5. Cheaper,
+safer.</li>
+<li>[NEEDS CLARIFICATION] What's the burn-in success criterion?
+Recommendation: zero unhandled errors + no quality regression on a
+manually-labeled 100-image album, comparing pre- and post-merge
+<code>RunStore.image_detail()</code> outputs for ≥95% agreement on
+cluster assignments.</li>
+</ul>
+<h2 id="references">References</h2>
+<ul>
+<li>spec-033 master plan and follow-ups:
+<code>specs/033-data-integrity/MASTER_PLAN.md</code>,
+<code>REVIEW.md</code>, <code>FOLLOW_UPS_ROADMAP.html</code></li>
+<li>spec-034 pipeline context contract:
+<code>specs/034-pipeline-context-contract/spec.md</code></li>
+<li>spec-035 E2E acceptance test (Phase 0 prerequisite):
+<code>specs/035-albumify-e2e-acceptance/spec.md</code></li>
+<li>spec-036 config-to-producer contract:
+<code>specs/036-config-producer-contract/spec.md</code></li>
+<li>spec-037 InsightFace blur step (resolves SIGHTING-061):
+<code>specs/037-insightface-blur-step/spec.md</code></li>
+<li>spec-038 ExportRequest Pydantic:
+<code>specs/038-export-request-pydantic/spec.md</code></li>
+<li>spec-039 step config registry guard:
+<code>specs/039-step-config-registry-guard/spec.md</code></li>
+</ul>
+</div>
+</body>
+</html>

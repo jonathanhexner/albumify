@@ -2,7 +2,7 @@
 
 **Feature**: `010-ml-merge-interface`
 **Created**: 2026-04-21
-**Status**: In Progress
+**Status**: Parked 2026-12-28 (was: In Progress)
 
 ## Overview
 

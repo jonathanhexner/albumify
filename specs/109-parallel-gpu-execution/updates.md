@@ -2,7 +2,11 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · [modal_explainer.html](modal_explainer.html) · [modal_q_and_a.html](modal_q_and_a.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress — re-scoped 2026-10-05 to GPU enablement + parallelism only (spec-110 proves the worker first).
+**Status:** Parked 2026-12-28 (was: In Progress) — re-scoped 2026-10-05 to GPU enablement + parallelism only (spec-110 proves the worker first).
+
+## 2026-12-28 — Parked (owner decision 28)
+
+Not active; status was 'In Progress'. New status: Parked 2026-12-28. Reason: ROADMAP: goals met in use; close pending (owner call). List: [stale specs 2026-12-28](../../docs/project/stale_specs_2026-12-28.html).
 
 ## 2026-12-04 — Status check against the roadmap (management review)
 

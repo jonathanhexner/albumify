@@ -2,11 +2,15 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress — AC1, AC2 met; **AC3 met on Modal** (owner's 48-photo GPU job run wrote a valid
+**Status:** Parked 2026-12-28 (was: In Progress) — AC1, AC2 met; **AC3 met on Modal** (owner's 48-photo GPU job run wrote a valid
 normalized `album.json` from storage-reference input). AC4 **failed on that run for the reason since
 fixed** (SIGHTING-126, pick order) and needs one re-run to close. AC5 still unproven (no two-run
 download comparison yet). New gap found by the same run: SIGHTING-128 — the album omits photos
 dropped before scoring (48 staged, 38 in the album), which needs an owner decision on the reason code.
+
+## 2026-12-28 — Parked (owner decision 28)
+
+Not active; status was 'In Progress'. New status: Parked 2026-12-28. Reason: ROADMAP: goals met in use; close pending (owner call); AC4 = SIGHTING-154. List: [stale specs 2026-12-28](../../docs/project/stale_specs_2026-12-28.html).
 
 ## 2026-12-04 — Status check against the roadmap (management review)
 

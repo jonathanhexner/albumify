@@ -1,6 +1,6 @@
 # spec-097 — Occlusion Scoring in the Pipeline (penalize, don't delete)
 
-**Created**: 2026-07-07 · **Status**: In Progress — Stage 1 Implemented 2026-07-09
+**Created**: 2026-07-07 · **Status**: Parked 2026-12-28 (was: In Progress) — Stage 1 Implemented 2026-07-09
 (REVIEW.md §Slice-1; Stage 2 open) · **Priority**: P2
 **Depends on**: spec-096 (CLOSED 2026-07-09; winner = CLIP global+tile-max probe,
 **0.86** scene PR-AUC on adjudicated labels). Design user-approved 2026-07-07.

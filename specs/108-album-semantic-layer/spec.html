@@ -289,19 +289,20 @@ Definition of done</a></li>
 id="spec-108--album-semantic-layer-theme--captions--semantic-scene-clustering">spec-108
 — Album Semantic Layer (theme · captions · semantic scene
 clustering)</h1>
-<p><strong>Status:</strong> In Progress — 2026-10-01. <strong>P0
-(semantic tags) DONE</strong> (reuses cached <code>ram_tags</code>, no
-second RAM++ pass → <code>context.semantic_tags</code>). <strong>VLM
-decision: MiniCPM-V 4.5 local</strong> (chosen 2026-10-01 for $0/token +
-privacy — strangers' photos never leave the box). <strong>P1 theme:
-tag-based baseline DONE</strong> (pure, reuses P0 facets, validated).
-<strong>VLM-backed tiers (richer theme, captions P2, relevance P3)
-blocked on env</strong>: MiniCPM-V needs <code>transformers==4.51</code>
-(env has 4.57) or an ollama/GGUF runtime (absent), and an 8B VLM on CPU
-is impractical — live VLM runs on the spec-109 GPU worker, in its own
-pinned env. The VLM provider abstraction (<code>sim_bench/vlm/</code>) +
-MiniCPM-V backend are built; live validation deferred to the worker (or
-a local <code>.venv-vlm</code>/ollama, pending user call).
+<p><strong>Status:</strong> Parked 2026-12-28 (was: In Progress) —
+2026-10-01. <strong>P0 (semantic tags) DONE</strong> (reuses cached
+<code>ram_tags</code>, no second RAM++ pass →
+<code>context.semantic_tags</code>). <strong>VLM decision: MiniCPM-V 4.5
+local</strong> (chosen 2026-10-01 for $0/token + privacy — strangers'
+photos never leave the box). <strong>P1 theme: tag-based baseline
+DONE</strong> (pure, reuses P0 facets, validated). <strong>VLM-backed
+tiers (richer theme, captions P2, relevance P3) blocked on env</strong>:
+MiniCPM-V needs <code>transformers==4.51</code> (env has 4.57) or an
+ollama/GGUF runtime (absent), and an 8B VLM on CPU is impractical — live
+VLM runs on the spec-109 GPU worker, in its own pinned env. The VLM
+provider abstraction (<code>sim_bench/vlm/</code>) + MiniCPM-V backend
+are built; live validation deferred to the worker (or a local
+<code>.venv-vlm</code>/ollama, pending user call).
 <strong>Owner:</strong> Jonathan / Claude <strong>Priority:</strong> P2
 (quality depth + the agentic-AI capability; v1.5 of the product)
 <strong>Relation:</strong> produces the interestingness signal consumed

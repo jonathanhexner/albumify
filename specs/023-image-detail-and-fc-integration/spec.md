@@ -1,6 +1,6 @@
 # spec-023: Image Detail View & Face Clustering App Integration
 
-**Status**: In Progress
+**Status**: Parked 2026-12-28 (was: In Progress)
 **Date**: 2026-05-02
 **Sightings**: 039, 046, 052, 053, 055
 

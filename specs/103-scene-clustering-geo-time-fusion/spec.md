@@ -1,6 +1,6 @@
 # Spec 103: Scene clustering — time-backbone + optional-geo fusion (graceful degradation)
 
-**Status**: In Progress · 2026-07-22 · step wired into the pipeline (gated off); labels (T1) + ARI (T4) still open
+**Status**: Parked 2026-12-28 (was: In Progress) · 2026-07-22 · step wired into the pipeline (gated off); labels (T1) + ARI (T4) still open
 **Design update (2026-07-22 — supersedes D3)**: exploration on Budapest/Austria/Germany showed the D3
 **additive** blend `w_v·cos + w_t·time + w_g·geo` **over-merges** — its symmetric time term pushes
 visually-distinct shots a few minutes apart together. The shipped builder is **Path A** (`SceneDistanceBuilder`):

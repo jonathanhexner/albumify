@@ -1,6 +1,6 @@
 # spec-090 — Run picker in Albumify (view any run, not just the latest)
 
-**Created**: 2026-06-25 · **Status**: In Progress · **Priority**: P2
+**Created**: 2026-06-25 · **Status**: Parked 2026-12-28 (was: In Progress) · **Priority**: P2
 **Source**: user — Albumify only shows the latest run of an album; older runs are unreachable,
 forcing a "new album per run" (`run1…run15`) workaround.
 

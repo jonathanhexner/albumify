@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>tasks</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="tasks.md">tasks.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-094-tasks--image-analysis-studio"
+id="toc-spec-094-tasks--image-analysis-studio">spec-094 Tasks — Image
+Analysis Studio</a>
+<ul>
+<li><a href="#design-notes-how" id="toc-design-notes-how">Design notes
+(HOW)</a></li>
+<li><a
+href="#slice-1--storage-refactor-architecture-unblocks-pluggable-white_check_mark-done-2026-06-29"
+id="toc-slice-1--storage-refactor-architecture-unblocks-pluggable-white_check_mark-done-2026-06-29">Slice
+1 — Storage refactor (architecture; unblocks "pluggable") ✅ DONE
+2026-06-29</a></li>
+<li><a
+href="#slice-2--generalized-engine-white_check_mark-done-2026-06-29"
+id="toc-slice-2--generalized-engine-white_check_mark-done-2026-06-29">Slice
+2 — Generalized engine ✅ DONE 2026-06-29</a></li>
+<li><a
+href="#slice-3--studio-app-tabs--flat--click--export-white_check_mark-done-2026-06-30"
+id="toc-slice-3--studio-app-tabs--flat--click--export-white_check_mark-done-2026-06-30">Slice
+3 — Studio app (tabs + flat + click + export) ✅ DONE
+2026-06-30</a></li>
+<li><a
+href="#slice-4--reconcile-with-parallel-work-spec-093--spec-095-white_check_mark-done-2026-07-01"
+id="toc-slice-4--reconcile-with-parallel-work-spec-093--spec-095-white_check_mark-done-2026-07-01">Slice
+4 — Reconcile with parallel work (spec-093 + spec-095) ✅ DONE
+2026-07-01</a></li>
+<li><a href="#tests" id="toc-tests">Tests</a></li>
+<li><a href="#gate-before-flipping-spec--implemented"
+id="toc-gate-before-flipping-spec--implemented">Gate (before flipping
+spec → Implemented)</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-094-tasks--image-analysis-studio">spec-094 Tasks — Image
+Analysis Studio</h1>
+<p><strong>Status</strong>: Implemented 2026-07-03 (was: In Progress)
+(Slices 1-4 done; Slice 5 = v2 restructure, not started)
+<strong>Scope</strong>: (A) refactor geo/vision steps onto
+<code>universal_cache</code>; (B) generalized comparison engine + studio
+app; (C) <strong>v2 restructure</strong> — Configure/Browse navbar,
+top-level Quality|Geo toggle, <code>RunFolder</code> persistence,
+consolidate spec-095. See <code>spec.md</code>,
+<code>ARCHITECTURE.html</code>, <code>MOCK.html</code>.</p>
+<h2 id="design-notes-how">Design notes (HOW)</h2>
+<ul>
+<li><strong>Persistence idiom</strong> (copy
+<code>sim_bench/pipeline/steps/score_ava.py</code>): a
+<code>BaseStep</code> overrides
+<code>_get_cache_config(context, config) -&gt; {feature_type, model_name}</code>,
+<code>_process_uncached(items, context, config)</code>,
+<code>_serialize_for_cache(result, item) -&gt; bytes</code>,
+<code>_deserialize_from_cache</code>. <code>BaseStep.execute</code> then
+routes through <code>UniversalCacheHandler</code> →
+<code>universal_cache</code> DB. This is the storage; no new table (per
+spec-093's locked decision).</li>
+<li><strong>feature_type per model</strong>:
+<code>geo_streetclip</code>, <code>geo_geoclip</code>,
+<code>blip_caption</code>, <code>geo_exif</code>. Store the <strong>full
+top-k + confidence</strong> payload as JSON bytes.</li>
+<li><strong>Helper boundary</strong>: keep
+<code>StreetCLIPLocator/GeoCLIPLocator/BlipCaptioner/GeoMetadataExtractor</code>
+framework-agnostic (notebook-usable). The step owns
+<code>universal_cache</code>; the helper computes a single item (or
+list) and no longer needs <code>_imcache.py</code>. Task 1 spike
+confirms the seam: either (a) step calls <code>helper.calc()</code> only
+for cache-misses, or (b) helper gains an optional injected cache. Prefer
+(a) — keeps helpers pure. Then delete
+<code>geo_cluster/_imcache.py</code>.</li>
+<li><strong>Column model</strong> (<code>engine.py</code>):
+<code>AnalysisColumn(key, category, kind, sort_value, display, topk)</code>;
+<code>run_methods</code> returns
+<code>{path: {key: AnalysisColumn}}</code>. One mapper per method family
+turns raw step output → columns. Categories: <code>image_quality</code>,
+<code>geo_location_and_caption</code>.</li>
+<li><strong>GeoCLIP sort options</strong>: <code>confidence</code>
+(prob) and <code>km_from_exif</code> (haversine to EXIF when present) —
+both numeric columns; pick default = confidence.</li>
+<li><strong>UI</strong> (<code>view.py</code>): per-category
+<code>st.tabs</code>; each tab = clickable <code>st.button</code>
+thumbnail grid + a sortable table (sort control = selectbox of that
+category's numeric columns; v2 rule — no <code>st.dataframe</code>
+row-select). Flat <strong>All</strong> tab = union of columns. Click →
+enlarge + column list.</li>
+</ul>
+<h2
+id="slice-1--storage-refactor-architecture-unblocks-pluggable-white_check_mark-done-2026-06-29">Slice
+1 — Storage refactor (architecture; unblocks "pluggable") ✅ DONE
+2026-06-29</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T1.1 Spike →
+<strong>option (a) chosen</strong>: the step owns
+<code>universal_cache</code>; helpers compute the exact items handed to
+them (no internal cache). Keeps helpers pure/notebook-usable, no
+PipelineContext leak. (Option b — injecting a cache into the helper —
+rejected as it re-couples the helper to a caching concern.)</label></li>
+<li><label><input type="checkbox" checked="" />T1.2
+<code>caption_images.py</code> → cache hooks,
+<code>feature_type="blip_caption"</code>,
+<code>model_version="blip-base-v1"</code>; stores caption
+string.</label></li>
+<li><label><input type="checkbox" checked="" />T1.3
+<code>infer_geo_clip.py</code> →
+<code>feature_type="geo_streetclip"</code>; persists full top-k;
+<code>model_version="streetclip-v1-k{top_k}"</code> (top_k change
+invalidates).</label></li>
+<li><label><input type="checkbox" checked="" />T1.4
+<code>infer_geo_coords.py</code> →
+<code>feature_type="geo_geoclip"</code>; persists full top-k;
+<code>model_version="geoclip-v1-k{top_k}"</code>.</label></li>
+<li><label><input type="checkbox" checked="" />T1.5
+<code>extract_geo_metadata.py</code> →
+<code>feature_type="geo_exif"</code>; GeoMetadata JSON-serialized
+(timestamp→ISO);
+<code>model_version="exif-v1-min{min_year}"</code>.</label></li>
+<li><label><input type="checkbox" checked="" />T1.6 Deleted
+<code>geo_cluster/_imcache.py</code>; removed JsonCache from all three
+vision helpers (<code>calc()</code> now always computes). NOTE:
+<code>app/album_explorer</code> + <code>app/geo_explorer</code> call the
+helpers directly and so now recompute each run (no helper-level cache) —
+acceptable; they are experimental and superseded by the studio (Slice
+3), which runs via the cached steps.</label></li>
+<li><label><input type="checkbox" checked="" />T1.7
+<code>tests/geo/test_geo_steps_cache.py</code> — 5 tests: EXIF real
+round-trip + cache-hit (no recompute), StreetCLIP/GeoCLIP full-top-k
+persist + cache-hit, BLIP caption cache-hit, step works with no cache
+handler. <strong>All pass; full geo suite 24 passed.</strong> (AC1,
+AC8)</label></li>
+</ul>
+<h2
+id="slice-2--generalized-engine-white_check_mark-done-2026-06-29">Slice
+2 — Generalized engine ✅ DONE 2026-06-29</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T2.1
+<code>app/image_studio/__init__.py</code> (empty) +
+<code>engine.discover_images(folder, limit)</code> (ext filter, sort,
+cap; missing/empty → <code>[]</code>; logs skipped count).
+(AC3)</label></li>
+<li><label><input type="checkbox" checked="" />T2.2
+<code>engine.AnalysisColumn</code> dataclass
+(key/category/kind/sort_value/display/topk) + mappers for both families:
+geo/caption (exif=coord, streetclip/geoclip=label_conf sorted by
+confidence, blip=text) and image_quality
+(iqa/sharpness/ava=numeric).</label></li>
+<li><label><input type="checkbox" checked="" />T2.3
+<code>engine.run_methods(paths, selected, cache_handler=, config=, progress=)</code>
+→ <code>{path:{key:AnalysisColumn}}</code>; runs only selected methods,
+dedups shared backing steps (iqa+sharpness → one <code>score_iqa</code>
+run), a failing method is logged+skipped (never fatal).
+(AC2)</label></li>
+<li><label><input type="checkbox" checked="" />T2.4
+<code>engine.available_methods()</code> (key/category/label/available) +
+<code>engine.categories()</code>.</label></li>
+<li><label><input type="checkbox" checked="" />Tests:
+<code>tests/image_studio/test_engine.py</code> — 12 tests (discover
+filter/sort/cap/empty; all mappers incl. empty-preds; run_methods
+only-selected, shared-step-once, failing-skip; registry). <strong>All
+pass.</strong> Real-data smoke: engine over 4 Budapest imgs via
+<code>universal_cache</code> maps EXIF correctly, 2nd run
+consistent.</label></li>
+</ul>
+<h2
+id="slice-3--studio-app-tabs--flat--click--export-white_check_mark-done-2026-06-30">Slice
+3 — Studio app (tabs + flat + click + export) ✅ DONE 2026-06-30</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T3.1 <code>main.py</code>
+— sidebar: folder text, limit, method checkboxes grouped by category
+(unavailable greyed), Run; <code>st.progress</code> callback during run;
+one-time vision/AVA "downloading weights" notice. Repo-root
+<code>sys.path</code> bootstrap (Streamlit runs file
+directly).</label></li>
+<li><label><input type="checkbox" checked="" />T3.2 <code>view.py</code>
+— per-category <code>st.tabs</code>; clickable <code>st.button</code>
+thumbnail grid + sortable table (numeric-column sort selectbox + Desc).
+(AC4, FR-5)</label></li>
+<li><label><input type="checkbox" checked="" />T3.3 Flat
+<strong>All</strong> tab = union of columns across families.
+(AC4)</label></li>
+<li><label><input type="checkbox" checked="" />T3.4 Thumbnail click →
+enlarge image + all columns + top-k expanders. (AC5)</label></li>
+<li><label><input type="checkbox" checked="" />T3.5 Confidence bar +
+value, labelled "relative, not accuracy". (FR-7)</label></li>
+<li><label><input type="checkbox" checked="" />T3.6
+<code>view.build_csv(...)</code> + <code>st.download_button</code> incl.
+metadata mandate (source_path, run_timestamp, spec_version,
+source_folder). (AC7)</label></li>
+<li><label><input type="checkbox" checked="" />T3.7 Empty/missing folder
+→ warning; no methods → warning; corrupt image thumb → "(no preview)",
+never raises. (AC6)</label></li>
+<li><label><input type="checkbox" checked="" />T3.8
+<code>app/image_studio/README.md</code> — run command, methods, caching,
+confidence caveat.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>Verified live
+(gate G.1)</strong>: Playwright drove the real app over 12 Budapest
+images with EXIF+StreetCLIP+BLIP+IQA → category tabs, sortable table,
+confidence bars, 36 clickable thumbnails, click-to-enlarge with top-k
+all rendered with real values. Screenshots captured.</label></li>
+</ul>
+<h2
+id="slice-4--reconcile-with-parallel-work-spec-093--spec-095-white_check_mark-done-2026-07-01">Slice
+4 — Reconcile with parallel work (spec-093 + spec-095) ✅ DONE
+2026-07-01</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T4.a <strong>Wire
+spec-093 pyiqa metrics</strong> into the engine's
+<code>image_quality</code> family: 6 metrics
+(maniqa/musiq/hyperiqa/brisque/niqe/clipiqa) backed by
+<code>ScoreQualityStep</code>, reading
+<code>ctx.method_scores[path][metric]</code>. All share
+<code>step_id="score_quality"</code>; <code>run_methods</code> now
+groups by step + merges per-method config (<code>methods</code> lists
+unioned) so maniqa+niqe = ONE score_quality run (a distinct step_id per
+metric would be wrong — <code>process</code> replaces
+<code>method_scores</code>). Added <code>_merge_configs</code>.
+Availability via <code>PyIQAModel.is_available</code>. Old
+<code>iqa</code>/<code>sharpness</code>/<code>ava</code> kept. 3 new
+tests (merge, single-run, registry); real brisque+niqe smoke over
+Budapest via universal_cache (scored together, 2nd run
+cached).</label></li>
+<li><label><input type="checkbox" checked="" />T4.b <strong>Overlap with
+spec-095 <code>app/geo_vision</code></strong> (user decision: keep both,
+document roles): cross-linked README "which to use" tables in both
+<code>app/image_studio/README.md</code> and
+<code>app/geo_vision/README.md</code>. image_studio = all-families
+studio; geo_vision = geo map/accuracy deep-dive. Both call
+<code>run_methods</code>; no duplicated scoring.</label></li>
+</ul>
+<h2 id="tests">Tests</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />T4.1
+<code>tests/geo/test_geo_steps_cache.py</code> — each refactored step
+caches via <code>universal_cache</code> (monkeypatch handler / temp DB);
+2nd call no recompute; full top-k round-trips.</label></li>
+<li><label><input type="checkbox" />T4.2
+<code>tests/.../test_image_studio_engine.py</code> —
+<code>ut_DiscoverImages</code>, <code>ut_RunMethods</code>
+(only-selected, correct kind/sort_value; helpers/steps monkeypatched —
+no model load), <code>ut_AnalysisColumn</code> mappers.</label></li>
+<li><label><input type="checkbox" />T4.3 Tests on Windows, ASCII-only,
+production-default config, no network/model download.</label></li>
+</ul>
+<h2 id="gate-before-flipping-spec--implemented">Gate (before flipping
+spec → Implemented)</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />G.1 Run studio on
+<code>D:/Budapest2025_Google</code> (limit 24); screenshot tabs +
+sortable tables + click.</label></li>
+<li><label><input type="checkbox" />G.2 <code>/code-review</code> →
+<code>REVIEW.md</code>; resolve High findings.</label></li>
+<li><label><input type="checkbox" />G.3 Docs mandate: update
+<code>docs/architecture/{db_schemas,classes,data_flow}.html</code> for
+the new <code>feature_type</code>s + context fields +
+<code>app/image_studio/</code>; add app to <code>CLAUDE.md</code> Key
+Entry Points.</label></li>
+<li><label><input type="checkbox" />G.4 v2 Budapest E2E gate —
+<strong>N/A</strong> (no v2 face-clustering tab touched); record
+exemption in REVIEW.md.</label></li>
+<li><label><input type="checkbox" />G.5 <code>CHANGES_LOG.md</code>
+entries per change.</label></li>
+<li><label><input type="checkbox" />G.6 Confirm no new deps
+(transformers/torch/geoclip/reverse_geocoder/pillow_heif/pyiqa already
+installed — pyiqa per spec-093 Task 1).</label></li>
+<li><label><input type="checkbox" />G.7 Coordinate with spec-093: its
+IQA scorers register as the <code>image_quality</code> family; its
+standalone app deprecated in favor of this studio (note in
+093).</label></li>
+</ul>
+<pre><code>
+---
+
+## Slice 5 — v2 restructure: Configure/Browse + Quality|Geo + RunFolder + consolidate 095  (NEW 2026-07-03)
+
+Design refs: `ARCHITECTURE.html`, `MOCK.html`. User decisions (all confirmed):
+navbar **Configure Run | Browse Run**; Browse has a **top-level `Quality | Geo` toggle** (drop the
+&quot;All&quot; tab); runs persist as **sub-folders** (`RunFolder`); **merge spec-095** (map + accuracy) into
+the Geo view and retire the standalone geo app.
+
+### Design notes (HOW)
+- **`RunFolder`** (`app/image_studio/run_folder.py`, PURE — no Streamlit; the ONLY new storage):
+  - `run_id = &quot;&lt;YYYY-MM-DD_HHMMSS&gt;_&lt;methods-slug&gt;&quot;`. Timestamp is **passed in**, not generated inside
+    (keeps it deterministic/testable).
+  - `save(folder, run_id, methods, paths, columns)` → writes `&lt;folder&gt;/.studio_runs/&lt;run_id&gt;/`:
+    - `run.json` — manifest `{run_id, source_folder, methods, images:[basename…], created_ts, spec_version, n_images}`
+    - `columns.json` — full render payload `{path:{key:{kind,sort_value,display,topk}}}` so Browse
+      renders with **no recompute**.
+    - `results.csv` — export/human artifact (image × method: display+score) + metadata mandate.
+  - `list(folder) -&gt; [manifest]` — read every `.studio_runs/*/run.json`, newest-first; **skip malformed
+    dirs, never raise**.
+  - `load(folder, run_id) -&gt; {paths, columns, methods, manifest}` — rebuild `AnalysisColumn`s from
+    `columns.json`.
+  - Filesystem-only. A future DB-backed variant implements the same 3 methods — **do NOT build now**.
+- **Navbar** (`main.py`): `st.sidebar.radio([&quot;Configure Run&quot;,&quot;Browse Run&quot;])`; folder kept in
+  `session_state` so both pages share it.
+- **Configure Run**: today&#39;s sidebar (folder, limit, method checkboxes by family) + Run. On Run:
+  `run_methods` → `RunFolder.save(...)` → success note &quot;saved as `&lt;run_id&gt;` → open in Browse Run&quot;.
+- **Browse Run**: `RunFolder.list(folder)` → run picker (left). On select → `RunFolder.load`. Top-level
+  segmented **`Quality | Geo`**:
+  - **Quality** → `view.render_quality(...)`: ranking table (sortable, score bars, rank col),
+    image_quality columns only.
+  - **Geo** → `view.render_geo(...)`: `geo_view.map_points` → `st.map` (EXIF green / GeoCLIP orange)
+    + `geo_view.geoclip_accuracy` metrics + label_conf/caption table, geo columns only.
+  - **No &quot;All&quot; tab.**
+- **view.py**: add `render_quality` + `render_geo` (split of today&#39;s `render_results`); keep the
+  clickable `st.button` thumbnail grid + click-to-enlarge; delete the All-tab path.
+- **Consolidate 095**: import `app.geo_vision.geo_view` into the geo render. **Delete
+  `app/geo_vision/main.py`** (keep `geo_view.py` + its tests). Both READMEs: geo_vision is now a helper
+  module, not an app.
+
+### Tasks  ✅ DONE 2026-07-03
+- [x] T5.1  `app/image_studio/run_folder.py` — `save/list_runs/load` (pure; run.json + columns.json
+      + results.csv; malformed dir skipped, never raises; paths re-anchored by basename on load).
+- [x] T5.2  `tests/image_studio/test_run_folder.py` — 4 tests: round-trip (columns reconstructed
+      incl. topk), newest-first, malformed-dir skipped, empty/missing → `[]`. All pass.
+- [x] T5.3  `main.py` — top navbar (Configure Run / Browse Run) via `st.radio`; folder shared via
+      `session_state`.
+- [x] T5.4  Configure Run — Run → `run_methods` (cache_handler) → `RunFolder.save`; success note +
+      &quot;Open in Browse Run&quot; jump.
+- [x] T5.5  Browse Run — run picker (`list_runs`) + top-level `Quality | Geo` toggle.
+- [x] T5.6  `view.render_quality` — ranking table, defaults to first metric ascending (**worst
+      quality first**), score bars, clickable thumbnails + enlarge.
+- [x] T5.7  `view.render_geo` — `st.map` (EXIF green / GeoCLIP orange via `geo_view.map_points`) +
+      accuracy (`geo_view.geoclip_accuracy`) + label_conf/caption table.
+- [x] T5.8  Removed the &quot;All&quot; tab; **deleted `app/geo_vision/main.py`** (kept `geo_view.py` + tests);
+      updated geo_vision README (now a helper module).
+- [x] T5.9  CHANGES_LOG entry.
+- **Verified live (G5.1/G5.2)**: Playwright drove the real app over 8 Budapest images
+      (exif+iqa+brisque+niqe) → RunFolder written → Browse Run re-opened it with **no recompute**,
+      Quality ranking (worst-first, real thumbnails) + Geo map (EXIF pins) rendered. Screenshots captured.
+
+### Gate (restructure → Implemented)
+- [ ] G5.1  **Live Playwright** over `D:/Budapest2025_Google` (limit ~12): Configure a run
+      (EXIF+StreetCLIP+GeoCLIP+IQA+MANIQA) → confirm `.studio_runs/&lt;run_id&gt;/` written → Browse Run:
+      pick the run, toggle **Quality** (ranking table) then **Geo** (map + accuracy). Screenshots.
+- [ ] G5.2  Re-open the saved run → renders with **NO recompute** (no model load; assert `run_methods`
+      not called / no cache miss).
+- [ ] G5.3  `/code-review` → update `REVIEW.md`; resolve High findings.
+- [ ] G5.4  Docs: update `docs/architecture/` + `CLAUDE.md` Key Entry Points (studio app; drop
+      `geo_vision` app if listed).
+- [ ] G5.5  Flip spec-095 → Implemented-as-merged; confirm `app/geo_vision/main.py` deleted.
+</code></pre>
+</div>
+</body>
+</html>

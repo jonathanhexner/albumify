@@ -1,7 +1,7 @@
 # spec-067 — Bypass dataframe row-pick in e2e via query-param seeding (resolve SIGHTING-091)
 
 **Created**: 2026-05-31
-**Status**: In Progress (started 2026-06-03 — see [tasks.md](tasks.md))
+**Status**: Parked 2026-12-28 (was: In Progress) (started 2026-06-03 — see [tasks.md](tasks.md))
 **Priority**: P2 (unblocks 5 of 6 budapest e2e scenarios)
 **Predecessors**: spec-042 (v2 tab parity), spec-063/064/065 (scenarios that depend on the row-pick)
 **Sighting**: SIGHTING-091

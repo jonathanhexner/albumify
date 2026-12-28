@@ -2,7 +2,11 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · [architecture.html](architecture.html) · [plan.html](plan.html) · roadmap stage: **C–D (the product)** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress — P0 done; P1 L4 smoke and inline-byte pipeline proof passed. Storage-reference result, full-size latency and cost remain open.
+**Status:** Superseded 2026-12-28 by spec-122 (was: In Progress) — P0 done; P1 L4 smoke and inline-byte pipeline proof passed. Storage-reference result, full-size latency and cost remain open.
+
+## 2026-12-28 — Superseded by spec-122 (owner decision 28)
+
+Not active; status was 'In Progress'. New status: Superseded 2026-12-28 by spec-122. Reason: ROADMAP: control plane done by 115-117 + 120; front end and AC1-AC10 continue in spec-122. List: [stale specs 2026-12-28](../../docs/project/stale_specs_2026-12-28.html).
 
 ## 2026-12-04 — Status check against the roadmap (management review)
 

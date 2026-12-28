@@ -1,6 +1,6 @@
 # spec-025: Face-Embedding Traceability & Verification
 
-**Status**: In Progress
+**Status**: Parked 2026-12-28 (was: In Progress)
 **Date**: 2026-05-03 (revised)
 
 ## Problem

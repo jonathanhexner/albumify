@@ -1,6 +1,6 @@
 # spec-094 Tasks — Image Analysis Studio
 
-**Status**: In Progress (Slices 1-4 done; Slice 5 = v2 restructure, not started)
+**Status**: Implemented 2026-07-03 (was: In Progress) (Slices 1-4 done; Slice 5 = v2 restructure, not started)
 **Scope**: (A) refactor geo/vision steps onto `universal_cache`; (B) generalized comparison
 engine + studio app; (C) **v2 restructure** — Configure/Browse navbar, top-level Quality|Geo
 toggle, `RunFolder` persistence, consolidate spec-095. See `spec.md`, `ARCHITECTURE.html`,
