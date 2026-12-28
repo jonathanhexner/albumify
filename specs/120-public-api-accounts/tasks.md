@@ -117,13 +117,26 @@ their columns); grouping steps into user phases and the time-left text belong to
   (tests done 2026-12-28: 33; the real R2 listing waits for ~31 Dec)
 
 ## W7: Retention, reports, deploy
-- [ ] T7.1 `RetentionSweeper` in `sim_bench/serving/retention.py`; Modal `sweep` daily. W6b review F4: the 7-day
+- [x] T7.1 `RetentionSweeper` in `sim_bench/serving/retention.py`; Modal `sweep` daily. W6b review F4: the 7-day
   clean-up must keep the originals of an upload while a re-run that reads them (`uploads.originals_of`) is queued
   or staging (`rerun_days == retention_days` is allowed, so a re-run accepted at day 6.9 is staged after day 7)
-- [ ] T7.2 `POST /v1/reports` → `ContentReport`
-- [ ] T7.3 Modal `public_api` web endpoint, secrets from `albumify-cloud`, `/health`
-- [ ] T7.5 Event-started queue (SIGHTING-164): `QueueWatcher` + `QueueKick`; `UploadService.complete` kicks; Modal `watch_queue` (no schedule) + `sweep_queue` daily replace `dispatch` every 30 s. Tests `tests/serving/test_queue_watcher.py`, `tests/serving/test_no_fast_db_schedule.py`, `tests/public_api/test_uploads.py` (kick); real: Neon compute drops to 0 within ~10 min of the 50-photo trial ending — R9
-- [ ] T7.4 Tests `tests/serving/test_retention.py`, `tests/public_api/test_reports.py`; real deploy + secret scan — R14 R15
+  (done 2026-12-28: counted from `completed_at`, or `created_at` for an upload never completed; also kept while the
+  upload's own job is queued or staging; `uploads.originals_deleted_at` marks a swept upload, and then the album
+  offers no re-run (`rerun_until` null, re-run 410); the daily `sweep` also runs `AlbumDeleter.purge_expired` —
+  `tests/serving/test_retention.py` 13)
+- [x] T7.2 `POST /v1/reports` → `ContentReport` (done 2026-12-28: `ReportService` in `public_api/reports.py`; only
+  a photo of one of the account's albums not deleted (else 404); reason cleaned, at most `max_report` 1000 (422);
+  at most `reports_per_day` 20 per account in 24 h (429); a deleted account 409 — `tests/public_api/test_reports.py` 18)
+- [~] T7.3 Modal `public_api` web endpoint, secrets from `albumify-cloud`, `/health` (code ready 2026-12-28:
+  `public_api` (`@modal.asgi_app(label="albumify-api")`, `@modal.concurrent(max_inputs=20)`) on the cpu app with
+  `api_image` (no torch); `tests/serving/test_modal_images.py` checks the image installs what the code imports.
+  The deploy waits for ~31 Dec; `CLERK_ISSUER` must be added to the `albumify-cloud` secret first)
+- [~] T7.5 Event-started queue (SIGHTING-164): `QueueWatcher` + `QueueKick`; `UploadService.complete` kicks; Modal `watch_queue` (no schedule) + `sweep_queue` daily replace `dispatch` every 30 s. Tests `tests/serving/test_queue_watcher.py`, `tests/serving/test_no_fast_db_schedule.py`, `tests/public_api/test_uploads.py` (kick); real: Neon compute drops to 0 within ~10 min of the 50-photo trial ending — R9
+  (code and tests done 2026-12-19, commit `a4b7878`; re-run 2026-12-28 with the dispatcher and watcher skipping
+  deleted queued jobs, and `sweep` added to the schedule guard; the real Neon check waits for ~31 Dec)
+- [~] T7.4 Tests `tests/serving/test_retention.py`, `tests/public_api/test_reports.py`; real deploy + secret scan — R14 R15
+  (tests done 2026-12-28; `scripts/secret_scan.py --env D:/sim-bench/.env --since main`: 0 hits on the tree and this
+  branch's history; the real deploy, `/health` and a scan of the deployed image's logs wait for ~31 Dec)
 
 ## Close-out
 - [ ] T8.1 One invited account: 200 photos from upload to album on the deployed API (real data)

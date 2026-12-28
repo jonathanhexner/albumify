@@ -358,7 +358,7 @@ class UploadService:
     def _originals_kept(self, upload: Upload) -> bool:
         """The upload finished at most ``rerun_days`` ago and every one of its originals is still stored."""
         done = upload.completed_at
-        if done is None:
+        if done is None or upload.originals_deleted_at is not None:     # swept (RetentionSweeper, R14)
             return False
         if done.tzinfo is None:                                    # SQLite gives naive UTC times back
             done = done.replace(tzinfo=timezone.utc)

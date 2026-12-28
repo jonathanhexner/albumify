@@ -17,6 +17,7 @@ people edits and re-run).
     DELETE /v1/albums/{id}               W6c: hidden at once, restorable for 30 days, then purged (204)
     POST  /v1/albums/{id}/restore        W6c: a deleted album back (410 after 30 days)
     GET   /v1/albums?deleted=true        W6c: the deleted albums that can still be restored
+    POST  /v1/reports                    W7: report a photo of one of your albums (201)
     DELETE /v1/me                        W6c: the account and every album hidden; restorable for 30 days
     POST  /v1/me/restore                 W6c: the account and the albums deleted with it back
 
@@ -47,9 +48,10 @@ from sim_bench.public_api.album_repo import AlbumNotReady, BadBestSize, BadEdit,
 from sim_bench.public_api.auth import AuthError, AuthVerifier, bearer_token
 from sim_bench.public_api.deleter import ACCOUNT_DELETED, AlbumDeleter, DeleteRefused
 from sim_bench.public_api.limits import Limits, QuotaExceeded, QuotaGuard, SpendCapReached, load_limits, next_month
+from sim_bench.public_api.reports import ReportRefused, ReportService
 from sim_bench.public_api.schemas import (AccountOut, AlbumOut, DeveloperOut, MergeIn, PersonOut, PhotoOut,
-                                          PhotosOut, RenameIn, RerunIn, UploadCompleteOut, UploadIn,
-                                          UploadTicketOut, UsageOut)
+                                          PhotosOut, RenameIn, ReportIn, ReportOut, RerunIn, UploadCompleteOut,
+                                          UploadIn, UploadTicketOut, UsageOut)
 from sim_bench.public_api.uploads import FileIn, UploadIncomplete, UploadRefused, UploadService
 from sim_bench.public_api.wording import Wording, load_wording
 from sim_bench.storage.object_store import ObjectStore, job_key
@@ -74,7 +76,7 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
                uploads: Optional[UploadService] = None, albums: Optional[PublicAlbumRepo] = None,
                links: Optional[ObjectStore] = None, limits: Optional[Limits] = None,
                wording: Optional[Wording] = None, clock: Callable[[], datetime] = _now,
-               deleter: Optional[AlbumDeleter] = None) -> FastAPI:
+               deleter: Optional[AlbumDeleter] = None, reports: Optional[ReportService] = None) -> FastAPI:
     """Config in, app out. Without arguments: issuer from ``CLERK_ISSUER``, database from ``DATABASE_URL``,
     limits from ``configs/public.yaml``, the words users see from ``configs/wording/en.yaml`` (a broken file stops the
     app here); uploads and photo links in the R2 bucket of ``R2_*`` (made on first use,
@@ -90,6 +92,7 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
     app.state.albums = albums or PublicAlbumRepo(db.session, db.read_session, limits=limits,
                                                  wording=wording or load_wording())
     app.state.deleter = deleter or AlbumDeleter(db, limits=limits, clock=clock)   # rows only: no store needed
+    app.state.reports = reports or ReportService(db, limits, app.state.albums.wording, clock=clock)
     app.state.links = links                  # R2 needs R2_*: made on first use, under app.state.lazy_lock
     app.state.lazy_lock = threading.Lock()
     app.state.clock = clock
@@ -219,6 +222,20 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
         with _deletes(request):
             _found(request.app.state.deleter.restore_album(account.id, job_id))
         return AlbumOut.of(_found(album_repo(request).album(account.id, job_id)))
+
+    # --- W7: reports (R15) -----------------------------------------------------------------------------------------
+
+    @app.post("/v1/reports", response_model=ReportOut, status_code=201)
+    def report_photo(body: ReportIn, request: Request, account: Account = Depends(current_account)):
+        """Report a photo of one of the account's albums: 404 not yours (or deleted), 422 no reason or too long,
+        429 too many today, 409 the account is deleted."""
+        with _answers(request):
+            try:
+                row = request.app.state.reports.report(account, body.job_id, body.photo_id, body.reason)
+            except ReportRefused as e:
+                raise HTTPException(e.status, {"message": str(e), "status": e.key})
+        row = _found(row)
+        return ReportOut(id=row.id, created_at=row.created_at)
 
     @app.get("/v1/albums/{job_id}/developer", response_model=DeveloperOut)
     def get_developer(job_id: str, request: Request, account: Account = Depends(current_account)):

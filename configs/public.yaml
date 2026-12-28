@@ -74,3 +74,8 @@ restore_days: 30
 # Album name (T6.7a, owner decision 25): the trip name at upload is optional; empty = the album is named by its
 # photos' dates ("12-19 Jul 2026"). At most this many characters after spaces are tidied (the column holds 128).
 max_album_name: 80
+
+# Reports (W7, R15): a user reports a photo of one of their albums. The reason at most this many characters; at
+# most this many reports per account in 24 hours (bounds what one user can write).
+max_report: 1000
+reports_per_day: 20

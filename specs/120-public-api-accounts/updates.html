@@ -268,6 +268,11 @@ id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
 <li><a
+href="#2026-12-28--w7-retention-reports-sweep-and-api-on-modal-code-and-tests-done-deploy-31-dec"
+id="toc-2026-12-28--w7-retention-reports-sweep-and-api-on-modal-code-and-tests-done-deploy-31-dec">2026-12-28
+— W7 retention, reports, sweep and API on Modal: code and tests done;
+deploy ~31 Dec</a></li>
+<li><a
 href="#2026-12-28--t67a-album-name-on-jobs-optional-trip-name-else-named-by-its-dates"
 id="toc-2026-12-28--t67a-album-name-on-jobs-optional-trip-name-else-named-by-its-dates">2026-12-28
 — T6.7a album name on <code>jobs</code>: optional trip name, else named
@@ -376,7 +381,208 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and
 tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done
 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code
-and tests done 2026-12-28; T6.7a album name done 2026-12-28)</p>
+and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and
+tests done 2026-12-28, deploy and real checks ~31 Dec)</p>
+<h2
+id="2026-12-28--w7-retention-reports-sweep-and-api-on-modal-code-and-tests-done-deploy-31-dec">2026-12-28
+— W7 retention, reports, sweep and API on Modal: code and tests done;
+deploy ~31 Dec</h2>
+<p>T7.1, T7.2 done; T7.3 code and config ready (no deploy: Neon quota
+until ~31 Dec, Modal and R2 not called); T7.4 tests done and the
+code-side secret scan run; T7.5 was built 2026-12-19
+(<code>a4b7878</code>) and now also skips deleted queued jobs.</p>
+<table>
+<thead>
+<tr>
+<th>Decision (team)</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"7 days after upload"</td>
+<td>from <code>uploads.completed_at</code> (the same start as the re-run
+window), <code>created_at</code> for an upload never completed</td>
+</tr>
+<tr>
+<td>Kept past 7 days</td>
+<td>while the upload's own job, or a re-run reading it
+(<code>originals_of</code>), is queued or staging (W6b review F4)</td>
+</tr>
+<tr>
+<td>After the sweep</td>
+<td><code>uploads.originals_deleted_at</code> set: no re-run offered
+(<code>rerun_until</code> null), a re-run answers 410</td>
+</tr>
+<tr>
+<td>One daily job</td>
+<td>Modal <code>sweep</code>: retention, then the W6c purge (one Neon
+wake a day); <code>public_api</code> has no schedule</td>
+</tr>
+<tr>
+<td>Who can report</td>
+<td>only the album's owner (albums are private), a photo of an album not
+deleted; 20 reports a day</td>
+</tr>
+<tr>
+<td>The API's image</td>
+<td><code>api_image</code> without torch; <code>defusedxml</code> and
+<code>orjson</code> left out (both imported in try/except by Pillow and
+FastAPI)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Originals kept on day 6, gone on day 7 exactly and day 8; album
+copies stay (R14)</td>
+<td><code>tests/serving/test_retention.py::ut_RetentionSweeper::test_kept_on_day_6_deleted_on_day_8</code>,
+<code>test_exactly_7_days_after_upload</code></td>
+</tr>
+<tr>
+<td>A queued or staging job keeps them (F4)</td>
+<td><code>test_kept_while_its_own_job_has_not_read_them</code> (2),
+<code>test_kept_while_a_rerun_accepted_on_day_7_is_queued</code></td>
+</tr>
+<tr>
+<td>Never-completed uploads, re-run rows, store errors, swept once</td>
+<td><code>test_an_upload_never_completed_goes_7_days_after_it_started</code>,
+<code>test_a_reruns_own_upload_row_has_no_originals_to_sweep</code>,
+<code>test_a_store_error_leaves_it_for_the_next_sweep</code>,
+<code>test_a_swept_upload_is_not_listed_again</code>;
+<code>test_due_is_one_query</code></td>
+</tr>
+<tr>
+<td>No re-run once swept</td>
+<td><code>test_after_the_sweep_the_album_offers_no_rerun</code></td>
+</tr>
+<tr>
+<td>Reports (R15)</td>
+<td><code>tests/public_api/test_reports.py</code> 18: own photo kept and
+cleaned; another's, a missing photo, the owner's runs, a deleted album:
+404; empty or 1001 characters 422; 21st in a day 429; deleted account
+409; bad bodies refused before any query</td>
+</tr>
+<tr>
+<td>Every route needs a token</td>
+<td><code>test_auth.py</code> (POST /v1/reports added; every (path,
+method) checked)</td>
+</tr>
+<tr>
+<td>Images install what the code imports; no torch</td>
+<td><code>tests/serving/test_modal_images.py</code> (3)</td>
+</tr>
+<tr>
+<td>Daily sweep, no clock on the API</td>
+<td><code>tests/serving/test_no_fast_db_schedule.py::test_the_clean_up_runs_once_a_day_and_the_api_has_no_clock</code></td>
+</tr>
+<tr>
+<td>No secret in the tree or this branch's history</td>
+<td><code>scripts/secret_scan.py --env D:/sim-bench/.env --repo . --since main</code>:
+5 secret values, <strong>0 hits</strong>
+(<code>tests/scripts/test_secret_scan.py</code> 3: values never
+printed)</td>
+</tr>
+<tr>
+<td>Dirs</td>
+<td><code>tests/public_api tests/serving tests/control tests/scripts</code>:
+719 passed, 0 failed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Real checks pending ~31 Dec</strong> (Neon quota reset; owner
+decision 23; spend within decision 22's $5 a day):</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Command / how</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Neon is back; new columns land (<code>jobs.deleted_at</code>,
+<code>jobs.name</code>, <code>accounts.deleted_at</code>,
+<code>uploads.name</code>, <code>uploads.originals_deleted_at</code>,
+W6b's three)</td>
+<td><code>D:/sim-bench/.venv/Scripts/python -m pytest -m needs_neon tests/storage/test_neon_parity.py -k test_public_api_suite_passes_on_postgres</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Add <code>CLERK_ISSUER</code> to the Modal secret
+<code>albumify-cloud</code>, then deploy both apps</td>
+<td><code>modal secret list</code>;
+<code>modal deploy -m sim_bench.serving.modal_app</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>API health on its public address</td>
+<td><code>curl https://&lt;workspace&gt;--albumify-api.modal.run/health</code>
+-&gt; <code>{"status":"ok"}</code>; any <code>/v1/*</code> without a
+token -&gt; 401</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SIGHTING-160 50-photo trial (W5 T5.6, W6a T6.4b): album, 50 display
+and 50 view copies, photos and people read back</td>
+<td><code>D:/sim-bench/.venv/Scripts/python scripts/public_upload_trial.py --src &lt;folder of 50+ photos&gt; --n 50</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>W6a T6.4b rest: bucket CORS; staging time per photo scaled to 1,000
+(&lt; 15 min); a 1,000-photo album &lt; 1 s</td>
+<td><code>scripts/r2_cors.py --apply</code> (needs the website address);
+<code>scripts/copy_run_to_account.py</code> still to write</td>
+</tr>
+<tr>
+<td>6</td>
+<td>W6b T6.7c: one re-run of the trial album in <code>minimal</code>
+reads back through <code>/v1/albums/{id}</code> and
+<code>/people</code></td>
+<td><code>POST /v1/albums/{id}/rerun {"style": "minimal"}</code> with
+the probe account's token</td>
+</tr>
+<tr>
+<td>7</td>
+<td>T7.5 / SIGHTING-164: Neon compute drops to 0 within ~10 min of the
+trial ending</td>
+<td>Neon console, Monitoring -&gt; Compute</td>
+</tr>
+<tr>
+<td>8</td>
+<td>W6c T6.10: delete the trial album, run the sweep with the clock 31
+days on, R2 <code>uploads/&lt;id&gt;/</code> and
+<code>jobs/&lt;id&gt;/</code> empty</td>
+<td><code>modal run -m sim_bench.serving.modal_app::sweep</code> after
+setting the trial job's <code>deleted_at</code> 31 days back in Neon
+(probe account only)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>T7.4: secret scan of the deployed side (Modal logs of
+<code>sweep</code>, <code>public_api</code>, <code>stage_upload</code>)
+and again over the branch</td>
+<td><code>modal app logs albumify-curator-cpu &gt; &lt;file&gt;</code>,
+then <code>scripts/secret_scan.py</code>-style search of that file;
+<code>scripts/secret_scan.py --env D:/sim-bench/.env --since main</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>T8.1 close-out: 200 photos from upload to album on the deployed API
+with one invited account</td>
+<td><code>scripts/public_upload_trial.py --src &lt;folder&gt; --n 200</code></td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-12-28--t67a-album-name-on-jobs-optional-trip-name-else-named-by-its-dates">2026-12-28
 — T6.7a album name on <code>jobs</code>: optional trip name, else named

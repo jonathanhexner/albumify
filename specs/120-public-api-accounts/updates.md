@@ -2,7 +2,50 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28)
+**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and tests done 2026-12-28, deploy and real checks ~31 Dec)
+
+## 2026-12-28 — W7 retention, reports, sweep and API on Modal: code and tests done; deploy ~31 Dec
+
+T7.1, T7.2 done; T7.3 code and config ready (no deploy: Neon quota until ~31 Dec, Modal and R2 not called); T7.4
+tests done and the code-side secret scan run; T7.5 was built 2026-12-19 (`a4b7878`) and now also skips deleted
+queued jobs.
+
+| Decision (team) | Rule |
+|---|---|
+| "7 days after upload" | from `uploads.completed_at` (the same start as the re-run window), `created_at` for an upload never completed |
+| Kept past 7 days | while the upload's own job, or a re-run reading it (`originals_of`), is queued or staging (W6b review F4) |
+| After the sweep | `uploads.originals_deleted_at` set: no re-run offered (`rerun_until` null), a re-run answers 410 |
+| One daily job | Modal `sweep`: retention, then the W6c purge (one Neon wake a day); `public_api` has no schedule |
+| Who can report | only the album's owner (albums are private), a photo of an album not deleted; 20 reports a day |
+| The API's image | `api_image` without torch; `defusedxml` and `orjson` left out (both imported in try/except by Pillow and FastAPI) |
+
+| Claim | Evidence |
+|---|---|
+| Originals kept on day 6, gone on day 7 exactly and day 8; album copies stay (R14) | `tests/serving/test_retention.py::ut_RetentionSweeper::test_kept_on_day_6_deleted_on_day_8`, `test_exactly_7_days_after_upload` |
+| A queued or staging job keeps them (F4) | `test_kept_while_its_own_job_has_not_read_them` (2), `test_kept_while_a_rerun_accepted_on_day_7_is_queued` |
+| Never-completed uploads, re-run rows, store errors, swept once | `test_an_upload_never_completed_goes_7_days_after_it_started`, `test_a_reruns_own_upload_row_has_no_originals_to_sweep`, `test_a_store_error_leaves_it_for_the_next_sweep`, `test_a_swept_upload_is_not_listed_again`; `test_due_is_one_query` |
+| No re-run once swept | `test_after_the_sweep_the_album_offers_no_rerun` |
+| Reports (R15) | `tests/public_api/test_reports.py` 18: own photo kept and cleaned; another's, a missing photo, the owner's runs, a deleted album: 404; empty or 1001 characters 422; 21st in a day 429; deleted account 409; bad bodies refused before any query |
+| Every route needs a token | `test_auth.py` (POST /v1/reports added; every (path, method) checked) |
+| Images install what the code imports; no torch | `tests/serving/test_modal_images.py` (3) |
+| Daily sweep, no clock on the API | `tests/serving/test_no_fast_db_schedule.py::test_the_clean_up_runs_once_a_day_and_the_api_has_no_clock` |
+| No secret in the tree or this branch's history | `scripts/secret_scan.py --env D:/sim-bench/.env --repo . --since main`: 5 secret values, **0 hits** (`tests/scripts/test_secret_scan.py` 3: values never printed) |
+| Dirs | `tests/public_api tests/serving tests/control tests/scripts`: 719 passed, 0 failed |
+
+**Real checks pending ~31 Dec** (Neon quota reset; owner decision 23; spend within decision 22's $5 a day):
+
+| # | Check | Command / how |
+|---|---|---|
+| 1 | Neon is back; new columns land (`jobs.deleted_at`, `jobs.name`, `accounts.deleted_at`, `uploads.name`, `uploads.originals_deleted_at`, W6b's three) | `D:/sim-bench/.venv/Scripts/python -m pytest -m needs_neon tests/storage/test_neon_parity.py -k test_public_api_suite_passes_on_postgres` |
+| 2 | Add `CLERK_ISSUER` to the Modal secret `albumify-cloud`, then deploy both apps | `modal secret list`; `modal deploy -m sim_bench.serving.modal_app` |
+| 3 | API health on its public address | `curl https://<workspace>--albumify-api.modal.run/health` -> `{"status":"ok"}`; any `/v1/*` without a token -> 401 |
+| 4 | SIGHTING-160 50-photo trial (W5 T5.6, W6a T6.4b): album, 50 display and 50 view copies, photos and people read back | `D:/sim-bench/.venv/Scripts/python scripts/public_upload_trial.py --src <folder of 50+ photos> --n 50` |
+| 5 | W6a T6.4b rest: bucket CORS; staging time per photo scaled to 1,000 (< 15 min); a 1,000-photo album < 1 s | `scripts/r2_cors.py --apply` (needs the website address); `scripts/copy_run_to_account.py` still to write |
+| 6 | W6b T6.7c: one re-run of the trial album in `minimal` reads back through `/v1/albums/{id}` and `/people` | `POST /v1/albums/{id}/rerun {"style": "minimal"}` with the probe account's token |
+| 7 | T7.5 / SIGHTING-164: Neon compute drops to 0 within ~10 min of the trial ending | Neon console, Monitoring -> Compute |
+| 8 | W6c T6.10: delete the trial album, run the sweep with the clock 31 days on, R2 `uploads/<id>/` and `jobs/<id>/` empty | `modal run -m sim_bench.serving.modal_app::sweep` after setting the trial job's `deleted_at` 31 days back in Neon (probe account only) |
+| 9 | T7.4: secret scan of the deployed side (Modal logs of `sweep`, `public_api`, `stage_upload`) and again over the branch | `modal app logs albumify-curator-cpu > <file>`, then `scripts/secret_scan.py`-style search of that file; `scripts/secret_scan.py --env D:/sim-bench/.env --since main` |
+| 10 | T8.1 close-out: 200 photos from upload to album on the deployed API with one invited account | `scripts/public_upload_trial.py --src <folder> --n 200` |
 
 ## 2026-12-28 — T6.7a album name on `jobs`: optional trip name, else named by its dates
 

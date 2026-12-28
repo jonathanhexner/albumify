@@ -3,10 +3,10 @@
     Wording        one language's texts, checked when loaded; turns a photo's facts into its one reason
     load_wording   reads and checks a wording file: every key present, none unknown, ``{n}`` usable
 
-A wording file has six sections. ``picked`` and ``left_out`` give each photo its one reason, from the photo's own
+A wording file has seven sections. ``picked`` and ``left_out`` give each photo its one reason, from the photo's own
 facts (how many near-duplicates it beat, its place in its moment, its status); ``errors`` tell a failed album in
 fixed words, because the stored error text can hold storage URLs and machine paths; ``people`` and ``rerun`` say
-why a people edit or a re-run was refused (W6b); ``album`` why a delete or restore was (W6c). Which fact picks
+why a people edit or a re-run was refused (W6b); ``album`` why a delete or restore was (W6c), ``report`` why a report was (W7). Which fact picks
 which text is decided here; the texts themselves live only in the file, so a new language is a new file with the
 same keys.
 """
@@ -43,6 +43,7 @@ KEYS: Mapping[str, Sequence[str]] = MappingProxyType({
     "rerun": ("not_finished", "originals_gone", "unknown_style", "same_style"),   # W6b: a re-run refused
     # W6c: a delete or restore refused; T6.7a: an album name refused, and the months of a name by dates
     "album": ("busy", "too_late", "account_deleted", "bad_name", "months"),
+    "report": ("bad_reason", "too_many"),                  # W7: a report about a photo refused
 })
 
 # the one text that takes a number ({n}); every other text is shown exactly as written, so it may not use { }
@@ -64,6 +65,7 @@ class Wording:
     people: Mapping[str, str]       # why a people edit is refused (W6b)
     rerun: Mapping[str, str]        # why a re-run is refused (W6b)
     album: Mapping[str, str]        # why a delete or restore is refused (W6c)
+    report: Mapping[str, str]       # why a report is refused (W7)
 
     def pick(self, n_beaten: int, moment_size: int, place_in_moment: int) -> str:
         """Why a pick is in: it beat ``n_beaten`` near-duplicates; its moment has ``moment_size`` in-album photos (0 =

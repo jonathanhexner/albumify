@@ -460,6 +460,72 @@ def sweep_queue() -> dict:
     return _watch_queue()
 
 
+# ---------------------------------------------------------------------------------------------
+# spec-120 W7: the daily clean-up and the public API.
+#
+#   sweep()        daily: originals older than 7 days deleted from R2 uploads/ (RetentionSweeper, R14; kept while
+#                  a queued or staging job still reads them), then albums and accounts deleted over 30 days ago
+#                  purged everywhere (AlbumDeleter.purge_expired, R13), their claim on albumify-inputs dropped
+#   public_api()   the website's API (sim_bench/public_api/app.py) at a public HTTPS address; /health needs no
+#                  sign-in. Keys only from the albumify-cloud secret: DATABASE_URL, R2_*, CLERK_ISSUER.
+#
+# Both light (no torch). Deploy: `modal deploy -m sim_bench.serving.modal_app` (both apps; the cpu app holds these).
+# tests/serving/test_modal_images.py checks each image installs every package its code imports.
+# ---------------------------------------------------------------------------------------------
+
+@cpu_app.function(image=upload_image, timeout=3600, volumes={INPUTS_DIR: inputs_vol},
+                  secrets=[modal.Secret.from_name(CLOUD_SECRET)], schedule=modal.Period(days=1), max_containers=1)
+def sweep() -> dict:
+    """Daily (spec-120 R13, R14): delete expired originals, purge expired deleted albums and accounts."""
+    import time
+    from pathlib import Path
+
+    from sim_bench.control.db import ControlDB
+    from sim_bench.public_api.deleter import AlbumDeleter
+    from sim_bench.public_api.limits import load_limits
+    from sim_bench.serving.input_retention import release
+    from sim_bench.serving.retention import RetentionSweeper
+    from sim_bench.serving.runners import require_shared_db
+    from sim_bench.storage.object_store import R2ObjectStore
+
+    logging.basicConfig(level=logging.INFO)
+    require_shared_db("modal_cpu")
+    inputs_vol.reload()
+    db, limits, r2 = ControlDB(), load_limits(), R2ObjectStore.from_env()
+    uploads = r2.under("uploads/")
+    swept = RetentionSweeper(db, uploads, retention_days=limits.retention_days).calc()
+    purged = AlbumDeleter(db, limits=limits, jobs_store=r2, uploads_store=uploads,
+                          release_inputs=lambda job_id, keys: release(Path(INPUTS_DIR), job_id, keys, time.time())
+                          ).purge_expired()
+    inputs_vol.commit()
+    return {"originals_deleted": swept.deleted, "originals_kept": swept.kept, "originals_failed": swept.failed,
+            "albums_purged": purged.albums, "accounts_purged": purged.accounts, "held": purged.held,
+            "purge_failed": purged.failed}
+
+
+api_image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install("fastapi==0.128.0", "pydantic==2.12.5", "PyJWT[crypto]==2.15.1", "SQLAlchemy==2.0.46",
+                 "psycopg[binary]==3.3.8", "boto3==1.43.0", "pyyaml", "python-dotenv", "numpy==1.26.4",
+                 "opencv-python-headless==4.11.0.86", "pillow==11.3.0", "pillow-heif==1.2.1", "psutil",
+                 "python-multipart")
+    .add_local_dir("configs", remote_path="/root/configs")
+    .add_local_python_source("sim_bench", "face_cluster", "geo_cluster")
+)
+
+
+@cpu_app.function(image=api_image, timeout=120, secrets=[modal.Secret.from_name(CLOUD_SECRET)])
+@modal.concurrent(max_inputs=20)
+@modal.asgi_app(label="albumify-api")
+def public_api():
+    """The public API (spec-120 R15): one FastAPI app; containers start on the first request (cold start seconds)
+    and stop when idle. Every route but /health needs a Clerk session token."""
+    from sim_bench.public_api.app import create_app
+
+    logging.basicConfig(level=logging.INFO)
+    return create_app()
+
+
 @app.local_entrypoint()
 def main():
     """`modal run modal_app.py` → runs the GPU smoke and prints the result."""

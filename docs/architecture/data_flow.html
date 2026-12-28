@@ -527,6 +527,18 @@ POST /v1/albums/{id}/rerun {style}   UploadService.rerun
       UploadStager.calc(StageInputs(new id, files, originals_of)) reads R2 uploads/&lt;first&gt;/..., writes
       jobs/&lt;new id&gt;/view/... (each job owns its copies); 768 px inputs found by content, not redone
 
+W7 (R14, R15): retention, reports, the API on Modal
+Modal sweep (daily, cpu app; albumify-cloud secret; albumify-inputs mounted)
+   RetentionSweeper.calc: uploads rows with own originals, not swept, completed (or started) &gt; 7 days ago
+      kept while their own job or a re-run reading them (originals_of) is queued / staging
+      else R2 uploads/&lt;id&gt;/ deleted, uploads.originals_deleted_at = now (no re-run offered any more)
+   AlbumDeleter.purge_expired (W6c below); input claims released on the mounted volume (input_retention.release)
+POST /v1/reports {job_id, photo_id, reason}   ReportService.report
+   409 deleted account | 422 reason empty or &gt; max_report | 429 &gt; reports_per_day in 24 h
+   | 404 the photo is not in one of your (not deleted) albums | 201 content_reports row {id, created_at}
+Modal public_api (@modal.asgi_app, label albumify-api): create_app() with CLERK_ISSUER, DATABASE_URL, R2_* from
+   the albumify-cloud secret; containers start on a request, stop when idle (no schedule: Neon sleeps)
+
 T6.7a: the album's name (owner decision 25: optional at upload; empty = by its dates)
 POST /v1/uploads {files, name?}   UploadService.album_name: clean_text (controls, direction overrides out),
    "" or nothing visible -&gt; None; &gt; max_album_name (80) -&gt; 422 album.bad_name; stored on uploads.name

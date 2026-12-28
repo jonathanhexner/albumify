@@ -233,6 +233,9 @@ class Upload(ControlBase):
     originals_of: Mapped[Optional[str]] = mapped_column(String(64))
     # spec-120 T6.7a: the trip name given with the upload (optional, cleaned); copied to ``jobs.name`` at complete
     name: Mapped[Optional[str]] = mapped_column(String(128))
+    # spec-120 R14: when the retention sweep deleted the originals (R2 ``uploads/<id>/``, 7 days after upload);
+    # NULL = still kept. A re-run of an album whose originals are gone is refused (410)
+    originals_deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (Index("ix_uploads_account_completed", "account_id", "completed_at"),
                       Index("ix_uploads_completed", "completed_at"))

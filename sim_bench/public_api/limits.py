@@ -81,6 +81,9 @@ class Limits:
     restore_days: int = 30
     # T6.7a: an album's (trip) name given at upload, after cleaning; <= the jobs.name column
     max_album_name: int = 80
+    # W7 (R15): a report about a photo: its reason at most this long; at most this many per account in 24 h
+    max_report: int = 1000
+    reports_per_day: int = 20
 
     def __post_init__(self):
         object.__setattr__(self, "types", tuple(self.types))
@@ -97,6 +100,8 @@ class Limits:
         if not 1 <= self.max_album_name <= ALBUM_NAME_COLUMN:
             raise ValueError(f"max_album_name {self.max_album_name} must be 1..{ALBUM_NAME_COLUMN} (the jobs.name "
                              "column)")
+        if self.max_report < 1 or self.reports_per_day < 1:
+            raise ValueError("max_report and reports_per_day must be >= 1")
         if self.restore_days < 1:
             raise ValueError(f"restore_days must be >= 1, got {self.restore_days}")
         if self.max_merge < 1:

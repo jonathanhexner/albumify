@@ -77,7 +77,7 @@ class ut_PublicAppAuth:
         ("/v1/albums/x/people/p", "patch", 422), ("/v1/albums/x/people/merge", "post", 422),
         ("/v1/albums/x/people/p/not-a-person", "post", 404), ("/v1/albums/x/rerun", "post", 422),
         ("/v1/albums/x", "delete", 404), ("/v1/albums/x/restore", "post", 404), ("/v1/me", "delete", 200),
-        ("/v1/me/restore", "post", 200)]
+        ("/v1/me/restore", "post", 200), ("/v1/reports", "post", 422)]
 
     @pytest.mark.parametrize("path,method,signed_in", ROUTES)
     def test_every_other_route_needs_a_valid_token(self, client, signer, path, method, signed_in):

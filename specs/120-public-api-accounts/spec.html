@@ -465,10 +465,12 @@ the store); real R2 listing after the purge</td>
 </tr>
 <tr>
 <td>R14</td>
-<td>○ planned</td>
-<td>Original uploads are deleted 7 days after upload; the 768 px working
-copies on Modal are deleted 7 days after their last use (the existing
-daily <code>purge_inputs</code>, <code>serving/input_retention.py</code>
+<td>◐ partly (code and tests done 2026-12-28; real sweep ~31 Dec)</td>
+<td>Original uploads are deleted 7 days after upload (kept while a
+queued or staging job, its own or a re-run, still reads them); the 768
+px working copies on Modal are deleted 7 days after their last use (the
+existing daily <code>purge_inputs</code>,
+<code>serving/input_retention.py</code>
 <code>RETENTION_DAYS = 7</code>); albums and their 768 px and 2048 px
 copies stay until the user deletes them</td>
 <td><code>tests/serving/test_retention.py</code> (clock moved 8
@@ -504,7 +506,8 @@ completed</td>
 </tr>
 <tr>
 <td>R15</td>
-<td>○ planned</td>
+<td>◐ partly (report route done 2026-12-28; deploy code ready, real
+deploy ~31 Dec)</td>
 <td>A user can report an album photo; the public API runs on Modal at a
 public URL with a health check, keys only from the Modal secret</td>
 <td><code>tests/public_api/test_reports.py</code>; real deploy:
@@ -534,7 +537,7 @@ photos from upload to album on the deployed API,
   S6b --&gt; C6b{{&quot;check R4 R12&quot;}}
   C6b --&gt; S6c[&quot;&lt;b&gt;◐ W6c: Delete with a 30-day copy, restore, purge&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/deleter.py (new), public_api/accounts.py, public_api/app.py; control/models.py&lt;/i&gt;&quot;]
   S6c --&gt; C6c{{&quot;check R13&quot;}}
-  C6c --&gt; S7[&quot;&lt;b&gt;◐ W7: Retention, reports, deploy; event-started queue&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/retention.py, serving/queue_watcher.py, serving/queue_kick.py (new); serving/modal_app.py&lt;/i&gt;&quot;]
+  C6c --&gt; S7[&quot;&lt;b&gt;◐ W7: Retention, reports, deploy; event-started queue (deploy ~31 Dec)&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/retention.py, serving/queue_watcher.py, serving/queue_kick.py (new); serving/modal_app.py&lt;/i&gt;&quot;]
   S7 --&gt; C7{{&quot;check R9 R14 R15&quot;}}
   classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
@@ -959,11 +962,34 @@ back, copy older runs in</td>
 </tr>
 <tr>
 <td><code>sim_bench/serving/retention.py</code></td>
-<td><code>RetentionSweeper</code></td>
-<td>Delete originals older than 7 days</td>
-<td><code>calc(SweepInputs)</code></td>
-<td><code>store</code>, <code>clock</code></td>
-<td>○</td>
+<td><code>RetentionSweeper</code>, <code>SweepInputs</code>,
+<code>SweepResult</code></td>
+<td>Delete originals 7 days after upload, never while a queued or
+staging job (its own, or a re-run through <code>originals_of</code>)
+still reads them; mark <code>uploads.originals_deleted_at</code></td>
+<td><code>calc(SweepInputs)</code>, <code>due(now)</code></td>
+<td><code>db</code>, <code>uploads</code>, <code>retention_days</code>,
+<code>clock</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/reports.py</code></td>
+<td><code>ReportService</code>, <code>ReportRefused</code></td>
+<td><code>POST /v1/reports</code>: one <code>content_reports</code> row
+for a photo of the account's own album; reason bounded, 20 a day</td>
+<td><code>report</code></td>
+<td><code>db</code>, <code>limits</code>, <code>wording</code>,
+<code>clock</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/secret_scan.py</code></td>
+<td>—</td>
+<td>Search the tree and a branch's history for an env file's secret
+values; prints key names and counts only</td>
+<td><code>secrets_of</code>, <code>scan</code>, <code>main</code></td>
+<td>—</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>configs/public.yaml</code></td>
@@ -1175,9 +1201,10 @@ this PC), <code>purge_inputs</code></td>
 <td>✚ <code>stage_upload</code>, ✚ <code>watch_queue</code> started by
 each upload + <code>sweep_queue</code> daily (W4; was
 <code>dispatch</code> every 30 s, SIGHTING-164); ✚
-<code>public_api</code> web endpoint, ✚ <code>sweep</code> daily
-(W7)</td>
-<td>R9 R14 R15</td>
+<code>public_api</code> web endpoint (<code>api_image</code>, no torch),
+✚ <code>sweep</code> daily: retention + purge (W7; code ready, deploy
+~31 Dec)</td>
+<td>R9 R13 R14 R15</td>
 <td>◐</td>
 </tr>
 <tr>

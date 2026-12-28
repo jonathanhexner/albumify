@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Dict, List, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from sim_bench.control.models import Account, Job, Person
+from sim_bench.control.models import Account, Job, Person, Photo
 from sim_bench.public_api.limits import load_limits
 
 if TYPE_CHECKING:
@@ -17,7 +17,8 @@ if TYPE_CHECKING:
 
 __all__ = ["AccountOut", "UsageOut", "FileSpec", "UploadIn", "SignedFileOut", "EstimateOut", "UploadTicketOut",
            "UploadCompleteOut", "StepOut", "ProgressOut", "AlbumOut", "PhotoOut", "PhotosOut", "PersonOut",
-           "DeveloperPhotoOut", "StepTimingOut", "DeveloperOut", "RenameIn", "MergeIn", "RerunIn"]
+           "DeveloperPhotoOut", "StepTimingOut", "DeveloperOut", "RenameIn", "MergeIn", "RerunIn", "ReportIn",
+           "ReportOut"]
 
 
 class UsageOut(BaseModel):
@@ -238,6 +239,19 @@ class MergeIn(BaseModel):
     into: str = Field(min_length=1, max_length=PERSON_ID)     # the person who stays (job_people.person_id)
     others: List[Annotated[str, StringConstraints(max_length=PERSON_ID)]] = Field(
         max_length=_LIMITS.max_merge)                          # the people merged into it, then removed
+
+
+class ReportIn(BaseModel):
+    """W7 (R15): a report about one photo of one of the account's albums."""
+    model_config = ConfigDict(extra="forbid")
+    job_id: str = Field(min_length=1, max_length=Job.id.type.length)
+    photo_id: str = Field(min_length=1, max_length=Photo.photo_id.type.length)
+    reason: str = Field(max_length=4 * _LIMITS.max_report)   # cleaned and checked by ReportService
+
+
+class ReportOut(BaseModel):
+    id: int
+    created_at: datetime
 
 
 class RerunIn(BaseModel):

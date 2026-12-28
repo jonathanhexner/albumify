@@ -241,6 +241,8 @@ class PublicAlbumRepo:
                    .where(Photo.job_id == Job.id, Photo.status == PICK).correlate(Job).scalar_subquery())
         own, first = aliased(Upload), aliased(Upload)     # the job's upload; the one whose originals it reads
         originals_done = case((own.originals_of.is_(None), own.completed_at), else_=first.completed_at)
+        originals_gone = case((own.originals_of.is_(None), own.originals_deleted_at),
+                              else_=first.originals_deleted_at)          # swept by RetentionSweeper (R14)
         taken = (Photo.job_id == Job.id, Photo.taken_at.is_not(None))
         first_taken = select(func.min(Photo.taken_at)).where(*taken).correlate(Job).scalar_subquery()
         last_taken = select(func.max(Photo.taken_at)).where(*taken).correlate(Job).scalar_subquery()
@@ -249,7 +251,8 @@ class PublicAlbumRepo:
                        Job.created_at.label("created_at"), Job.n_inputs.label("n_inputs"), n_picks.label("n_picks"),
                        Job.error.label("error"), Job.failed_step.label("failed_step"),
                        Job.pipeline.label("style"), Job.rerun_of.label("rerun_of"),
-                       originals_done.label("originals_done"), Job.deleted_at.label("deleted_at"))
+                       originals_done.label("originals_done"), originals_gone.label("originals_gone"),
+                       Job.deleted_at.label("deleted_at"))
                 .outerjoin(own, own.id == Job.id)
                 .outerjoin(first, first.id == own.originals_of)
                 .where(Job.owner_id == account_id,
@@ -275,7 +278,7 @@ class PublicAlbumRepo:
         originals' upload completed at most ``rerun_days`` ago. Whether every original is still stored is checked
         only by the re-run itself (it lists the store: 410 if not)."""
         done = row.originals_done
-        if row.status != SUCCEEDED or done is None:
+        if row.status != SUCCEEDED or done is None or row.originals_gone is not None:
             return None
         until = _utc(done) + timedelta(days=self.limits.rerun_days)
         return until if self._clock() <= until else None

@@ -49,3 +49,10 @@ def test_the_queue_watcher_has_no_clock():
     by_name = dict(_schedules())
     assert "watch_queue" not in by_name and "dispatch" not in by_name
     assert _period_s(by_name["sweep_queue"]) == 86400
+
+
+def test_the_clean_up_runs_once_a_day_and_the_api_has_no_clock():
+    """spec-120 W7: retention + purge in one daily ``sweep``; the public API wakes Neon only on requests."""
+    by_name = dict(_schedules())
+    assert _period_s(by_name["sweep"]) == 86400
+    assert "public_api" not in by_name

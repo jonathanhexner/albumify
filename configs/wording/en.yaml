@@ -52,3 +52,8 @@ album:
   bad_name: "That album name is too long."
   # Short month names, January first, for an album named by its dates ("12-19 Jul 2026"): exactly 12 words
   months: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec"
+
+# Why a report about a photo was not taken
+report:
+  bad_reason: "Please say what is wrong with this photo, in fewer words."
+  too_many: "You have sent many reports today. Please try again tomorrow."

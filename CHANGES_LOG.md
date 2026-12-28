@@ -2,6 +2,20 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-28 [FEATURE] spec-120 W7: retention sweep, photo reports, public API and daily sweep on Modal (deploy ready)
+**Files**: `sim_bench/serving/retention.py` (new), `sim_bench/public_api/reports.py` (new), `scripts/secret_scan.py`
+(new), `sim_bench/serving/modal_app.py` (`sweep`, `public_api`, `api_image`), `sim_bench/public_api/{app,schemas,
+limits,wording,album_repo,uploads}.py`, `sim_bench/control/models.py` (`uploads.originals_deleted_at`),
+`configs/public.yaml` (`max_report`, `reports_per_day`), `configs/wording/en.yaml` (section `report`), tests
+`tests/serving/test_retention.py` (13), `tests/public_api/test_reports.py` (18), `tests/serving/test_modal_images.py`
+(3), `tests/scripts/test_secret_scan.py` (3), `tests/serving/test_no_fast_db_schedule.py`, `tests/public_api/test_auth.py`,
+docs/architecture `db_schemas.html`, `classes.html`, `data_flow.html`
+**Change**: originals deleted 7 days after upload, kept while a queued or staging job (own or a re-run) reads them;
+once swept no re-run is offered (410); `POST /v1/reports` (bounded reason, 20 a day, own albums only); Modal daily
+`sweep` (retention + purge) and the `public_api` web endpoint on a torch-free image; a guard test that each light
+image installs what its code imports; a secret scan that prints key names and counts only (branch: 0 hits).
+**Reason**: R14, R15, T7.1-T7.4 (W6b review F4); the real deploy waits for the Neon quota reset (~31 Dec).
+
 ### 2026-12-28 [FEATURE] spec-120 T6.7a: optional trip name at upload; without one the album is named by its dates
 **Files**: `sim_bench/public_api/names.py` (new), `sim_bench/public_api/{album_repo,uploads,schemas,app,limits,wording}.py`,
 `sim_bench/control/models.py` (`jobs.name`, `uploads.name`), `sim_bench/serving/run_record.py` (`RunInputs.name`),
