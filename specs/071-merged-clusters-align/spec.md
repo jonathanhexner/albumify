@@ -1,7 +1,7 @@
 # spec-071 — Align Merged Clusters tab with V1 Merge Analysis
 
 **Created**: 2026-06-05
-**Status**: Code Review (A+B implemented + verified 2026-06-05; user sign-off + /code-review pending)
+**Status**: Parked 2026-12-28 (owner; was: Code Review (A+B implemented + verified 2026-06-05; user sign-off + /code-review pending))
 **Priority**: P2 (V1→V2 parity)
 **Predecessors**: spec-065 (the V2 Merged Clusters tab), spec-042 (parity program)
 **Design artifact**: [DESIGN.html](DESIGN.html) — Mock · FE/BE · Data contracts ·

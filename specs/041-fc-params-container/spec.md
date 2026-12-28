@@ -1,6 +1,6 @@
 # spec-041 — FC App v2 Configuration Container & Run Tab Parity
 
-Status: **Code Review** (pending `/code-review` slash command — user-triggered)
+Status: Parked 2026-12-28 (owner; was: **Code Review** (pending `/code-review` slash command — user-triggered))
 Author: Jonathan Hexner
 Created: 2026-05-22
 Predecessor: [spec-040](../040-unified-pipeline-framework/spec.md) (Unified Pipeline Framework)

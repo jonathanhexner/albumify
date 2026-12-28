@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#spec-071--align-merged-clusters-tab-with-v1-merge-analysis"
+id="toc-spec-071--align-merged-clusters-tab-with-v1-merge-analysis">spec-071
+— Align Merged Clusters tab with V1 Merge Analysis</a>
+<ul>
+<li><a href="#problem" id="toc-problem">Problem</a></li>
+<li><a href="#key-finding-the-data-is-already-there"
+id="toc-key-finding-the-data-is-already-there">Key finding: the data is
+already there</a></li>
+<li><a href="#what-we-build" id="toc-what-we-build">What we
+build</a></li>
+<li><a href="#acceptance-criteria"
+id="toc-acceptance-criteria">Acceptance criteria</a></li>
+<li><a href="#out-of-scope" id="toc-out-of-scope">Out of scope</a></li>
+<li><a href="#test-strategy" id="toc-test-strategy">Test
+strategy</a></li>
+<li><a href="#effort-estimate" id="toc-effort-estimate">Effort
+estimate</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="spec-071--align-merged-clusters-tab-with-v1-merge-analysis">spec-071
+— Align Merged Clusters tab with V1 Merge Analysis</h1>
+<p><strong>Created</strong>: 2026-06-05 <strong>Status</strong>: Parked
+2026-12-28 (owner; was: Code Review (A+B implemented + verified
+2026-06-05; user sign-off + /code-review pending))
+<strong>Priority</strong>: P2 (V1→V2 parity)
+<strong>Predecessors</strong>: spec-065 (the V2 Merged Clusters tab),
+spec-042 (parity program) <strong>Design artifact</strong>: <a
+href="DESIGN.html">DESIGN.html</a> — Mock · FE/BE · Data contracts ·
+Interfaces · Test plan.</p>
+<hr />
+<h2 id="problem">Problem</h2>
+<p>V1's <strong>Merge Analysis</strong> tab is a rich review surface;
+V2's <strong>Merged Clusters</strong> tab (spec-065) is a bare table +
+raw-JSON detail. The two should be aligned — bring V1's production
+review value into V2 — so an operator can see <em>why</em> each merge
+was made or rejected, and <em>which faces</em> were involved.</p>
+<p>Investigation (V1 <code>merge_analysis_tab.py</code>) grouped V1's
+features:</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>V1 feature</th>
+<th>This spec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Heuristic review</strong></td>
+<td>per-pair gate badges (cross / exemplar / support / margin /
+diameter), thresholds (T_a/T_b/T_global), margins, diameters, rejection
+reason, summary</td>
+<td>✅ in scope</td>
+</tr>
+<tr>
+<td><strong>B. Visual pair galleries</strong></td>
+<td>side-by-side <strong>face crops of the two clusters</strong> in each
+merge pair</td>
+<td>✅ in scope</td>
+</tr>
+<tr>
+<td>C. Approval controls (human accept/reject)</td>
+<td>tied to the labeling workflow</td>
+<td>❌ <strong>out (user decision 2026-06-05)</strong></td>
+</tr>
+<tr>
+<td>D. ML-model merge mode</td>
+<td>research-only</td>
+<td>❌ deferred (spec-042)</td>
+</tr>
+<tr>
+<td>E. Remerge / recompute</td>
+<td>recompute merges with new params</td>
+<td>❌ V2 <strong>Recluster</strong> tab owns this</td>
+</tr>
+</tbody>
+</table>
+<h2 id="key-finding-the-data-is-already-there">Key finding: the data is
+already there</h2>
+<p><code>merge_decisions</code> persists the full per-pair breakdown and
+<code>MergeDecisionRow</code> already exposes it (verified on
+<code>v2_budapest_20260605b</code>):
+<code>iteration, cluster_a, cluster_b, cluster_a_size, cluster_b_size, exemplar_dist, threshold_used, T_a, T_b, T_global, support, unique_support, required_support, post_diameter, max_allowed_diameter, margin_gap, margin_competitor_id, passes_cross, passes_exemplar, passes_support, passes_margin, passes_diameter, action, actually_merged, rejection_reason</code>.</p>
+<p>So <strong>Group A is UI-only</strong> (surface fields the service
+already returns). <strong>Group B</strong> reuses existing reads:
+<code>find_assignments(iteration=…)</code> → the two clusters' face_ids
+at the pair's iteration → <code>crop_path</code>. <strong>No pipeline or
+DB-schema change.</strong></p>
+<h2 id="what-we-build">What we build</h2>
+<ol type="1">
+<li><strong>Enrich the Merged Clusters table + detail</strong> (Group
+A): replace the raw <code>st.json</code> with a structured per-pair
+panel — a <strong>gate-badges strip</strong> (✓/✗ per gate, with the
+measured value vs threshold), plus the distance / support / margin /
+diameter numbers. Keep the existing filter (all / merged /
+rejected).</li>
+<li><strong>Visual pair view</strong> (Group B): on selecting a pair,
+render the two clusters' faces side by side (thumbnails via
+<code>crop_path</code>), labelled <code>cluster_a (n)</code> /
+<code>cluster_b (n)</code>, so the operator sees the people the gate
+decision was about.</li>
+<li>A thin <strong>summary strip</strong> (n merges, n rejected, top
+rejection gate) at the top, mirroring V1's summary.</li>
+</ol>
+<h2 id="acceptance-criteria">Acceptance criteria</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Criterion</th>
+<th>Verified by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC1</td>
+<td>Selecting a pair shows a gate-badges strip
+(cross/exemplar/support/margin/diameter ✓/✗ + value vs threshold)</td>
+<td>AppTest + unit</td>
+</tr>
+<tr>
+<td>AC2</td>
+<td>Selecting a pair shows cluster_a + cluster_b face crops side by
+side</td>
+<td>AppTest</td>
+</tr>
+<tr>
+<td>AC3</td>
+<td>Summary strip: n_merged, n_rejected, top_rejection_gate</td>
+<td>unit</td>
+</tr>
+<tr>
+<td>AC4</td>
+<td>Filter (all/merged/rejected) preserved</td>
+<td>AppTest</td>
+</tr>
+<tr>
+<td>AC5</td>
+<td>No pipeline/DB change — reads only via existing repo methods</td>
+<td>git diff + arch test</td>
+</tr>
+<tr>
+<td>AC6</td>
+<td>spec-068 telemetry <code>tab.done name=merged_clusters …</code>;
+renders without error on a run with merges</td>
+<td>AppTest (real run)</td>
+</tr>
+<tr>
+<td>AC7</td>
+<td>User visual sign-off</td>
+<td>you</td>
+</tr>
+</tbody>
+</table>
+<h2 id="out-of-scope">Out of scope</h2>
+<ul>
+<li>Approval/accept-reject controls (C), ML mode (D), remerge (E).</li>
+<li>Retiring V1's Merge Analysis tab (separate burn-in decision).</li>
+</ul>
+<h2 id="test-strategy">Test strategy</h2>
+<p>Same as spec-069/070: service unit tests on synthetic merge_decisions
+(gate flags, summary), AppTest on a real run with merges
+(<code>v2_budapest_*</code>), then <strong>your visual sign-off</strong>
+as the golden baseline. No guessed thresholds.</p>
+<h2 id="effort-estimate">Effort estimate</h2>
+<p>~half day: a <code>MergeReviewService</code> enrichment (or extend
+<code>MergedClustersService</code>)</p>
+<ul>
+<li>gate-badge / pair-crop components + tests. UI-heavy, data already
+present.</li>
+</ul>
+</div>
+</body>
+</html>

@@ -2,6 +2,11 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-28 [DOCS] Park six specs stuck in Code Review since May-July
+**Files**: `specs/{041,068,070,071,093,099}-*/spec.md`, `docs/project/stale_specs_2026-12-28.md`
+**Change**: status set to `Parked 2026-12-28 (owner; was: Code Review ...)`.
+**Reason**: owner asked to park them too; they are not active and made the desk show stalled work.
+
 ### 2026-12-28 [DOCS] Stale specs parked (owner decision 28); Product Desk set up for Albumify (decision 29)
 **Files**: `specs/{010,017,022,023,025,026,030,034,040,067,079-albumify-shared-core,084,089,090,097,102,103,106,108,109,110,111}-*/spec.md`
 (+ their tasks.md / updates.md status lines and updates.md entries where present), tasks/updates headers of `specs/{094,112,116,117}-*`,

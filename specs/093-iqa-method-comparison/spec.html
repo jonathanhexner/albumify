@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-093--iqa-method-comparison"
+id="toc-spec-093--iqa-method-comparison">Spec 093 — IQA Method
+Comparison</a>
+<ul>
+<li><a href="#relationship-to-spec-094-image-analysis-studio"
+id="toc-relationship-to-spec-094-image-analysis-studio">Relationship to
+spec-094 (Image Analysis Studio)</a></li>
+<li><a href="#problem" id="toc-problem">Problem</a></li>
+<li><a href="#goal" id="toc-goal">Goal</a></li>
+<li><a href="#non-goals" id="toc-non-goals">Non-goals</a></li>
+<li><a href="#design" id="toc-design">Design</a></li>
+<li><a href="#acceptance-criteria"
+id="toc-acceptance-criteria">Acceptance criteria</a></li>
+<li><a href="#risks--open-questions"
+id="toc-risks--open-questions">Risks / open questions</a></li>
+<li><a href="#test-plan" id="toc-test-plan">Test plan</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-093--iqa-method-comparison">Spec 093 — IQA Method
+Comparison</h1>
+<p><strong>Status:</strong> Parked 2026-12-28 (owner; was: Code Review
+(backend Slices 1-2 done + REVIEW.md PASS; Slice 3 superseded by
+spec-094)) <strong>Author:</strong> Jonathan Hexner
+<strong>Created:</strong> 2026-06-29</p>
+<h2 id="relationship-to-spec-094-image-analysis-studio">Relationship to
+spec-094 (Image Analysis Studio)</h2>
+<p><strong>093 is the <code>image_quality</code> backend that 094
+consumes.</strong> Direction:</p>
+<ul>
+<li><strong>093 PROVIDES → 094:</strong> the quality scorers
+(<code>PyIQAQuality</code> + existing AVA/IQA/MUSIQ) and the generic
+<code>ScoreQualityStep</code>. 094's engine calls this step and
+normalizes each scalar score into an <code>AnalysisColumn</code>
+(<code>kind=numeric</code>, <code>sort_value=score</code>). 093's step
+contract (<code>context.method_scores: {path: {method: score}}</code>,
+<code>universal_cache</code> persistence) is the dependency 094 relies
+on — <strong>the contract, not 093's completion</strong> (094 degrades
+gracefully to the pre-existing AVA/IQA steps if the pyiqa scorers aren't
+in yet).</li>
+<li><strong>094 SUPERSEDES → 093's app:</strong> the standalone
+comparison UI (Slice 3 below) is replaced by 094's generalized studio
+(<code>image_quality</code> tab). <strong>Slice 3 is therefore
+descoped</strong> — do not build it. 093 ships as a backend-only spec
+(Slices 1–2). The pyiqa install spike + opencv cleanup remain valid;
+they feed the scorers regardless of which app renders them.</li>
+<li><strong>No conflict:</strong> both specs lock the same persistence
+(<code>universal_cache</code>, no results table).</li>
+</ul>
+<p>Coherent build order: <strong>093 Slices 1–2 → 094</strong>.</p>
+<h2 id="problem">Problem</h2>
+<p>We want to evaluate which image-quality / aesthetic scorer best flags
+low-quality photos (e.g. finger occlusion, blur). Reference examples
+live in <code>examples/finger_occlusion/</code>. Today scorers are
+scattered (one pipeline step each) and there is no way to run several
+over an album and compare them side-by-side against our existing AVA and
+rule-based IQA scores.</p>
+<h2 id="goal">Goal</h2>
+<p>Given an album path, run a user-selected set of scoring methods over
+every image and produce a table: one row per image (with thumbnail), one
+column per method (score + within-album rank). Start with the Budapest
+dataset.</p>
+<p>Methods in scope: <strong>AVA</strong> (existing), <strong>IQA /
+rule_based</strong> (existing), <strong>MANIQA, MUSIQ, HyperIQA,
+BRISQUE, NIQE, CLIP-IQA</strong> (via <code>pyiqa</code>).</p>
+<h2 id="non-goals">Non-goals</h2>
+<ul>
+<li>Training or fine-tuning any model.</li>
+<li>A "correct" ground-truth quality label / accuracy benchmark (future
+spec).</li>
+<li>Replacing the existing per-method steps (<code>score_iqa</code>,
+<code>score_ava</code>).</li>
+</ul>
+<h2 id="design">Design</h2>
+<p>Reuse what exists; add three thin pieces.</p>
+<pre><code>Album path ─► DiscoverImagesStep ─► ScoreQualityStep(methods=[...]) ─► context.method_scores
+                                            │                                  │
+                                QualityMethodRegistry.create(name)    {img: {maniqa: .., niqe: ..}}
+                                            │                                  │
+                ┌────────────────────────────┴───────────────┐                ▼
+          PyIQAQuality (NEW)                  existing scorers          Standalone app
+          maniqa/hyperiqa/brisque/            rule_based, musiq,        (table + thumbs,
+          niqe/clipiqa  — one class,          clip_aesthetic, ...       method checkboxes)
+          normalizes via metric.lower_better</code></pre>
+<h3
+id="1-pyiqamodel-scorer-sim_benchimage_quality_modelspyiqa_model_wrapperpy">1.
+<code>PyIQAModel</code> scorer
+(<code>sim_bench/image_quality_models/pyiqa_model_wrapper.py</code>)</h3>
+<p><strong>Corrected integration point (2026-06-29):</strong> the legacy
+<code>QualityAssessor</code> + <code>QualityMethodRegistry</code>
+referenced in the original draft is <strong>archived</strong> under
+<code>sim_bench/legacy/</code>. The live abstraction is
+<code>sim_bench/image_quality_models/</code>
+(<code>BaseQualityModel</code> + <code>MODEL_REGISTRY</code> /
+<code>create_model</code>), where AVA and IQA already live. PyIQA plugs
+in there for consistency.</p>
+<ul>
+<li>Subclass of <code>BaseQualityModel</code>; ONE class, registered in
+<code>MODEL_REGISTRY</code> under each pyiqa metric type:
+<code>maniqa</code>, <code>musiq</code>, <code>hyperiqa</code>,
+<code>brisque</code>, <code>niqe</code>, <code>clipiqa</code>.</li>
+<li><code>__init__(metric_name, device)</code> lazily
+<code>import pyiqa; pyiqa.create_metric(...)</code>; reads
+<code>metric.lower_better</code>.</li>
+<li><code>score_image()</code> returns a float honoring the
+<code>BaseQualityModel</code> contract (<strong>higher =
+better</strong>): negates the raw value when <code>lower_better</code>
+(BRISQUE/NIQE).</li>
+<li><code>raw_score()</code> exposes the un-flipped pyiqa value for
+display; the comparison UI shows raw + ranks by
+<code>score_image</code>.</li>
+<li><code>is_available()</code> classmethod returns <code>False</code>
+(not raise) when <code>pyiqa</code> is not importable, so the studio
+(spec-094) can grey the method out.</li>
+<li><code>from_config(config)</code> reads the metric name from
+<code>config['type']</code>.</li>
+</ul>
+<h3 id="2-scorequalitystep-sim_benchpipelinestepsscore_qualitypy">2.
+<code>ScoreQualityStep</code>
+(<code>sim_bench/pipeline/steps/score_quality.py</code>)</h3>
+<ul>
+<li>Thin step per spec-053: reads <code>context.image_paths</code>,
+dispatches each method via <code>QualityMethodRegistry.create</code>,
+writes <code>context.method_scores</code>.</li>
+<li>Config: <code>{ "methods": ["maniqa", "niqe", ...] }</code>.</li>
+<li><code>requires={"image_paths"}</code>,
+<code>produces={"method_scores"}</code>,
+<code>depends_on=["discover_images"]</code>.</li>
+<li>Cache per <code>(image, method)</code> using the
+<code>BaseStep</code> cache hooks
+(<code>feature_type=f"quality_{method}"</code>), so re-runs are
+incremental.</li>
+<li><code>context.method_scores: Dict[str, Dict[str, float]]</code>
+keyed <code>path -&gt; {method: score}</code>. Add the field to
+<code>PipelineContext</code>.</li>
+</ul>
+<h4 id="persistence-decision-locked-2026-06-29">Persistence decision
+(locked 2026-06-29)</h4>
+<p>Two layers, do not conflate:</p>
+<ul>
+<li><strong><code>PipelineContext.method_scores</code></strong> =
+transient in-run hand-off (step → app). Lives for one run only; mirrors
+the existing <code>iqa_scores</code> / <code>ava_scores</code> idiom.
+Not storage.</li>
+<li><strong><code>universal_cache</code> DB</strong> = the persistence
+layer, <strong>reused as-is</strong>. The <code>BaseStep</code> cache
+hooks write each
+<code>(image, feature_type=quality_&lt;method&gt;, model)</code> through
+to it, exactly like <code>score_ava</code> does today. Re-runs hit
+cache; no recompute.</li>
+</ul>
+<p><strong>No new results table</strong> for v1 (chosen over a dedicated
+SQL table / "both"). The app builds its comparison table in memory from
+cache/context. If cross-run comparison or CSV export becomes a
+requirement, add a results table in a follow-up spec — it does not
+change the step or context contract.</p>
+<h3 id="3-standalone-comparison-app-appiqa_comparemainpy">3. Standalone
+comparison app (<code>app/iqa_compare/main.py</code>)</h3>
+<ul>
+<li>Streamlit. Inputs: album path text box; checkboxes for each
+registered method (disabled when <code>is_available()</code> is False);
+"Run" button.</li>
+<li>On run: build a <code>PipelineContext</code>, execute
+<code>DiscoverImagesStep</code> +
+<code>ScoreQualityStep(methods=selected)</code> (NO scoring logic in the
+UI).</li>
+<li>Output: dataframe-style grid — thumbnail (real
+<code>st.button</code>/<code>st.image</code> grid per the v2 clickable
+rule, not <code>st.dataframe</code> row-select), file name, one column
+per method (score + rank), sortable by any method.</li>
+<li>Defaults: album = <code>D:\Budapest2025_Google</code>; AVA
+checkpoint = <code>models/album_app/ava_resnet50.pt</code>.</li>
+</ul>
+<h2 id="acceptance-criteria">Acceptance criteria</h2>
+<ol type="1">
+<li><code>pyiqa</code> installed;
+<code>QualityMethodRegistry.list_available()</code> shows
+maniqa/hyperiqa/brisque/niqe/clipiqa as available.</li>
+<li><code>ScoreQualityStep</code> runs over
+<code>examples/finger_occlusion/</code> (2 imgs) and over Budapest,
+producing a score per image per selected method; second run hits cache
+(no recompute).</li>
+<li>App launches, lists methods with unavailable ones disabled, scores
+the selected album, and renders the thumbnail+score table.</li>
+<li>Finger-occlusion examples score visibly lower than a clean Budapest
+portrait on at least one no-reference metric (sanity, not a hard
+threshold).</li>
+<li>Unit tests green on Windows, ASCII-only; production-default
+config.</li>
+</ol>
+<h2 id="risks--open-questions">Risks / open questions</h2>
+<ul>
+<li><strong>pyiqa weight downloads</strong>: first call to
+<code>create_metric</code> pulls weights from the network. Document in
+README; cache dir under <code>~/.sim_bench/</code> if pyiqa allows
+override.</li>
+<li><strong>pyiqa dependency weight</strong> (torch/timm versions):
+verify no conflict with pinned <code>protobuf&lt;4</code> / existing
+torch. Spike in Task 1 before committing.</li>
+<li>Score scales differ across metrics; the table shows raw normalized
+score + rank, not a cross-metric-comparable absolute. Acceptable for
+v1.</li>
+</ul>
+<h2 id="test-plan">Test plan</h2>
+<ul>
+<li><code>ut_PyIQAQuality</code>: <code>is_available</code> toggling;
+direction normalization (mock a <code>lower_better=True</code> metric →
+score flipped).</li>
+<li><code>test_score_quality_step</code>: dispatch + cache hit on second
+run.</li>
+<li>E2E smoke: app run over <code>examples/finger_occlusion/</code> via
+the pipeline path.</li>
+</ul>
+</div>
+</body>
+</html>

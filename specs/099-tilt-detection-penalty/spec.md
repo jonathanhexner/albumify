@@ -1,6 +1,6 @@
 # Spec 099: Crooked-Photo (Tilt) Detection + Scoring Penalty
 
-**Status**: Code Review — 2026-07-13 Phases 1–2 implemented + REVIEW.md ACCEPT (no §1–§7 fail).
+**Status**: Parked 2026-12-28 (owner; was: Code Review — 2026-07-13 Phases 1–2 implemented + REVIEW.md ACCEPT (no §1–§7 fail).)
 Awaiting user confirmation of 2 non-blocking decisions (kept score_tilt in default pipeline;
 e2e_budapest waived as not-applicable) before flip to Implemented.
 Phase 0 (classical) failed, but spec-100

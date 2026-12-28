@@ -58,3 +58,15 @@ Where the spec dir has `updates.md`, a dated entry was added. Format chosen so r
 | 021 | no Status line | Nothing to change |
 
 Recorded: CHANGES_LOG.md 2026-12-28 [DOCS].
+
+
+## Added 2026-12-28 (owner: "park the six code review specs too")
+
+| Spec | Old status | New status |
+|---|---|---|
+| 041-fc-params-container | **Code Review** (pending `/code-review` slash command — user-triggered) | Parked 2026-12-28 |
+| 068-v2-tab-render-telemetry | Code Review (impl complete 2026-06-03; tests green; /code-review pending) | Parked 2026-12-28 |
+| 070-face-debug-overlays | Code Review (core implemented + verified 2026-06-05; opt-in render step deferred — see tasks.md) | Parked 2026-12-28 |
+| 071-merged-clusters-align | Code Review (A+B implemented + verified 2026-06-05; user sign-off + /code-review pending) | Parked 2026-12-28 |
+| 093-iqa-method-comparison | Code Review (backend Slices 1-2 done + REVIEW.md PASS; Slice 3 superseded by spec-094) | Parked 2026-12-28 |
+| 099-tilt-detection-penalty | Code Review — 2026-07-13 Phases 1–2 implemented + REVIEW.md ACCEPT (no §1–§7 fail). | Parked 2026-12-28 |
