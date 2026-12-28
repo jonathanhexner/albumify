@@ -5,6 +5,7 @@
         1. the ``jobs`` row          ``create_job()`` when the caller has its own checks (the owner's path:
                                       ``JobService.create``, which holds the spend cap); else ``JobRepo.create``
         2. on the job                 the fixed run spec (``jobs.run_spec``), ``jobs.rerun_of`` for a public re-run,
+                                      ``jobs.name`` (a public album's name, T6.7a),
                                       and one ``run_steps`` row per planned step, ``pending``; one transaction
         3. the album and the run      an ``albums`` row (new, or the owner's existing one) and the ``pipeline_runs``
                                       row with the same id; the worker writes the album's rows behind it
@@ -47,6 +48,7 @@ class RunInputs:
     source: Optional[str] = None                   # the job's source
     shown_step_configs: Dict[str, dict] = field(default_factory=dict)   # ``pipeline_runs.step_configs`` (overrides)
     rerun_of: Optional[str] = None                 # a public re-run (spec-120 R12): the album it re-runs
+    name: Optional[str] = None                     # a public album's name (``jobs.name``, T6.7a); None = by dates
 
 
 class RunRecords:
@@ -72,6 +74,7 @@ class RunRecords:
                 job = s.get(Job, run_id)
                 job.run_spec = inputs.spec.to_dict()
                 job.rerun_of = inputs.rerun_of
+                job.name = inputs.name
                 self._steps.plan(run_id, inputs.spec.steps, session=s)
             album_id = inputs.album_id
             if album_id is None:

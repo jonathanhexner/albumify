@@ -527,6 +527,13 @@ POST /v1/albums/{id}/rerun {style}   UploadService.rerun
       UploadStager.calc(StageInputs(new id, files, originals_of)) reads R2 uploads/&lt;first&gt;/..., writes
       jobs/&lt;new id&gt;/view/... (each job owns its copies); 768 px inputs found by content, not redone
 
+T6.7a: the album's name (owner decision 25: optional at upload; empty = by its dates)
+POST /v1/uploads {files, name?}   UploadService.album_name: clean_text (controls, direction overrides out),
+   "" or nothing visible -&gt; None; &gt; max_album_name (80) -&gt; 422 album.bad_name; stored on uploads.name
+complete -&gt; RunInputs(name=uploads.name) -&gt; jobs.name (same transaction as the run spec); re-run copies jobs.name
+GET /v1/albums[/{id}]   name = jobs.name, else names.dates_name(min, max photos.taken_at, jobs.created_at):
+   "12 Jul 2026" | "12-19 Jul 2026" | "28 Jul - 3 Aug 2026" | "28 Dec 2026 - 3 Jan 2027" (same one query)
+
 W6c (R13): delete with a 30-day copy, restore, purge     AlbumDeleter (sim_bench/public_api/deleter.py)
 DELETE /v1/albums/{id}     jobs.deleted_at = now (204; 409 while queued/staging/running/loading; 404 not yours)
    every read, edit and re-run filters jobs.deleted_at IS NULL -&gt; 404; quota still counts it (uploads row)

@@ -689,14 +689,24 @@ album's people after the edit); <code>PATCH</code> added to
 <code>app.CORS_METHODS</code>; tests
 <code>tests/public_api/test_people.py</code> (29) — R4 R12 (done
 2026-12-27)</label></p></li>
-<li><p><label><input type="checkbox" />T6.7a (open: waits for the
-owner's trip-name decision; a re-run copies the album name it re-runs)
-Follow-up from the W6a review (HYG-8): the album name is the one public
-read still taken from the API tables (<code>pipeline_runs</code> -&gt;
-<code>albums.name</code>); move it onto <code>jobs</code> together with
-the trip-name decision (name given at upload),
+<li><p><label><input type="checkbox" checked="" />T6.7a (owner decision
+25, 2026-12-28: the trip name is optional; empty = named by its dates; a
+re-run copies the album name it re-runs) Follow-up from the W6a review
+(HYG-8): the album name is the one public read still taken from the API
+tables (<code>pipeline_runs</code> -&gt; <code>albums.name</code>); move
+it onto <code>jobs</code> together with the trip-name decision (name
+given at upload),
 <code>tests/serving/test_run_record.py::test_a_public_albums_name_reads_back_from_creation</code>
-keeps it honest meanwhile — R11</label></p></li>
+keeps it honest meanwhile — R11 (done 2026-12-28: <code>jobs.name</code>
+and <code>uploads.name</code>; <code>UploadIn.name</code> optional,
+cleaned by <code>names.clean_text</code>, at most
+<code>max_album_name</code> 80 (422 <code>album.bad_name</code>); no
+name = <code>names.dates_name</code> over the photos' first and last
+capture dates, the job's day while none is dated; month names in
+<code>configs/wording/en.yaml</code> <code>album.months</code>; the read
+no longer joins <code>pipeline_runs</code> / <code>albums</code>; no
+backfill needed: older public jobs read as their dates —
+<code>tests/public_api/test_album_name.py</code> 27)</label></p></li>
 <li><p><label><input type="checkbox" checked="" />T6.7b
 <code>UploadService.rerun(account, job_id, style)</code>: the owner's
 finished album, originals still kept (<code>rerun_days</code> 7), quota

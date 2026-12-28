@@ -2,6 +2,17 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2026-12-28 [FEATURE] spec-120 T6.7a: optional trip name at upload; without one the album is named by its dates
+**Files**: `sim_bench/public_api/names.py` (new), `sim_bench/public_api/{album_repo,uploads,schemas,app,limits,wording}.py`,
+`sim_bench/control/models.py` (`jobs.name`, `uploads.name`), `sim_bench/serving/run_record.py` (`RunInputs.name`),
+`configs/public.yaml` (`max_album_name: 80`), `configs/wording/en.yaml` (`album.bad_name`, `album.months`),
+`tests/public_api/test_album_name.py` (new, 27), `tests/public_api/album_world.py`, `tests/serving/test_run_record.py`,
+docs/architecture `db_schemas.html`, `classes.html`, `data_flow.html`
+**Change**: `POST /v1/uploads` takes an optional `name` (cleaned like a person's name, at most 80); the name is on
+`jobs`; an album without one reads as its photos' dates ("12-19 Jul 2026"), or its day while no photo is dated; a
+re-run copies the name. The public reads no longer join the API tables (`albums.name`), closing HYG-8.
+**Reason**: owner decision 25 (2026-12-28); T6.7a.
+
 ### 2026-12-28 [FEATURE] spec-120 W6c: delete an album or the account with a 30-day restorable copy, restore, purge
 **Files**: `sim_bench/public_api/deleter.py` (new), `sim_bench/api/database/run_rows.py` (new),
 `sim_bench/public_api/{app,album_repo,accounts,uploads,schemas,limits,wording}.py`, `sim_bench/control/models.py`

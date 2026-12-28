@@ -41,7 +41,8 @@ KEYS: Mapping[str, Sequence[str]] = MappingProxyType({
     "people": ("bad_name", "merge_none", "merge_self", "merge_too_many", "cannot_merge", "album_failed",
                "changed_meanwhile"),
     "rerun": ("not_finished", "originals_gone", "unknown_style", "same_style"),   # W6b: a re-run refused
-    "album": ("busy", "too_late", "account_deleted"),     # W6c: a delete or restore refused
+    # W6c: a delete or restore refused; T6.7a: an album name refused, and the months of a name by dates
+    "album": ("busy", "too_late", "account_deleted", "bad_name", "months"),
 })
 
 # the one text that takes a number ({n}); every other text is shown exactly as written, so it may not use { }
@@ -80,6 +81,11 @@ class Wording:
     def error(self, failed_step: Optional[str]) -> str:
         """A failed album's reason in fixed words, from its ``jobs.failed_step`` code alone."""
         return self.errors[_ERROR_KEY.get(failed_step or "", "other")]
+
+    @property
+    def months(self) -> Tuple[str, ...]:
+        """The 12 short month names an album named by its dates uses (``album.months``), January first."""
+        return tuple(self.album["months"].split())
 
     @property
     def step_failed(self) -> str:
@@ -125,6 +131,8 @@ def load_wording(language: str = DEFAULT_LANGUAGE, path: Optional[Path] = None) 
         for key in keys:
             _check_fields(path, section, key, texts[key])
         sections[section] = MappingProxyType({k: texts[k] for k in keys})
+    if len(sections["album"]["months"].split()) != 12:
+        raise ValueError(f"{path}: album.months must be 12 month names separated by spaces")
     logger.info("wording %r from %s", language, path)
     return Wording(language=language, **sections)
 

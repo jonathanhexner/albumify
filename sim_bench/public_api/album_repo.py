@@ -7,9 +7,9 @@ folded into the data query (``JOIN jobs ... owner_id = :account``), so another u
 (404 at the API), and each read takes at most two queries besides the sign-in account lookup: on Neon each round
 trip costs ~0.16 s.
 
-**One known exception:** the album's name still comes from the API tables (``pipeline_runs`` -> ``albums.name``,
-outer-joined in :meth:`PublicAlbumRepo._album_query`), because ``RunRecords.create`` writes it there and nowhere
-else. Moving the name onto ``jobs`` belongs with the trip-name decision (a W6b follow-up in spec-120 tasks.md).
+The album's name is ``jobs.name`` (T6.7a: the trip name given at upload, optional); without one the album is named
+by its photos' first and last capture dates (``names.dates_name``, e.g. "12-19 Jul 2026"), or by its upload's day
+while it has no dated photo. No public read touches the API tables any more.
 
     list / album        the account's albums; one album with its live progress (``jobs.status`` + ``run_steps``)
     photos(best)        Best N (``AlbumTiers``, up to ``max_per_moment`` per moment) or every photo, one true
@@ -36,7 +36,6 @@ so it stays in the database and the logs, never in an answer.
 from __future__ import annotations
 
 import logging
-import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -49,13 +48,13 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from sim_bench.album.schema import PICK
 from sim_bench.album.tiers import AlbumTiers, TierInputs, TierPick
-from sim_bench.api.database.models import Album, PipelineRun
 from sim_bench.control.album_builder import MERGE, NOT_A_PERSON, RENAME
 from sim_bench.control.jobs import FAILED, LOADING, QUEUED, RUNNING, STAGING, SUCCEEDED, TERMINAL
 from sim_bench.control.models import Face, Job, Person, Photo, RunStep, Upload, UserEdit
 from sim_bench.control.run_steps import COMPLETED
 from sim_bench.control.run_steps import FAILED as STEP_FAILED_STATUS
 from sim_bench.public_api.limits import Limits, load_limits
+from sim_bench.public_api.names import BIDI_CONTROLS, INVISIBLE, clean_text, dates_name
 from sim_bench.public_api.wording import Wording, load_wording
 
 logger = logging.getLogger(__name__)
@@ -67,12 +66,6 @@ __all__ = ["AlbumView", "Progress", "StepState", "PhotoView", "PhotosView", "Per
 ALL = "all"
 DONE = "done"
 CHANGED = "changed"          # EditConflict.status: another edit changed the same people first
-
-# characters a name may not keep: they turn the text's direction (a name shown reversed); controls (Cc) go too
-BIDI_CONTROLS = frozenset("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
-# a name of only these Unicode categories shows blank (zero-width spaces and joiners are Cf); they may stay in a
-# name with visible letters (an emoji sequence uses the zero-width joiner)
-INVISIBLE = frozenset({"Cc", "Cf", "Zs", "Zl", "Zp"})
 
 # jobs.status -> the state the website shows (every job status has one: tests/public_api/test_album_reads.py)
 STATES = {QUEUED: QUEUED, STAGING: STAGING, RUNNING: RUNNING, LOADING: LOADING, SUCCEEDED: DONE, FAILED: FAILED}
@@ -248,13 +241,15 @@ class PublicAlbumRepo:
                    .where(Photo.job_id == Job.id, Photo.status == PICK).correlate(Job).scalar_subquery())
         own, first = aliased(Upload), aliased(Upload)     # the job's upload; the one whose originals it reads
         originals_done = case((own.originals_of.is_(None), own.completed_at), else_=first.completed_at)
-        return (select(Job.id.label("job_id"), Album.name.label("name"), Job.status.label("status"),
+        taken = (Photo.job_id == Job.id, Photo.taken_at.is_not(None))
+        first_taken = select(func.min(Photo.taken_at)).where(*taken).correlate(Job).scalar_subquery()
+        last_taken = select(func.max(Photo.taken_at)).where(*taken).correlate(Job).scalar_subquery()
+        return (select(Job.id.label("job_id"), Job.name.label("name"), first_taken.label("first_taken"),
+                       last_taken.label("last_taken"), Job.status.label("status"),
                        Job.created_at.label("created_at"), Job.n_inputs.label("n_inputs"), n_picks.label("n_picks"),
                        Job.error.label("error"), Job.failed_step.label("failed_step"),
                        Job.pipeline.label("style"), Job.rerun_of.label("rerun_of"),
                        originals_done.label("originals_done"), Job.deleted_at.label("deleted_at"))
-                .outerjoin(PipelineRun, PipelineRun.id == Job.id)
-                .outerjoin(Album, Album.id == PipelineRun.album_id)
                 .outerjoin(own, own.id == Job.id)
                 .outerjoin(first, first.id == own.originals_of)
                 .where(Job.owner_id == account_id,
@@ -266,7 +261,8 @@ class PublicAlbumRepo:
             logger.debug("album %s failed at %s: %s", row.job_id, row.failed_step, row.error)   # raw text: logs only
         until = None if row.deleted_at is not None else self._rerun_until(row)
         deleted = _utc(row.deleted_at) if row.deleted_at is not None else None
-        return AlbumView(job_id=row.job_id, name=row.name, status=row.status, created_at=row.created_at,
+        name = row.name or dates_name(row.first_taken, row.last_taken, row.created_at, self.wording.months)
+        return AlbumView(job_id=row.job_id, name=name, status=row.status, created_at=row.created_at,
                          n_photos=row.n_inputs or 0, n_picks=int(row.n_picks or 0),
                          error=self.wording.error(row.failed_step) if failed else None, progress=progress,
                          style=row.style, rerun_of=row.rerun_of, rerun_until=until,
@@ -512,11 +508,8 @@ class PublicAlbumRepo:
     def clean_name(self, name: str) -> str:
         """``name`` with spaces tidied and control and direction-override characters removed (they would show a
         name blank or reversed). ``BadEdit`` if nothing visible is left or it is longer than ``max_name``."""
-        name = "".join(ch for ch in " ".join(name.split())
-                       if ch not in BIDI_CONTROLS and unicodedata.category(ch) != "Cc")
-        name = " ".join(name.split())
-        visible = any(unicodedata.category(ch) not in INVISIBLE for ch in name)
-        if not visible or len(name) > self.limits.max_name:
+        name = clean_text(name)
+        if not name or len(name) > self.limits.max_name:
             raise BadEdit(self.wording.people["bad_name"])
         return name
 

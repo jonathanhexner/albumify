@@ -86,7 +86,7 @@ class World:
             s.commit()
         with self.db.session() as s:
             s.add(Job(id=job_id, status=status, runner="modal_gpu", owner_id=owner, n_inputs=len(photos),
-                      created_at=when, error=error, failed_step=failed_step))
+                      created_at=when, error=error, failed_step=failed_step, name=f"Trip {job_id}"))
             s.flush()
             for pid, st, scene, comp, taken, beat in photos:
                 s.add(Photo(job_id=job_id, photo_id=pid, input_key=f"0123456789abcdef/{pid}.jpg",

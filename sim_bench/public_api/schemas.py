@@ -55,6 +55,8 @@ class FileSpec(BaseModel):
 
 class UploadIn(BaseModel):
     files: List[FileSpec]
+    # T6.7a: the trip name (optional; empty = named by the photos' dates); cleaned and checked by UploadService
+    name: Optional[str] = Field(default=None, max_length=4 * load_limits().max_album_name)
 
 
 class SignedFileOut(BaseModel):

@@ -70,3 +70,7 @@ max_merge: 100
 # restored for this many days; then the daily sweep removes its rows, copies, face crops and uploads. A deleted
 # album still counts against the month's quota.
 restore_days: 30
+
+# Album name (T6.7a, owner decision 25): the trip name at upload is optional; empty = the album is named by its
+# photos' dates ("12-19 Jul 2026"). At most this many characters after spaces are tidied (the column holds 128).
+max_album_name: 80

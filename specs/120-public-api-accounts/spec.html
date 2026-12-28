@@ -1124,9 +1124,22 @@ the owner's runs (<code>owner_id</code> NULL); steps and step count from
 <td><code>sim_bench/public_api/uploads.py</code></td>
 <td><code>UploadService.complete</code></td>
 <td>creates only the <code>jobs</code> row</td>
-<td>creates the run through <code>RunRecords.create</code> (album named
-"Upload, 29 Nov 2026" until the trip-name decision)</td>
+<td>creates the run through <code>RunRecords.create</code>; T6.7a: the
+trip name given at <code>create</code> (optional,
+<code>uploads.name</code>) goes to <code>jobs.name</code>; none = the
+album is named by its photos' dates (<code>names.py</code>)</td>
 <td>R16</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/names.py</code> (new)</td>
+<td><code>clean_text</code>, <code>dates_name</code></td>
+<td>person names cleaned inside <code>album_repo.py</code>; albums named
+"Upload, <date>"</td>
+<td>one cleaning rule for person and album names; an album without a
+trip name named "12-19 Jul 2026" from its photos' dates (months from the
+wording file)</td>
+<td>R11</td>
 <td>●</td>
 </tr>
 <tr>
@@ -1176,10 +1189,12 @@ rename only</td>
 <td>reads the job's own tables (<code>photos</code>, <code>faces</code>,
 <code>job_people</code>: display and crop keys, capture time, canonical
 scene, reasons); Best N (5/10/20/30/50) from <code>AlbumTiers</code>;
-deleted albums left out; signed links; ✚ <code>developer</code>, ✚
-<code>merge_people</code>, ✚ <code>mark_not_a_person</code>, each edit
-logged in <code>user_edits</code> in the same transaction (W6b done: 409
-while the album is being made, "not a person" groups left out of
+deleted albums left out; the album name from <code>jobs.name</code> or
+its dates (T6.7a: no read touches the API tables); signed links; ✚
+<code>developer</code>, ✚ <code>merge_people</code>, ✚
+<code>mark_not_a_person</code>, each edit logged in
+<code>user_edits</code> in the same transaction (W6b done: 409 while the
+album is being made, "not a person" groups left out of
 <code>people</code>; deleted albums left out comes with W6c)</td>
 <td>R10 R11 R12</td>
 <td>◐</td>

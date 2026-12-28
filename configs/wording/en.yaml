@@ -49,3 +49,6 @@ album:
   busy: "This album is still being made. You can delete it once it is finished."
   too_late: "This was deleted too long ago and can no longer be restored."
   account_deleted: "Your account is being deleted. Restore it first to make or change albums."
+  bad_name: "That album name is too long."
+  # Short month names, January first, for an album named by its dates ("12-19 Jul 2026"): exactly 12 words
+  months: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec"

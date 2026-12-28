@@ -21,7 +21,9 @@ from sim_bench.pipeline.run_spec import RunSpec
 from sim_bench.public_api.accounts import AccountRepo
 from sim_bench.public_api.album_repo import ALL, PublicAlbumRepo
 from sim_bench.public_api.auth import Claims
+from sim_bench.public_api.names import dates_name
 from sim_bench.public_api.uploads import FileIn, UploadService
+from sim_bench.public_api.wording import load_wording
 from sim_bench.serving.curate_job import CurateJobInputs, JobCurator
 from sim_bench.serving.job_store import JobStore
 from sim_bench.serving.pipeline_runner import SpecBuilder
@@ -138,8 +140,9 @@ class _Uploads:
         for n in NAMES:
             Image.new("RGB", (1536, 1024), "gray").save(self.src / n)
 
-    def upload(self) -> str:
-        ticket = self.service.create(self.account, [FileIn(n, (self.src / n).stat().st_size) for n in NAMES])
+    def upload(self, name=None) -> str:
+        ticket = self.service.create(self.account, [FileIn(n, (self.src / n).stat().st_size) for n in NAMES],
+                                     name=name)
         for key, *_ in self.originals.signed:
             name = NAMES[int(key.split("/")[1][:4])]
             self.originals.put(key, (self.src / name).read_bytes())
@@ -170,6 +173,12 @@ class _Uploads:
                                             run_spec=JobRepo(self.db).get(job_id).run_spec))
 
 
+def made_on(uploads, job_id) -> str:
+    """An album with no trip name and no dated photo is named by the day its job was made, e.g. "29 Nov 2026"."""
+    d = JobRepo(uploads.db).get(job_id).created_at
+    return f"{d.day} {d.strftime('%b')} {d.year}"
+
+
 @pytest.fixture
 def uploads(one_db, tmp_path):
     db, sessions = one_db
@@ -185,8 +194,10 @@ class ut_UploadedAlbumReadsBack:
         repo = PublicAlbumRepo(uploads.sessions)
         album = repo.album(uploads.account.id, job_id)
         # W6a: reads come from the job's own tables (what the worker loaded from album.json + the bundle)
-        assert album.name == "Upload, 29 Nov 2026" and album.n_picks == 2
         photos = repo.photos(uploads.account.id, job_id, ALL).photos
+        days = sorted(p.taken_at for p in photos if p.taken_at)
+        assert days and album.n_picks == 2                                # no trip name: named by the photos' dates
+        assert album.name == dates_name(days[0], days[-1], NOW, load_wording().months)
         assert {f"{p.photo_id}.jpg" for p in photos} == set(NAMES)        # every photo the user uploaded
         assert all(p.display_key == f"display/{p.photo_id}.jpg" for p in photos)    # each with its display copy
         people = repo.people(uploads.account.id, job_id)
@@ -194,12 +205,15 @@ class ut_UploadedAlbumReadsBack:
         assert [r.status for r in RunStepRepo(uploads.db).rows(job_id)] == [COMPLETED] * len(STEPS)
 
     def test_a_public_albums_name_reads_back_from_creation(self, uploads):
-        """HYG-8: the name lives in the API tables (``albums`` via ``pipeline_runs``), the one read outside the job
-        tables; it must read back as soon as the upload completes, while the album is still queued."""
-        job_id = uploads.upload()
+        """T6.7a (was HYG-8): the name is on ``jobs``; it reads back as soon as the upload completes, while the album
+        is still queued: the trip name given, else the upload's day until photos with dates are loaded."""
+        named = uploads.upload(name="  Lake   Bled ")
+        unnamed = uploads.upload()
         repo = PublicAlbumRepo(uploads.sessions)
-        assert repo.album(uploads.account.id, job_id).name == "Upload, 29 Nov 2026"
-        assert [a.name for a in repo.list(uploads.account.id)] == ["Upload, 29 Nov 2026"]
+        assert repo.album(uploads.account.id, named).name == "Lake Bled"
+        assert repo.album(uploads.account.id, unnamed).name == made_on(uploads, unnamed)
+        assert sorted(a.name for a in repo.list(uploads.account.id)) == sorted([made_on(uploads, unnamed),
+                                                                                "Lake Bled"])
 
     def test_nobody_else_sees_it_and_the_owner_app_does_not_list_it(self, uploads):
         job_id = uploads.upload()

@@ -22,7 +22,7 @@ import yaml
 from sqlalchemy import func, select
 
 from sim_bench.control.db import ControlDB
-from sim_bench.control.models import Person, Upload
+from sim_bench.control.models import Job, Person, Upload
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +31,7 @@ __all__ = ["Limits", "load_limits", "QuotaGuard", "SpendGuard", "QuotaExceeded",
 
 SITE_ORIGINS_ENV = "ALBUMIFY_SITE_ORIGINS"
 NAME_COLUMN = Person.label.type.length      # the widest name the database holds
+ALBUM_NAME_COLUMN = Job.name.type.length    # the widest album name it holds
 _DEFAULT_PATH = Path(__file__).resolve().parents[2] / "configs" / "public.yaml"
 
 # accepted types: file extension -> the one content type the signed URL is made for
@@ -78,6 +79,8 @@ class Limits:
     max_merge: int = 100                     # groups merged into one in a single request
     # W6c (R13): a deleted album or account can be restored this many days, then the daily sweep purges it
     restore_days: int = 30
+    # T6.7a: an album's (trip) name given at upload, after cleaning; <= the jobs.name column
+    max_album_name: int = 80
 
     def __post_init__(self):
         object.__setattr__(self, "types", tuple(self.types))
@@ -91,6 +94,9 @@ class Limits:
             raise ValueError("rerun_styles is empty")
         if not 1 <= self.max_name <= NAME_COLUMN:
             raise ValueError(f"max_name {self.max_name} must be 1..{NAME_COLUMN} (the job_people.label column)")
+        if not 1 <= self.max_album_name <= ALBUM_NAME_COLUMN:
+            raise ValueError(f"max_album_name {self.max_album_name} must be 1..{ALBUM_NAME_COLUMN} (the jobs.name "
+                             "column)")
         if self.restore_days < 1:
             raise ValueError(f"restore_days must be >= 1, got {self.restore_days}")
         if self.max_merge < 1:

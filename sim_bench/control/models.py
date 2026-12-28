@@ -56,6 +56,9 @@ class Job(ControlBase):
     # spec-120 R13: when the account deleted this public album; every public read skips it, it can be restored for
     # restore_days (30), then the daily sweep purges it; NULL = not deleted
     deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    # spec-120 T6.7a: the album's name as the user gave it at upload (owner decision 25: optional); NULL = named by
+    # its photos' dates when read (``public_api/names.py``). A re-run copies the name of the album it re-runs.
+    name: Mapped[Optional[str]] = mapped_column(String(128))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
@@ -228,6 +231,8 @@ class Upload(ControlBase):
     # spec-120 R12: a re-run's upload row (counted in quota and spend like any upload) uses the originals of this
     # earlier upload, ``uploads/<originals_of>/``; NULL = its own originals
     originals_of: Mapped[Optional[str]] = mapped_column(String(64))
+    # spec-120 T6.7a: the trip name given with the upload (optional, cleaned); copied to ``jobs.name`` at complete
+    name: Mapped[Optional[str]] = mapped_column(String(128))
 
     __table_args__ = (Index("ix_uploads_account_completed", "account_id", "completed_at"),
                       Index("ix_uploads_completed", "completed_at"))

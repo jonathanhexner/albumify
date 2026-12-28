@@ -31,6 +31,7 @@ from sim_bench.control.jobs import LIVE, QUEUED, SUCCEEDED, JobRepo
 from sim_bench.control.models import Account, Job, Upload
 from sim_bench.public_api.accounts import AccountRepo
 from sim_bench.public_api.limits import Limits, QuotaGuard, SpendGuard, load_limits
+from sim_bench.public_api.names import clean_text
 from sim_bench.public_api.wording import Wording, load_wording
 from sim_bench.serving.queue_kick import NoKick, QueueKick
 from sim_bench.serving.serving_config import ServingConfig, load_serving_config
@@ -185,9 +186,19 @@ class UploadService:
 
     # -- create / complete --------------------------------------------------------------------------------------
 
-    def create(self, account: Account, files: Sequence[FileIn]) -> UploadTicket:
+    def album_name(self, name: Optional[str]) -> Optional[str]:
+        """The trip name as stored (T6.7a): cleaned like a person's name; None when empty or nothing visible is left
+        (the album is then named by its dates); ``UploadRefused`` 422 past ``max_album_name``."""
+        cleaned = clean_text(name or "")
+        if len(cleaned) > self.limits.max_album_name:
+            raise UploadRefused(self.wording.album["bad_name"], 422)
+        return cleaned or None
+
+    def create(self, account: Account, files: Sequence[FileIn], name: Optional[str] = None) -> UploadTicket:
+        """``name``: the trip name (optional, owner decision 25); empty = the album is named by its dates."""
         AccountRepo.require_active(account)                        # R13: a deleted account makes nothing
         AccountRepo.require_consent(account)                       # R3
+        name = self.album_name(name)                               # T6.7a, before anything is stored
         checked = self._checked(files)                             # R5
         total = sum(f["size"] for f in checked)
         est = self.estimate(len(checked), total)                   # R6
@@ -196,7 +207,8 @@ class UploadService:
         upload_id, now = self._new_id(), self._clock()
         with self.db.session() as s:
             s.add(Upload(id=upload_id, account_id=account.id, files=checked, n_photos=len(checked),
-                         total_bytes=total, runner=est.runner, estimated_dollars=est.dollars, created_at=now))
+                         total_bytes=total, runner=est.runner, estimated_dollars=est.dollars, created_at=now,
+                         name=name))
         expires_s = int(self.limits.upload_url_minutes * 60)
         signed = [SignedFile(name=f["name"], content_type=f["content_type"],
                              url=self.store.presigned_put(f"{upload_id}/{f['key']}", f["size"], f["content_type"],
@@ -242,8 +254,8 @@ class UploadService:
         """The upload's run, whole (spec-120 R16): job, fixed run spec, planned steps, album and run rows."""
         from sim_bench.serving.run_record import RunInputs
 
-        self._run(RunInputs(run_id=upload.id, runner=upload.runner, spec=self._pipeline_spec(),
-                            album_name=album_name(upload.created_at), album_source=f"upload:{upload.id}",
+        self._run(RunInputs(run_id=upload.id, runner=upload.runner, spec=self._pipeline_spec(), name=upload.name,
+                            album_name=upload.name or album_name(upload.created_at), album_source=f"upload:{upload.id}",
                             owner_id=account.id, n_inputs=upload.n_photos, source=f"upload:{upload.id}"))
 
     def _run(self, inputs: "RunInputs") -> None:
@@ -285,8 +297,8 @@ class UploadService:
             # checked again with this one counted: a parallel re-run or upload may have taken the last slot
             self.quota.check(account.id, first.n_photos, exclude=new_id)
             self.spend.check(est.dollars, exclude=new_id)
-            self._run(RunInputs(run_id=new_id, runner=est.runner, spec=spec, pipeline=style,
-                                album_name=self._album_name_of(job_id) or album_name(now),
+            self._run(RunInputs(run_id=new_id, runner=est.runner, spec=spec, pipeline=style, name=src.name,
+                                album_name=src.name or album_name(now),
                                 album_source=f"{RERUN_SOURCE}{job_id}", owner_id=account.id,
                                 n_inputs=first.n_photos, source=f"upload:{first.id}", rerun_of=job_id))
         except Exception:
@@ -320,10 +332,10 @@ class UploadService:
         if job.status != SUCCEEDED:
             raise UploadRefused(words["not_finished"], 409)
         if row.running is not None:
-            return _RerunSource(first=upload, running=row.running)
+            return _RerunSource(first=upload, running=row.running, name=job.name)
         if upload is None or not self._originals_kept(upload):
             raise UploadRefused(words["originals_gone"], 410)
-        return _RerunSource(first=upload, running=None)
+        return _RerunSource(first=upload, running=None, name=job.name)
 
     def _add_rerun_upload(self, account: Account, new_id: str, first: Upload, est: UploadEstimate,
                           now: datetime) -> None:
@@ -355,26 +367,17 @@ class UploadService:
         stored = self.store.sizes(f"{upload.id}/")
         return all(f"{upload.id}/{f['key']}" in stored for f in upload.files)
 
-    def _album_name_of(self, job_id: str) -> Optional[str]:
-        """The name of the album ``job_id`` (API tables, where ``RunRecords.create`` wrote it); a re-run keeps it."""
-        from sim_bench.api.database.models import Album, PipelineRun
-
-        session = self._api_sessions()
-        try:
-            return session.scalar(select(Album.name).join(PipelineRun, PipelineRun.album_id == Album.id)
-                                  .where(PipelineRun.id == job_id))
-        finally:
-            session.close()
-
 
 @dataclass(frozen=True, slots=True)
 class _RerunSource:
     first: Optional[Upload]             # the upload whose originals a re-run reads
     running: Optional[str]              # a re-run of the album in this style still queued or running
+    name: Optional[str] = None          # the album's name (``jobs.name``): a re-run keeps it (None = by its dates)
 
 
 def album_name(created_at: datetime) -> str:
-    """Until the site asks for a trip name (open decision, spec-120): the upload's date, e.g. "Upload, 28 Nov 2026"."""
+    """The ``albums.name`` of an upload without a trip name, in the owner's API tables only (never shown on the
+    public site, which names it by its dates, T6.7a): e.g. "Upload, 28 Nov 2026"."""
     return f"Upload, {created_at.day} {created_at.strftime('%b %Y')}"
 
 

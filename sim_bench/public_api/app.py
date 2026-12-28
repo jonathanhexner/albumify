@@ -139,7 +139,7 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
         """Limits checked, then one signed PUT URL per file (R5), the expected wait and where it runs (R6)."""
         files = [FileIn(f.name, f.size, f.content_type) for f in body.files]
         with _answers(request):
-            return UploadTicketOut.of(upload_service(request).create(account, files))
+            return UploadTicketOut.of(upload_service(request).create(account, files, name=body.name))
 
     @app.post("/v1/uploads/{upload_id}/complete", response_model=UploadCompleteOut)
     def complete_upload(upload_id: str, request: Request, account: Account = Depends(current_account)):

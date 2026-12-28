@@ -2,7 +2,30 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28)
+**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28)
+
+## 2026-12-28 — T6.7a album name on `jobs`: optional trip name, else named by its dates
+
+Owner decision 25 (2026-12-28): the trip name at upload is optional; empty = the album is named by its dates.
+
+| Decision (team) | Rule |
+|---|---|
+| Which dates | the first and last capture time over all the album's photos (`photos.taken_at`); "12 Jul 2026", "12-19 Jul 2026", "28 Jul - 3 Aug 2026", "28 Dec 2026 - 3 Jan 2027" |
+| Before photos are loaded, or none dated | the job's day ("28 Dec 2026") |
+| Name cleaning | the same rule as a person's name (`names.clean_text`); nothing visible = no name; at most `max_album_name` 80, else 422 `album.bad_name` |
+| Month names | from the wording file (`album.months`, 12 words), never the machine's locale |
+| Older public jobs | no backfill: `jobs.name` NULL reads as their dates (better than "Upload, <date>") |
+| Owner app's `albums.name` | still written (the trip name or "Upload, <date>"); the public site never reads it |
+
+| Claim | Evidence |
+|---|---|
+| Named by dates, every shape | `tests/public_api/test_album_name.py::ut_DatesName::test_named_by_its_dates` (8 cases) |
+| Trip name kept, cleaned; empty or invisible = by dates; 80 ok, 81 refused before anything is stored | `ut_TripName` (5 tests + parametrized empties) |
+| A re-run copies the name | `ut_TripName::test_a_rerun_keeps_the_name`, `test_a_rerun_of_an_unnamed_album_is_named_by_the_same_dates` |
+| Read from `jobs`, no API-table join; still 1 query for the list | `ut_ReadsFromTheJob`, `test_isolation.py::ut_QueryCounts` (list 1, album 2) unchanged and green |
+| Name reads back while queued (was HYG-8) | `tests/serving/test_run_record.py::ut_UploadedAlbumReadsBack::test_a_public_albums_name_reads_back_from_creation`; the real worker save then names it by the photos' dates (`test_an_uploaded_album_reads_back_through_the_public_api`) |
+| New tests | `test_album_name.py` 27 passed |
+| Dirs | `tests/public_api tests/serving tests/control`: 673 passed, 0 failed |
 
 ## 2026-12-28 — W6c delete, restore, purge: code and tests done (real R2 purge ~31 Dec)
 

@@ -268,6 +268,11 @@ id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
 <li><a
+href="#2026-12-28--t67a-album-name-on-jobs-optional-trip-name-else-named-by-its-dates"
+id="toc-2026-12-28--t67a-album-name-on-jobs-optional-trip-name-else-named-by-its-dates">2026-12-28
+— T6.7a album name on <code>jobs</code>: optional trip name, else named
+by its dates</a></li>
+<li><a
 href="#2026-12-28--w6c-delete-restore-purge-code-and-tests-done-real-r2-purge-31-dec"
 id="toc-2026-12-28--w6c-delete-restore-purge-code-and-tests-done-real-r2-purge-31-dec">2026-12-28
 — W6c delete, restore, purge: code and tests done (real R2 purge ~31
@@ -371,7 +376,101 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and
 tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done
 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code
-and tests done 2026-12-28)</p>
+and tests done 2026-12-28; T6.7a album name done 2026-12-28)</p>
+<h2
+id="2026-12-28--t67a-album-name-on-jobs-optional-trip-name-else-named-by-its-dates">2026-12-28
+— T6.7a album name on <code>jobs</code>: optional trip name, else named
+by its dates</h2>
+<p>Owner decision 25 (2026-12-28): the trip name at upload is optional;
+empty = the album is named by its dates.</p>
+<table>
+<thead>
+<tr>
+<th>Decision (team)</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which dates</td>
+<td>the first and last capture time over all the album's photos
+(<code>photos.taken_at</code>); "12 Jul 2026", "12-19 Jul 2026", "28 Jul
+- 3 Aug 2026", "28 Dec 2026 - 3 Jan 2027"</td>
+</tr>
+<tr>
+<td>Before photos are loaded, or none dated</td>
+<td>the job's day ("28 Dec 2026")</td>
+</tr>
+<tr>
+<td>Name cleaning</td>
+<td>the same rule as a person's name (<code>names.clean_text</code>);
+nothing visible = no name; at most <code>max_album_name</code> 80, else
+422 <code>album.bad_name</code></td>
+</tr>
+<tr>
+<td>Month names</td>
+<td>from the wording file (<code>album.months</code>, 12 words), never
+the machine's locale</td>
+</tr>
+<tr>
+<td>Older public jobs</td>
+<td>no backfill: <code>jobs.name</code> NULL reads as their dates
+(better than "Upload, <date>")</td>
+</tr>
+<tr>
+<td>Owner app's <code>albums.name</code></td>
+<td>still written (the trip name or "Upload, <date>"); the public site
+never reads it</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Named by dates, every shape</td>
+<td><code>tests/public_api/test_album_name.py::ut_DatesName::test_named_by_its_dates</code>
+(8 cases)</td>
+</tr>
+<tr>
+<td>Trip name kept, cleaned; empty or invisible = by dates; 80 ok, 81
+refused before anything is stored</td>
+<td><code>ut_TripName</code> (5 tests + parametrized empties)</td>
+</tr>
+<tr>
+<td>A re-run copies the name</td>
+<td><code>ut_TripName::test_a_rerun_keeps_the_name</code>,
+<code>test_a_rerun_of_an_unnamed_album_is_named_by_the_same_dates</code></td>
+</tr>
+<tr>
+<td>Read from <code>jobs</code>, no API-table join; still 1 query for
+the list</td>
+<td><code>ut_ReadsFromTheJob</code>,
+<code>test_isolation.py::ut_QueryCounts</code> (list 1, album 2)
+unchanged and green</td>
+</tr>
+<tr>
+<td>Name reads back while queued (was HYG-8)</td>
+<td><code>tests/serving/test_run_record.py::ut_UploadedAlbumReadsBack::test_a_public_albums_name_reads_back_from_creation</code>;
+the real worker save then names it by the photos' dates
+(<code>test_an_uploaded_album_reads_back_through_the_public_api</code>)</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td><code>test_album_name.py</code> 27 passed</td>
+</tr>
+<tr>
+<td>Dirs</td>
+<td><code>tests/public_api tests/serving tests/control</code>: 673
+passed, 0 failed</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-12-28--w6c-delete-restore-purge-code-and-tests-done-real-r2-purge-31-dec">2026-12-28
 — W6c delete, restore, purge: code and tests done (real R2 purge ~31
