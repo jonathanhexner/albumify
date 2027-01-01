@@ -2,6 +2,15 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [TEST] spec-120 proof run: real checks 1-10 on Neon, R2 and Modal; SIGHTING-171 fix
+**Files**: `tests/_db.py` (SharedPostgres: schema once per child session, shared engine, rows cleared in one statement), `tests/conftest.py`,
+`tests/storage/test_neon_parity.py` (8 shards), `configs/pipeline.yaml` (minimal_pipeline gains extract_geo_metadata),
+`tests/serving/test_pipeline_runner.py`, `scripts/public_upload_trial.py --probe`, `sim_bench/serving/modal_app.py` (deploy comment), spec-120 updates/REVIEW, SIGHTINGS
+**Change**: 9 of 10 checks pass (health + 401, 50-photo trial, re-run, 1,000-photo album reads 0.10 s, Neon sleeps, delete + 31-day sweep
+empties R2, 0 secret hits, 200-photo close-out); SIGHTING-160 and 164 resolved; Neon parity 118 -> 16.5 min. Open: staging 1,000 photos
+~18.7 min vs 15 (SIGHTING-172); R2 CORS needs an admin token. Modal redeployed from this branch. Cost ~$0.23. Merged from lane/120-proof-run.
+**Reason**: spec-120's last gate before main (owner decisions 22, 36).
+
 ### 2027-01-01 [BUGFIX] SIGHTING-170: sharp photos scored 0.00 on 768 px copies; unscored photos kept; memory telemetry; no photo names in logs
 **Files**: `sim_bench/quality_assessment/{noise_robust,rule_based,photo_scoring,quality_filter}.py`, `sim_bench/pipeline/steps/{score_iqa,filter_quality}.py`,
 `sim_bench/pipeline/context.py`, `sim_bench/serving/{staging,upload_stager,db_progress,curate_job,runners}.py`, `sim_bench/utils/memory_telemetry.py` (new),
