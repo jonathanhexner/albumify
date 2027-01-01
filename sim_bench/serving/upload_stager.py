@@ -15,20 +15,26 @@ content is already in the upload is staged once. A file that is not a readable p
 fatal; an upload with no readable photo fails the job. View copies are made here because staging is the only step
 that holds the originals (they are deleted after 7 days); their uploads run in parallel and all finish before the GPU
 run starts, and a failed upload fails the job (a photo without its view copy would be a broken full view).
+
+SIGHTING-172: the originals are read (GET + decode + both copies) by ``READ_WORKERS`` threads, at most twice that
+many ahead of the file being accepted; files are accepted one at a time in upload order, so photo ids, duplicates
+and skips are exactly as before. A photo whose 768 px input is already staged is decoded at reduced size for its
+view copy (:func:`draft_for`, JPEG); the 768 px input always comes from a full decode, byte for byte as before.
 """
 from __future__ import annotations
 
 import logging
 import re
-from collections import Counter
+from collections import Counter, deque
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Callable, Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple, TypeVar
 
 from sim_bench.serving.input_store import InputStore
-from sim_bench.serving.staging import ANALYSIS_EDGE, downsample_image, open_photo
-from sim_bench.storage.object_store import MAX_QUEUED_UPLOADS, UPLOAD_WORKERS, VIEW_DIR, ObjectStore, job_key
+from sim_bench.serving.staging import ANALYSIS_EDGE, downsample_image, draft_for, open_photo
+from sim_bench.storage.object_store import (MAX_QUEUED_UPLOADS, READ_WORKERS, UPLOAD_WORKERS, VIEW_DIR, ObjectStore,
+                                            job_key)
 from sim_bench.utils.boundary_log import log_boundary
 
 logger = logging.getLogger(__name__)
@@ -112,6 +118,20 @@ class _Batch:
 
 
 @dataclass(frozen=True, slots=True)
+class _Read:
+    """One uploaded file as a read worker left it: its bytes, its photo id and input key before de-duplication, the
+    768 px bytes if that key was not staged yet, its view copy; ``why`` = the reason to skip it (None = readable)."""
+    f: Dict
+    data: Optional[bytes] = None
+    stem: str = ""
+    key: Optional[str] = None
+    size: Optional[List[int]] = None
+    staged: Optional[bytes] = None
+    view: Optional[bytes] = None
+    why: Optional[str] = None
+
+
+@dataclass(frozen=True, slots=True)
 class _Staged:
     """One accepted file: its input key, photo id, original size, the 768 px bytes if new, its view copy if any."""
     key: str
@@ -123,25 +143,29 @@ class _Staged:
 
 class UploadStager:
     def __init__(self, uploads: ObjectStore, inputs: InputStore, *, view_edge: int,
-                 views: Optional[ObjectStore] = None, max_queued: int = MAX_QUEUED_UPLOADS):
+                 views: Optional[ObjectStore] = None, max_queued: int = MAX_QUEUED_UPLOADS,
+                 read_workers: int = READ_WORKERS):
         """``uploads``: the R2 store under ``uploads/``; ``inputs``: the shared input store (Modal Volume);
         ``view_edge``: the view copies' longest edge (``Limits.view_edge``, ``configs/public.yaml``); ``views``: the
         job store (R2 under ``jobs/``) for the view copies, None = none written (owner runs, older callers);
-        ``max_queued``: view copies waiting for their upload at most (memory bound)."""
+        ``max_queued``: view copies waiting for their upload at most (memory bound); ``read_workers``: originals
+        read and decoded at once (SIGHTING-172)."""
         self.uploads, self.inputs, self.views = uploads, inputs, views
-        self.view_edge, self.max_queued = view_edge, max_queued
+        self.view_edge, self.max_queued, self.read_workers = view_edge, max_queued, read_workers
 
     def calc(self, inputs: StageInputs) -> StageResult:
         with log_boundary("job stage_upload", inputs.job_id):
             return self._stage(inputs)
 
     def _stage(self, inputs: StageInputs) -> StageResult:
-        with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="view") as puts:
+        with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="view") as puts, \
+                ThreadPoolExecutor(max_workers=self.read_workers, thread_name_prefix="read") as reads:
             batch = _Batch(job_id=inputs.job_id, puts=puts)
-            for f in inputs.files:
-                one = self._stage_one(inputs.originals, f, batch.keys, batch.used, batch.skipped)
+            for read in _in_order(reads, lambda f: self._read(inputs.originals, f), inputs.files,
+                                  ahead=2 * self.read_workers):
+                one = self._take(read, batch)
                 if one is not None:
-                    self._accept(f, one, batch)
+                    self._accept(read.f, one, batch)
             for done in batch.pending:
                 done.result()                    # a failed view-copy upload fails the job, before the GPU run
         if batch.skipped:                # counts and reasons only: photo file names are never logged (G7)
@@ -167,30 +191,79 @@ class UploadStager:
         batch.originals[one.key] = f["name"]
         batch.sizes[one.key] = one.size
 
-    def _stage_one(self, originals: str, f: Dict, keys: List[str], used: Set[str],
-                   skipped: List[Tuple[str, str]]) -> Optional[_Staged]:
-        """Read one uploaded file and make its sizes from one decode; None (and a ``skipped`` entry) if it is
-        missing, a second copy of a photo already in the upload, or not a readable photo."""
-        name = f["name"]
+    def _read(self, originals: str, f: Dict) -> _Read:
+        """A read worker: GET one original and make its copies from one decode. Its photo id and input key are the
+        ones it gets when no earlier file took that name (:meth:`_take` corrects them when one did)."""
         try:
             data = self.uploads.get(f"{originals}/{f['key']}")
         except KeyError:
-            skipped.append((name, "not in the upload"))
-            return None
+            return _Read(f, why="not in the upload")
+        stem = photo_stem(f["name"])
+        key = self.inputs.key_for_bytes(data, stem)
         try:
-            stem = unused_stem(photo_stem(name), used)
-            key = self.inputs.key_for_bytes(data, stem)
-            if any(k.split("/", 1)[0] == key.split("/", 1)[0] for k in keys):
-                skipped.append((name, "the same photo is in the upload twice"))
-                return None
-            with open_photo(data) as img:              # opened once: both sizes come from this decode
-                size = [int(img.size[0]), int(img.size[1])]
-                staged = None if self.inputs.has(key) else downsample_image(img, ANALYSIS_EDGE)
+            size, staged, view = self._copies(data, need_input=not self.inputs.has(key))
+        except Exception as e:           # not a photo PIL can read: skipped by _take, never sinks the job
+            return _Read(f, data, stem, key, why=f"not a readable photo ({type(e).__name__})")
+        return _Read(f, data, stem, key, size=size, staged=staged, view=view)
+
+    def _copies(self, data: bytes, need_input: bool) -> Tuple[List[int], Optional[bytes], Optional[bytes]]:
+        """(stored size, the 768 px input or None, the view copy or None). With the input to make, both sizes come
+        from one full decode, as before; without it, the view copy comes from a reduced decode (SIGHTING-172)."""
+        with open_photo(data) as img:
+            size = [int(img.size[0]), int(img.size[1])]
+            if need_input:
+                staged = downsample_image(img, ANALYSIS_EDGE)
                 view = downsample_image(img, self.view_edge, drop_gps=True) if self.views is not None else None
-        except Exception as e:           # not a photo PIL can read: skip it, never sink the job
-            skipped.append((name, f"not a readable photo ({type(e).__name__})"))
+                return size, staged, view
+            if self.views is None:
+                img.load()               # still check it is a readable photo, as the full decode did
+                return size, None, None
+            full = draft_for(img, self.view_edge)
+            return size, None, downsample_image(img, self.view_edge, drop_gps=True, full_size=full)
+
+    def _take(self, read: _Read, batch: _Batch) -> Optional[_Staged]:
+        """Accept a read file in upload order: None (and a ``skipped`` entry) if it is missing, a second copy of a
+        photo already in the upload, or not a readable photo; else its final photo id and input key."""
+        name = read.f["name"]
+        if read.key is None:
+            batch.skipped.append((name, read.why))
             return None
-        return _Staged(key=key, stem=stem, size=size, staged=staged, view=view)
+        if any(k.split("/", 1)[0] == read.key.split("/", 1)[0] for k in batch.keys):
+            batch.skipped.append((name, "the same photo is in the upload twice"))
+            return None
+        if read.why is not None:
+            batch.skipped.append((name, read.why))
+            return None
+        stem = unused_stem(read.stem, batch.used)
+        key, staged = read.key, read.staged
+        if stem != read.stem:            # an earlier file took the name: the key (its folder hash) has the new one
+            key = self.inputs.key_for_bytes(read.data, stem)
+            if self.inputs.has(key):
+                staged = None
+            elif staged is None:
+                with open_photo(read.data) as img:
+                    staged = downsample_image(img, ANALYSIS_EDGE)
+        return _Staged(key=key, stem=stem, size=read.size, staged=staged, view=read.view)
+
+
+_T, _R = TypeVar("_T"), TypeVar("_R")
+_END = object()
+
+
+def _in_order(pool: ThreadPoolExecutor, fn: Callable[[_T], _R], items: Iterable[_T], ahead: int) -> Iterator[_R]:
+    """``fn`` of each item run on ``pool``, the results handed out in the items' order, at most ``ahead`` started
+    and not yet handed out (each holds an original's bytes: memory bound)."""
+    it, running = iter(items), deque()
+    for item in it:
+        running.append(pool.submit(fn, item))
+        if len(running) >= ahead:
+            break
+    while running:
+        done = running.popleft().result()
+        nxt = next(it, _END)
+        if nxt is not _END:
+            running.append(pool.submit(fn, nxt))
+        yield done
 
 
 def _reason_counts(skipped: Sequence[Tuple[str, str]]) -> str:

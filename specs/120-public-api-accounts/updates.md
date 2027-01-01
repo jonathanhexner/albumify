@@ -2,8 +2,32 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and tests done 2026-12-28, deploy and real checks ~31 Dec; W8 gate v2 debt pass done 2027-01-01: gate 0 FAIL; proof run 2027-01-01: checks 1-4, 6-10 pass, check 5 staging target missed (SIGHTING-172) and R2 CORS waits for the owner's admin token)
+**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and tests done 2026-12-28, deploy and real checks ~31 Dec; W8 gate v2 debt pass done 2027-01-01: gate 0 FAIL; proof run 2027-01-01: checks 1-4, 6-10 pass, check 5 staging target missed (SIGHTING-172, fixed 2027-01-02: 0.13 s a photo, 1,000 ~2.2 min) and R2 CORS waits for the owner's admin token)
 
+
+## 2027-01-02 — SIGHTING-172 fixed: staging 1.07 -> 0.13 s a photo (check 5 staging now passes)
+
+Branch `fix/172-staging-speed`. Owner decision 37 (fix-then-report). `UploadStager` reads the originals (R2 GET,
+decode, both copies) in `READ_WORKERS` = 4 threads, at most 8 ahead, and accepts them one at a time in upload order,
+so photo ids, duplicates and skips are as before. A photo whose 768 px input is already staged gets its 2048 px view
+copy from a reduced JPEG decode (`staging.draft_for`, DCT scaling only when the result stays >= the copy's size);
+the 768 px input always comes from a full decode, byte for byte as before (`STAGING_VERSION` unchanged). R2 client
+pool 17 -> 21 connections. HEIC: pillow-heif has no reduced decode, so HEIC is full-decoded as before.
+`scripts/public_upload_trial.py --start` picks photos further into a folder.
+
+| Claim | Evidence |
+|---|---|
+| Staging on Modal (2 CPU): 1.07 -> **0.13 s a photo**; 1,000 photos 17.8 -> **~2.2 min** (target < 15) | the same case as the failing check (200 Slovakia26 originals, already staged, "0 new"), boundary log `job stage_upload`: before `up-20270101-232102-5c1921` 213.7 s for 1,437 MB; after `up-20270102-000136-7ce25f` (photos 201-400, 1,558 MB) **25.9 s** (the whole Modal call with the volume commit 35.2 s; 1,000 = 2.9 min). Job succeeded in 2.3 min: 113 picks, 200 photos, 200 display + 200 view copies, 5 people, 38/38 run_steps |
+| New photos (full decode + both copies) are as fast | throwaway Modal function, same image, 2 CPU, the same 200 originals from R2 into an empty input store (nothing written to R2, the volume or the DB): 4 readers **24.3 s** (0.12 s a photo, 200 new); 1 reader 80.6 s |
+| 768 px inputs byte-identical to the old path | `tests/serving/test_upload_stager.py::ut_FasterStaging` (8: JPEG 5000x3750 Orientation 6 and HEIC 3000x4000 with camera EXIF, new and staged before; reduced decode only for JPEGs it can shrink; upright copy without EXIF; order under parallel reads; renamed photo whose first name was staged; missing original). Real photos, HEAD's `UploadStager` vs this one on 40 originals (12 HEIC + 12 JPEG Google_Germany, 16 JPEG Slovakia26, 192 MB): same manifest and skips; inputs byte-identical 40/40; view copies of new photos byte-identical 40/40 |
+| View copies of photos staged before: same size, orientation, capture time | same 40: 32/40 byte-identical, the 8 Germany 4624x3468 JPEGs decoded at 1/2: same size and EXIF (Orientation, capture time, no GPS), mean difference 1.46 grey levels at most |
+| Local speed | the 40 photos from a local store (no network): fresh 13.0 -> 4.1 s, staged before 9.5 -> 2.8 s |
+| Tests | `tests/serving tests/public_api tests/control tests/scripts/test_public_upload_trial.py`: **728 passed, 0 failed** (53.5 min on a shared PC) |
+| Gate | `python -m scripts.review_gate --base main`: 148 modules, **0 FAIL**, verdict PASS; changed modules pass (warnings in them 5 before, 5 after) |
+
+Cost (Modal `billing report --for today`, UTC 1 Jan): $0.88 before this fix, $0.95 after: **$0.07** for the trial
+(200 photos, GPU ~1 min) and the throwaway staging function (2 CPU, ~2 min); day total under the $5 cap. Probe data removed: the trial album `up-20270102-000136-7ce25f` (probe
+`probe_closeout`) deleted and purged: R2 200 originals and 746 job files -> 0, its job and upload rows gone.
 
 ## 2027-01-01 — Proof run: real checks 1-10 on Neon, R2 and Modal
 

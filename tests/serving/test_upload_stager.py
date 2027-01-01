@@ -14,11 +14,11 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import NO_READABLE_PHOTO, STAGE_UPLOAD, JobRepo
 from sim_bench.control.models import Account, Upload
 from sim_bench.serving.input_store import InputStore
-from sim_bench.serving.staging import downsample
+from sim_bench.serving.staging import downsample, downsample_image, draft_for, open_photo
 from sim_bench.serving.upload_stager import StageInputs, UploadStager, launch_upload_job, photo_stem
 from sim_bench.public_api.limits import load_limits
 from sim_bench.public_api.wording import load_wording
-from sim_bench.storage.object_store import MAX_QUEUED_UPLOADS, UPLOAD_WORKERS, LocalObjectStore
+from sim_bench.storage.object_store import MAX_QUEUED_UPLOADS, READ_WORKERS, UPLOAD_WORKERS, LocalObjectStore
 
 NOW = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
 VIEW_EDGE = load_limits().view_edge                       # production config: 2048
@@ -314,6 +314,145 @@ class ut_UploadStager:
     def test_photo_ids_are_safe(self, name, stem):
         assert photo_stem(name) == stem
         InputStore("x").path(f"{'0' * 16}/{photo_stem(name)}.jpg")       # a valid input key
+
+
+class _TimedStore(LocalObjectStore):
+    """The R2 ``uploads/`` store where a GET takes longer for earlier files (a later one finishes first); counts the
+    GETs in flight at once."""
+
+    def __init__(self, root, delays):
+        import threading
+        super().__init__(root)
+        self.delays, self.now, self.max_at_once = delays, 0, 0
+        self._lock = threading.Lock()
+
+    def get(self, key):
+        import time
+        with self._lock:
+            self.now += 1
+            self.max_at_once = max(self.max_at_once, self.now)
+        time.sleep(self.delays.get(key.rsplit("/", 1)[1], 0))
+        try:
+            return super().get(key)
+        finally:
+            with self._lock:
+                self.now -= 1
+
+
+def textured_jpeg(w, h, orientation=6) -> bytes:
+    """A photo-like JPEG (a gradient with noise, not one colour) with capture time, GPS and Orientation."""
+    from PIL import ImageFilter
+    texture = Image.effect_noise((w, h), 40).filter(ImageFilter.GaussianBlur(2))      # detail, not pure noise
+    base = Image.merge("RGB", [Image.linear_gradient("L").resize((w, h)), texture,
+                               Image.radial_gradient("L").resize((w, h))])
+    ex = Image.Exif()
+    ex[274] = orientation
+    ex[0x0132] = TAKEN
+    ex.get_ifd(0x8769)[0x9003] = TAKEN
+    ex.get_ifd(0x8825)[2] = (48.0, 8.0, 30.0)
+    buf = io.BytesIO()
+    base.save(buf, "JPEG", quality=90, exif=ex.tobytes())
+    return buf.getvalue()
+
+
+def _one_decode(data: bytes, edge: int, drop_gps: bool = False) -> bytes:
+    """The staged copy as the path before SIGHTING-172 made it: one full decode, then the resize."""
+    with open_photo(data) as img:
+        return downsample_image(img, edge, drop_gps=drop_gps)
+
+
+class ut_FasterStaging:
+    """SIGHTING-172: originals read in parallel, a photo staged before decoded smaller for its view copy; the staged
+    output is what one full decode per photo gave (size, orientation, capture time; the 768 px input byte for byte)."""
+
+    @pytest.mark.parametrize("make", [lambda: textured_jpeg(5000, 3750), lambda: heic(3000, 4000,
+                                                                                       exif=camera_exif())])
+    def test_a_new_photo_gets_the_same_bytes_as_one_full_decode(self, tmp_path, make):
+        data = make()
+        views = LocalObjectStore(tmp_path / "jobs")
+        res = Upl(tmp_path).add("a.jpg", data).stage(views=views)
+        assert up_input(tmp_path, res).read_bytes() == _one_decode(data, 768)
+        assert views.get("up-1/view/a.jpg") == _one_decode(data, VIEW_EDGE, drop_gps=True)
+
+    def test_a_big_jpeg_staged_before_gets_the_same_view_copy_from_a_smaller_decode(self, tmp_path):
+        data = textured_jpeg(5000, 3750)
+        Upl(tmp_path, "up-1").add("a.jpg", data).stage()
+        views = LocalObjectStore(tmp_path / "jobs")
+        res = Upl(tmp_path, "up-2").add("a.jpg", data).stage(views=views)
+        assert res.n_new == 0 and res.sizes == {res.keys[0]: [5000, 3750]}
+        old = Image.open(io.BytesIO(_one_decode(data, VIEW_EDGE, drop_gps=True)))
+        with Image.open(io.BytesIO(views.get("up-2/view/a.jpg"))) as new:
+            assert new.size == old.size == (2048, 1536)
+            _no_gps_kept_rest(new)                              # Orientation 6, capture time kept, no location
+            assert dict(new.getexif()) == dict(old.getexif())
+            diff = [abs(a - b) for a, b in zip(new.convert("L").getdata(), old.convert("L").getdata())]
+        assert sum(diff) / len(diff) < 2.0, "the smaller decode changes pixels only slightly"
+
+    def test_the_smaller_decode_is_used_only_for_jpegs_it_can_shrink(self, tmp_path):
+        with open_photo(textured_jpeg(5000, 3750)) as img:
+            assert draft_for(img, VIEW_EDGE) == (5000, 3750)
+            img.load()
+            assert img.size == (2500, 1875)                     # decoded at 1/2: still >= 2048 x 1536
+        with open_photo(textured_jpeg(4000, 3000)) as img:     # 1/2 would be 2000 < 2048: full decode
+            draft_for(img, VIEW_EDGE)
+            img.load()
+            assert img.size == (4000, 3000)
+        with open_photo(png(3000, 4000)) as img:
+            draft_for(img, VIEW_EDGE)
+            img.load()
+            assert img.size == (3000, 4000)
+
+    def test_a_heic_staged_before_gets_the_same_view_copy(self, tmp_path):
+        data = heic(3000, 4000, exif=camera_exif())
+        Upl(tmp_path, "up-1").add("a.heic", data).stage()
+        views = LocalObjectStore(tmp_path / "jobs")
+        Upl(tmp_path, "up-2").add("a.heic", data).stage(views=views)
+        assert views.get("up-2/view/a.jpg") == _one_decode(data, VIEW_EDGE, drop_gps=True)
+
+    def test_a_smaller_decode_without_exif_is_still_turned_upright(self, tmp_path, monkeypatch):
+        """RULE2-7 on the reduced decode: the turn swaps the copy's size as well."""
+        def broken(self, *a, **k):
+            raise ValueError("cannot write this EXIF")
+        data = textured_jpeg(5000, 3750)
+        Upl(tmp_path, "up-1").add("a.jpg", data).stage()
+        views = LocalObjectStore(tmp_path / "jobs")
+        monkeypatch.setattr(Image.Exif, "tobytes", broken)
+        Upl(tmp_path, "up-2").add("a.jpg", data).stage(views=views)
+        monkeypatch.undo()
+        with Image.open(io.BytesIO(views.get("up-2/view/a.jpg"))) as img:
+            assert img.size == (1536, 2048) and "exif" not in img.info
+
+    def test_reads_run_in_parallel_and_results_keep_the_upload_order(self, tmp_path):
+        up = Upl(tmp_path)
+        for i in range(10):
+            up.add(f"p{i}.jpg", jpeg(400, 300, colour=(i * 20, 1, 1)))
+        up.store = _TimedStore(tmp_path / "uploads", {f["key"]: 0.05 * (10 - i) for i, f in enumerate(up.files)})
+        stager = UploadStager(up.store, up.inputs, view_edge=VIEW_EDGE, views=LocalObjectStore(tmp_path / "jobs"),
+                              read_workers=3)
+        res = stager.calc(StageInputs(up.job_id, up.files))
+        assert [k.split("/")[1] for k in res.keys] == [f"p{i}.jpg" for i in range(10)]
+        assert list(res.originals.values()) == [f"p{i}.jpg" for i in range(10)]
+        assert 1 < up.store.max_at_once <= 3, up.store.max_at_once
+        assert READ_WORKERS >= 2
+
+    def test_a_renamed_photo_whose_first_name_was_staged_still_gets_its_input(self, tmp_path):
+        """A read worker checks the input store under the file's own name; a second IMG_0001 becomes IMG_0001_2,
+        and its 768 px input is made even though IMG_0001 of the same bytes was staged before."""
+        a, b = jpeg(colour=(1, 2, 3)), jpeg(colour=(200, 2, 3))
+        Upl(tmp_path, "up-1").add("IMG_0001.jpg", b).stage()
+        res = Upl(tmp_path, "up-2").add("IMG_0001.jpg", a).add("IMG_0001.jpg", b).stage()
+        assert [k.split("/")[1] for k in res.keys] == ["IMG_0001.jpg", "IMG_0001_2.jpg"] and res.n_new == 2
+        assert InputStore(tmp_path / "inputs").path(res.keys[1]).read_bytes() == _one_decode(b, 768)
+
+    def test_a_missing_original_among_parallel_reads_is_skipped(self, tmp_path):
+        up = Upl(tmp_path).add("a.jpg", jpeg()).add("b.jpg", jpeg(colour=(9, 9, 9)))
+        up.files.insert(1, {"name": "gone.jpg", "key": "9999.jpg", "size": 1, "content_type": "image/jpeg"})
+        res = up.stage()
+        assert len(res.keys) == 2 and res.skipped == [("gone.jpg", "not in the upload")]
+
+
+def up_input(tmp_path, res):
+    return InputStore(tmp_path / "inputs").path(res.keys[0])
 
 
 class ut_LaunchUploadJob:
