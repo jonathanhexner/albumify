@@ -1,0 +1,95 @@
+{
+  "site": {
+    "name": "Albumify",
+    "tester": "Tester build",
+    "skip": "Skip to photos"
+  },
+  "albums": {
+    "title": "Your albums",
+    "empty": "No albums yet.",
+    "picked": { "one": "{n} photo picked", "other": "{n} photos picked" },
+    "from": { "one": "from {n} photo", "other": "from {n} photos" },
+    "open": "Open {name}",
+    "untitled": "Untitled trip"
+  },
+  "states": {
+    "queued": "Waiting",
+    "staging": "Preparing photos",
+    "running": "Choosing",
+    "loading": "Saving",
+    "done": "Ready",
+    "failed": "Could not be made"
+  },
+  "album": {
+    "back": "Albums",
+    "best": "Best",
+    "bestLabel": "How many photos to show",
+    "all": "All",
+    "allLong": "Every photo",
+    "short": "This trip has {n} picks, so all of them are shown.",
+    "summary": "{shown} of {total} photos",
+    "saveBest": "Save Best {n}",
+    "saveAll": "Save these {n}",
+    "saving": "Saving {done} of {n}",
+    "sections": "Album sections",
+    "photos": "Photos",
+    "people": "People",
+    "leftOut": "Left out",
+    "moment": "Moment {n}",
+    "alone": "On its own",
+    "noDate": "No date",
+    "noDateWhy": "These photos carry no date, so they can't be placed in the day.",
+    "inAlbum": "In this album",
+    "allPeople": "All people",
+    "openPhoto": "Open photo {n}: {reason}"
+  },
+  "leftOut": {
+    "title": "Left out",
+    "intro": { "one": "{n} photo did not make the album. The reason is under it.", "other": "{n} photos did not make the album. The reason is under each one." },
+    "empty": "Nothing was left out."
+  },
+  "photo": {
+    "close": "Close",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "counter": "{i} of {n}",
+    "save": "Save photo",
+    "info": "Details",
+    "why": "Why it's here",
+    "whyOut": "Why it was left out",
+    "taken": "Taken",
+    "noDate": "No date on this photo",
+    "moment": "Moment {n}",
+    "hint": "Swipe for the next photo, down to close. Keys: arrows, Esc, i, Shift+D to save."
+  },
+  "people": {
+    "title": "People",
+    "intro": "Faces grouped by who they look like.",
+    "smaller": "Smaller groups",
+    "smallerWhy": "Only a few photos each. Check these ones.",
+    "unnamed": "Add a name",
+    "photos": { "one": "{n} photo", "other": "{n} photos" },
+    "empty": "No faces were found in this album.",
+    "back": "People",
+    "name": "Name",
+    "nameSave": "Save",
+    "nameCancel": "Cancel",
+    "renamed": "Name saved",
+    "nameTooLong": "Use up to 60 letters.",
+    "photosSoon": "The photos of one person come with the next album-service update. Until then, open the album to see them."
+  },
+  "errors": {
+    "unknown": "Something went wrong. Try again in a moment.",
+    "not_found": "This album isn't here. It may have been deleted.",
+    "sign_in_again": "Please sign in again.",
+    "forbidden": "You don't have access to this.",
+    "not_ready": "This album isn't ready yet.",
+    "monthly_limit": "You've used this month's albums.",
+    "service_down": "Albumify is not answering right now. Try again in a few minutes.",
+    "bad_request": "That didn't work. Check and try again.",
+    "bad_name": "Use a name of 1 to 60 letters.",
+    "too_large": "That's too large.",
+    "retry": "Try again",
+    "home": "Back to albums"
+  }
+}

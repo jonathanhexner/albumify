@@ -359,6 +359,40 @@ refusal; empty states — R14; test
 Playwright against the stub in <code>.github/workflows/tests.yml</code>
 — R1 R15</label></li>
 </ul>
+<p><strong>Amendment 2027-01-01 (owner decisions 30, 34, 39): recorded
+feed and the private tester app v0</strong></p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T1.7
+<code>web/lib/feed.ts</code> <code>AlbumFeed</code> (the interface pages
+use), <code>web/lib/recorded.ts</code> <code>RecordedFeed</code> (reads
+<code>D:lbumify-recorded</code>, trip list from
+<code>api/albums.json</code>, missing trips skipped),
+<code>web/lib/signer.ts</code>; <code>ALBUMIFY_FEED=recorded</code> —
+R1; tests <code>web/tests/unit/recorded_feed.test.ts</code>,
+<code>web/tests/unit/api.test.ts</code></label></li>
+<li><label><input type="checkbox" checked="" />T1.8 v0 screens on the
+feed: Albums list; Album (Best 5/10/20/30/50/All, moments, reason under
+each photo, sticky header, side rail / bottom bar, face strip); Photo
+view (swipe, keys, swipe down to close, why picked, Save photo, Shift+D,
+<code>i</code>); People and a person's page (rename in place);
+light/dark, 390/1400 px, 44 px — R7 R8 R10 R15; test
+<code>web/tests/e2e/screens.spec.ts</code></label></li>
+<li><label><input type="checkbox" checked="" />T1.9 Taps for Google
+Photos tasks T1-T5 and T8 measured on phone and desktop, failing above
+Google's baseline — R15; test
+<code>web/tests/e2e/taps.spec.ts</code></label></li>
+<li><label><input type="checkbox" checked="" />T1.10 Tester deploy:
+<code>web/scripts/predeploy.mjs</code> (bodies into git-ignored
+<code>web/.tester-data/</code>, images to a private R2 prefix, R2
+variables set on Vercel unprinted); Vercel project
+<code>albumify-tester</code> with Vercel Authentication checked before
+each deploy; unauthenticated curl of every address = 401 or login — R1;
+real: curl results in updates.md</label></li>
+<li><label><input type="checkbox" checked="" />T1.11 ESLint (complexity
+&lt;= 10) and the web unit-test job in
+<code>.github/workflows/tests.yml</code>;
+<code>scripts/review_gate.py</code> clean — R1</label></li>
+</ul>
 <h2 id="w2-public-pages-and-examples-25--35--5-days">W2: Public pages
 and examples (2.5 / 3.5 / 5 days)</h2>
 <ul class="task-list">

@@ -10,6 +10,10 @@ This file tracks lessons learned from bugs and issues to prevent repeating past 
 **What happened**: RAM++ was looked up at `<code folder>/models/ram/...`; the 2.9 GB model is git-ignored, so every worktree or new checkout lacked it, and runs passed only while `ram_tags` were cached. A fresh DB failed mid-run at triage_content.
 **Prevention**: one resolver (`sim_bench/model_hub/models_dir.py`: `ALBUMIFY_MODELS_DIR`, default `<repo>/models`) used by every model loader, and a pre-run check (`sim_bench/pipeline/model_check.py`) that refuses a local run naming every missing file. A cache hit can hide a missing dependency: check inputs before the run, not when the cache misses.
 
+### 2027-01-01: Vercel "Standard Protection" leaves the production .vercel.app address open (spec-122 tester app)
+**What happened**: a new Vercel project defaults to `ssoProtection = all_except_custom_domains`. A data-free probe deploy showed every deployment URL redirected to the Vercel login, but `albumify-tester.vercel.app` (production) answered 500 to anyone. Separately, `vercel curl` silently created a protection-bypass secret on the project, and the root `.gitignore` rule `lib/` (meant for Python) hid `web/lib/` from the first commit.
+**Prevention**: `web/scripts/predeploy.mjs check` refuses to deploy unless protection is `all` and the project has no bypass secret; `verify` curls every domain, alias and deployment URL unauthenticated after each deploy; probe first with a build that holds no data. After adding a new source tree, run `git status --ignored <dir>` before the first commit.
+
 ### 2026-12-28: a test over random ids must show its odds are negligible (SIGHTING-166)
 **What happened**: `test_job_ids_of_one_folder_in_one_second_differ` drew 50 ids with a 2-byte random suffix: they clash 1.9 % of the time, so the full suite failed about 1 run in 50 and passed when the test ran alone.
 **Prevention**: suffix 3 bytes (7e-5 for the same test), a test that the longest id fits its column, and the odds written in the test's docstring. For any random-collision test, compute n*(n-1)/2/space before trusting it.

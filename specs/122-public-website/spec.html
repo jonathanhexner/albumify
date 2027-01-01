@@ -286,10 +286,11 @@ non-goals</a></li>
 </nav>
 <h1 id="spec-122--the-public-albumify-website">spec-122 — The public
 Albumify website</h1>
-<p><strong>Status:</strong> Approved 2026-12-28 (owner; rounds 1-3
-reviewed) · <strong>Created:</strong> 2026-12-27 ·
-<strong>Roadmap:</strong> Stage C, website (next) ·
-<strong>Continues:</strong> <a
+<p><strong>Status:</strong> In Progress (approved 2026-12-28;
+<strong>amended 2027-01-01</strong> by owner decisions 30, 34, 39: W1
+gains the recorded feed and the private tester app) ·
+<strong>Created:</strong> 2026-12-27 · <strong>Roadmap:</strong> Stage
+C, website (next) · <strong>Continues:</strong> <a
 href="../106-albumify-web-showcase/spec.html">spec-106</a> (its front
 end and launch checks AC1-AC10), over <a
 href="../120-public-api-accounts/spec.html">spec-120</a> (the album
@@ -330,7 +331,7 @@ idle).</p>
 <tbody>
 <tr>
 <td>R1</td>
-<td>○ planned</td>
+<td>◐ partly done</td>
 <td>Skeleton and safety: Next.js (TypeScript) in <code>web/</code>,
 Vercel's free plan (the beta is free and non-commercial; a paid plan
 only if it ever charges), a fixed staging address plus production; Clerk
@@ -338,11 +339,16 @@ sign-in (Google + email link) with a fresh token for each request and
 one retry after a 401; only the publishable key in the browser; security
 headers (content policy, <code>Referrer-Policy: no-referrer</code> so
 photo links don't leak); photos load straight from storage, never
-through Vercel's image service</td>
+through Vercel's image service. <strong>Recorded feed</strong> (decision
+30): <code>ALBUMIFY_FEED=recorded</code> swaps the album-service client
+for a source with the same interface that answers from the recorded
+album bodies (<code>D:lbumify-recorded</code>, never in git); the
+<strong>private tester app</strong> (decision 39) runs it on Vercel
+behind Vercel's login on every address, without Clerk keys</td>
 <td><code>web/tests/unit/api.test.ts</code>,
-<code>scripts/check_web_secrets.py</code> in CI,
-<code>web/tests/e2e/headers.spec.ts</code>; real: staging loads cold on
-a phone</td>
+<code>web/tests/unit/recorded_feed.test.ts</code>,
+<code>web/tests/e2e/headers.spec.ts</code>; real: an unauthenticated
+curl of every tester address answers 401 or the Vercel login</td>
 </tr>
 <tr>
 <td>R2</td>
@@ -499,9 +505,11 @@ plurals right, no developer terms),
 <td>Phone and desktop, light and dark: 390 and 1400 px, 44 px touch
 targets, no sideways scroll, keyboard and screen reader (progress
 announced, focus kept in dialogs), an automated accessibility check;
+taps for the Google Photos tasks never above Google's (decision 34);
 AC1-AC10 hold on the production address from a device that is not the
 owner's</td>
 <td><code>web/tests/e2e/layout.spec.ts</code>,
+<code>web/tests/e2e/taps.spec.ts</code> (T1-T5, T8),
 <code>web/tests/e2e/a11y.spec.ts</code>; real: AC1-AC10 on
 production</td>
 </tr>
@@ -515,7 +523,7 @@ clean.</p>
 <h2 id="3-plan">3. Plan</h2>
 <pre class="mermaid"><code>flowchart TD
   S0[&quot;&lt;b&gt;○ W0: Album-service support&lt;/b&gt;&lt;br/&gt;&lt;i&gt;sim_bench/public_api (spec-120): error codes, re-sign upload, trip name, save download, limits read, deleted list, consent withdraw&lt;/i&gt;&quot;] --&gt; C0{{&quot;check R3 R4 R14&quot;}}
-  C0 --&gt; S1[&quot;&lt;b&gt;○ W1: Skeleton, sign-in, safety&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/ (new): middleware, lib/api, lib/copy, stub; tests.yml; public.yaml; r2_cors&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R3 R14&quot;}}
+  C0 --&gt; S1[&quot;&lt;b&gt;◐ W1: Skeleton, sign-in, safety, recorded feed, tester app&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/ (new): proxy, lib/api, lib/feed, lib/recorded, lib/copy, stub; tests.yml; public.yaml; r2_cors; Vercel tester project&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R3 R14 (+ v0 screens of R6 R7 R8 R10 R15)&quot;}}
   C1 --&gt; S2[&quot;&lt;b&gt;○ W2: Public pages and examples&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/page, how, privacy, showcase/[slug], lib/showcase&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R2 R13&quot;}}
   C2 --&gt; S3[&quot;&lt;b&gt;○ W3: Upload and progress&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/upload, lib/uploader, lib/poller, lib/states&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R4 R5&quot;}}
   C3 --&gt; S4[&quot;&lt;b&gt;○ W4: Albums, album mode, photo, left out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/albums, components/*, lib/links&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R6 R7 R8 R9&quot;}}
@@ -529,6 +537,24 @@ clean.</p>
 <h2 id="4-class-diagram">4. Class diagram</h2>
 <pre class="mermaid"><code>classDiagram
   direction TB
+  class AlbumFeed {
+    &lt;&lt;interface&gt;&gt;
+    ✚ me() Me
+    ✚ albums() Album[]
+    ✚ album(id) Album
+    ✚ photos(id, best) Photos
+    ✚ people(id) Person[]
+    ✚ renamePerson(id, pid, name) Person[]
+    ✚ saveLink(id, photo) string
+  }
+  class RecordedFeed {
+    ✚ root: string
+    ✚ trips() Trip[]
+    ✚ body(trip, file) json
+  }
+  class LinkSigner {
+    ✚ sign(key, download) string
+  }
   class ApiClient {
     ✚ token: () =&gt; Promise~string~
     ✚ me() Me
@@ -614,9 +640,16 @@ clean.</p>
   Uploader --&gt; ApiClient
   ProgressPoller --&gt; ApiClient
   ApiClient --&gt; ApiError
+  ApiClient ..|&gt; AlbumFeed
+  RecordedFeed ..|&gt; AlbumFeed
+  RecordedFeed --&gt; LinkSigner
+  AlbumPage --&gt; AlbumFeed
   ApiError --&gt; SiteCopy
   ApiClient --&gt; PublicAPI
   style ApiClient fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AlbumFeed fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style RecordedFeed fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style LinkSigner fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
   style ApiError fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
   style UploadSession fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
   style Uploader fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
@@ -650,22 +683,74 @@ clean.</p>
 off for storage</td>
 <td>—</td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
-<td><code>web/middleware.ts</code></td>
-<td>Clerk middleware</td>
-<td>signed-in routes need a session; public pages and examples never
-do</td>
+<td><code>web/proxy.ts</code></td>
+<td>Clerk proxy (Next 16's name for middleware)</td>
+<td>signed-in routes need a session; public pages and examples never do;
+v0 built (W1); passes through when the build has no Clerk key (the
+tester app, guarded by Vercel's login)</td>
 <td>—</td>
 <td>public route list</td>
-<td>○</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/lib/feed.ts</code></td>
+<td><code>AlbumFeed</code></td>
+<td>the one interface pages read albums through;
+<code>feedFromEnv()</code> picks the live client or the recorded feed by
+<code>ALBUMIFY_FEED</code></td>
+<td><code>me</code>, <code>albums</code>, <code>album</code>,
+<code>photos</code>, <code>people</code>, <code>renamePerson</code>,
+<code>saveLink</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/lib/recorded.ts</code></td>
+<td><code>RecordedFeed</code></td>
+<td>answers <code>AlbumFeed</code> from the recorded bodies
+(<code>api/albums.json</code>, <code>&lt;trip&gt;/api/*.json</code>);
+missing trips skipped; renames held in memory; links resolved by a
+<code>LinkSigner</code></td>
+<td><code>trips</code>, <code>body</code> + the feed methods</td>
+<td><code>root</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/lib/signer.ts</code></td>
+<td><code>LinkSigner</code></td>
+<td>recorded image links: a local route in dev and tests, short-lived
+signed links to a private R2 prefix on the tester app</td>
+<td><code>sign</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/scripts/predeploy.mjs</code></td>
+<td>—</td>
+<td>copies the recorded bodies into <code>web/.tester-data/</code>
+(git-ignored), uploads the images once to the private R2 prefix, sets
+the R2 variables on the Vercel project without printing them</td>
+<td><code>main</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/eslint.config.mjs</code></td>
+<td>—</td>
+<td>TypeScript lint with a complexity limit of 10 per function</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>web/lib/api.ts</code></td>
 <td><code>ApiClient</code>, <code>ApiError</code></td>
-<td>one method per album-service route with a fresh Clerk token; errors
-carry status and machine code</td>
+<td>v0: the read routes + rename + save link (W1); the rest land with
+W3-W5. One method per album-service route with a fresh Clerk token;
+errors carry status and machine code</td>
 <td><code>me</code>, <code>limits</code>, <code>albums</code>,
 <code>album</code>, <code>photos</code>, <code>people</code>,
 <code>renamePerson</code>, <code>mergePeople</code>,
@@ -677,7 +762,7 @@ carry status and machine code</td>
 <code>report</code></td>
 <td><code>token</code>, <code>status</code>, <code>code</code>,
 <code>resetsOn</code></td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>web/lib/uploader.ts</code></td>
@@ -720,17 +805,26 @@ state</td>
 <tr>
 <td><code>web/lib/copy.ts</code>, <code>web/wording/en.json</code></td>
 <td><code>SiteCopy</code></td>
-<td>every screen word, one file; words for each error code and
-refusal</td>
+<td>v0: <code>t</code>, <code>forError</code> (W1);
+<code>forRefusal</code> with W3. Every screen word, one file; words for
+each error code and refusal</td>
 <td><code>forError</code>, <code>forRefusal</code></td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
-<td><code>web/app/page.tsx</code>, <code>web/app/how/page.tsx</code>,
+<td><code>web/app/page.tsx</code></td>
+<td>page</td>
+<td>home: redirects to the albums list until W2's landing page</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/app/how/page.tsx</code>,
 <code>web/app/privacy/page.tsx</code></td>
 <td>pages</td>
-<td>landing, how it works, privacy</td>
+<td>how it works, privacy (W2)</td>
 <td>—</td>
 <td>—</td>
 <td>○</td>
@@ -747,11 +841,13 @@ refusal</td>
 <td><code>web/app/albums/page.tsx</code>,
 <code>web/app/albums/[id]/page.tsx</code></td>
 <td><code>AlbumPage</code></td>
-<td>albums list; one album in album mode: progress while it runs, then
-picks, left out, people, developer</td>
+<td>v0 (W1, recorded albums): albums list, album mode, left out, people;
+W3-W5 add progress, delete, developer. Albums list; one album in album
+mode: progress while it runs, then picks, left out, people,
+developer</td>
 <td>—</td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>web/app/upload/page.tsx</code></td>
@@ -1031,6 +1127,15 @@ test also runs the spec-124 judge (<code>GoogleSignInProbe.judge</code>)
 on the site's own Google button: account picker shown, Albumify's own
 Google client, basic scopes only. See <a
 href="../124-google-sign-in/spec.html">spec-124</a>.</li>
+<li><strong>Amendment 2027-01-01 (owner decisions 30, 34, 39):</strong>
+the mock is this website running on recorded albums
+(<code>RecordedFeed</code>); Google Photos is the floor, so the
+<code>mock_v7_gaps.md</code> fixes (Save photo, swipe, swipe down to
+close, sticky album frame, 3-column phone grid, face strip, 44 px) are
+built in W1's v0 screens, not later; the tester app deploys after each
+checked build, only behind Vercel's login, and never goes public without
+the owner. Clerk code stays; a build without Clerk keys skips
+sign-in.</li>
 <li><strong>Team decisions:</strong> page map (<code>/</code>, sign-in,
 welcome, <code>/albums</code>, <code>/upload</code>,
 <code>/albums/[id]</code>, <code>/account</code>,

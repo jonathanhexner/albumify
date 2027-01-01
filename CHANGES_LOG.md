@@ -2,6 +2,15 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [FEATURE] spec-122 W1 (decisions 30, 34, 39): website skeleton, recorded feed, private tester app v0
+**Files**: `web/**` (Next.js app: AlbumFeed with live ApiClient + RecordedFeed, LinkSigner, security headers, optional Clerk; screens:
+albums, album with Best 5-50/All and moments, photo view with swipe/keys/Save, people + rename, left out), `web/scripts/predeploy.mjs`
+(privacy check, R2 upload, verify), `.github/workflows/tests.yml` (web-unit job), `.gitignore` (`!web/lib/`), `specs/122-public-website/*`
+**Change**: vitest 35 + Playwright 32 (tap counts vs Google Photos T1-T5, T8: none above Google); ESLint complexity 10; gate v2 PASS.
+Tester app https://albumify-tester.vercel.app behind Vercel login on every address (protection `all`, no bypass secret); images in
+private R2 with 1-hour signed links. Merged from lane/122-web-skeleton.
+**Reason**: owner decisions 30 (mock = real app on recorded albums), 34 (Google Photos floor), 39 (private tester deploys).
+
 ### 2027-01-01 [BUGFIX] SIGHTING-167: one models folder (ALBUMIFY_MODELS_DIR) and a pre-run model check
 **Files**: `sim_bench/model_hub/models_dir.py` (new), `sim_bench/pipeline/model_check.py` (new), `sim_bench/triage/content.py`,
 `sim_bench/occlusion_bench/scorer.py`, `sim_bench/image_quality_models/{ava,siamese}_model_wrapper.py`,

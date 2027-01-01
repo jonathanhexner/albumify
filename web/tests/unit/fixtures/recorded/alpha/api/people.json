@@ -1,0 +1,4 @@
+[
+  {"person_id": "person_2", "name": null, "face_count": 11, "image_count": 11, "small": false, "crop_url": "img/faces/278.jpg"},
+  {"person_id": "person_0", "name": null, "face_count": 2, "image_count": 2, "small": true, "crop_url": null}
+]

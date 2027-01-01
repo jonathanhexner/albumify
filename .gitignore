@@ -306,3 +306,16 @@ sim_bench/analysis/reports/test_methods_comparison_20260515_095756.pdf
 
 # Local job outputs (photos + per-run JSON); never committed
 reports/_local_jobs/
+
+# spec-122 web/ (Next.js): build output, dependencies, test output, the Vercel link, and the recorded tester data
+# (decision 30/39: recorded album bodies are copied into web/.tester-data/ at deploy time only, never committed)
+web/node_modules/
+web/.next/
+web/.vercel/
+web/.tester-data/
+web/test-results/
+web/playwright-report/
+web/next-env.d.ts
+web/*.tsbuildinfo
+# web/lib/ is source (the feed, the API client), not a Python build folder: undo the lib/ rule above
+!web/lib/
