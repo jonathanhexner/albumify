@@ -98,7 +98,8 @@ class DbProgressWriter:
             position = self._position if self._position is not None else len(self._done)
             self._safely(self._step_rows.end, self.job_id, position, step_result.step_name,
                          ok=bool(step_result.success), duration_ms=step_result.duration_ms,
-                         error=step_result.error_message)
+                         error=step_result.error_message,
+                         peak_rss_mb=getattr(step_result, "peak_rss_mb", None))
             self._position = None
             self._done.append({"step": step_result.step_name, "duration_ms": step_result.duration_ms,
                                "status": "completed" if step_result.success else "failed",

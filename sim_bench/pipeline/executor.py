@@ -12,6 +12,7 @@ from sim_bench.pipeline.context import PipelineContext
 from sim_bench.pipeline.config import PipelineConfig
 from sim_bench.pipeline.registry import StepRegistry
 from sim_bench.pipeline.builder import PipelineBuilder
+from sim_bench.utils.memory_telemetry import StepMemoryProbe
 
 
 # ---------------------------------------------------------------------------
@@ -90,6 +91,7 @@ class StepResult:
     success: bool
     duration_ms: int
     error_message: str = None
+    peak_rss_mb: float = None      # SIGHTING-168: the step's peak process RSS (sampled; parent process only)
 
 
 @dataclass
@@ -156,7 +158,7 @@ class PipelineExecutor:
                     on_step_start(i, step.metadata.name, resolved_names)
                 except Exception as e:
                     logger.warning(f"on_step_start callback failed: {e}")
-            step_result = self._execute_step(step, context, config)
+            step_result = self._execute_measured(step, context, config)
             result.step_results.append(step_result)
 
             # Notify caller of per-step completion (for DB persistence)
@@ -199,7 +201,7 @@ class PipelineExecutor:
         error_message = None
 
         for step in steps:
-            step_result = self._execute_step(step, context, config)
+            step_result = self._execute_measured(step, context, config)
             step_results.append(step_result)
             yield step_result
 
@@ -215,6 +217,14 @@ class PipelineExecutor:
             total_duration_ms=int((time.time() - start_time) * 1000),
             error_message=error_message
         )
+
+    def _execute_measured(self, step: PipelineStep, context: PipelineContext, config: PipelineConfig) -> StepResult:
+        """``_execute_step`` with its memory logged (SIGHTING-168): one line per step, peak RSS on the result."""
+        with StepMemoryProbe() as probe:
+            step_result = self._execute_step(step, context, config)
+        step_result.peak_rss_mb = round(probe.peak_rss_mb, 1) if probe.peak_rss_mb is not None else None
+        logger.info(probe.line(step.metadata.name))
+        return step_result
 
     def _execute_step(
         self,

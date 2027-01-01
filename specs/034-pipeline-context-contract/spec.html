@@ -491,10 +491,21 @@ tag-based baseline, VLM-refinable</td>
 <td><code>score_iqa</code> (spec-098)</td>
 <td>Image Analysis Studio "Noise" column</td>
 <td><code>universal_cache</code> (<code>iqa_scores</code>, model
-<code>rule_based_v2</code>)</td>
+<code>rule_based_v3</code>, SIGHTING-170)</td>
 <td>from <code>score_iqa</code> → end</td>
 <td>wavelet sigma via <code>noise_sigma_to_score</code>; cache bumped v2
 so stale v1 rows aren't served</td>
+</tr>
+<tr>
+<td><code>unscored_images</code></td>
+<td><code>set[str]</code></td>
+<td>image paths</td>
+<td><code>score_iqa</code> (SIGHTING-170)</td>
+<td><code>filter_quality</code> (kept, "Not scored")</td>
+<td>not cached (retried next run)</td>
+<td>from <code>score_iqa</code> → end</td>
+<td>photos that could not be read: no score, never 0.0, never removed as
+blurry</td>
 </tr>
 <tr>
 <td><code>method_scores</code></td>

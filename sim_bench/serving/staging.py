@@ -96,6 +96,7 @@ def _turned(img: Image.Image) -> Image.Image:
 
 
 def downsample(path: Path, max_edge: int = ANALYSIS_EDGE) -> bytes:
+    _heif()          # a folder run's HEIC files: without this they were read only if another module registered it
     return _downsample(Image.open(path), max_edge)
 
 

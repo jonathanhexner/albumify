@@ -5,18 +5,44 @@ This file tracks issues that need investigation and resolution.
 ---
 
 ### SIGHTING-170: HEIC photos score sharpness 0.00 and are removed as blurry
-**Status**: OPEN 2027-01-01 (found by the Germany labelling agent; fix queued, decision 37)
+**Status**: RESOLVED 2027-01-01 (branch `fix/170-heic-telemetry`); not a HEIC decode bug: the noise correction zeroed sharp textured photos at 768 px
 **Severity**: High for picks (wanted photos silently removed before scenes; counts against Gate 1)
 **Persona**: Pipeline / quality
 
 **Problem**: in Germany run `4ffee023` (cloud worker), 29 of the 138 photos removed before scenes have sharpness exactly
 0.00; 21 of those 29 are HEIC. A blind review judged several removed photos sharp and worth keeping (pool, boat,
 horse ride, family dinner). Slovakia's baseline also lost 20 wanted photos to the sharpness filter (spec-125).
-**Suspicion**: the sharpness step reads HEIC as an empty or failed image (decoder not registered in that step, or the
-768 px staged copy differs) and scores 0 instead of raising; the filter then drops it as blurry.
-**Reproduce**: score one of those HEIC files through `score_iqa` / the sharpness helper locally and on the worker; compare
-with the same photo converted to JPEG.
-**Prevention (planned)**: a decode failure must raise or mark "unscored" (never 0.0); a test with a HEIC fixture.
+**Suspicion (disproved)**: the sharpness step reads HEIC as an empty or failed image.
+**Evidence**: every zero photo has IQA 0.32-0.37, not 0: the pixels were read. 8 of the 29 Germany zeros are JPEG, and
+Slovakia (all JPEG) has 14 zeros. Local re-scoring of the 138 Germany rejects through the same path (staging
+`downsample` -> `RuleBasedQuality.get_detailed_scores`) gives the cloud's sharpness exactly (max difference 0.000).
+`20240819_122657.heic`: original 4624x2084 decoded by pillow-heif: noise sigma 1.85, Laplacian var 486, sharpness
+0.47; the same photo as a full-size JPEG q95: 0.47 (HEIC decoding is fine); its 768 px staged copy: sigma **19.5**,
+Laplacian var 1558 < 5 x 19.5^2 = 1905, so sharpness = max(1558 - 1905, 0) = **0.00**. Same pattern for the JPEG
+`20240825_105109` (sigma 13.1 at 768 px vs 2.0 at full size).
+**Root cause**: spec-098's noise-corrected sharpness (`lap_var - 5 sigma^2`) estimates sigma from the finest wavelet
+band (skimage `estimate_sigma`). It was calibrated on full-resolution crops (SIDD, RealBlur); spec-112 later made every
+run score 768 px staged copies. Downsampling a 12 MP photo 5-6x packs real detail (grass, leaves, water) into that band,
+so sigma reads 11-24 instead of ~2, the correction exceeds the whole Laplacian variance and a sharp photo floors to
+0.0. HEIC is over-represented only because those phone photos (4000x1800, grass and forest scenes) are the most
+textured; the format plays no part. The same inflated sigma also lowered IQA (noise weight 0.30).
+**Fix**: `estimate_sensor_noise_sigma` (`quality_assessment/noise_robust.py`): the 10th percentile of per-block wavelet
+estimates (the flattest blocks, where only noise is left), bias-corrected (pure noise reads the same) and never above
+the global estimate; `RuleBasedQuality` uses it. `score_iqa` cache key `rule_based_v3` so no v2 score is served. Also:
+a photo `score_iqa` cannot read is listed in `context.unscored_images` with no score (never 0.0) and
+`filter_quality` keeps it ("Not scored ... kept, not judged"); both steps now call helpers with `calc()`
+(`photo_scoring.PhotoQualityScorer`, `quality_filter.QualityFilter`); `RuleBasedQuality` and staging's folder
+`downsample` register pillow-heif themselves (a folder run read HEIC only when another module had registered it).
+The worker image already has pillow-heif 1.2.1, PyWavelets 1.9.0 and scikit-image (`modal_app.py`).
+**Verified**: the 29 Germany zeros: 27 now score 0.08-1.0 above 0.2; of the 138 Germany filter rejects 67 pass the
+production thresholds (40 HEIC), of Slovakia's 89, 53 (12 of its 14 zeros); two recovered photos looked at (a
+waterfall, a bike ride): sharp; the two zeros still rejected are a grass close-up and an accidental road shot.
+spec-098 gate A1 (SIDD clean-vs-noisy overall pair accuracy >= 0.95): 0.985 (was 0.994; ISO >= 1600: 0.949, was
+0.983). RealBlur sharp-vs-blurred pairs: 0.9929, unchanged. Tests: `tests/quality_assessment/test_unscored_photos.py`
+(HEIC fixture written by pillow-heif vs its JPEG; a textured 768 px scene scored 0.0 before the fix; unreadable and
+truncated files unscored; unscored kept through the real steps).
+**Prevention**: LEARNINGS 2027-01-01 (a score calibrated at one image size must be re-checked at the size the pipeline
+feeds it). Follow-up: face-crop blur (`face_pipeline/quality_scorer.py`) still uses the plain sigma; check it at crop size.
 ### SIGHTING-169: `test_pipeline_runner_playwright` fails when the PC is busy: a fixed 3 s wait after the first page load
 **Status**: RESOLVED 2027-01-01 (spec-120 gate v2 lane)
 **Severity**: Low (a test, no product code)
@@ -51,6 +77,13 @@ So memory is not the proven cause of the crashes; the 95% commit charge is a sep
 Slovakia and Germany move to the cloud worker, where RAM++ loads fine.
 **Telemetry gap**: the pipeline executor logs step times but no memory (no RSS, peak, or system commit); only old
 one-off probes (SIGHTING-117) exist.
+**Telemetry added 2027-01-01 (branch `fix/170-heic-telemetry`)**: the one executor path (`PipelineExecutor`, used by
+`execute_spec`) logs one line per step, `memory after <step>: rss, step peak, process peak, available, free commit`
+(`sim_bench/utils/memory_telemetry.py`: a 0.5 s RSS sampler per step; free commit = Windows `ullAvailPageFile`, n/a
+elsewhere); the step's peak RSS goes on `StepResult.peak_rss_mb` and `run_steps.peak_rss_mb` (nullable column, added on
+start-up). Isolated steps (spec-104) run in a child, so their line shows the parent only. Start guard: the local worker
+(`worker_curator(runner="local")`) refuses a run when free commit < `ALBUMIFY_MIN_FREE_COMMIT_GB` (default 6; 0 = off),
+failing the job with the numbers; Modal runs are not guarded. Tests: `tests/utils/test_memory_telemetry.py`.
 **Next**: a 1-minute sampler of commit, available memory and kernel pools runs to `D:/albumify-lanes/mem/` to see
 whether commit climbs with no runs (driver leak) or only with runs; add per-step memory telemetry and a start guard
 (refuse a local run when free commit is too low); reboot clears the 27 GB.

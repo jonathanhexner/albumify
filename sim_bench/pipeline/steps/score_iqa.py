@@ -19,7 +19,7 @@ class ScoreIQAStep(BaseStep):
             description="Assess technical image quality (sharpness, exposure, contrast, noise) using rule-based IQA.",
             category="analysis",
             requires={"image_paths"},
-            produces={"iqa_scores", "sharpness_scores", "noise_scores"},
+            produces={"iqa_scores", "sharpness_scores", "noise_scores", "unscored_images"},
             depends_on=["discover_images"],
             config_schema={
                 "type": "object",
@@ -30,8 +30,8 @@ class ScoreIQAStep(BaseStep):
 
     def _get_model(self):
         if self._iqa_model is None:
-            from sim_bench.quality_assessment.rule_based import RuleBasedQuality
-            self._iqa_model = RuleBasedQuality()
+            from sim_bench.quality_assessment.photo_scoring import PhotoQualityScorer
+            self._iqa_model = PhotoQualityScorer()
         return self._iqa_model
 
     def release(self) -> None:
@@ -51,9 +51,9 @@ class ScoreIQAStep(BaseStep):
         return {
             "items": image_paths,
             "feature_type": "iqa_scores",  # Cache all scores together
-            # spec-098: v2 = noise-robust sharpness + noise component. Bumped so
-            # stale v1 cache entries (raw Laplacian, no noise) are NOT served.
-            "model_name": "rule_based_v2",
+            # spec-098 v2 = noise-robust sharpness + noise component; SIGHTING-170 v3 = texture-robust
+            # noise sigma (v2 zeroed sharp photos at 768 px). Bumped so stale scores are NOT served.
+            "model_name": "rule_based_v3",
             "metadata": {}
         }
     
@@ -63,26 +63,16 @@ class ScoreIQAStep(BaseStep):
         context: PipelineContext,
         config: dict
     ) -> Dict[str, Dict[str, float]]:
-        """Process uncached items - compute IQA and sharpness scores."""
-        model = self._get_model()
-        results = {}
-        
-        for i, path_str in enumerate(items):
-            scores = model.get_detailed_scores(path_str)
-            results[path_str] = {
-                "iqa": scores["overall"],
-                "sharpness": scores["sharpness_normalized"],
-                "noise": scores["noise_score"]
-            }
-            
-            progress = (i + 1) / len(items)
-            context.report_progress(
-                "score_iqa", progress,
-                f"Scoring {i + 1}/{len(items)}"
-            )
-        
-        return results
-    
+        """Score the uncached photos; an unreadable one gets no score (SIGHTING-170) and is not cached."""
+        from sim_bench.quality_assessment.photo_scoring import ScoreInputs
+
+        def progress(done: int, total: int) -> None:
+            context.report_progress("score_iqa", done / total, f"Scoring {done}/{total}")
+
+        result = self._get_model().calc(ScoreInputs(paths=items, on_progress=progress))
+        context.unscored_images = set(getattr(context, "unscored_images", set())) | set(result.unscored)
+        return result.scores
+
     def _serialize_for_cache(self, result: Dict[str, float], item: str) -> bytes:
         """Serialize scores dict to JSON bytes."""
         return Serializers.json_serialize(result)

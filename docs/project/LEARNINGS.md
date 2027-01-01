@@ -6,6 +6,13 @@ This file tracks lessons learned from bugs and issues to prevent repeating past 
 
 <!-- Add new entries at the top, newest first -->
 
+### 2027-01-01: a score calibrated on full-size images zeroed sharp photos at the pipeline's 768 px (SIGHTING-170)
+**What happened**: "HEIC photos score 0.00" was not decoding: spec-098's `lap_var - 5 sigma^2` read downsampled grass and
+leaves as noise (sigma 12-24 vs ~2 at full size), floored sharp photos to 0.0 and the filter removed them (29 Germany,
+14 Slovakia). It was tuned on full-resolution crops before spec-112 made every run score 768 px copies.
+**Prevention**: when the pipeline's input size changes, re-run the score's calibration at that size; reproduce a bad
+score on the exact bytes the pipeline saw (the staged copy) before blaming the file format.
+
 ### 2027-01-01: a Playwright test that waits a fixed time fails when the PC is busy (SIGHTING-169)
 **What happened**: a Streamlit page test waited 3 s after `goto`; with several lanes' suites on one PC the first render
 took 6-12 s and the test failed, though the page was fine.

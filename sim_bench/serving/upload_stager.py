@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import logging
 import re
+from collections import Counter
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -143,8 +144,9 @@ class UploadStager:
                     self._accept(f, one, batch)
             for done in batch.pending:
                 done.result()                    # a failed view-copy upload fails the job, before the GPU run
-        for name, why in batch.skipped:
-            logger.warning("job %s: skipped %s: %s", inputs.job_id, name, why)
+        if batch.skipped:                # counts and reasons only: photo file names are never logged (G7)
+            logger.warning("job %s: skipped %d of %d files: %s", inputs.job_id, len(batch.skipped),
+                           len(inputs.files), _reason_counts(batch.skipped))
         if not batch.keys:
             raise NoReadablePhoto()
         return batch.result()
@@ -189,6 +191,11 @@ class UploadStager:
             skipped.append((name, f"not a readable photo ({type(e).__name__})"))
             return None
         return _Staged(key=key, stem=stem, size=size, staged=staged, view=view)
+
+
+def _reason_counts(skipped: Sequence[Tuple[str, str]]) -> str:
+    """``"not a readable photo (UnidentifiedImageError) x2; not in the upload x1"``: why, how many, no names."""
+    return "; ".join(f"{why} x{n}" for why, n in Counter(why for _, why in skipped).most_common())
 
 
 def launch_upload_job(db, stager: UploadStager, job_id: str, *,

@@ -289,6 +289,15 @@ class ut_UploadStager:
         assert [n for n, _ in res.skipped] == ["fake.jpg", "cut.jpg"]
         assert all("not a readable photo" in why for _, why in res.skipped)
 
+    def test_skipped_files_are_logged_as_counts_never_names(self, tmp_path, caplog):
+        """TODO G7: photo file names never reach the logs; the count and the reasons do."""
+        up = Upl(tmp_path).add("good.jpg", jpeg()).add("holiday_secret.jpg", b"MZ\x90\x00 exe").add(
+            "beach_kids.jpg", jpeg()[:200])
+        with caplog.at_level("INFO", logger="sim_bench"):
+            up.stage()
+        assert "holiday_secret" not in caplog.text and "beach_kids" not in caplog.text
+        assert "skipped 2 of 3 files" in caplog.text and "not a readable photo" in caplog.text
+
     def test_nothing_readable_is_an_error(self, tmp_path):
         with pytest.raises(ValueError, match="none of the uploaded files"):
             Upl(tmp_path).add("fake.jpg", b"not a photo").stage()

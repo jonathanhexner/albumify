@@ -1,9 +1,10 @@
-"""Filter quality step - filter images by quality thresholds."""
+"""Filter quality step - filter images by quality thresholds (logic: ``quality_assessment/quality_filter.py``)."""
 
 from sim_bench.pipeline.base import BaseStep, StepMetadata
 from sim_bench.pipeline.context import PipelineContext, StepDecision
 from sim_bench.pipeline.registry import register_step
 from sim_bench.pipeline.steps.configs._validate import validate_step_config
+from sim_bench.quality_assessment.quality_filter import FilterInputs, QualityFilter
 
 
 @register_step
@@ -43,56 +44,21 @@ class FilterQualityStep(BaseStep):
     def process(self, context: PipelineContext, config: dict) -> None:
         # spec-033 P-G: typo'd key raises ValidationError instead of silently defaulting.
         cfg = validate_step_config("filter_quality", config)
-        min_iqa = cfg.min_iqa_score
-        min_sharpness = cfg.min_sharpness
-
-        passed = set()
-        total = len(context.iqa_scores)
-
-        cfg = {"min_iqa_score": min_iqa, "min_sharpness": min_sharpness}
-
-        for path_str, iqa_score in context.iqa_scores.items():
-            sharpness = context.sharpness_scores.get(path_str, 1.0)
-
-            iqa_ok = iqa_score >= min_iqa
-            sharpness_ok = sharpness >= min_sharpness
-
-            if iqa_ok and sharpness_ok:
-                passed.add(path_str)
-                reason = f"Passed (IQA {iqa_score:.2f}, sharpness {sharpness:.2f})"
-                decision = "passed"
-            elif not iqa_ok and not sharpness_ok:
-                reason = f"IQA {iqa_score:.2f} < {min_iqa} AND sharpness {sharpness:.2f} < {min_sharpness}"
-                decision = "rejected"
-            elif not iqa_ok:
-                reason = f"IQA {iqa_score:.2f} < threshold {min_iqa}"
-                decision = "rejected"
-            else:
-                reason = f"Sharpness {sharpness:.2f} < threshold {min_sharpness}"
-                decision = "rejected"
-
+        used = {"min_iqa_score": cfg.min_iqa_score, "min_sharpness": cfg.min_sharpness}
+        result = QualityFilter(cfg.min_iqa_score, cfg.min_sharpness).calc(FilterInputs(
+            iqa=context.iqa_scores, sharpness=context.sharpness_scores,
+            unscored=getattr(context, "unscored_images", ())))
+        for v in result.verdicts:
             context.step_decisions.append(StepDecision(
-                item_id=path_str, item_type="image", step="filter_quality",
-                decision=decision, reason=reason, config_used=cfg,
-                metrics={"iqa_score": round(iqa_score, 3), "sharpness": round(sharpness, 3)},
-            ))
-
-            # spec-032: same decision as a typed FilterContext entry.  Downstream
-            # steps that opt into the new contract iterate ctx.filters.active("image").
-            context.filters.record(
-                path_str,
-                filter_name="image_quality",
-                rejected=(not (iqa_ok and sharpness_ok)),
-                reason=reason,
-                measured={"iqa": round(iqa_score, 3),
-                          "sharpness": round(sharpness, 3)},
-            )
-
-        context.quality_passed = passed
-        context.active_images = passed.copy()
-
+                item_id=v.path, item_type="image", step="filter_quality", decision=v.decision, reason=v.reason,
+                config_used=used, metrics={"iqa_score": v.metrics.get("iqa"), "sharpness": v.metrics.get("sharpness")}
+                if v.metrics else {}))
+            # spec-032: the same decision as a typed FilterContext entry (downstream reads ctx.filters.active)
+            context.filters.record(v.path, filter_name="image_quality", rejected=not v.passed, reason=v.reason,
+                                   measured=dict(v.metrics))
+        context.quality_passed = result.passed
+        context.active_images = result.passed.copy()
         context.report_progress(
-            "filter_quality",
-            1.0,
-            f"Passed {len(passed)}/{total} images (IQA>={min_iqa}, sharpness>={min_sharpness})"
-        )
+            "filter_quality", 1.0,
+            f"Passed {len(result.passed)}/{len(result.verdicts)} images "
+            f"(IQA>={cfg.min_iqa_score}, sharpness>={cfg.min_sharpness})")
