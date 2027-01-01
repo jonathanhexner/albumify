@@ -51,7 +51,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 <main>
 <header>
   <h1>Albumify status</h1>
-  <p class="meta">Friday 1 Jan 2027, afternoon · live work in <code>D:\sim-bench-117</code> · plan: <a href="roadmap_next_2027-01.html">road ahead (v3)</a></p>
+  <p class="meta">Friday 1 Jan 2027, 14:00 · live work in <code>D:\sim-bench-117</code> · plan: <a href="roadmap_next_2027-01.html">road ahead (v3)</a></p>
   <nav class="toc"><a href="#lanes">Lanes</a><a href="#done">Done today</a><a href="#running">Running now</a><a href="#you">Waiting for you</a><a href="#found">Found today</a><a href="#next">Next days</a><a href="../../ROADMAP.html">Roadmap</a></nav>
 </header>
 
@@ -59,7 +59,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
   <div class="tile"><span class="k">Launch</span><b>When the gates pass, no fixed date</b><span>Gate 1 on 3 trips + nothing worse than Google Photos (your decision 32).</span></div>
   <div class="tile"><span class="k">Gate 1 so far</span><b style="color:var(--ok)">Slovakia passes</b><span>Best 10 10/10, Best 30 28/30. Germany and Budapest need your labels.</span></div>
   <div class="tile"><span class="k">Your tester app</span><b>~12 Jan</b><span>Your 3 trips as albums, private on your Vercel account.</span></div>
-  <div class="tile"><span class="k">Waiting for you</span><b>Nothing today</b><span>Next: label Budapest (link soon), then Germany.</span></div>
+  <div class="tile"><span class="k">Waiting for you</span><b>Budapest labels, when you can</b><span>Budapest labelling page is ready (~45 min) on the desk card; Germany next.</span></div>
 </section>
 
 <section id="lanes">
@@ -68,24 +68,24 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
   <div class="board" style="margin-top:10px">
     <div class="lane lq"><h3>Code quality</h3>
       <div class="it d"><a href="../../specs/126-review-gate-v2/spec.html">Review gate v2</a><small>built and merged; used on every change</small></div>
-      <div class="it r">Album service passes the gate<small>78 fails being fixed by an agent</small></div>
+      <div class="it r">Album service passes the gate<small>every fail fixed in 2 commits; full suite + review running</small></div>
     </div>
     <div class="lane l0"><h3>Album service (<a href="../../specs/120-public-api-accounts/spec.html">spec-120</a>)</h3>
       <div class="it d">All pieces built and tested<small>28 Dec: 2,359 tests pass</small></div>
-      <div class="it r"><a href="next_step_2027-01-01.html">Cloud check 1</a><small>ran over its 30-min limit; timing test running</small></div>
+      <div class="it r"><a href="next_step_2027-01-01.html">Cloud check 1</a><small>passes with no time limit (118 min, was 7.7): slow table setup; limit to fix</small></div>
       <div class="it">Cloud checks 2-10<small>after the gate fixes</small></div>
       <div class="it">Merge<small>I merge when all checks are green (decision 36), ~7-8 Jan</small></div>
     </div>
     <div class="lane l1"><h3>App on your trips</h3>
       <div class="it d"><a href="ux/google_photos_study/study.html">Google Photos study</a><small>12 tasks, tap targets, mock gaps</small></div>
-      <div class="it r">Record 3 albums<small>Budapest done · Slovakia preparing · Germany next</small></div>
-      <div class="it">Website skeleton + tester app v0<small>starts when the albums are done</small></div>
+      <div class="it r">Record 3 albums<small>Budapest done · Slovakia + Germany made on the cloud GPU, being saved</small></div>
+      <div class="it r">Website skeleton + tester app v0<small>building; Vercel login protection verified</small></div>
       <div class="it">5 screens, usability rounds<small>~10 Jan onward</small></div>
     </div>
     <div class="lane l2"><h3>Photo picks (<a href="../../specs/125-gate1-three-trips/spec.html">spec-125</a>)</h3>
       <div class="it d">Score script + labelling pages<small>merged; Slovakia reproduces</small></div>
       <div class="it d"><a href="../../reports/2027-01-01_gate1_baseline/report.html">Slovakia baseline</a><small>Gate 1 pass; agent agrees 27/30</small></div>
-      <div class="it y">Label Budapest, then Germany<small>~1 h each; link when ready</small></div>
+      <div class="it y"><a href="../../reports/2027-01-01_budapest_picks_review/review.html">Label Budapest</a>, then Germany<small>Budapest ready: 46 picks, agent hints on 54 photos</small></div>
       <div class="it">Failure finders, fix loop<small>Slovakia first: 20 wanted photos lost to the sharpness filter</small></div>
     </div>
   </div>
@@ -101,6 +101,10 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
     <tr><td>Pick scoring (spec-125 W1-W3)</td><td>32 tests; Slovakia 10/10, 28/30, 219/299; agent pre-review</td><td><a href="../../reports/2027-01-01_gate1_baseline/report.html">Report</a></td></tr>
     <tr><td>Google Photos study</td><td>Mock v7 fails 5 of 12 tasks (save photo, save Best 30, restore, swipe, header)</td><td><a href="ux/google_photos_study/study.html">Study</a></td></tr>
     <tr><td>Budapest album recorded</td><td>Second run succeeded (first failed: SIGHTING-167)</td><td><code>D:\albumify-recorded\</code></td></tr>
+    <tr><td>SIGHTING-167 fixed and merged</td><td>One models folder for every model; a run with missing models is refused at start; 100 tests pass</td><td><a href="SIGHTINGS.md">Sightings</a></td></tr>
+    <tr><td>Slovakia + Germany albums made</td><td>On the cloud GPU: Slovakia 6.5 min, Germany 37 min (after local crashes)</td><td><code>D:lbumify-recorded\</code></td></tr>
+    <tr><td>Budapest labelling page</td><td>46 picks; blind agent pre-review: 33 keep, 13 drop (9 near-duplicates), 8 missed photos</td><td><a href="../../reports/2027-01-01_budapest_picks_review/review.html">Page</a></td></tr>
+    <tr><td>Your decisions 36-39</td><td>I merge when green, fix-then-report bugs, I draft legal text, private tester deploys</td><td><a href="../../ROADMAP.html">Roadmap</a></td></tr>
     <tr><td>Folders tidied</td><td>Only <code>D:\sim-bench</code> (Python setup, keys) and <code>D:\sim-bench-117</code> (live) remain, plus temporary agent copies</td><td><a href="../../../sim-bench-archive/2027-01-01/CLEANUP_SUMMARY.md">Clean-up summary</a></td></tr>
   </table></div>
 </section>
@@ -108,13 +112,13 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 <section id="running">
   <h2>Running now</h2>
   <div class="wrap"><table>
-    <tr><th>Who</th><th>Job</th><th>Where</th></tr>
-    <tr><td>Agent</td><td>Record Slovakia and Germany albums on this PC</td><td><code>D:\albumify-recorded\</code></td></tr>
-    <tr><td>Agent</td><td>Album service passes gate v2: logging for 21 routes, split big functions, fix a forbidden import, thin 477-line step</td><td><code>D:\albumify-lanes\gate-debt</code></td></tr>
-    <tr><td>Agent</td><td>SIGHTING-167 fix: one shared models folder + check before each run</td><td><code>D:\albumify-lanes\models-dir</code></td></tr>
-    <tr><td>Me</td><td>Timing test for cloud check 1 (which tests are slow on the cloud database)</td><td>throwaway database schema</td></tr>
+    <tr><th>Who</th><th>Job</th><th>State</th></tr>
+    <tr><td>Agent</td><td>Save Slovakia + Germany albums (made on the cloud GPU) and write the report</td><td>exporting</td></tr>
+    <tr><td>Agent</td><td>Album service passes gate v2</td><td>fixes done; merging the models fix, full suite, Budapest check, review</td></tr>
+    <tr><td>Agent</td><td>Website skeleton + private tester app v0</td><td>protection verified; test deploy next</td></tr>
+    <tr><td>Recorder</td><td>PC memory every minute, until ~midnight</td><td><code>D:lbumify-lanes\mem\</code></td></tr>
   </table></div>
-  <p class="meta" style="margin-top:8px">Both fixes merge after the recordings finish, because the recorder runs on the live code.</p>
+  <p class="meta" style="margin-top:8px">All three agents were cut off by a usage limit around 12:50 and resumed at 13:40.</p>
 </section>
 
 <section id="you">
@@ -132,10 +136,12 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
   <h2>Found today</h2>
   <div class="wrap"><table>
     <tr><th>Finding</th><th>What happens</th></tr>
-    <tr><td><b>SIGHTING-167</b>: the 2.9 GB tagging model was looked up next to the code; the live folder never had it, and the copy in <code>D:\sim-bench</code> vanished during the clean-up</td><td>Fresh copy downloaded; fix running (you approved)</td></tr>
-    <tr><td><b>Cloud check 1 ran over 30 min</b> (7.7 min in December)</td><td>Timing test finds the slow tests; then rerun</td></tr>
-    <tr><td><b>Album service fails the new gate</b> (78 fails)</td><td>Fixed before the merge; moves your merge click to ~7-8 Jan</td></tr>
-    <tr><td><b>Mock v7 worse than Google Photos in 5 of 12 tasks</b></td><td>Each gap becomes a must-pass for the screens</td></tr>
+    <tr><td><b>Local crashes on Slovakia and Germany</b> were the old bug SIGHTING-127 (the tagging model crashes while loading on this PC's CPU), not a memory leak</td><td>Big trips now run on the cloud GPU, as the live service does</td></tr>
+    <tr><td><b>PC memory at 95% of what Windows can promise</b>; about 27 GB held outside any program (SIGHTING-168)</td><td>Recorder running; restart the PC tonight and compare</td></tr>
+    <tr><td><b>No memory telemetry in the pipeline</b></td><td>Per-step memory logging + a start guard, once memory allows</td></tr>
+    <tr><td><b>Cloud check 1 takes 118 min</b> (7.7 in Dec): tests rebuild tables over the network</td><td>Share the table setup or raise the limit, then checks 2-10</td></tr>
+    <tr><td><b>Picks: near-duplicates, the sharpness filter and face filters</b> (Budapest agent review, Slovakia baseline)</td><td>First targets for the fix loop once you've labelled</td></tr>
+    <tr><td><b>Mock v7 worse than Google Photos in 5 of 12 tasks</b></td><td>Must-fix in the website screens</td></tr>
   </table></div>
 </section>
 
