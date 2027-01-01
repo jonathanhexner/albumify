@@ -36,13 +36,13 @@ GOAL: public site, signed-in upload -> private album (Best 30), live on GPU
 STAGE B  finalize engine ──► gate: folder -> album, one command            DONE
 STAGE C  build service   ──► gate: public API + website, invite-only beta   ACTIVE
 STAGE D  harden + ship   ──► SHIP GATE: public URL, AC1-AC10               NEXT
-STAGE A  prove the picks ──► GATE 1 verdict on more trips + quality tuning  AFTER LAUNCH (moved 2026-11-22)
+STAGE A  prove the picks ──► GATE 1 on 3 trips + quality tuning  BEFORE LAUNCH (decision 32, 2027-01-01)
          narrative (parallel, low effort)
 ```
 
 | Stage | What | Gate | Status (2026-12-04) |
 |---|---|---|---|
-| A — Prove the picks | Owner review of real trips; review-scoring script; quality backlog (spec-118) | GATE 1: Best 30 ≥ 90% kept and Best 10 all kept (decided 2026-11-13) | **Moved after launch (2026-11-22).** Evidence on one trip meets the bar: Best 10 10/10, Best 30 28/30, all picks 219/299 ([review](reports/2026-11-13_slovakia26_picks_review/report.html)). Launch shows Best 30 by default. |
+| A — Prove the picks | Owner review of real trips; review-scoring script; quality backlog (spec-125) | GATE 1: Best 30 ≥ 90% kept and Best 10 all kept (decided 2026-11-13) | **Back before launch (decision 32, 2027-01-01): Gate 1 on all 3 trips.** Was moved after launch 2026-11-22. Evidence on one trip meets the bar: Best 10 10/10, Best 30 28/30, all picks 219/299 ([review](reports/2026-11-13_slovakia26_picks_review/report.html)). Launch shows Best 30 by default. |
 | B — Finalize the engine | album contract, triage, tags, one run path, cloud storage | one command: folder → album | **Done.** Specs 104, 107 P0-P2, 108 P0-P1, 113, 115, 116, 117 merged. |
 | C — Build the service | public API with accounts (120) → website (spec to write) → showcase trips | invite-only beta on a public URL | **Active.** spec-120 W1-W5 built (accounts, ownership, uploads + limits, quota, spend cap, queue + staging on Modal, one run record); W6 re-planned and approved 2026-12-19 (reads + Best 5-50 + photo links, launch edits + re-run, delete with a 30-day copy; ~9 days), W7 open; SIGHTING-164 (30 s poller used up Neon's free quota) fixed in code; the SIGHTING-160 real trial waits for the Neon reset (~31 Dec). Website: [spec-122](specs/122-public-website/spec.html) drafted 2026-12-27, waiting for the owner's go. ~34% of the plan's 70 days done. |
 | D — Harden, polish, ship | odd uploads, 1,000-photo run, load + security pass, auto-delete and spend alert seen firing, AC1–AC10 on the public URL, REVIEW.md | SHIP GATE | Not started. **Likely launch around 17-23 March 2027** (range late Feb – April), moved 2026-12-27: the website plan (122) measured ~31 days plus share links (~5) and ~3 weeks of hardening. |
@@ -106,6 +106,12 @@ STAGE A  prove the picks ──► GATE 1 verdict on more trips + quality tuning
 | 27 | Google sign-in settings | **Decided 2026-12-28:** owner's ~15 min of Clerk + Google settings when website W1 builds sign-in (spec-124 parked until then) |
 | 28 | Stale specs | **Decided 2026-12-28:** specs still marked In Progress but inactive become Parked; list in the daily update |
 | 29 | Product Desk | **Decided 2026-12-28:** Albumify gets feature cards, rendered spec pages, a trimmed navigator; the old `D:/sim-bench` entry is renamed "Albumify (old branch)", not removed |
+| 30 | The mock | **Decided 2027-01-01 (owner, [road ahead](docs/project/roadmap_next_2027-01.html)):** the mock is the real website (spec-122) running on recorded albums of the 3 trips; agents test what ships |
+| 31 | Algorithm timing | **Decided 2027-01-01:** the algorithm lane (spec-125) starts now, in parallel with the app |
+| 32 | Launch readiness | **Decided 2027-01-01 (owner: "we launch only when we're really ready, nothing half baked"):** launch waits for Gate 1 on all 3 trips (Slovakia, Germany, Budapest) plus the usability bar. No fixed launch date. Replaces decision of 2026-11-22 (Gate 1 after launch). **Tester builds early:** a private tester app for the owner as soon as possible, updated as pieces land |
+| 33 | Who judges picks | **Decided 2027-01-01:** owner labels Germany + Budapest; agent reviews run too (they pre-flag obvious failures, and agent-vs-owner disagreements are shown); the owner's labels are the yardstick |
+| 34 | UI yardstick | **Decided 2027-01-01:** Google Photos studied from public help pages and screenshots, no photos uploaded to Google. Hard floor: no task may be worse than Google Photos (taps, dead ends, clarity) |
+| 35 | Code review gate v2 | **Owner request 2027-01-01:** every new or changed module gets a scorecard: SOLID 1-5, no domain logic in generic blocks, few if/else and try/except, telemetry at boundaries, single responsibility, small with no duplicates |
 | — | Open (2026-12-28) | domain name (by 15 Feb) · example trips + consent · privacy and terms text (by 19 Jan) · close 109/110, park 102/103/107 P3-P4/108 P2/111 |
 | — | Was open (2026-12-04) | display copies for every photo or Best 30 only · trip name at upload · domain name · terms text · spec-118 launch slice vs whole · 3 showcase trips + consent · close 109/110, park 102/103/107 P3-P4/108 P2/111 |
 

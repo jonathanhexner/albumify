@@ -53,6 +53,11 @@ th{font:600 11px var(--mono);text-transform:uppercase;color:var(--muted)}
 .opt{border:1px solid var(--line);padding:9px 11px;font-size:13.5px;background:var(--bg)}
 .opt.pick{border:2px solid var(--accent);background:var(--soft)}
 .opt b{display:block;margin-bottom:2px}
+.mermaid .node{cursor:pointer}
+.decided{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.decided div{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ok);padding:10px 12px;font-size:13.5px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;font-size:13.5px}
+.toc a{background:var(--surface);border:1px solid var(--line);padding:4px 10px;text-decoration:none}
 footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
 </style>
 </head>
@@ -60,38 +65,41 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 <main>
 <header>
   <h1>The road ahead: what depends on what</h1>
-  <p class="meta">1 Jan 2027, v2 · proposal · <code>D:\sim-bench-117\docs\project\roadmap_next_2027-01.html</code></p>
+  <p class="meta">1 Jan 2027, v3 · decided (ROADMAP decisions 30-35) · <code>D:\sim-bench-117\docs\project\roadmap_next_2027-01.html</code></p>
+  <nav class="toc" style="margin-top:10px"><a href="#decided">Your answers</a><a href="#you">What I need from you</a><a href="#graph">Dependencies</a><a href="#waves">Waves</a><a href="#tester">Tester app</a><a href="#ui">UI goal</a><a href="#gate">Code review</a><a href="#cal">Calendar</a><a href="../../ROADMAP.html">Roadmap</a></nav>
 </header>
 
-<section class="answer">
-  <p><b>You're right: most of it can start now.</b> Only four things truly block others:</p>
-  <ul>
-    <li><b>Your labels for Germany and Budapest</b> block scoring those two trips. They don't block Slovakia, which already has your November labels, so algorithm work starts on Slovakia today.</li>
-    <li><b>The screens</b> block the usability rounds. But the Google Photos study, the personas and the task script can start today.</li>
-    <li><b>The album service proof run + merge</b> and <b>your OK after the usability rounds</b> block connecting the app to the live service (lane 3).</li>
-    <li><b>The stricter code-review gate</b> comes first: it's a day's work and every later piece is checked with it.</li>
-  </ul>
-  <p style="margin-top:8px">So six pieces start today, in parallel. I'll cap it at about 6 agents at once, so the daily merge and review stay under control.</p>
+<section id="decided">
+  <h2>Your answers (1 Jan)</h2>
+  <div class="decided">
+    <div><b>1A</b> · the mock is the real app on recorded albums</div>
+    <div><b>2A</b> · algorithm work starts now, in parallel (<a href="../../specs/125-gate1-three-trips/spec.html">spec-125</a>)</div>
+    <div><b>3B</b> · launch only when really ready: Gate 1 on all 3 trips plus the usability bar, no fixed date. <b>A private tester app for you as early as possible</b>, updated as pieces land.</div>
+    <div><b>4A</b> · you label Germany and Budapest. Agent reviews run as well: they flag obvious failures first and show where they disagree with you. Your labels are the yardstick.</div>
+    <div><b>5A</b> · Google Photos studied from public pages. <b>Hard floor: no task may be worse than Google Photos.</b></div>
+    <div><b>Code review gate v2</b> on every new or changed module (SOLID, domain leaks, branches, telemetry, size, duplicates)</div>
+  </div>
+  <p class="meta" style="margin-top:8px">Recorded in <a href="../../ROADMAP.html">ROADMAP.md</a> decisions 30-35. Decision 32 replaces the 22 Nov "Gate 1 after launch".</p>
 </section>
 
-<section>
+<section id="you">
   <h2>What I need from you: only these</h2>
   <div class="wrap"><table>
     <tr><th>When</th><th>What</th><th>Time</th><th>If it's late</th></tr>
-    <tr><td><b>Now</b></td><td>Answer the 5 choices at the bottom (or "picks ok")</td><td>2 min</td><td>I wait. Everything below depends on them.</td></tr>
-    <tr><td>by ~8 Jan</td><td>Label Germany and Budapest picks, same page as the Slovakia review (I send the link)</td><td>~1 h each</td><td>Algorithm work stays on Slovakia only</td></tr>
-    <tr><td>~5 Jan</td><td>Click merge on the album service pull request</td><td>1 min</td><td>Lane 3 waits; nothing else</td></tr>
-    <tr><td>by 19 Jan</td><td>Example trips, consent wording, privacy text (already on your list)</td><td>~1 h</td><td>Public pages use placeholder text</td></tr>
-    <tr><td>~3 Feb</td><td>Walk through the app yourself; ask 3 friends to try it on their phones</td><td>~1 h + friends</td><td>Lane 3 waits</td></tr>
-    <tr><td>before staging</td><td>Google and Clerk settings, ~15 min (<a href="../../specs/124-google-sign-in/brief.html">step-by-step</a>)</td><td>15 min</td><td>Google sign-in stays on email codes</td></tr>
-    <tr><td>by 15 Feb</td><td>Pick the domain name</td><td>-</td><td>Launch address waits</td></tr>
+    <tr><td>~12 Jan onward</td><td>Open the <a href="#tester">tester app</a> (link on the Product Desk launch card) and give feedback: in chat, or as comments on the page</td><td>as you like</td><td>Agents keep testing; your feedback comes later</td></tr>
+    <tr><td>by ~8 Jan</td><td>Label Germany and Budapest picks, on the same page as the <a href="../../reports/2026-11-13_slovakia26_picks_review/report.html">Slovakia review</a> (I send the link)</td><td>~1 h each</td><td>Algorithm work stays on Slovakia; launch (Gate 1 on 3 trips) waits</td></tr>
+    <tr><td>~5 Jan</td><td>Click merge on the album service pull request (<a href="next_step_2027-01-01.html">proof run</a>)</td><td>1 min</td><td>The live connection waits</td></tr>
+    <tr><td>by 19 Jan</td><td>Example trips, consent wording, privacy text</td><td>~1 h</td><td>Public pages use placeholder text</td></tr>
+    <tr><td>before friends test</td><td>Google and Clerk settings (<a href="../../specs/124-google-sign-in/brief.html">step-by-step, 15 min</a>)</td><td>15 min</td><td>Sign-in stays on email codes</td></tr>
+    <tr><td>when the app passes</td><td>Your walk-through; ask 3 friends to try it</td><td>~1 h</td><td>Launch waits</td></tr>
+    <tr><td>before launch</td><td>Pick the domain name</td><td>-</td><td>Launch waits</td></tr>
   </table></div>
-  <p class="meta" style="margin-top:8px">Everything else I run. I stop only for: merging to main, going public, deleting real data, spending over $5 a day, legal or privacy text, or a finding that changes the plan. A daily update goes on the Product Desk launch card.</p>
+  <p class="meta" style="margin-top:8px">Everything else I run. I stop only for: merging to main, going public, deleting real data, spending over $5 a day, legal or privacy text, or a finding that changes the plan. The daily update goes on the Product Desk launch card.</p>
 </section>
 
-<section>
+<section id="graph">
   <h2>Dependency graph</h2>
-  <p>An arrow means "can't finish before". Green = starts today. Amber = needs something first. Purple = needs you.</p>
+  <p>An arrow means "can't finish before". Green = starts today. Amber = needs something first. Purple = needs you. <b>Click any box</b> to open its spec or section.</p>
   <div class="diagram">
 <pre class="mermaid">
 flowchart TB
@@ -111,8 +119,9 @@ flowchart TB
   FF["Failure finders<br/>per trip"]:::wait
   RC{{"Root cause + fix loop<br/>score up, none down"}}:::wait
   G1["Gate 1 verdict"]:::wait
+  TA["Tester app for you<br/>private, updated daily"]:::wait
   CN["Connect to live service<br/>share links, hardening"]:::wait
-  LA["Launch"]:::wait
+  LA["Launch when ready<br/>Gate 1 x3 + usability floor"]:::wait
 
   Q --> SCR & FF & W0
   P0 --> M0 --> W0 --> CN
@@ -120,7 +129,27 @@ flowchart TB
   GP --> UB
   REC --> SC --> FF
   LB --> FF
-  FF --> RC --> G1
+  FF --> RC --> G1 --> LA
+  SK --> TA
+  SCR --> TA
+  click Q "#gate"
+  click P0 "next_step_2027-01-01.html"
+  click M0 "../../specs/120-public-api-accounts/updates.html"
+  click REC "#tester"
+  click GP "#ui"
+  click SC "../../specs/125-gate1-three-trips/spec.html"
+  click SK "../../specs/122-public-website/spec.html"
+  click LB "../../reports/2026-11-13_slovakia26_picks_review/report.html"
+  click W0 "../../specs/122-public-website/spec.html"
+  click SCR "../../specs/122-public-website/spec.html"
+  click UB "#ui"
+  click HU "#you"
+  click FF "../../specs/125-gate1-three-trips/spec.html"
+  click RC "../../specs/125-gate1-three-trips/spec.html"
+  click G1 "../../specs/125-gate1-three-trips/spec.html"
+  click TA "#tester"
+  click CN "../../specs/122-public-website/spec.html"
+  click LA "../../ROADMAP.html"
 
   classDef now fill:#E3F3E5,stroke:#3E8A4B,color:#1c2421
   classDef wait fill:#FFF1D6,stroke:#C98A1B,color:#1c2421
@@ -130,41 +159,57 @@ flowchart TB
   <p class="meta">Known facts behind the graph: the album format the website reads already exists in the album service code, so the skeleton doesn't wait for the merge. The 3 albums can be made on this PC (Slovakia took 4.9 min), so they don't wait for the cloud. The spec-118 picking fixes are on the live branch and spec-118 is closed; its score script and Gate 1 verdict moved to spec-125, which becomes the algorithm lane's spec. After Gate 1, the albums are recorded again with the better picks. The clean-up agent removed the <code>D:\sim-bench-118</code> folder, but its work is safe in git.</p>
 </section>
 
-<section>
+<section id="waves">
   <h2>Three waves</h2>
   <div class="waves">
     <div class="wave">
       <span class="k">Wave 1 · start today</span>
       <ul>
-        <li><span class="lane LQ">Q</span> Code-review gate v2 <small>new spec; tools + scorecard; ~1 day, by me</small></li>
-        <li><span class="lane L0">0</span> Proof run: rerun check 1 with more time, then checks 2-10 <small>by me</small></li>
-        <li><span class="lane L1">1</span> Record 3 albums on this PC <small>1 agent</small></li>
-        <li><span class="lane L1">1</span> Google Photos study + personas + task script <small>1 agent</small></li>
-        <li><span class="lane L1">1</span> Website skeleton + recorded feed (spec-122 W1) <small>1 agent, once the albums exist</small></li>
-        <li><span class="lane L2">2</span> Score script + Slovakia baseline (spec-125 R8) <small>1 agent</small></li>
+        <li><span class="lane LQ">Q</span> <a href="#gate">Code-review gate v2</a> <small>new spec; tools + scorecard; ~1 day, by me</small></li>
+        <li><span class="lane L0">0</span> <a href="next_step_2027-01-01.html">Proof run</a>: rerun check 1 with more time, then checks 2-10 <small>by me</small></li>
+        <li><span class="lane L1">1</span> <a href="#tester">Record 3 albums</a> on this PC <small>1 agent</small></li>
+        <li><span class="lane L1">1</span> <a href="#ui">Google Photos study</a> + personas + task script <small>1 agent</small></li>
+        <li><span class="lane L1">1</span> <a href="../../specs/122-public-website/spec.html">Website skeleton</a> + recorded feed (spec-122 W1) <small>1 agent, once the albums exist</small></li>
+        <li><span class="lane L2">2</span> <a href="../../specs/125-gate1-three-trips/spec.html">Score script + Slovakia baseline</a> (spec-125), agent pre-review <small>1 agent</small></li>
       </ul>
     </div>
     <div class="wave w2">
       <span class="k">Wave 2 · ~8-10 Jan</span>
       <ul>
-        <li><span class="lane L1">1</span> 5 screens in parallel <small>needs: skeleton + gate v2</small></li>
-        <li><span class="lane L0">0</span> Service support (spec-122 W0) <small>needs: merge (same files as the proof run)</small></li>
-        <li><span class="lane L2">2</span> Failure finders, Slovakia first, the others when labelled <small>needs: baseline + gate v2</small></li>
+        <li><span class="lane L1">1</span> <a href="../../specs/122-public-website/spec.html">5 screens</a> in parallel; <a href="#tester">tester app v1</a> <small>needs: skeleton + gate v2</small></li>
+        <li><span class="lane L0">0</span> <a href="../../specs/122-public-website/spec.html">Service support</a> (spec-122 W0) <small>needs: merge (same files as the proof run)</small></li>
+        <li><span class="lane L2">2</span> <a href="../../specs/125-gate1-three-trips/spec.html">Failure finders</a>, Slovakia first, the others when labelled <small>needs: baseline + gate v2</small></li>
       </ul>
     </div>
     <div class="wave w3">
       <span class="k">Wave 3 · ~20 Jan onward</span>
       <ul>
-        <li><span class="lane L1">1</span> Usability rounds until no serious complaint <small>needs: screens + study</small></li>
-        <li><span class="lane L2">2</span> Root cause + fix loop, Gate 1 <small>needs: failure finders</small></li>
-        <li><span class="lane L3">3</span> Connect, share links, hardening, launch <small>needs: merge, service support, your OK</small></li>
+        <li><span class="lane L1">1</span> <a href="#ui">Usability rounds</a> until nothing is worse than Google Photos <small>needs: screens + study</small></li>
+        <li><span class="lane L2">2</span> <a href="../../specs/125-gate1-three-trips/spec.html">Root cause + fix loop, Gate 1 on 3 trips</a> <small>needs: failure finders</small></li>
+        <li><span class="lane L3">3</span> Connect, share links, hardening; <b>launch when Gate 1 ×3 and the usability floor pass</b> <small>needs: merge, service support, your OK</small></li>
       </ul>
     </div>
   </div>
 </section>
 
-<section>
-  <h2>UI goal: as easy as Google Photos</h2>
+<section id="tester">
+  <h2>Tester app: in your hands early</h2>
+  <div class="grid2">
+    <div class="card"><h3>What you get</h3><ul>
+      <li><b>v0, ~12 Jan:</b> the real website skeleton showing your 3 trips as albums (recorded on this PC). You can browse Best N, open photos and see people.</li>
+      <li><b>Then each screen as it lands:</b> upload, progress, people edits, delete and restore. Each build goes to the same address.</li>
+      <li><b>After the merge:</b> switched to the live service, so your own uploads work.</li>
+    </ul></div>
+    <div class="card"><h3>How it stays private</h3><ul>
+      <li>Hosted on your Vercel account (already signed in on this PC) behind Vercel's login, so only you can open it. It isn't public.</li>
+      <li>Photos are served from a private storage folder through short-lived links; none go into git.</li>
+      <li>Each build is checked first: tests, the code-review gate and an agent walk-through. You see nothing unchecked.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="ui">
+  <h2>UI goal: never worse than Google Photos</h2>
   <div class="grid2">
     <div class="card">
       <h3>The yardstick</h3>
@@ -181,13 +226,13 @@ flowchart TB
         <li><b>Study first:</b> an agent writes the Google Photos task flows (taps, screens, patterns) from its public help pages and screenshots, then turns them into our task script and a parity scorecard.</li>
         <li><b>Each round:</b> 3 persona agents × 3 trips run the tasks in a real browser at phone and desktop size and count taps, hesitations and complaints. The result is one scorecard per task against Google Photos.</li>
         <li><b>Design skills:</b> <code>impeccable</code> (critique, audit, polish) reviews each screen; <code>frontend-design</code> guides the build; Playwright drives the clicks and takes screenshots, which stay on disk.</li>
-        <li><b>Stops when</b> every task is at or under Google Photos' taps and no serious complaint is left.</li>
+        <li><b>Hard floor (your rule):</b> a task that takes more taps than Google Photos, hits a dead end, or is less clear fails the round. Launch needs every task at or better than Google Photos.</li>
       </ul>
     </div>
   </div>
 </section>
 
-<section>
+<section id="gate">
   <h2>Code-review gate v2: every new or changed module</h2>
   <p>It adds to today's 8-section checklist (<code>docs/guides/CODE_REVIEW_CHECKLIST.md</code>). Each piece of work merges only with a scorecard in its <code>REVIEW.md</code>. Automatic checks come first, then an agent review for what tools can't judge.</p>
   <div class="wrap"><table>
@@ -203,7 +248,7 @@ flowchart TB
   <p class="meta" style="margin-top:8px">First job, today: a spec for gate v2 (tools, thresholds, scorecard template), then a baseline run over the code changed since main, so we know where we start. Old code is rated only when it's touched.</p>
 </section>
 
-<section>
+<section id="cal">
   <h2>Calendar (rough)</h2>
   <div class="diagram">
 <pre class="mermaid">
@@ -229,32 +274,15 @@ gantt
   Root cause + fix loop          :rc, after ff, 25d
   Gate 1 verdict                 :g1, after rc, 2d
   section Lane 3
+  Tester app v0 for you          :crit, ta, after sk, 1d
   Connect, share links, harden   :cn, after hu, 26d
-  Launch                         :milestone, 2027-03-15, 0d
+  Launch when the gates pass     :milestone, after cn, 0d
 </pre>
   </div>
-  <p class="meta">Launch is still mid-March. Running in parallel brings the usability fixes and better picks before launch, rather than a much earlier date.</p>
+  <p class="meta">No fixed launch date (decision 32). Launch happens when Gate 1 passes on all 3 trips and no task is worse than Google Photos. If the fix loop finishes on schedule, that's around mid-March; the gates decide, not the calendar. The tester app reaches you around 12 Jan.</p>
 </section>
 
-<section>
-  <h2>Your 5 choices (my pick marked)</h2>
-  <div class="dec"><h3>1 · What is "the mock" from here on?</h3><div class="opts">
-    <div class="opt pick"><b>A · The real app on recorded albums (pick)</b>Nothing thrown away; the agents test what ships.</div>
-    <div class="opt"><b>B · Keep improving the HTML mock, then build</b>The app gets built twice and can drift from the mock.</div></div></div>
-  <div class="dec"><h3>2 · Algorithm work</h3><div class="opts">
-    <div class="opt pick"><b>A · Start now, in parallel (pick)</b>Separate code; better picks on launch day.</div>
-    <div class="opt"><b>B · After the app</b>It then competes with hardening in Feb-March.</div></div></div>
-  <div class="dec"><h3>3 · Does launch wait for Gate 1 on all 3 trips?</h3><div class="opts">
-    <div class="opt pick"><b>A · No, launch with what's reached (pick, as decided 22 Nov)</b>Slovakia already meets the bar.</div>
-    <div class="opt"><b>B · Yes</b>The launch date then depends on how fast fixes come.</div></div></div>
-  <div class="dec"><h3>4 · Who judges which photos are good?</h3><div class="opts">
-    <div class="opt pick"><b>A · You label Germany and Budapest, ~1 h each (pick)</b>It becomes the measure every fix is scored against.</div>
-    <div class="opt"><b>B · Agents label</b>The score would then measure agent taste, not yours.</div></div></div>
-  <div class="dec"><h3>5 · Google Photos comparison: study only, or side by side?</h3><div class="opts">
-    <div class="opt pick"><b>A · Study from public help pages and screenshots (pick)</b>No personal photos go to Google. Tap counts come from the documented flows.</div>
-    <div class="opt"><b>B · Side by side with a spare Google account holding one trip</b>Exact tap counts, but it means uploading one of your trips to Google.</div></div></div>
-  <p class="meta">Reply e.g. "picks ok". Then wave 1 starts: specs first (gate v2, recorded feed, usability benchmark; the algorithm lane extends spec-125), roadmap rows, a Product Desk card per lane, and agents on the six wave-1 pieces.</p>
-</section>
+
 
 <footer>
   Links:
@@ -270,7 +298,7 @@ gantt
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
 const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-mermaid.initialize({startOnLoad:true, theme: dark ? "dark" : "neutral", flowchart:{useMaxWidth:true}, gantt:{useMaxWidth:true}});
+mermaid.initialize({startOnLoad:true, securityLevel:"loose", theme: dark ? "dark" : "neutral", flowchart:{useMaxWidth:true}, gantt:{useMaxWidth:true}});
 </script>
 </body>
 </html>

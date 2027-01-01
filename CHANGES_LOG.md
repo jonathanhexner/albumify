@@ -2,6 +2,11 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [DOCS] Owner decisions 30-35: launch only when ready, tester app early, algorithm now, review gate v2
+**Files**: `ROADMAP.md` (decisions 30-35, Stage A back before launch), `docs/project/roadmap_next_2027-01.html` (v3: clickable boxes and items, answers, tester app section)
+**Change**: owner answered 1A 2A 3B 4A 5A; Gate 1 on all 3 trips and the Google Photos floor now gate launch; a private tester app is added.
+**Reason**: owner, 1 Jan: "we launch only when we're really ready ... I do want to get out tester apps as quickly as possible".
+
 ### 2027-01-01 [DOCS] spec-118 Implemented; spec-125 drafted
 **Files**: `specs/118-album-tiers-gate1/{spec,updates}.md`, `specs/125-gate1-three-trips/*`, `ROADMAP.md`
 **Change**: spec-118 closed as Implemented (owner); open rows moved: API Best N to spec-120 R11, Results-page tiers superseded by the album pages, yardstick and Gate 1 to the new Draft spec-125.

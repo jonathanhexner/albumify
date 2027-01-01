@@ -327,7 +327,7 @@ launch.</p>
 <pre><code>STAGE B  finalize engine ──► gate: folder -&gt; album, one command            DONE
 STAGE C  build service   ──► gate: public API + website, invite-only beta   ACTIVE
 STAGE D  harden + ship   ──► SHIP GATE: public URL, AC1-AC10               NEXT
-STAGE A  prove the picks ──► GATE 1 verdict on more trips + quality tuning  AFTER LAUNCH (moved 2026-11-22)
+STAGE A  prove the picks ──► GATE 1 on 3 trips + quality tuning  BEFORE LAUNCH (decision 32, 2027-01-01)
          narrative (parallel, low effort)</code></pre>
 <table>
 <thead>
@@ -342,10 +342,11 @@ STAGE A  prove the picks ──► GATE 1 verdict on more trips + quality tuning
 <tr>
 <td>A — Prove the picks</td>
 <td>Owner review of real trips; review-scoring script; quality backlog
-(spec-118)</td>
+(spec-125)</td>
 <td>GATE 1: Best 30 ≥ 90% kept and Best 10 all kept (decided
 2026-11-13)</td>
-<td><strong>Moved after launch (2026-11-22).</strong> Evidence on one
+<td><strong>Back before launch (decision 32, 2027-01-01): Gate 1 on all
+3 trips.</strong> Was moved after launch 2026-11-22. Evidence on one
 trip meets the bar: Best 10 10/10, Best 30 28/30, all picks 219/299 (<a
 href="reports/2026-11-13_slovakia26_picks_review/report.html">review</a>).
 Launch shows Best 30 by default.</td>
@@ -759,6 +760,54 @@ but inactive become Parked; list in the daily update</td>
 rendered spec pages, a trimmed navigator; the old
 <code>D:/sim-bench</code> entry is renamed "Albumify (old branch)", not
 removed</td>
+</tr>
+<tr>
+<td>30</td>
+<td>The mock</td>
+<td><strong>Decided 2027-01-01 (owner, <a
+href="docs/project/roadmap_next_2027-01.html">road ahead</a>):</strong>
+the mock is the real website (spec-122) running on recorded albums of
+the 3 trips; agents test what ships</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Algorithm timing</td>
+<td><strong>Decided 2027-01-01:</strong> the algorithm lane (spec-125)
+starts now, in parallel with the app</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Launch readiness</td>
+<td><strong>Decided 2027-01-01 (owner: "we launch only when we're really
+ready, nothing half baked"):</strong> launch waits for Gate 1 on all 3
+trips (Slovakia, Germany, Budapest) plus the usability bar. No fixed
+launch date. Replaces decision of 2026-11-22 (Gate 1 after launch).
+<strong>Tester builds early:</strong> a private tester app for the owner
+as soon as possible, updated as pieces land</td>
+</tr>
+<tr>
+<td>33</td>
+<td>Who judges picks</td>
+<td><strong>Decided 2027-01-01:</strong> owner labels Germany +
+Budapest; agent reviews run too (they pre-flag obvious failures, and
+agent-vs-owner disagreements are shown); the owner's labels are the
+yardstick</td>
+</tr>
+<tr>
+<td>34</td>
+<td>UI yardstick</td>
+<td><strong>Decided 2027-01-01:</strong> Google Photos studied from
+public help pages and screenshots, no photos uploaded to Google. Hard
+floor: no task may be worse than Google Photos (taps, dead ends,
+clarity)</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Code review gate v2</td>
+<td><strong>Owner request 2027-01-01:</strong> every new or changed
+module gets a scorecard: SOLID 1-5, no domain logic in generic blocks,
+few if/else and try/except, telemetry at boundaries, single
+responsibility, small with no duplicates</td>
 </tr>
 <tr>
 <td>—</td>
