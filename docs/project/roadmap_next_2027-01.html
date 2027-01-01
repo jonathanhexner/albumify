@@ -127,7 +127,7 @@ flowchart TB
   classDef you fill:#F0E8FA,stroke:#7A4FB0,stroke-width:2px,color:#1c2421
 </pre>
   </div>
-  <p class="meta">Known facts behind the graph: the album format the website reads already exists in the album service code, so the skeleton doesn't wait for the merge. The 3 albums can be made on this PC (Slovakia took 4.9 min), so they don't wait for the cloud. The spec-118 picking fixes are already on the live branch. After Gate 1, the albums are recorded again with the better picks. The clean-up agent removed the <code>D:\sim-bench-118</code> folder, but its work is safe in git.</p>
+  <p class="meta">Known facts behind the graph: the album format the website reads already exists in the album service code, so the skeleton doesn't wait for the merge. The 3 albums can be made on this PC (Slovakia took 4.9 min), so they don't wait for the cloud. The spec-118 picking fixes are on the live branch and spec-118 is closed; its score script and Gate 1 verdict moved to spec-125, which becomes the algorithm lane's spec. After Gate 1, the albums are recorded again with the better picks. The clean-up agent removed the <code>D:\sim-bench-118</code> folder, but its work is safe in git.</p>
 </section>
 
 <section>
@@ -141,7 +141,7 @@ flowchart TB
         <li><span class="lane L1">1</span> Record 3 albums on this PC <small>1 agent</small></li>
         <li><span class="lane L1">1</span> Google Photos study + personas + task script <small>1 agent</small></li>
         <li><span class="lane L1">1</span> Website skeleton + recorded feed (spec-122 W1) <small>1 agent, once the albums exist</small></li>
-        <li><span class="lane L2">2</span> Score script + Slovakia baseline (spec-118 R8) <small>1 agent</small></li>
+        <li><span class="lane L2">2</span> Score script + Slovakia baseline (spec-125 R8) <small>1 agent</small></li>
       </ul>
     </div>
     <div class="wave w2">
@@ -253,7 +253,7 @@ gantt
   <div class="dec"><h3>5 · Google Photos comparison: study only, or side by side?</h3><div class="opts">
     <div class="opt pick"><b>A · Study from public help pages and screenshots (pick)</b>No personal photos go to Google. Tap counts come from the documented flows.</div>
     <div class="opt"><b>B · Side by side with a spare Google account holding one trip</b>Exact tap counts, but it means uploading one of your trips to Google.</div></div></div>
-  <p class="meta">Reply e.g. "picks ok". Then wave 1 starts: specs first (gate v2, recorded feed, usability benchmark, algorithm benchmark), roadmap rows, a Product Desk card per lane, and agents on the six wave-1 pieces.</p>
+  <p class="meta">Reply e.g. "picks ok". Then wave 1 starts: specs first (gate v2, recorded feed, usability benchmark; the algorithm lane extends spec-125), roadmap rows, a Product Desk card per lane, and agents on the six wave-1 pieces.</p>
 </section>
 
 <footer>
@@ -262,7 +262,7 @@ gantt
   <a href="albumify_map.html">Albumify map</a> ·
   <a href="website_mock.html">Website mock (v7)</a> ·
   <a href="../../specs/122-public-website/spec.html">spec-122 website</a> ·
-  <a href="../../specs/118-album-tiers-gate1/spec.html">spec-118 picks</a> ·
+  <a href="../../specs/125-gate1-three-trips/spec.html">spec-125 Gate 1 on three trips</a> ·
   <a href="../guides/CODE_REVIEW_CHECKLIST.md">Review checklist</a> ·
   <a href="../../ROADMAP.html">Roadmap</a>
 </footer>
