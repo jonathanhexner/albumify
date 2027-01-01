@@ -10,6 +10,7 @@ photo the run saw, keyed by file name, with its pick flag, scene, score and the 
 """
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import os
@@ -17,6 +18,8 @@ import sqlite3
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 logger = logging.getLogger(__name__)
 
@@ -94,6 +97,20 @@ class RunSource:
         return run
 
 
+def add_run_arguments(ap: argparse.ArgumentParser) -> None:
+    """``--run`` (DB) or ``--items`` (review folder), plus ``--db``: shared by the score and build CLIs."""
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--run", help="run id prefix in the DB")
+    src.add_argument("--items", help="a review folder's items.json instead of the DB")
+    ap.add_argument("--db", default=str(DEFAULT_DB), help="Albumify DB, local or recorded copy (default: %(default)s)")
+
+
+def load_run(args: argparse.Namespace) -> RunRecord:
+    if args.items:
+        return RunSource.from_items(Path(args.items))
+    return RunSource(Path(args.db)).load(args.run)
+
+
 def _from_results(run_id: str, album: str, scenes: Dict[str, List[str]], selected: List[str],
                   metrics: Dict[str, dict], fc_dir: Optional[str]) -> RunRecord:
     picked = set(selected)
@@ -121,5 +138,11 @@ def _group_scene(group: dict) -> Optional[int]:
 
 
 def _photo_from_item(p: dict, scene: Optional[int]) -> RunPhoto:
-    return RunPhoto(key=p["key"], path=p.get("full", ""), pick=bool(p["pick"]), scene=scene, score=p.get("score", 0.0),
+    return RunPhoto(key=p["key"], path=_uri_to_path(p.get("full", "")), pick=bool(p["pick"]), scene=scene, score=p.get("score", 0.0),
                     sharp=p.get("sharp", 0.0), faces=p.get("faces", 0), why=p.get("why", ""))
+
+
+def _uri_to_path(uri: str) -> str:
+    """``file:///D:/Trip/a.jpg`` (as the page links the original) -> a local path; a plain path passes."""
+    parsed = urlparse(uri)
+    return url2pathname(parsed.path) if parsed.scheme == "file" else uri

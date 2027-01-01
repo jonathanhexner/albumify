@@ -69,3 +69,12 @@ def test_from_items_reads_group_kinds(tmp_path):
     path.write_text(json.dumps(items), encoding="utf-8")
     with pytest.raises(ValueError, match="unknown kind 'mystery'"):
         RunSource.from_items(path)
+
+
+def test_from_items_turns_the_original_link_back_into_a_path(tmp_path):
+    photo = tmp_path / "my trip" / "a.jpg"
+    items = {"run": "r1", "album": "Trip", "groups": [
+        {"id": "scene-0", "kind": "scene", "photos": [{"key": "a.jpg", "pick": True, "full": photo.as_uri()}]}]}
+    path = tmp_path / "items.json"
+    path.write_text(json.dumps(items), encoding="utf-8")
+    assert RunSource.from_items(path).photos[0].path == str(photo)

@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
 from scripts.picks_review.labels import AgentFlags, Label, PicksReview
-from scripts.picks_review.run_source import DEFAULT_DB, NO_SCENE, RunPhoto, RunRecord, RunSource
+from scripts.picks_review.run_source import NO_SCENE, RunPhoto, RunRecord, add_run_arguments, load_run
 from scripts.picks_review.score_report import render_markdown
 from sim_bench.album.tiers import AlbumTiers, TierInputs, TierPick
 
@@ -177,18 +177,9 @@ def _tier_picks(run: RunRecord) -> List[TierPick]:
             for p in run.picks()]
 
 
-def _load_run(args: argparse.Namespace) -> RunRecord:
-    if args.items:
-        return RunSource.from_items(Path(args.items))
-    return RunSource(Path(args.db)).load(args.run)
-
-
 def main(argv: Optional[Sequence[str]] = None) -> ReviewScore:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    src = ap.add_mutually_exclusive_group(required=True)
-    src.add_argument("--run", help="run id prefix in the DB")
-    src.add_argument("--items", help="a review folder's items.json instead of the DB")
-    ap.add_argument("--db", default=str(DEFAULT_DB), help="Albumify DB (default: %(default)s)")
+    add_run_arguments(ap)
     ap.add_argument("--review", required=True, help="the owner's picks_review.json")
     ap.add_argument("--agent-flags", help="agent_flags.json to compare against the owner")
     ap.add_argument("--ranking", choices=RANKINGS, default="tiers")
@@ -196,7 +187,7 @@ def main(argv: Optional[Sequence[str]] = None) -> ReviewScore:
     args = ap.parse_args(argv)
 
     agent = AgentFlags.load(Path(args.agent_flags)) if args.agent_flags else None
-    score = ReviewScorer().calc(ScoreInputs(run=_load_run(args), review=PicksReview.load(Path(args.review)),
+    score = ReviewScorer().calc(ScoreInputs(run=load_run(args), review=PicksReview.load(Path(args.review)),
                                             agent=agent, ranking=args.ranking))
     text = render_markdown(score)
     if args.out:
