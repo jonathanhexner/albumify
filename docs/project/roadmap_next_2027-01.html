@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albumify Roadmap Ahead</title>
+<style>
+/* One column: answer -> lanes diagram -> calendar -> work packages (delegation table) -> benchmark loops -> rules -> decisions. */
+:root{
+  --bg:#f5f6f4;--surface:#fff;--sunk:#e9ece8;--fg:#1c2421;--muted:#5d6a65;--line:#d9dfdb;
+  --accent:#1f6f5c;--soft:#e2f0eb;--ok:#2f7d4f;--warn:#a86b00;--bad:#b23a3a;--todo:#9aa39f;
+  --l0:#6b7a75;--l1:#2f6fb2;--l2:#1f8a5c;--l3:#b0642a;
+  --body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141917;--surface:#1c2320;--sunk:#232b28;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+  --accent:#5cc2a4;--soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#5f6a66;
+  --l0:#9aa8a2;--l1:#6fa8e6;--l2:#5fbf86;--l3:#e09a60;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917;--surface:#1c2320;--sunk:#232b28;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+  --accent:#5cc2a4;--soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#5f6a66;
+  --l0:#9aa8a2;--l1:#6fa8e6;--l2:#5fbf86;--l3:#e09a60;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding:0 16px 56px}
+main{max-width:1040px;margin:0 auto;display:grid;gap:36px}
+main>*{min-width:0}
+header{padding:28px 0 12px;border-bottom:2px solid var(--fg)}
+h1{font-size:27px;margin:0 0 4px}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:0 0 6px}
+p{margin:0 0 8px;max-width:78ch}.meta{color:var(--muted);font-size:13px}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.k{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.answer{background:var(--soft);border-left:4px solid var(--accent);padding:14px 18px}
+.answer ul{margin:6px 0 0;padding-left:20px}.answer li{margin:4px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--todo);padding:12px 14px;display:grid;gap:4px;align-content:start}
+.tile b{font-size:15.5px}.tile span{font-size:13.5px;color:var(--muted)}
+.t0{border-top-color:var(--l0)}.t1{border-top-color:var(--l1)}.t2{border-top-color:var(--l2)}.t3{border-top-color:var(--l3)}
+.diagram{background:var(--surface);border:1px solid var(--line);padding:14px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface)}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;color:var(--muted)}
+.wrap{overflow-x:auto;border:1px solid var(--line)}
+.lane{font:700 11px var(--mono);padding:2px 6px;border-radius:3px;color:#fff;white-space:nowrap}
+.L0{background:var(--l0)}.L1{background:var(--l1)}.L2{background:var(--l2)}.L3{background:var(--l3)}
+.who{font:600 11px var(--mono);padding:2px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);padding:14px 16px}
+.card ul{margin:4px 0 0;padding-left:18px}.card li{margin:3px 0;font-size:14px}
+.dec{background:var(--surface);border:1px solid var(--line);padding:14px 16px;display:grid;gap:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.opt{border:1px solid var(--line);padding:9px 11px;font-size:13.5px;background:var(--bg)}
+.opt.pick{border:2px solid var(--accent);background:var(--soft)}
+.opt b{display:block;margin-bottom:2px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>The road ahead: app, then algorithm, in parallel lanes</h1>
+  <p class="meta">1 Jan 2027 · for discussion · proposal, nothing started · full path <code>D:\sim-bench-117\docs\project\roadmap_next_2027-01.html</code></p>
+</header>
+
+<section class="answer">
+  <p><b>I agree with both big activities and their aim.</b> I'd change three things:</p>
+  <ul>
+    <li><b>Make the mock the real app, running on recorded albums.</b> Recorded means: made once from your three trips and saved on disk. Build the real website screens and feed them those albums instead of the live service. The agents then test the real app, not a copy we'd rebuild later. "As close as possible to the final result" becomes "the final result, minus the live upload".</li>
+    <li><b>Start the algorithm lane now, not after the app.</b> It touches other code (the photo pipeline, not the website), so it can run alongside. Both lanes meet at one fixed format: the album the pipeline produces and the website shows.</li>
+    <li><b>Agents can't judge your taste.</b> They're good at finding confusing screens, dead ends, blurry or duplicate picks, and wrong people groups. Only you can say which photos you'd keep. You reviewed Slovakia in November; Germany and Budapest need the same ~1-hour review each. For the app, your walk-through plus 3 friends on real phones stays the last check.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Four lanes</h2>
+  <div class="tiles">
+    <div class="tile t0"><span class="k">Lane 0 · now, ~1 week</span><b>Album service: proof run + merge</b><span>Check 1 (database) needs a rerun; the other 9 checks follow. Both other lanes build on this.</span></div>
+    <div class="tile t1"><span class="k">Lane 1 · 5 Jan → early Feb</span><b>App on recorded albums + usability benchmark</b><span>Real website screens, fed the 3 trips. Agent testers in rounds until no serious complaint; then you and 3 friends.</span></div>
+    <div class="tile t2"><span class="k">Lane 2 · 4 Jan → late Feb</span><b>Algorithm benchmark + root causes</b><span>One score on 3 trips, agents that find failures, agents that trace each kind to its cause, fixes that must raise the score.</span></div>
+    <div class="tile t3"><span class="k">Lane 3 · early Feb → March</span><b>Connect, harden, launch</b><span>Switch the app from recorded albums to the live service, real uploads, share links, launch checks AC1-AC10.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>How the lanes fit together</h2>
+  <p>Each box is a work package that one agent can take on its own. An arrow means "needs the output of". Boxes without an arrow between them run in parallel.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  subgraph L0["Lane 0 · album service"]
+    direction LR
+    P0["Proof run<br/>10 cloud checks"] --> M0["Merge<br/>(you click)"]
+  end
+  subgraph REC["Shared input"]
+    R1["Record 3 albums<br/>Slovakia 718 · Germany 791 · Budapest 124"]
+  end
+  subgraph L1["Lane 1 · app on recorded albums"]
+    W1["Website skeleton<br/>+ recorded-album feed"] --> S1["Upload + progress"]
+    W1 --> S2["Album + photo + left out"]
+    W1 --> S3["People"]
+    W1 --> S4["Albums, account, delete"]
+    W1 --> S5["Public pages"]
+    direction TB
+    S1 & S2 & S3 & S4 & S5 --> UB{{"Usability rounds<br/>3 personas x 3 trips"}}
+    UB -- "complaints" --> FX1["Fix round"] --> UB
+    UB -- "none serious" --> HU["You + 3 friends"]
+  end
+  subgraph L2["Lane 2 · algorithm"]
+    direction TB
+    LB["You label Germany<br/>+ Budapest (~1 h each)"] --> SC["Score on 3 trips<br/>= baseline"]
+    SC --> FF["Failure finders<br/>1 agent per trip"]
+    FF --> RC["Root cause per kind<br/>dupes · faces · scenes · quality"]
+    RC --> FX2["Fix with a spec"] --> G{{"Score up on every trip?<br/>Budapest gate green?"}}
+    G -- "no" --> RC
+    G -- "yes" --> G1["Gate 1 verdict"]
+  end
+  subgraph L3["Lane 3 · connect + launch"]
+    direction LR
+    CN["Switch to live service<br/>real upload"] --> SH["Share links + hardening"] --> LA["Launch checks + launch"]
+  end
+  R1 --> W1
+  R1 --> SC
+  M0 --> CN
+  HU --> CN
+  style UB fill:#FFF1D6,stroke:#C98A1B
+  style G fill:#FFF1D6,stroke:#C98A1B
+  style HU fill:#E3F3E5,stroke:#3E8A4B
+  style LB fill:#E3F3E5,stroke:#3E8A4B
+  style M0 fill:#E3F3E5,stroke:#3E8A4B
+</pre>
+  </div>
+  <p class="meta">Green boxes need you. Amber diamonds are loops that repeat until they pass. After Gate 1, the 3 albums are recorded again with the better picks, so the app and the example albums show them.</p>
+</section>
+
+<section>
+  <h2>Calendar (rough)</h2>
+  <div class="diagram">
+<pre class="mermaid">
+gantt
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  todayMarker stroke-width:3px,stroke:#b23a3a
+  section Lane 0
+  Proof run + merge                 :l0, 2027-01-01, 5d
+  section Shared
+  Record 3 albums                   :rec, 2027-01-04, 3d
+  section Lane 1 app
+  Skeleton + recorded feed          :w1, after rec, 5d
+  5 screens in parallel             :scr, after w1, 10d
+  Usability rounds + fixes          :ub, 2027-01-22, 12d
+  You + 3 friends                   :hu, after ub, 3d
+  section Lane 2 algorithm
+  Your labels (2 h total)           :lb, 2027-01-04, 5d
+  Score + baseline                  :sc, after rec, 4d
+  Failure finders                   :ff, after sc, 5d
+  Root causes + fixes (loop)        :rc, after ff, 25d
+  Gate 1 verdict                    :g1, after rc, 2d
+  section Lane 3
+  Connect to live service           :cn, after hu, 8d
+  Share links + hardening           :sh, after cn, 20d
+  Launch                            :milestone, 2027-03-17, 0d
+</pre>
+  </div>
+  <p class="meta">Launch stays around 17-23 March. What the parallel lanes gain: the usability fixes land before the real build rather than after it, and the algorithm is better on launch day instead of after. If screens build faster than 10 days, the whole chain moves earlier.</p>
+</section>
+
+<section>
+  <h2>Work packages: what each agent gets</h2>
+  <p>Each row is one handover: what it starts from, what it must produce, and the check that says it's done. Agents in the same lane never edit the same folder, and each works in its own git copy (a "worktree"). I merge their work once a day.</p>
+  <div class="wrap"><table>
+    <tr><th>Lane</th><th>Package</th><th>Starts from</th><th>Produces</th><th>Done when</th><th>Edits only</th></tr>
+    <tr><td><span class="lane L0">0</span></td><td>Proof run</td><td>spec-120, 10 checks</td><td>Checks recorded in spec-120's log; merge request</td><td>All 10 pass</td><td><code>sim_bench/public_api</code>, <code>serving</code></td></tr>
+    <tr><td><span class="lane L0">0</span></td><td>Service support for the website (spec-122 W0)</td><td>spec-122 R3 R4 R14</td><td>Error codes, limits read, consent withdraw</td><td>Its tests pass on Neon</td><td><code>sim_bench/public_api</code></td></tr>
+    <tr><td><span class="lane L1">1</span></td><td>Record 3 albums</td><td>The 3 photo folders</td><td>One album file + picture copies per trip, on disk, never in git</td><td>Each opens through the service's read code</td><td><code>D:\albumify-recorded\</code></td></tr>
+    <tr><td><span class="lane L1">1</span></td><td>Website skeleton + recorded feed</td><td>spec-122 W1</td><td><code>web/</code> app, sign-in, a feed that serves the recorded albums in the service's format</td><td>Skeleton tests pass; an album opens on phone width</td><td><code>web/app</code>, <code>web/lib</code></td></tr>
+    <tr><td><span class="lane L1">1</span></td><td>Screens ×5 (one agent each)</td><td>Skeleton + mock v7 + review themes</td><td>Upload/progress · album/photo/left out · people · albums/account/delete · public pages</td><td>That screen's browser test passes at 390 and 1400 px</td><td>its own <code>web/app/&lt;screen&gt;</code></td></tr>
+    <tr><td><span class="lane L1">1</span></td><td>Usability round (3 persona agents)</td><td>The running app + a task script</td><td>One page per round: tasks passed, time, complaints by theme</td><td>No serious complaint in a round</td><td>nothing (report only)</td></tr>
+    <tr><td><span class="lane L2">2</span></td><td>Labels</td><td>Labelling page from the Slovakia review</td><td>Your keep / drop for Germany and Budapest picks</td><td>You say done</td><td><span class="who">you</span></td></tr>
+    <tr><td><span class="lane L2">2</span></td><td>Score on 3 trips</td><td>spec-118 R8 (<code>score_review.py</code>, planned)</td><td>One number per trip: kept in Best 10 / 30 / all; a baseline report</td><td>Reproduces Slovakia's 10/10 and 28/30</td><td><code>scripts/score_review.py</code></td></tr>
+    <tr><td><span class="lane L2">2</span></td><td>Failure finders ×3 (one per trip)</td><td>Baseline + labels + photos</td><td>Each wrong pick and miss with a kind and example photos, filed as sightings</td><td>Every dropped-but-wanted photo has a kind</td><td><code>reports/</code> only</td></tr>
+    <tr><td><span class="lane L2">2</span></td><td>Root cause ×4 (one per kind)</td><td>Sightings of one kind</td><td>Experiment report and a fix spec</td><td>Cause shown on real photos</td><td>its own <code>reports/</code> folder</td></tr>
+    <tr><td><span class="lane L2">2</span></td><td>Fix (one at a time)</td><td>An approved fix spec</td><td>Code and tests</td><td>Score up on every trip, none down; Budapest gate green</td><td><code>sim_bench/pipeline</code>, <code>face_cluster</code></td></tr>
+    <tr><td><span class="lane L3">3</span></td><td>Connect, share links, hardening</td><td>Lanes 0 and 1 done</td><td>Live uploads, share links (spec-123), launch checks</td><td>AC1-AC10 on the public address</td><td><code>web/</code>, <code>public_api</code></td></tr>
+  </table></div>
+</section>
+
+<section class="grid2">
+  <div class="card">
+    <h3>Usability benchmark: one round</h3>
+    <ul>
+      <li><b>3 personas:</b> a first-timer on a phone, a busy parent with 800 photos, a careful user who checks privacy and deletes.</li>
+      <li><b>× 3 trips:</b> each persona uses each recorded album. That's 9 sessions.</li>
+      <li><b>Fixed tasks:</b> find the best 10, fix a wrong person name, merge two people, save Best 30, delete then restore, find why a photo was left out.</li>
+      <li><b>Each session reports:</b> tasks passed, steps taken, where it hesitated, complaints with screenshots on disk.</li>
+      <li><b>Stops when</b> a round has no serious complaint and at least 90% of tasks pass, the same standard as the earlier mock reviews.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Algorithm benchmark: one round</h3>
+    <ul>
+      <li><b>Yardstick:</b> your labels, not agent opinions. Kept in Best 10 and Best 30, and photos you wanted that it missed.</li>
+      <li><b>Finders</b> sort every failure into a kind (near-duplicate, wrong or missing person, scene cut, blur/exposure, dull photo). The biggest kind goes first.</li>
+      <li><b>Root-cause agents</b> each take one kind and prove the cause on real photos, with a report in <code>reports/</code>.</li>
+      <li><b>A fix counts only if</b> the score rises on at least one trip, drops on none, and the Budapest gate stays green.</li>
+      <li><b>Known today:</b> Slovakia's Best 10 is 10/10 and Best 30 28/30. The weak part is further down the list: 219 of 299 kept overall.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Rules that make parallel work safe</h2>
+  <div class="grid2">
+    <div class="card"><ul>
+      <li><b>One fixed format between lanes:</b> the album format the service returns. Lane 1 reads it, lane 2 produces it. Changing it needs a spec change and your OK.</li>
+      <li><b>Folders are owned:</b> website agents stay in <code>web/</code>, algorithm agents in the pipeline, service agents in <code>public_api</code>. No two live agents own the same folder.</li>
+      <li><b>One git copy per agent,</b> merged by me once a day after the tests pass.</li>
+    </ul></div>
+    <div class="card"><ul>
+      <li><b>Every package has a spec line and a check</b> before work starts, as the project rules require.</li>
+      <li><b>Photos stay on disk:</b> recorded albums, screenshots and reports never go into git.</li>
+      <li><b>Cost:</b> recording the 3 albums on the cloud GPU is about $3 (inside $5 a day); agent rounds cost tokens only. I report it in the daily update.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Your decisions (my pick marked)</h2>
+  <div class="dec">
+    <h3>1 · What is "the mock" from here on?</h3>
+    <div class="opts">
+      <div class="opt pick"><b>A · The real app on recorded albums (pick)</b>Nothing thrown away. The agents test what ships. One extra step at the end: switch to the live service.</div>
+      <div class="opt"><b>B · Keep improving the HTML mock (v8), then build</b>Changes are faster at first, but the app is built twice and may drift from the mock.</div>
+    </div>
+  </div>
+  <div class="dec">
+    <h3>2 · When does the algorithm lane start?</h3>
+    <div class="opts">
+      <div class="opt pick"><b>A · Now, in parallel (pick)</b>It's separate code. Launch day gets better picks, and the recorded albums are re-made with them.</div>
+      <div class="opt"><b>B · After the app, as you proposed</b>Simpler to follow, but the algorithm work then competes with hardening in Feb-March.</div>
+    </div>
+  </div>
+  <div class="dec">
+    <h3>3 · Does launch wait for Gate 1 on all 3 trips?</h3>
+    <div class="opts">
+      <div class="opt pick"><b>A · No: launch with what's reached (pick, as decided 22 Nov)</b>Slovakia already meets the bar. Lane 2 keeps improving after launch too.</div>
+      <div class="opt"><b>B · Yes: Best 30 ≥ 90% on every trip</b>Safer quality, but the launch date then depends on how fast the fixes come.</div>
+    </div>
+  </div>
+  <div class="dec">
+    <h3>4 · Who judges which photos are good?</h3>
+    <div class="opts">
+      <div class="opt pick"><b>A · You label Germany and Budapest, ~1 h each (pick)</b>Same page as the Slovakia review. It becomes the yardstick every fix is scored against.</div>
+      <div class="opt"><b>B · Agents label</b>No time from you, but the score would measure agent taste, not yours.</div>
+    </div>
+  </div>
+  <p class="meta" style="margin-top:10px">Answer in chat, e.g. "1A 2A 3A 4A". Then I write the two new specs (recorded-album feed + usability benchmark, algorithm benchmark), add their roadmap rows, and put the lanes on Product Desk as cards.</p>
+</section>
+
+<footer>
+  Links:
+  <a href="next_step_2027-01-01.html">Next step: proof run</a> ·
+  <a href="albumify_map.html">Albumify map</a> ·
+  <a href="website_mock.html">Website mock (v7)</a> ·
+  <a href="../../specs/122-public-website/spec.html">spec-122 website</a> ·
+  <a href="../../ROADMAP.html">Roadmap</a> ·
+  Slovakia review: <code>D:\sim-bench-117\reports\2026-11-13_slovakia26_picks_review\report.html</code>
+</footer>
+</main>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+mermaid.initialize({startOnLoad:true, theme: dark ? "dark" : "neutral", flowchart:{useMaxWidth:true}, gantt:{useMaxWidth:true}});
+</script>
+</body>
+</html>

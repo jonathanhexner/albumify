@@ -2,6 +2,12 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [DOCS] Road-ahead proposal: app and algorithm in four parallel lanes
+**Files**: `docs/project/roadmap_next_2027-01.html`, `.desk/status/launch.json` (local)
+**Change**: proposal page: lanes (service proof run, app on recorded albums + usability benchmark, algorithm benchmark
++ root causes, connect and launch), work packages sized for one agent each, calendar, 4 owner decisions with picks.
+**Reason**: owner asked for the roadmap of the next big activities, built so work can go to agents in parallel.
+
 ### 2027-01-01 [DOCS] Next-step page: the spec-120 proof run
 **Files**: `docs/project/next_step_2027-01-01.html`, `.desk/status/{album-service-120,launch}.json` (local)
 **Change**: one page with the 10 real checks drawn in order, plain meaning, cost (~$2 of the $5/day cap) and what waits
