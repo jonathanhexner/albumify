@@ -31,12 +31,17 @@ __all__ = ["ObjectStore", "LocalObjectStore", "R2ObjectStore", "make_object_stor
 R2_ENV = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
 
 
+_BAD_CHARS = ("\\", ":", "\x00")      # a Windows separator, a drive or scheme, a NUL
+
+
+def _bad_part(part: str) -> bool:
+    return part in ("", ".", "..") or part != part.strip()
+
+
 def check_key(key: str, *, prefix: bool = False) -> str:
     """``key`` if it is a safe relative key (a prefix may end in ``/``), else ``ValueError``."""
     body = key[:-1] if prefix and (key or "").endswith("/") else (key or "")
-    parts = body.split("/")
-    if not body or "\\" in body or ":" in body or "\x00" in body \
-            or any(p in ("", ".", "..") or p != p.strip() for p in parts):
+    if not body or any(c in body for c in _BAD_CHARS) or any(map(_bad_part, body.split("/"))):
         raise ValueError(f"invalid object key {key!r}")
     return key
 

@@ -90,29 +90,9 @@ class Limits:
         object.__setattr__(self, "best_sizes", tuple(int(n) for n in self.best_sizes))
         object.__setattr__(self, "site_origins", tuple(self.site_origins))
         object.__setattr__(self, "rerun_styles", tuple(self.rerun_styles))
-        if self.rerun_days > self.retention_days:
-            raise ValueError(f"rerun_days {self.rerun_days} is past retention_days {self.retention_days}: "
-                             "a re-run needs the originals")
-        if not self.rerun_styles:
-            raise ValueError("rerun_styles is empty")
-        if not 1 <= self.max_name <= NAME_COLUMN:
-            raise ValueError(f"max_name {self.max_name} must be 1..{NAME_COLUMN} (the job_people.label column)")
-        if not 1 <= self.max_album_name <= ALBUM_NAME_COLUMN:
-            raise ValueError(f"max_album_name {self.max_album_name} must be 1..{ALBUM_NAME_COLUMN} (the jobs.name "
-                             "column)")
-        if self.max_report < 1 or self.reports_per_day < 1:
-            raise ValueError("max_report and reports_per_day must be >= 1")
-        if self.restore_days < 1:
-            raise ValueError(f"restore_days must be >= 1, got {self.restore_days}")
-        if self.max_merge < 1:
-            raise ValueError(f"max_merge must be >= 1, got {self.max_merge}")
-        if self.best_default not in self.best_sizes:
-            raise ValueError(f"best_default {self.best_default} is not one of best_sizes {list(self.best_sizes)}")
-        if self.max_per_moment < 1:
-            raise ValueError(f"max_per_moment must be >= 1, got {self.max_per_moment}")
-        unknown = set(self.types) - set(CONTENT_TYPES)
-        if unknown:
-            raise ValueError(f"types: unknown {sorted(unknown)}; known {sorted(CONTENT_TYPES)}")
+        for broken, message in _CHECKS:          # in this order: the first broken rule is the error
+            if broken(self):
+                raise ValueError(message(self))
 
     @property
     def max_file_bytes(self) -> int:
@@ -129,6 +109,28 @@ class Limits:
             if ext in CONTENT_TYPES[t]:
                 return CONTENT_TYPES[t][ext]
         return None
+
+
+# (broken?, message): the rules a Limits must keep, checked in order by __post_init__
+_CHECKS = (
+    (lambda lim: lim.rerun_days > lim.retention_days,
+     lambda lim: f"rerun_days {lim.rerun_days} is past retention_days {lim.retention_days}: "
+                 "a re-run needs the originals"),
+    (lambda lim: not lim.rerun_styles, lambda lim: "rerun_styles is empty"),
+    (lambda lim: not 1 <= lim.max_name <= NAME_COLUMN,
+     lambda lim: f"max_name {lim.max_name} must be 1..{NAME_COLUMN} (the job_people.label column)"),
+    (lambda lim: not 1 <= lim.max_album_name <= ALBUM_NAME_COLUMN,
+     lambda lim: f"max_album_name {lim.max_album_name} must be 1..{ALBUM_NAME_COLUMN} (the jobs.name column)"),
+    (lambda lim: lim.max_report < 1 or lim.reports_per_day < 1,
+     lambda lim: "max_report and reports_per_day must be >= 1"),
+    (lambda lim: lim.restore_days < 1, lambda lim: f"restore_days must be >= 1, got {lim.restore_days}"),
+    (lambda lim: lim.max_merge < 1, lambda lim: f"max_merge must be >= 1, got {lim.max_merge}"),
+    (lambda lim: lim.best_default not in lim.best_sizes,
+     lambda lim: f"best_default {lim.best_default} is not one of best_sizes {list(lim.best_sizes)}"),
+    (lambda lim: lim.max_per_moment < 1, lambda lim: f"max_per_moment must be >= 1, got {lim.max_per_moment}"),
+    (lambda lim: bool(set(lim.types) - set(CONTENT_TYPES)),
+     lambda lim: f"types: unknown {sorted(set(lim.types) - set(CONTENT_TYPES))}; known {sorted(CONTENT_TYPES)}"),
+)
 
 
 def load_limits(path: Optional[Path] = None) -> Limits:

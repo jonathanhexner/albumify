@@ -16,7 +16,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Dict, List, Mapping, Optional
+from typing import Dict, List, Mapping, Optional, Tuple
 
 from sim_bench.pipeline.clustering_labels import NOISE_LABEL, is_noise
 
@@ -58,25 +58,32 @@ class SceneSplit:
             if len(runs) < 2:
                 continue
             n_splits += len(runs) - 1
-            for i, run in enumerate(runs):
-                if i == 0:
-                    continue                                   # keeps the scene id (and its undated photos)
-                new_id = next_id if len(run) >= self.min_scene_size else NOISE_LABEL
-                if new_id == next_id:
-                    next_id += 1
-                else:
-                    n_to_noise += len(run)
-                for photo in run:
-                    labels[photo] = new_id
-            first = runs[0]
-            if len(first) < self.min_scene_size:
-                n_to_noise += len(first)
-                for photo in first:
-                    labels[photo] = NOISE_LABEL
+            next_id, moved = self._relabel(runs, labels, next_id)
+            n_to_noise += moved
         if n_splits:
             logger.info("scene split: %d cut(s) at gaps over %.1f h, %d photo(s) left as a scene of one -> noise",
                         n_splits, self.max_gap_hours, n_to_noise)
         return SplitResult(labels=labels, n_splits=n_splits, n_to_noise=n_to_noise)
+
+    def _relabel(self, runs: List[List[str]], labels: Dict[str, int], next_id: int) -> Tuple[int, int]:
+        """A split scene's runs relabelled in ``labels``: the first keeps the scene id (and its undated photos),
+        each later run a new id, a run under ``min_scene_size`` goes to noise. Returns (next free id, photos to
+        noise)."""
+        n_to_noise = 0
+        for run in runs[1:]:
+            new_id = next_id if len(run) >= self.min_scene_size else NOISE_LABEL
+            if new_id == next_id:
+                next_id += 1
+            else:
+                n_to_noise += len(run)
+            for photo in run:
+                labels[photo] = new_id
+        first = runs[0]
+        if len(first) < self.min_scene_size:
+            n_to_noise += len(first)
+            for photo in first:
+                labels[photo] = NOISE_LABEL
+        return next_id, n_to_noise
 
     def _runs(self, photos: List[str], taken_at: Mapping[str, Optional[datetime]]) -> List[List[str]]:
         """Dated photos in time order cut at gaps; undated photos join the first run."""

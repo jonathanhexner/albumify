@@ -25,7 +25,7 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Set
+from typing import Dict, List, Optional, Set
 
 logger = logging.getLogger(__name__)
 
@@ -77,30 +77,47 @@ def _paths(cell: str) -> List[str]:
     return out
 
 
+def _parsed(py: Path):
+    """The module's syntax tree; None for a file that does not parse."""
+    try:
+        return ast.parse(py.read_text(encoding="utf-8", errors="replace"))
+    except SyntaxError:
+        return None
+
+
+def _self_attrs(func: ast.AST) -> Set[str]:
+    """``self.x`` names a method assigns."""
+    return {sub.attr for sub in ast.walk(func)
+            if isinstance(sub, ast.Attribute) and isinstance(sub.value, ast.Name)
+            and sub.value.id == "self" and isinstance(sub.ctx, ast.Store)}
+
+
+def _item_members(item: ast.stmt) -> Set[str]:
+    """What one statement of a class body adds: a method and its ``self.x``, or class attributes."""
+    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return {item.name} | _self_attrs(item)
+    if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
+        return {item.target.id}
+    if isinstance(item, ast.Assign):
+        return {t.id for t in item.targets if isinstance(t, ast.Name)}
+    return set()
+
+
+def _code_files(root: Path):
+    for d in CODE_DIRS:
+        yield from ((root / d).rglob("*.py") if (root / d).is_dir() else [])
+
+
 def code_index(root: Path) -> Dict[str, Set[str]]:
     """class name -> member names (methods, class attributes, ``self.x`` assigned in any method)."""
     index: Dict[str, Set[str]] = defaultdict(set)
-    for d in CODE_DIRS:
-        for py in (root / d).rglob("*.py") if (root / d).is_dir() else []:
-            try:
-                tree = ast.parse(py.read_text(encoding="utf-8", errors="replace"))
-            except SyntaxError:
-                continue
-            for node in ast.walk(tree):
-                if not isinstance(node, ast.ClassDef):
-                    continue
-                members = index[node.name]
-                for item in node.body:
-                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                        members.add(item.name)
-                        for sub in ast.walk(item):
-                            if (isinstance(sub, ast.Attribute) and isinstance(sub.value, ast.Name)
-                                    and sub.value.id == "self" and isinstance(sub.ctx, ast.Store)):
-                                members.add(sub.attr)
-                    elif isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
-                        members.add(item.target.id)
-                    elif isinstance(item, ast.Assign):
-                        members.update(t.id for t in item.targets if isinstance(t, ast.Name))
+    for py in _code_files(root):
+        tree = _parsed(py)
+        classes = [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)] if tree is not None else []
+        for node in classes:
+            members = index[node.name]
+            for item in node.body:
+                members.update(_item_members(item))
     return index
 
 
@@ -116,60 +133,65 @@ def _member_names(line: str) -> List[str]:
     return [n.split(":", 1)[0].strip() for n in body.split(",") if n.strip()]
 
 
+def _check_member_line(cls: str, line: str, known: Optional[Set[str]], res: LintResult) -> None:
+    """A member marked changed, removed or unchanged must exist in the code (new ones need not)."""
+    marker = line[0] if line[0] in (NEW, CHANGED, REMOVED) else ""
+    if marker == NEW:
+        return
+    kind = {CHANGED: "changed", REMOVED: "removed", "": "unchanged"}[marker]
+    for name in _member_names(line):
+        if known is None:
+            res.errors.append(f"class diagram: {cls} is not in the code, but '{name}' is marked {kind} "
+                              f"(mark new members with {NEW})")
+        elif name not in known:
+            res.errors.append(f"class diagram: {cls}.{name} is marked {kind} but does not exist in the code")
+
+
 def check_diagram(diagram: str, index: Dict[str, Set[str]], res: LintResult) -> None:
     for cls, lines in _class_blocks(diagram):
         stereo = next((l.strip("<>").lower() for l in lines if l.startswith("<<")), "")
         if any(s in stereo for s in SKIP_STEREOTYPES):
             continue
-        known = index.get(cls)
-        for line in lines:
-            if line.startswith("<<"):
-                continue
-            marker = line[0] if line[0] in (NEW, CHANGED, REMOVED) else ""
-            if marker == NEW:
-                continue
-            kind = {CHANGED: "changed", REMOVED: "removed", "": "unchanged"}[marker]
-            for name in _member_names(line):
-                if known is None:
-                    res.errors.append(f"class diagram: {cls} is not in the code, but '{name}' is marked {kind} "
-                                      f"(mark new members with {NEW})")
-                elif name not in known:
-                    res.errors.append(f"class diagram: {cls}.{name} is marked {kind} but does not exist in the code")
+        for line in (l for l in lines if not l.startswith("<<")):
+            _check_member_line(cls, line, index.get(cls), res)
 
 
-def lint(spec: Path, root: Path = REPO_ROOT) -> LintResult:
-    res = LintResult()
-    text = spec.read_text(encoding="utf-8")
-    secs = _sections(text)
+def _check_layout(text: str, secs: Dict[str, str], res: LintResult) -> None:
+    """The sections in order, the legend line, the objective's length."""
     found = [s for s in secs if s in SECTIONS]
     if found != list(SECTIONS):
         res.errors.append(f"sections must be, in order: {', '.join(SECTIONS)}; found: {', '.join(found) or 'none'}")
     if 'class="legend"' not in text:
         res.errors.append("legend line missing (copy it from the WORKFLOW.md template)")
-
     objective = [l for l in secs.get(SECTIONS[0], "").splitlines() if l.strip()]
     if len(objective) > MAX_OBJECTIVE_LINES:
         res.errors.append(f"objective is {len(objective)} lines (max {MAX_OBJECTIVE_LINES})")
 
+
+def _check_requirement(r: List[str], res: LintResult) -> None:
+    if len(r) < 4:
+        res.errors.append(f"{r[0]}: expected columns # | Status | Requirement | How we know it works")
+        return
+    if not r[1].startswith(STATUS):
+        res.errors.append(f"{r[0]}: status must start with one of {' '.join(STATUS)}")
+    if not (re.search(r"`[^`]*(\.py|::|\.md|\.json|\.tsx?)[^`]*`", r[3]) or re.search(r"\breal\b", r[3])):
+        res.errors.append(f"{r[0]}: the check must name a test file / test, or a real-data result")
+
+
+def _requirements(secs: Dict[str, str], res: LintResult) -> List[List[str]]:
+    """The requirement rows, each checked; at most ``MAX_REQUIREMENTS``; each closed by a check in the plan."""
     reqs = [r for r in _table_rows(secs.get(SECTIONS[1], "")) if r and re.fullmatch(r"R\d+", r[0])]
     if len(reqs) > MAX_REQUIREMENTS:
         res.errors.append(f"{len(reqs)} requirements (max {MAX_REQUIREMENTS}); split the spec")
     for r in reqs:
-        if len(r) < 4:
-            res.errors.append(f"{r[0]}: expected columns # | Status | Requirement | How we know it works")
-            continue
-        if not r[1].startswith(STATUS):
-            res.errors.append(f"{r[0]}: status must start with one of {' '.join(STATUS)}")
-        if not (re.search(r"`[^`]*(\.py|::|\.md|\.json|\.tsx?)[^`]*`", r[3]) or re.search(r"\breal\b", r[3])):
-            res.errors.append(f"{r[0]}: the check must name a test file / test, or a real-data result")
+        _check_requirement(r, res)
+    in_plan = _req_ids("\n".join(_mermaid_blocks(secs.get(SECTIONS[2], ""))))
+    res.errors.extend(f"{r[0]} is not closed by any check in the plan diagram" for r in reqs if r[0] not in in_plan)
+    return reqs
 
-    plan = "\n".join(_mermaid_blocks(secs.get(SECTIONS[2], "")))
-    in_plan = _req_ids(plan)
-    for r in reqs:
-        if r[0] not in in_plan:
-            res.errors.append(f"{r[0]} is not closed by any check in the plan diagram")
 
-    file_reqs: Set[str] = set()
+def _check_new_files(secs: Dict[str, str], root: Path, res: LintResult) -> None:
+    """A new file marked done exists; one that exists is marked done."""
     for row in _table_rows(secs.get(SECTIONS[4], "")):
         status = row[-1] if row else ""
         for p in _paths(row[0] if row else ""):
@@ -178,15 +200,27 @@ def lint(spec: Path, root: Path = REPO_ROOT) -> LintResult:
                 res.errors.append(f"new file {p} already exists but is not marked ● done")
             if not exists and status.startswith("●"):
                 res.errors.append(f"new file {p} is marked ● done but does not exist")
-    for row in _table_rows(secs.get(SECTIONS[5], "")):
-        for p in _paths(row[0] if row else ""):
-            if not (root / p).exists():
-                res.errors.append(f"modified file {p} does not exist")
-        file_reqs |= _req_ids(" ".join(row[1:]))
-    for r in reqs:
-        if r[0] not in file_reqs:
-            res.warnings.append(f"{r[0]}: no modified file names it in its Req column")
 
+
+def _check_modified_files(secs: Dict[str, str], root: Path, reqs: List[List[str]], res: LintResult) -> None:
+    """A modified file exists; every requirement is named by some modified file (a warning)."""
+    file_reqs: Set[str] = set()
+    for row in _table_rows(secs.get(SECTIONS[5], "")):
+        res.errors.extend(f"modified file {p} does not exist"
+                          for p in _paths(row[0] if row else "") if not (root / p).exists())
+        file_reqs |= _req_ids(" ".join(row[1:]))
+    res.warnings.extend(f"{r[0]}: no modified file names it in its Req column" for r in reqs
+                        if r[0] not in file_reqs)
+
+
+def lint(spec: Path, root: Path = REPO_ROOT) -> LintResult:
+    res = LintResult()
+    text = spec.read_text(encoding="utf-8")
+    secs = _sections(text)
+    _check_layout(text, secs, res)
+    reqs = _requirements(secs, res)
+    _check_new_files(secs, root, res)
+    _check_modified_files(secs, root, reqs, res)
     index = code_index(root)
     for block in _mermaid_blocks(secs.get(SECTIONS[3], "")):
         check_diagram(block, index, res)

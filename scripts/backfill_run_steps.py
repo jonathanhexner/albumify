@@ -44,9 +44,7 @@ def backfill(db, api_session, *, apply: bool) -> BackfillResult:
         if repo.has_rows(job_id):
             res.had_rows += 1
             continue
-        if not recorded:
-            run = api_session.get(PipelineRun, job_id)
-            recorded = list(run.completed_steps or []) if run is not None else []
+        recorded = recorded or _run_steps(api_session, PipelineRun, job_id)
         if not recorded:
             res.nothing_recorded += 1
             continue
@@ -54,6 +52,12 @@ def backfill(db, api_session, *, apply: bool) -> BackfillResult:
             repo.backfill(job_id, recorded)
         res.copied += 1
     return res
+
+
+def _run_steps(api_session, run_model, job_id: str) -> list:
+    """The steps the API's run row recorded (runs from before spec-117 wrote them there only)."""
+    run = api_session.get(run_model, job_id)
+    return list(run.completed_steps or []) if run is not None else []
 
 
 def main() -> int:

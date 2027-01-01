@@ -28,7 +28,7 @@ from sim_bench.control.jobs import (FAILED, LOADING, QUEUED, RUNNING, STAGING, S
                                     JobRepo, this_worker)
 from sim_bench.control.loader import LoadInputs, ResultsLoader
 from sim_bench.serving.job_estimate import Estimate, cost_estimate
-from sim_bench.serving.job_files import discard_partial_results, stage_folder
+from sim_bench.serving.job_files import FolderStager, discard_partial_results
 from sim_bench.serving.job_store import JobStore
 from sim_bench.serving.runners import CANCELLED, Runner, make_runner
 from sim_bench.serving.serving_config import ServingConfig
@@ -243,7 +243,7 @@ class JobService:
 
     def _stage(self, job_id: str, source: Path, start: int, n: Optional[int]) -> None:
         """Put the folder's photos in the shared input store and point the job at them (spec-112 A2)."""
-        stage_folder(self.store, self.repo, job_id, source, start, n)
+        FolderStager(self.store, self.repo).stage(job_id, source, start, n)
 
     def run(self, job_id: str, inputs: SubmitInputs) -> SubmitResult:
         """Stage -> run -> load. Never leaves the job in a live status (AC4)."""

@@ -252,16 +252,19 @@ class PipelineService:
         if job.gpu:
             out["gpu"] = job.gpu
         if run.status in ("pending", "running") and job.status not in TERMINAL:
-            progress = job.progress or {}
-            out["stage"] = progress.get("stage") or job.status if job.status == "running" else job.status
-            out["current_step"] = progress.get("current_step")
-            out["completed_steps"] = self.steps(run)
-            out["started_at"] = job.started_at or run.started_at
-            for key in ("step_fraction", "photos_done", "photos_total"):
-                if progress.get(key) is not None:
-                    out[key] = progress[key]
-            if job.heartbeat_at is not None:
-                out["heartbeat_at"] = job.heartbeat_at
+            out.update(self._in_flight(run, job))
+        return out
+
+    def _in_flight(self, run: PipelineRun, job) -> Dict:
+        """Stage, step, started, and the progress and heartbeat the worker reported so far."""
+        progress = job.progress or {}
+        out: Dict = {"stage": progress.get("stage") or job.status if job.status == "running" else job.status,
+                     "current_step": progress.get("current_step"), "completed_steps": self.steps(run),
+                     "started_at": job.started_at or run.started_at}
+        out.update({key: progress[key] for key in ("step_fraction", "photos_done", "photos_total")
+                    if progress.get(key) is not None})
+        if job.heartbeat_at is not None:
+            out["heartbeat_at"] = job.heartbeat_at
         return out
 
     def list_runs(self) -> List[RunRow]:

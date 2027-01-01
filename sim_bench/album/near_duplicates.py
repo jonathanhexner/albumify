@@ -50,21 +50,18 @@ class NearDuplicates:
         picks_by_scene: Dict[int, list] = {}
         for p in sorted(picked):
             scene = inputs.labels.get(p)
-            if scene is not None and not is_noise(scene):
+            if _in_scene(scene):
                 picks_by_scene.setdefault(int(scene), []).append(p)
-
+        unpicked = [(photo, scene) for photo, scene in inputs.labels.items()
+                    if photo not in picked and _in_scene(scene)]
         near_dup_of: Dict[str, str] = {}
         similarity: Dict[str, float] = {}
-        for photo, scene in inputs.labels.items():
-            if photo in picked or scene is None or is_noise(scene):
-                continue
+        for photo, scene in unpicked:
             best = self._best_match(photo, picks_by_scene.get(int(scene), []), inputs)
             if best is not None:
                 near_dup_of[photo], similarity[photo] = best
         logger.info("near-duplicates: %d of %d unpicked scene photos (threshold %.2f, %.0f min)",
-                    len(near_dup_of), sum(1 for p, s in inputs.labels.items()
-                                          if p not in picked and s is not None and not is_noise(s)),
-                    self.threshold, self.max_minutes)
+                    len(near_dup_of), len(unpicked), self.threshold, self.max_minutes)
         return NearDupResult(near_dup_of=near_dup_of, similarity=similarity)
 
     def _best_match(self, photo: str, candidates: list, inputs: NearDupInputs):
@@ -82,6 +79,10 @@ class NearDuplicates:
         if ta is None or tb is None:
             return True                  # undated: the time window cannot be checked; similarity decides
         return abs((ta - tb).total_seconds()) <= self.max_minutes * 60
+
+
+def _in_scene(scene: Optional[int]) -> bool:
+    return scene is not None and not is_noise(scene)
 
 
 def _cosine(a: Optional[np.ndarray], b: Optional[np.ndarray]) -> Optional[float]:

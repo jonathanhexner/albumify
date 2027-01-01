@@ -1,7 +1,7 @@
 """A job's files in the job store, for ``JobService``: a folder's photos staged into the shared input store
 (spec-112 A2), and what a cancelled job produced removed again (spec-115 R4, spec-117 R7).
 
-    stage_folder(store, repo, job_id, source, start, n)   photos in, manifest written, one job-log line
+    FolderStager(store, repo).stage(job_id, source, start, n)   photos in, manifest written, one job-log line
     discard_partial_results(store, job_id)               album, run record, results, display and face files gone
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from sim_bench.storage.object_store import DISPLAY_DIR, FACES_DIR, VIEW_DIR
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["stage_folder", "discard_partial_results", "pixel_size"]
+__all__ = ["FolderStager", "discard_partial_results", "pixel_size"]
 
 
 def pixel_size(photo: Path) -> list:
@@ -29,24 +29,31 @@ def pixel_size(photo: Path) -> list:
         return [int(img.size[0]), int(img.size[1])]
 
 
-def stage_folder(store: JobStore, repo: JobRepo, job_id: str, source: Path, start: int, n: Optional[int]) -> None:
-    """Put the folder's photos in the shared input store (only new ones are resized) and point the job at them."""
-    keys, originals, sizes, fresh = [], {}, {}, 0
-    for photo in select_images(source, start, n):
-        try:
-            key = store.inputs.key_for(photo)
-            if not store.inputs.has(key):
-                store.inputs.put_bytes(key, downsample(photo))
-                fresh += 1
-            keys.append(key)
-            originals[key] = str(photo)
-            sizes[key] = pixel_size(photo)
-        except Exception as e:   # one unreadable file must not sink the job; it is logged
-            logger.warning("skipping unreadable image %s: %s", photo, e)
-    if not keys:
-        raise ValueError(f"no readable images in {source}")
-    store.write_input_manifest(job_id, keys, originals, sizes)
-    repo.log(job_id, f"staged {len(keys)} photos ({fresh} new, {len(keys) - fresh} already staged)")
+class FolderStager:
+    """A folder's photos into the shared input store (``store.inputs``), the job's manifest, a job-log line."""
+
+    def __init__(self, store: JobStore, repo: JobRepo):
+        self.store, self.repo = store, repo
+
+    def stage(self, job_id: str, source: Path, start: int, n: Optional[int]) -> None:
+        """Put the folder's photos in the shared input store (only new ones are resized); point the job at them."""
+        store = self.store
+        keys, originals, sizes, fresh = [], {}, {}, 0
+        for photo in select_images(source, start, n):
+            try:
+                key = store.inputs.key_for(photo)
+                if not store.inputs.has(key):
+                    store.inputs.put_bytes(key, downsample(photo))
+                    fresh += 1
+                keys.append(key)
+                originals[key] = str(photo)
+                sizes[key] = pixel_size(photo)
+            except Exception as e:   # one unreadable file must not sink the job; it is logged
+                logger.warning("skipping unreadable image %s: %s", photo, e)
+        if not keys:
+            raise ValueError(f"no readable images in {source}")
+        store.write_input_manifest(job_id, keys, originals, sizes)
+        self.repo.log(job_id, f"staged {len(keys)} photos ({fresh} new, {len(keys) - fresh} already staged)")
 
 
 def discard_partial_results(store: JobStore, job_id: str) -> None:

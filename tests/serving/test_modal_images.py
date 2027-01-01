@@ -28,7 +28,7 @@ IMAGES = {
     "api_image": (["sim_bench.public_api.app", "sim_bench.public_api.deleter", "sim_bench.public_api.reports",
                    "sim_bench.storage.object_store"], ["psycopg", "boto3"]),
     "upload_image": (["sim_bench.control.db", "sim_bench.public_api.deleter", "sim_bench.public_api.limits",
-                      "sim_bench.api.database.run_rows", "sim_bench.serving.retention",
+                      "sim_bench.serving.run_rows", "sim_bench.serving.retention",
                       "sim_bench.serving.input_retention", "sim_bench.serving.runners",
                       "sim_bench.serving.upload_stager", "sim_bench.serving.dispatcher",
                       "sim_bench.serving.queue_watcher", "sim_bench.storage.object_store"], ["psycopg", "boto3"]),

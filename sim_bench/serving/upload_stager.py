@@ -94,6 +94,8 @@ def unused_stem(stem: str, used: Set[str]) -> str:
 @dataclass
 class _Batch:
     """What ``UploadStager.calc`` has accepted so far, and the view-copy uploads still running."""
+    job_id: str
+    puts: ThreadPoolExecutor
     keys: List[str] = field(default_factory=list)
     originals: Dict[str, str] = field(default_factory=dict)
     sizes: Dict[str, List[int]] = field(default_factory=dict)
@@ -133,12 +135,12 @@ class UploadStager:
             return self._stage(inputs)
 
     def _stage(self, inputs: StageInputs) -> StageResult:
-        batch = _Batch()
         with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="view") as puts:
+            batch = _Batch(job_id=inputs.job_id, puts=puts)
             for f in inputs.files:
                 one = self._stage_one(inputs.originals, f, batch.keys, batch.used, batch.skipped)
                 if one is not None:
-                    self._accept(inputs.job_id, f, one, batch, puts)
+                    self._accept(f, one, batch)
             for done in batch.pending:
                 done.result()                    # a failed view-copy upload fails the job, before the GPU run
         for name, why in batch.skipped:
@@ -147,7 +149,7 @@ class UploadStager:
             raise NoReadablePhoto()
         return batch.result()
 
-    def _accept(self, job_id: str, f: Dict, one: "_Staged", batch: _Batch, puts: ThreadPoolExecutor) -> None:
+    def _accept(self, f: Dict, one: "_Staged", batch: _Batch) -> None:
         """One accepted file: its 768 px copy into the input store if new, its view copy queued for upload."""
         batch.used.add(one.stem)
         if one.staged is not None:
@@ -156,8 +158,8 @@ class UploadStager:
         if one.view is not None:
             if len(batch.pending) >= self.max_queued:     # R2 slower than decoding: wait, keep memory bounded
                 batch.pending.pop(0).result()
-            batch.pending.append(puts.submit(self.views.put, job_key(job_id, f"{VIEW_DIR}/{one.stem}.jpg"),
-                                             one.view))
+            batch.pending.append(batch.puts.submit(self.views.put,
+                                                   job_key(batch.job_id, f"{VIEW_DIR}/{one.stem}.jpg"), one.view))
             batch.n_views += 1
         batch.keys.append(one.key)
         batch.originals[one.key] = f["name"]

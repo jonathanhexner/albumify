@@ -38,19 +38,22 @@ def _git(repo: Path, *args: str) -> bytes:
     return subprocess.run(["git", *args], cwd=repo, capture_output=True, check=True).stdout
 
 
+def _found_in(path: Path, needles: Dict[str, bytes]) -> List[str]:
+    """The keys whose value is in the file (none for a path that is not a file, e.g. a deleted one)."""
+    if not path.is_file():
+        return []
+    data = path.read_bytes()
+    return [key for key, needle in needles.items() if needle in data]
+
+
 def scan(repo: Path, secrets: Dict[str, str], since: Optional[str]) -> Dict[str, int]:
     """KEY -> number of places its value was found (files of the tree, plus patches since ``since``)."""
     hits = {k: 0 for k in secrets}
     needles = {k: v.encode("utf-8") for k, v in secrets.items()}
     files: List[str] = [f for f in _git(repo, "ls-files", "-z").decode("utf-8").split("\0") if f]
     for name in files:
-        path = repo / name
-        if not path.is_file():
-            continue
-        data = path.read_bytes()
-        for key, needle in needles.items():
-            if needle in data:
-                hits[key] += 1
+        for key in _found_in(repo / name, needles):
+            hits[key] += 1
     if since:
         history = _git(repo, "log", "-p", "--no-color", f"{since}..HEAD")
         for key, needle in needles.items():

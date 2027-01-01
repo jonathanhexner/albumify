@@ -24,6 +24,7 @@ from sim_bench.control.jobs import LOADING, SUCCEEDED, TERMINAL, JobRepo
 from sim_bench.control.loader import LoadInputs, ResultsLoader
 from sim_bench.serving.job_store import JobStore
 from sim_bench.storage.object_store import job_key
+from sim_bench.utils.boundary_log import log_boundary
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +106,10 @@ class WorkerPersister:
         self._api_sessions = api_sessions
 
     def calc(self, inputs: PersistInputs) -> PersistResult:
+        with log_boundary("job persist", inputs.job_id):
+            return self._persist(inputs)
+
+    def _persist(self, inputs: PersistInputs) -> PersistResult:
         job_id = inputs.job_id
         self._repo.transition(job_id, LOADING)
         uploaded = self._upload(job_id)

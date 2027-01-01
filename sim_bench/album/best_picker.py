@@ -170,15 +170,23 @@ def cosine(emb1, emb2) -> Optional[float]:
     return float(np.dot(emb1, emb2) / (norm1 * norm2))
 
 
-def _rank_decision(rank: int, score: float, picked: bool, n: int, min_threshold: float,
-                   fallback: bool) -> Tuple[str, str]:
-    """(decision, reason) of the photo ranked ``rank`` of ``n`` in its cluster."""
+@dataclass(frozen=True)
+class _Cluster:
+    """What a cluster's decisions depend on besides the photo: its size, the threshold, whether the best was kept
+    only because none cleared the threshold."""
+    n: int
+    min_threshold: float
+    fallback: bool
+
+
+def _rank_decision(rank: int, score: float, picked: bool, cluster: _Cluster) -> Tuple[str, str]:
+    """(decision, reason) of the photo ranked ``rank`` in its cluster."""
     if picked:
         reason = f"Best in cluster (score {score:.2f})" if rank == 1 else f"Rank {rank} in cluster (score {score:.2f})"
         return "selected", reason
-    if score < min_threshold and not fallback:
-        return "rejected", f"Score {score:.2f} < threshold {min_threshold}"
-    return "rejected", f"Outranked (rank {rank}/{n}, score {score:.2f})"
+    if score < cluster.min_threshold and not cluster.fallback:
+        return "rejected", f"Score {score:.2f} < threshold {cluster.min_threshold}"
+    return "rejected", f"Outranked (rank {rank}/{cluster.n}, score {score:.2f})"
 
 
 class BestPicker:
@@ -272,9 +280,9 @@ class BestPicker:
                "dissimilarity_threshold": self.dissimilarity}
         # spec-118 R10 / SIGHTING-150: rank over the score order (stable, like the kept list), not input order
         by_score = sorted(scored, key=lambda x: x[1], reverse=True)
+        cluster = _Cluster(n=len(scored), min_threshold=self.min_threshold, fallback=fallback)
         for rank, (path, score) in enumerate(by_score, 1):
-            decision, reason = _rank_decision(rank, score, path in picked, len(scored), self.min_threshold,
-                                              fallback)
+            decision, reason = _rank_decision(rank, score, path in picked, cluster)
             result.decisions.append(StepDecision(
                 item_id=path, item_type="image", step=STEP, decision=decision, reason=reason, config_used=cfg,
                 metrics={"composite_score": round(score, 3), "rank": rank, "cluster_size": len(scored)}))
