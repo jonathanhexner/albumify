@@ -810,6 +810,36 @@ few if/else and try/except, telemetry at boundaries, single
 responsibility, small with no duplicates</td>
 </tr>
 <tr>
+<td>36</td>
+<td>Merge to main</td>
+<td><strong>Decided 2027-01-01 (owner):</strong> Claude merges when
+every check is green (full suite, review gate v2, Budapest gate, real
+cloud checks where relevant) and sends a one-page summary after.
+Replaces decision 24's owner click</td>
+</tr>
+<tr>
+<td>37</td>
+<td>Bugs found while working</td>
+<td><strong>Decided 2027-01-01:</strong> fix, then report: sighting +
+fix + test + gate, reported after. Ask first only if the fix changes
+what users see or how the product behaves</td>
+</tr>
+<tr>
+<td>38</td>
+<td>Legal text</td>
+<td><strong>Decided 2027-01-01:</strong> Claude drafts privacy, consent
+and terms from what the service really keeps; nothing goes live until
+the owner approves the final text</td>
+</tr>
+<tr>
+<td>39</td>
+<td>Tester app deploys</td>
+<td><strong>Decided 2027-01-01:</strong> every checked build deploys to
+the owner's private Vercel app without asking; every address stays
+behind Vercel's login (checked before each deploy). Going public still
+needs the owner</td>
+</tr>
+<tr>
 <td>—</td>
 <td>Open (2026-12-28)</td>
 <td>domain name (by 15 Feb) · example trips + consent · privacy and

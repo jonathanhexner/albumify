@@ -112,6 +112,10 @@ STAGE A  prove the picks ──► GATE 1 on 3 trips + quality tuning  BEFORE LA
 | 33 | Who judges picks | **Decided 2027-01-01:** owner labels Germany + Budapest; agent reviews run too (they pre-flag obvious failures, and agent-vs-owner disagreements are shown); the owner's labels are the yardstick |
 | 34 | UI yardstick | **Decided 2027-01-01:** Google Photos studied from public help pages and screenshots, no photos uploaded to Google. Hard floor: no task may be worse than Google Photos (taps, dead ends, clarity) |
 | 35 | Code review gate v2 | **Owner request 2027-01-01:** every new or changed module gets a scorecard: SOLID 1-5, no domain logic in generic blocks, few if/else and try/except, telemetry at boundaries, single responsibility, small with no duplicates |
+| 36 | Merge to main | **Decided 2027-01-01 (owner):** Claude merges when every check is green (full suite, review gate v2, Budapest gate, real cloud checks where relevant) and sends a one-page summary after. Replaces decision 24's owner click |
+| 37 | Bugs found while working | **Decided 2027-01-01:** fix, then report: sighting + fix + test + gate, reported after. Ask first only if the fix changes what users see or how the product behaves |
+| 38 | Legal text | **Decided 2027-01-01:** Claude drafts privacy, consent and terms from what the service really keeps; nothing goes live until the owner approves the final text |
+| 39 | Tester app deploys | **Decided 2027-01-01:** every checked build deploys to the owner's private Vercel app without asking; every address stays behind Vercel's login (checked before each deploy). Going public still needs the owner |
 | — | Open (2026-12-28) | domain name (by 15 Feb) · example trips + consent · privacy and terms text (by 19 Jan) · close 109/110, park 102/103/107 P3-P4/108 P2/111 |
 | — | Was open (2026-12-04) | display copies for every photo or Best 30 only · trip name at upload · domain name · terms text · spec-118 launch slice vs whole · 3 showcase trips + consent · close 109/110, park 102/103/107 P3-P4/108 P2/111 |
 
