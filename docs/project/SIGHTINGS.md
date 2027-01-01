@@ -16,8 +16,10 @@ processes together hold 26.0 GB private (Chrome 6.1, Python 5.5, Claude sessions
 node 1.9). About 27 GB is committed outside process private memory (shared sections or drivers; page file used only
 0.3 GB). Kernel non-paged pool 1.18 GB (the USB Wi-Fi driver, TP-Link MU-MIMO, is a candidate for a slow leak; it
 cannot explain 27 GB alone). Uptime 3.7 days.
-**Suspicion**: native allocations fail near the commit limit (torch/ONNX crash instead of raising MemoryError);
-plus the known SIGHTING-117 model-memory stacking on big trips.
+**Update 12:40**: the crashes are SIGHTING-127 (RAM++ load access violation on the local CPU venv, open since 2026-10-09):
+the recorder reproduced it at model load with 9.8 GB free, and it is random (Budapest and one 25-minute attempt got through).
+So memory is not the proven cause of the crashes; the 95% commit charge is a separate PC-level problem still being measured.
+Slovakia and Germany move to the cloud worker, where RAM++ loads fine.
 **Telemetry gap**: the pipeline executor logs step times but no memory (no RSS, peak, or system commit); only old
 one-off probes (SIGHTING-117) exist.
 **Next**: a 1-minute sampler of commit, available memory and kernel pools runs to `D:/albumify-lanes/mem/` to see
