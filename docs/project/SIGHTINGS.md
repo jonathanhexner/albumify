@@ -43,6 +43,9 @@ spec-098 gate A1 (SIDD clean-vs-noisy overall pair accuracy >= 0.95): 0.985 (was
 truncated files unscored; unscored kept through the real steps).
 **Prevention**: LEARNINGS 2027-01-01 (a score calibrated at one image size must be re-checked at the size the pipeline
 feeds it). Follow-up: face-crop blur (`face_pipeline/quality_scorer.py`) still uses the plain sigma; check it at crop size.
+
+**Budapest gate after merge (d356dc7)**: `pytest -m budapest tests/face_clustering/e2e_budapest/` 11 passed (6 min 39 s, this PC).
+
 ### SIGHTING-169: `test_pipeline_runner_playwright` fails when the PC is busy: a fixed 3 s wait after the first page load
 **Status**: RESOLVED 2027-01-01 (spec-120 gate v2 lane)
 **Severity**: Low (a test, no product code)
