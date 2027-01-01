@@ -4,6 +4,26 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-168: local album runs crash natively (0xC0000005) on big trips; the PC's commit charge is at 95% and the pipeline logs no memory use
+**Status**: OPEN 2027-01-01 (local recording runs paused by the owner)
+**Severity**: High for local runs and tests on this PC; the cloud worker is not affected so far
+**Persona**: Pipeline / platform
+
+**Problem**: recording runs `af9711de` (Slovakia, 715 photos) and `9dd14460` (Germany) died with exit 3221225477
+(0xC0000005, access violation) and 4294967295, with no Python traceback; Budapest (124 photos) succeeded.
+**Measured at 12:00 local**: commit charge 56.7 GB of a 59.7 GB limit (32 GB RAM + 28.5 GB page file), yet all 521
+processes together hold 26.0 GB private (Chrome 6.1, Python 5.5, Claude sessions 3.6, headless test browsers 2.0,
+node 1.9). About 27 GB is committed outside process private memory (shared sections or drivers; page file used only
+0.3 GB). Kernel non-paged pool 1.18 GB (the USB Wi-Fi driver, TP-Link MU-MIMO, is a candidate for a slow leak; it
+cannot explain 27 GB alone). Uptime 3.7 days.
+**Suspicion**: native allocations fail near the commit limit (torch/ONNX crash instead of raising MemoryError);
+plus the known SIGHTING-117 model-memory stacking on big trips.
+**Telemetry gap**: the pipeline executor logs step times but no memory (no RSS, peak, or system commit); only old
+one-off probes (SIGHTING-117) exist.
+**Next**: a 1-minute sampler of commit, available memory and kernel pools runs to `D:/albumify-lanes/mem/` to see
+whether commit climbs with no runs (driver leak) or only with runs; add per-step memory telemetry and a start guard
+(refuse a local run when free commit is too low); reboot clears the 27 GB.
+
 ### SIGHTING-167: a local run in any folder but the original fails at triage_content: the RAM++ model is looked up next to the code
 **Status**: OPEN 2027-01-01 (worked around: a fresh copy in `D:/albumify-recorded/models/ram/`)
 **Severity**: Medium (every worktree or new checkout fails its first local run; the model is 2.9 GB and git-ignored)
