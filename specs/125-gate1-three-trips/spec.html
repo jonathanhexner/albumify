@@ -169,71 +169,6 @@
       vertical-align: middle;
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
-    /* CSS for syntax highlighting */
-    html { -webkit-text-size-adjust: 100%; }
-    pre > code.sourceCode { white-space: pre; position: relative; }
-    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-    pre > code.sourceCode > span:empty { height: 1.2em; }
-    .sourceCode { overflow: visible; }
-    code.sourceCode > span { color: inherit; text-decoration: inherit; }
-    div.sourceCode { margin: 1em 0; }
-    pre.sourceCode { margin: 0; }
-    @media screen {
-    div.sourceCode { overflow: auto; }
-    }
-    @media print {
-    pre > code.sourceCode { white-space: pre-wrap; }
-    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-    }
-    pre.numberSource code
-      { counter-reset: source-line 0; }
-    pre.numberSource code > span
-      { position: relative; left: -4em; counter-increment: source-line; }
-    pre.numberSource code > span > a:first-child::before
-      { content: counter(source-line);
-        position: relative; left: -1em; text-align: right; vertical-align: baseline;
-        border: none; display: inline-block;
-        -webkit-touch-callout: none; -webkit-user-select: none;
-        -khtml-user-select: none; -moz-user-select: none;
-        -ms-user-select: none; user-select: none;
-        padding: 0 4px; width: 4em;
-        color: #aaaaaa;
-      }
-    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
-      {   }
-    @media screen {
-    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-    }
-    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
-    code span.bn { color: #40a070; } /* BaseN */
-    code span.bu { color: #008000; } /* BuiltIn */
-    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #4070a0; } /* Char */
-    code span.cn { color: #880000; } /* Constant */
-    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
-    code span.dv { color: #40a070; } /* DecVal */
-    code span.er { color: #ff0000; font-weight: bold; } /* Error */
-    code span.ex { } /* Extension */
-    code span.fl { color: #40a070; } /* Float */
-    code span.fu { color: #06287e; } /* Function */
-    code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-    code span.op { color: #666666; } /* Operator */
-    code span.ot { color: #007020; } /* Other */
-    code span.pp { color: #bc7a00; } /* Preprocessor */
-    code span.sc { color: #4070a0; } /* SpecialChar */
-    code span.ss { color: #bb6688; } /* SpecialString */
-    code span.st { color: #4070a0; } /* String */
-    code span.va { color: #19177c; } /* Variable */
-    code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
   </style>
   <style>
   /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
@@ -341,28 +276,31 @@ Requirements</a></li>
 Architecture</a></li>
 <li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
 diagram</a></li>
-<li><a href="#4a-code-sketches" id="toc-4a-code-sketches">4a. Code
-sketches</a></li>
 <li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
 <li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
 files</a></li>
-<li><a href="#non-goals" id="toc-non-goals">Non-goals</a></li>
+<li><a href="#decisions-risks-non-goals"
+id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
 </ul></li>
 </ul>
 </nav>
 <h1
 id="spec-125--gate-1-on-three-trips-yardstick-labels-and-the-owners-verdict">spec-125
 — Gate 1 on three trips: yardstick, labels and the owner's verdict</h1>
-<p><strong>Status:</strong> Draft · <strong>Created:</strong> 2027-01-01
-· <strong>Roadmap:</strong> Stage A, Gate 1 (after launch) ·
-<strong>Carries:</strong> spec-118 R8, R11</p>
+<p><strong>Status:</strong> In Progress 2027-01-01 (owner approved
+building it: ROADMAP decisions 31-33; W1-W3 built, W4 partly, W5-W6 wait
+for the Germany and Budapest runs and labels) ·
+<strong>Created:</strong> 2027-01-01 · <strong>Roadmap:</strong> Stage
+A, Gate 1 (before launch, decision 32) · <strong>Carries:</strong>
+spec-118 R8, R11</p>
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
 <h2 id="1-objective">1. Objective</h2>
-<p>Judge Gate 1 (Best 30 ≥ 90% kept, Best 10 all kept; decided
-2026-11-13) on three real trips, with a script that scores any run
-against the owner's own labels so every later quality fix is measured
-without another manual pass.</p>
+<p>Judge Gate 1 (Best 30 ≥ 90% kept, Best 10 all kept) on Slovakia,
+Germany and Budapest before launch, with a script that scores any run
+against the owner's labels, a page that collects those labels for any
+run, and agent flags shown next to the owner's verdicts, so every later
+quality fix is measured without another manual pass.</p>
 <h2 id="2-requirements">2. Requirements</h2>
 <table>
 <thead>
@@ -376,65 +314,220 @@ without another manual pass.</p>
 <tbody>
 <tr>
 <td>R1</td>
-<td>○</td>
-<td><code>scripts/score_review.py</code> scores a run against a
-<code>picks_review.json</code>: kept rate at Best 10 / 30 / all and
-photos the owner wanted that it missed (was spec-118 R8)</td>
-<td><code>tests/scripts/test_score_review.py::test_reproduces_slovakia</code>
-(10/10 and 28/30)</td>
+<td>●</td>
+<td><code>scripts/score_review.py</code>
+(<code>ReviewScorer.calc</code>) scores a run against a
+<code>picks_review.json</code>, matched by file name: kept at Best 10 /
+Best 30 / all picks, photos the owner wanted that the run misses, picks
+nobody judged (was spec-118 R8)</td>
+<td><code>tests/scripts/test_score_review.py::test_reproduces_slovakia</code>;
+real: DB run <code>52776cc5</code> gives 10/10, 28/30, 219/299</td>
 </tr>
 <tr>
 <td>R2</td>
-<td>○</td>
-<td>The owner has labels for three trips (Slovakia done; Germany and
-Budapest on the same review page)</td>
-<td>real: three <code>picks_review.json</code> files</td>
+<td>●</td>
+<td>Best N is cut the way the app cuts it (<code>AlbumTiers</code>, at
+most 2 per scene); a plain score ranking is kept as an option</td>
+<td><code>test_score_review.py::test_tiers_ranking_caps_a_scene</code>,
+<code>::test_reproduces_slovakia</code> (both rankings)</td>
 </tr>
 <tr>
 <td>R3</td>
+<td>●</td>
+<td>The script states the Gate 1 verdict per run: pass, fail, or
+incomplete (a Best 10 / Best 30 photo has no owner label)</td>
+<td><code>test_score_review.py::test_gate_verdicts</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>●</td>
+<td>A run loads from the local DB
+(<code>~/.sim_bench/sim_bench.db</code> or <code>--db</code>, e.g. a
+recorded copy) or from a review folder's <code>items.json</code>; an
+unknown run or a malformed label file stops with a message naming
+it</td>
+<td><code>tests/scripts/test_run_source.py</code>;
+<code>test_score_review.py::test_bad_label_file_is_named</code></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>●</td>
+<td><code>scripts/build_picks_review.py</code>
+(<code>PicksReviewBuilder.calc</code>) writes a labelling folder for any
+run: <code>reports/&lt;date&gt;_&lt;trip&gt;_picks_review/</code> with
+<code>items.json</code>, <code>items.js</code>,
+<code>review.html</code>, <code>img/</code>, <code>crops/</code>; the
+Slovakia <code>build_review.py</code> becomes a thin call into it</td>
+<td><code>tests/scripts/test_build_picks_review.py</code>; real:
+rebuilding Slovakia gives the committed <code>items.json</code></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>●</td>
+<td>Photos and crops in a labelling folder stay on disk, never in
+git</td>
+<td><code>test_build_picks_review.py::test_images_are_git_ignored</code>;
+<code>scripts/check_no_photos.py</code> in the pre-commit hook</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>●</td>
+<td><strong>Agent pre-review:</strong> one <code>agent_flags.json</code>
+per run (agent name, verdict + reasons per photo, same reason list as
+the owner's page); the page shows each flag on its card, the owner still
+decides</td>
+<td><code>test_build_picks_review.py::test_agent_flags_reach_the_page</code>;
+<code>tests/scripts/test_labels.py</code></td>
+</tr>
+<tr>
+<td>R8</td>
+<td>●</td>
+<td>The score report has an agent-vs-owner table: agreement count, agent
+drops the owner confirmed, owner drops the agent caught, and one row per
+disagreement</td>
+<td><code>test_score_review.py::test_agent_disagreements</code>; real:
+Slovakia Best 30 agent review in the baseline report</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>◐</td>
+<td>Baseline report for Slovakia in
+<code>reports/2027-01-01_gate1_baseline/</code> (report.html,
+summary.md, EXPERIMENTS.md entry)</td>
+<td>real: the report folder</td>
+</tr>
+<tr>
+<td>R10</td>
 <td>○</td>
-<td><strong>Gate 1:</strong> the owner judges Best 30 of the three trips
-in the app; passes at Best 30 ≥ 90% kept and Best 10 all kept (was
-spec-118 R11)</td>
-<td>real: owner verdict in updates.md</td>
+<td>Labelling pages for Germany (<code>D:\Google_Germany</code>) and
+Budapest (<code>D:\Budapest2025_Google</code>) from their recorded
+runs</td>
+<td>real: two review folders open in the browser</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>○</td>
+<td>The owner has labels for three trips (Slovakia done)</td>
+<td>real: three <code>picks_review.json</code> files</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>○</td>
+<td><strong>Gate 1:</strong> the owner judges Best 30 of the three
+trips; passes at Best 30 ≥ 90% kept and Best 10 all kept on all three;
+launch waits for it (decision 32) (was spec-118 R11)</td>
+<td>real: owner verdict + <code>score_review.py</code> numbers in
+updates.md</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Definition of done:</strong> R1-R3 ●, the verdict recorded,
+<p><strong>Definition of done:</strong> R1-R12 ●, the verdict recorded,
 <code>/code-review</code> REVIEW.md with no High finding.</p>
-<p>[NEEDS CLARIFICATION] Does launch wait for Gate 1 on all three trips?
-(asked on the 2027-01-01 road-ahead page, question 3)</p>
 <h2 id="3-plan">3. Plan</h2>
-<pre class="mermaid"><code>flowchart TB
-  A[&quot;scripts/score_review.py: ReviewScorer&quot;] --&gt; B{{&quot;R1&quot;}}
-  C[&quot;owner labels Germany and Budapest&quot;] --&gt; D{{&quot;R2&quot;}}
-  B --&gt; E[&quot;score three trips, baseline report&quot;]
-  D --&gt; E --&gt; F[&quot;owner judges Best 30 in the app&quot;] --&gt; G{{&quot;R3&quot;}}</code></pre>
+<pre class="mermaid"><code>flowchart TD
+  W1[&quot;&lt;b&gt;● W1 Yardstick&lt;/b&gt;&lt;br/&gt;load a run, load labels, score Best 10 / 30 / all, gate verdict&lt;br/&gt;&lt;i&gt;scripts/picks_review/run_source.py (new), labels.py (new),&lt;br/&gt;scripts/score_review.py (new)&lt;/i&gt;&quot;]
+  C1{{&quot;● checked R1 R2 R3 R4&lt;br/&gt;22 tests · real: DB run 52776cc5 = 10/10, 28/30, 219/299&quot;}}
+  W2[&quot;&lt;b&gt;● W2 Labelling page for any run&lt;/b&gt;&lt;br/&gt;generalise the Slovakia builder; page template shared&lt;br/&gt;&lt;i&gt;scripts/build_picks_review.py (new), picks_review/review.html (new),&lt;br/&gt;slovakia build_review.py&lt;/i&gt;&quot;]
+  C2{{&quot;● checked R5 R6&lt;br/&gt;rebuilt Slovakia items.json identical&quot;}}
+  W3[&quot;&lt;b&gt;● W3 Agent pre-review&lt;/b&gt;&lt;br/&gt;agent_flags.json, flag on each card, disagreement table&lt;br/&gt;&lt;i&gt;labels.py, review.html, score_report.py (new)&lt;/i&gt;&quot;]
+  C3{{&quot;● checked R7 R8&lt;br/&gt;blind agent review of Slovakia Best 30: 27/30 agree&quot;}}
+  W4[&quot;&lt;b&gt;◐ W4 Slovakia baseline&lt;/b&gt;&lt;br/&gt;&lt;i&gt;reports/2027-01-01_gate1_baseline/&lt;/i&gt;&quot;]
+  C4{{&quot;check R9&quot;}}
+  W5[&quot;&lt;b&gt;○ W5 Germany + Budapest pages; owner labels&lt;/b&gt;&lt;br/&gt;&lt;i&gt;recorded runs (D:\albumify-recorded)&lt;/i&gt;&quot;]
+  C5{{&quot;check R10 R11&quot;}}
+  W6[&quot;&lt;b&gt;○ W6 Score three trips; owner verdict&lt;/b&gt;&quot;]
+  C6{{&quot;check R12&quot;}}
+  W1 --&gt; C1 --&gt; W2 --&gt; C2 --&gt; W3 --&gt; C3 --&gt; W4 --&gt; C4 --&gt; W5 --&gt; C5 --&gt; W6 --&gt; C6
+  classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
+  classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
+  classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
+  class W1,W2,W3 done
+  class W4,W5,W6 todo
+  class C1,C2,C3,C4,C5,C6 check</code></pre>
 <h2 id="3a-architecture">3a. Architecture</h2>
 <pre class="mermaid"><code>flowchart LR
-  RUN[(&quot;run results (DB)&quot;)] -- &quot;files / SQL&quot; --&gt; S[&quot;score_review.py&quot;]
-  LAB[(&quot;picks_review.json&quot;)] -- &quot;files&quot; --&gt; S
-  S -- &quot;files&quot; --&gt; REP[&quot;report.html per trip&quot;]</code></pre>
+  DB[(&quot;sim_bench.db&lt;br/&gt;(local or recorded copy)&quot;)] --&gt; RS[&quot;RunSource&quot;]
+  IT[(&quot;items.json&quot;)] --&gt; RS
+  RS --&gt; B[&quot;PicksReviewBuilder&quot;] --&gt; PAGE[&quot;review folder:&lt;br/&gt;review.html, items.js, img/ (untracked)&quot;]
+  PAGE -- &quot;owner exports&quot; --&gt; LAB[(&quot;picks_review.json&quot;)]
+  AG[&quot;agent reviews img/&quot;] --&gt; FL[(&quot;agent_flags.json&quot;)]
+  FL --&gt; B
+  RS --&gt; S[&quot;ReviewScorer&quot;]
+  LAB --&gt; S
+  FL --&gt; S
+  S --&gt; REP[&quot;score.json + score.md&lt;br/&gt;(gate verdict, disagreements)&quot;]</code></pre>
 <h2 id="4-class-diagram">4. Class diagram</h2>
 <pre class="mermaid"><code>classDiagram
   direction TB
+  class RunSource {
+    ✚ db_path: Path
+    ✚ load(run_prefix) RunRecord
+    ✚ from_items(path) RunRecord
+  }
+  class RunRecord {
+    ✚ run_id: str
+    ✚ album: str
+    ✚ photos: List~RunPhoto~
+    ✚ fc_export_dir: str
+    ✚ picks() List~RunPhoto~
+  }
+  class RunPhoto {
+    ✚ key: str
+    ✚ path: str
+    ✚ pick: bool
+    ✚ scene: int
+    ✚ score: float
+  }
+  class PicksReview {
+    ✚ run_id: str
+    ✚ labels: Dict~str, Label~
+    ✚ load(path) PicksReview
+    ✚ wanted() set
+  }
+  class AgentFlags {
+    ✚ agent: str
+    ✚ labels: Dict~str, Label~
+    ✚ load(path) AgentFlags
+  }
   class ReviewScorer {
-    ✚ calc(run, review) ReviewScore
+    ✚ calc(inputs) ReviewScore
+    ✚ rank(run, ranking) List~RunPhoto~
+    ✚ score_cut(name, cut, review) TierScore
+    ✚ compare_agent(review, agent, run) AgentAgreement
   }
   class ReviewScore {
-    ✚ kept_at_10: float
-    ✚ kept_at_30: float
-    ✚ kept_all: float
-    ✚ missed: list
+    ✚ tiers: List~TierScore~
+    ✚ missed: List~str~
+    ✚ unjudged_picks: List~str~
+    ✚ gate: str
+    ✚ agent: AgentAgreement
   }
+  class PicksReviewBuilder {
+    ✚ calc(inputs) BuildResult
+    ✚ groups(run, img_dir, sources, agent) list
+    ✚ people(fc_dir, crop_dir) list
+  }
+  class AlbumTiers {
+    +calc(inputs) TierResult
+  }
+  RunSource --&gt; RunRecord
+  RunRecord --&gt; RunPhoto
+  ReviewScorer --&gt; RunRecord
+  ReviewScorer --&gt; PicksReview
+  ReviewScorer --&gt; AgentFlags
+  ReviewScorer --&gt; AlbumTiers
   ReviewScorer --&gt; ReviewScore
+  PicksReviewBuilder --&gt; RunRecord
+  PicksReviewBuilder --&gt; AgentFlags
+  style RunSource fill:#E3F3E5,stroke:#3E8A4B
+  style RunRecord fill:#E3F3E5,stroke:#3E8A4B
+  style RunPhoto fill:#E3F3E5,stroke:#3E8A4B
+  style PicksReview fill:#E3F3E5,stroke:#3E8A4B
+  style AgentFlags fill:#E3F3E5,stroke:#3E8A4B
   style ReviewScorer fill:#E3F3E5,stroke:#3E8A4B
-  style ReviewScore fill:#E3F3E5,stroke:#3E8A4B</code></pre>
-<h2 id="4a-code-sketches">4a. Code sketches</h2>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># sketch, not final</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ReviewScorer:</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> calc(<span class="va">self</span>, run: RunPicks, review: PicksReview) <span class="op">-&gt;</span> ReviewScore: ...</span></code></pre></div>
+  style ReviewScore fill:#E3F3E5,stroke:#3E8A4B
+  style PicksReviewBuilder fill:#E3F3E5,stroke:#3E8A4B
+  style AlbumTiers fill:#EEEEEE,stroke:#888888</code></pre>
 <h2 id="5-new-files">5. New files</h2>
 <table>
 <thead>
@@ -449,20 +542,70 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a hr
 </thead>
 <tbody>
 <tr>
-<td><code>scripts/score_review.py</code></td>
-<td><code>ReviewScorer</code>, <code>ReviewScore</code></td>
-<td>score a run against the owner's labels</td>
-<td><code>calc</code></td>
-<td>–</td>
-<td>○</td>
+<td><code>scripts/picks_review/run_source.py</code></td>
+<td><code>RunSource</code>, <code>RunRecord</code>,
+<code>RunPhoto</code></td>
+<td>one run's photos, picks, scenes, scores from the DB or
+<code>items.json</code></td>
+<td><code>load</code>, <code>from_items</code>, <code>picks</code></td>
+<td><code>db_path</code></td>
+<td>●</td>
 </tr>
 <tr>
-<td><code>tests/scripts/test_score_review.py</code></td>
+<td><code>scripts/picks_review/labels.py</code></td>
+<td><code>PicksReview</code>, <code>AgentFlags</code>,
+<code>Label</code></td>
+<td>read and check owner labels and agent flags</td>
+<td><code>load</code>, <code>wanted</code></td>
+<td><code>labels</code>, <code>agent</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/score_review.py</code></td>
+<td><code>ReviewScorer</code>, <code>ScoreInputs</code>,
+<code>ReviewScore</code>, <code>TierScore</code>,
+<code>AgentAgreement</code></td>
+<td>score a run against the labels; gate verdict; CLI</td>
+<td><code>calc</code>, <code>rank</code>, <code>score_cut</code>,
+<code>compare_agent</code></td>
+<td><code>tiers</code>, <code>gate_rate</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/score_report.py</code></td>
 <td>–</td>
-<td>R1</td>
-<td>1+ tests</td>
+<td><code>ReviewScore</code> as markdown (tiers, gate, missed,
+disagreements)</td>
+<td><code>render_markdown</code></td>
 <td>–</td>
-<td>○</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/build_picks_review.py</code></td>
+<td><code>PicksReviewBuilder</code>, <code>BuildInputs</code>,
+<code>BuildResult</code></td>
+<td>write a labelling folder for any run; CLI</td>
+<td><code>calc</code>, <code>groups</code>, <code>people</code></td>
+<td><code>photo_edge</code>, <code>page_size</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/review.html</code></td>
+<td>–</td>
+<td>the labelling page template (from the Slovakia page, trip-neutral,
+shows agent flags)</td>
+<td>–</td>
+<td>–</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/agent_review.md</code></td>
+<td>–</td>
+<td>what an agent reviewer checks and the <code>agent_flags.json</code>
+format</td>
+<td>–</td>
+<td>–</td>
+<td>●</td>
 </tr>
 </tbody>
 </table>
@@ -480,19 +623,30 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a hr
 </thead>
 <tbody>
 <tr>
-<td>–</td>
-<td>–</td>
-<td>–</td>
-<td>–</td>
-<td>–</td>
-<td>–</td>
+<td><code>reports/2026-11-13_slovakia26_picks_review/build_review.py</code></td>
+<td><code>build</code></td>
+<td>the whole builder, Slovakia paths hard-wired</td>
+<td>calls <code>PicksReviewBuilder</code> with this folder</td>
+<td>R5</td>
+<td>●</td>
 </tr>
 </tbody>
 </table>
-<h2 id="non-goals">Non-goals</h2>
+<h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
 <ul>
-<li>The quality backlog itself (dull photos, bad faces, sharpness
-filter): each fix gets its own spec, scored with R1.</li>
+<li>Decided 2027-01-01 (owner, ROADMAP 31-33): the algorithm lane starts
+now; launch waits for Gate 1 on all three trips; the owner labels
+Germany + Budapest; agents pre-flag obvious failures (blurry,
+near-duplicate, eyes closed, stranger, dull); the owner's labels are the
+yardstick and disagreements are shown.</li>
+<li>Gate 1 is judged on the app's Best 30 (<code>AlbumTiers</code>), not
+the plain score order; both give 10/10 and 28/30 on Slovakia.</li>
+<li>Photos are matched by file name. Two photos with one name in a run:
+the first is kept and a warning is logged.</li>
+<li>Risk: agent flags on the cards can anchor the owner. Flags never
+pre-fill a verdict; the owner still clicks.</li>
+<li>Non-goal: the quality backlog itself (dull photos, bad faces,
+sharpness filter): each fix gets its own spec, scored with R1.</li>
 </ul>
 </div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>

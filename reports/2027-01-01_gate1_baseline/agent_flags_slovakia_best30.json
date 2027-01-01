@@ -1,0 +1,169 @@
+{
+ "run": "52776cc5-ced2-4c93-978f-af86236a88b6",
+ "agent": "claude-opus-5.5 (blind: Best 30 + other picks of the same scene, no owner labels seen)",
+ "created": "2027-01-01",
+ "scope": "Best 30 (AlbumTiers) of Slovakia26 run 52776cc5",
+ "photos": {
+  "20260827_204636.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260821_105633.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260829_180002.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260827_211614.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260820_155017.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260827_210619.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260828_202834.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260821_110122.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260822_161009.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260820_122253.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260827_130740.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260829_171415.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260820_124938.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260823_132859.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260826_222952.jpg": {
+   "verdict": "drop",
+   "reasons": [
+    "near-duplicate of another pick"
+   ],
+   "note": "same night Chain Bridge view as 20260827_211614"
+  },
+  "20260822_171005.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260829_172541.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260826_182332.jpg": {
+   "verdict": "drop",
+   "reasons": [
+    "dull / no value"
+   ],
+   "note": "plain street facade with parked cars"
+  },
+  "20260820_123946.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260823_132941.jpg": {
+   "verdict": "drop",
+   "reasons": [
+    "near-duplicate of another pick"
+   ],
+   "note": "same waterfall spot 40 s after 20260823_132859"
+  },
+  "20260821_134547.jpg": {
+   "verdict": "drop",
+   "reasons": [
+    "dull / no value"
+   ],
+   "note": "close-up of a green bush, no subject"
+  },
+  "20260822_162306.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260823_120537.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260826_182352.jpg": {
+   "verdict": "drop",
+   "reasons": [
+    "near-duplicate of another pick",
+    "dull / no value"
+   ],
+   "note": "second frame of the same facade as 20260826_182332"
+  },
+  "20260820_122346.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260822_171645.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260823_125226.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260821_100737.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260827_214831.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  },
+  "20260828_122519.jpg": {
+   "verdict": "keep",
+   "reasons": [],
+   "note": ""
+  }
+ }
+}

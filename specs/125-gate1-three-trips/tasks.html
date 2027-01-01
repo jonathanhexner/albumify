@@ -265,23 +265,102 @@
 <ul>
 <li><a href="#spec-125--tasks-gate-1-on-three-trips"
 id="toc-spec-125--tasks-gate-1-on-three-trips">spec-125 — Tasks (Gate 1
-on three trips)</a></li>
+on three trips)</a>
+<ul>
+<li><a href="#design-notes" id="toc-design-notes">Design Notes</a></li>
+<li><a href="#w1-yardstick" id="toc-w1-yardstick">W1 Yardstick</a></li>
+<li><a href="#w2-labelling-page" id="toc-w2-labelling-page">W2 Labelling
+page</a></li>
+<li><a href="#w3-agent-pre-review" id="toc-w3-agent-pre-review">W3 Agent
+pre-review</a></li>
+<li><a href="#w4-baseline" id="toc-w4-baseline">W4 Baseline</a></li>
+<li><a href="#w5-germany--budapest" id="toc-w5-germany--budapest">W5
+Germany + Budapest</a></li>
+<li><a href="#w6-verdict" id="toc-w6-verdict">W6 Verdict</a></li>
+</ul></li>
 </ul>
 </nav>
 <h1 id="spec-125--tasks-gate-1-on-three-trips">spec-125 — Tasks (Gate 1
 on three trips)</h1>
+<p><strong>Status:</strong> In Progress 2027-01-01</p>
+<h2 id="design-notes">Design Notes</h2>
+<ul>
+<li><strong>D1</strong> Shared code lives in
+<code>scripts/picks_review/</code> (run loading, label files, report
+text, page template); the two CLIs (<code>score_review.py</code>,
+<code>build_picks_review.py</code>) are thin. Both helpers expose
+<code>calc(inputs) -&gt; result</code>.</li>
+<li><strong>D2</strong> Photos are matched by file name (the review
+page's key), so any later run of the same trip can be scored.</li>
+<li><strong>D3</strong> Default ranking = <code>AlbumTiers</code> (what
+the app shows); <code>--ranking score</code> gives the plain score
+order.</li>
+<li><strong>D4</strong> A Best 10 / Best 30 photo without an owner label
+makes the gate <code>incomplete</code>, never a silent pass.</li>
+</ul>
+<h2 id="w1-yardstick">W1 Yardstick</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />T1
-<code>scripts/score_review.py</code> + test reproducing Slovakia 10/10,
-28/30 (R1)</label></li>
-<li><label><input type="checkbox" />T2 Owner labels Germany and Budapest
-on the review page (R2)</label></li>
-<li><label><input type="checkbox" />T3 Score the three trips; baseline
-report (R1, R2)</label></li>
-<li><label><input type="checkbox" />T4 Owner judges Best 30 in the app;
-verdict in updates.md (R3)</label></li>
-<li><label><input type="checkbox" />T5 Full suite,
-<code>/code-review</code> → REVIEW.md</label></li>
+<li><label><input type="checkbox" checked="" />T1.1
+<code>scripts/picks_review/run_source.py</code>:
+<code>RunSource.load</code> (DB), <code>RunSource.from_items</code>
+(R4)</label></li>
+<li><label><input type="checkbox" checked="" />T1.2
+<code>scripts/picks_review/labels.py</code>: <code>PicksReview</code>,
+<code>AgentFlags</code> (R4, R7)</label></li>
+<li><label><input type="checkbox" checked="" />T1.3
+<code>scripts/score_review.py</code>: <code>ReviewScorer.calc</code>,
+gate verdict, CLI (R1-R3)</label></li>
+<li><label><input type="checkbox" checked="" />T1.4 Tests
+<code>tests/scripts/test_run_source.py</code>,
+<code>test_labels.py</code>,
+<code>test_score_review.py</code></label></li>
+</ul>
+<p><strong>Checkpoint:</strong>
+<code>pytest tests/scripts/test_score_review.py</code> green; real: DB
+run <code>52776cc5</code> → 10/10, 28/30, 219/299.</p>
+<h2 id="w2-labelling-page">W2 Labelling page</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T2.1
+<code>scripts/build_picks_review.py</code> +
+<code>scripts/picks_review/review.html</code> (R5)</label></li>
+<li><label><input type="checkbox" checked="" />T2.2 Slovakia
+<code>build_review.py</code> → thin call (R5)</label></li>
+<li><label><input type="checkbox" checked="" />T2.3 Tests
+<code>tests/scripts/test_build_picks_review.py</code> (synthetic images
+only) (R5, R6)</label></li>
+</ul>
+<p><strong>Checkpoint:</strong> tests green; real: rebuild Slovakia to a
+scratch folder, <code>items.json</code> equal to the committed one.</p>
+<h2 id="w3-agent-pre-review">W3 Agent pre-review</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T3.1
+<code>agent_flags.json</code> format +
+<code>scripts/picks_review/agent_review.md</code>; flag on each card
+(R7)</label></li>
+<li><label><input type="checkbox" checked="" />T3.2
+<code>scripts/picks_review/score_report.py</code> disagreement table
+(R8)</label></li>
+</ul>
+<p><strong>Checkpoint:</strong> tests green; real: agent review of
+Slovakia Best 30 scored.</p>
+<h2 id="w4-baseline">W4 Baseline</h2>
+<ul>
+<li>[&gt;] T4.1 <code>reports/2027-01-01_gate1_baseline/</code>
+report.html + summary.md + EXPERIMENTS.md entry (R9)</li>
+</ul>
+<h2 id="w5-germany--budapest">W5 Germany + Budapest</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />T5.1 Build their labelling pages
+from the recorded runs (R10)</label></li>
+<li><label><input type="checkbox" />T5.2 Owner labels both
+(R11)</label></li>
+</ul>
+<h2 id="w6-verdict">W6 Verdict</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />T6.1 Score the three trips; owner
+judges Best 30 in the app; verdict in updates.md (R12)</label></li>
+<li><label><input type="checkbox" />T6.2 <code>/code-review</code> →
+REVIEW.md</label></li>
 </ul>
 </div>
 </body>
