@@ -4,6 +4,24 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-167: a local run in any folder but the original fails at triage_content: the RAM++ model is looked up next to the code
+**Status**: OPEN 2027-01-01 (worked around: a fresh copy in `D:/albumify-recorded/models/ram/`)
+**Severity**: Medium (every worktree or new checkout fails its first local run; the model is 2.9 GB and git-ignored)
+**Persona**: Pipeline
+
+**Problem**: Budapest recording run `e3e0f783` (local DB `D:/albumify-recorded/db/albumify.db`, code in `D:/sim-bench-117`)
+failed: `triage_content: RuntimeError: checkpoint url or path is invalid` (raised by `ram/models/utils.py::load_checkpoint`).
+**Cause**: `sim_bench/triage/content.py:76` builds the checkpoint path from the code folder
+(`<repo>/models/ram/ram_plus_swin_large_14m.pth`). The live worktree `D:/sim-bench-117` never had the file; only
+`D:/sim-bench/models/ram/` did. Earlier runs either ran from `D:/sim-bench` or hit cached `ram_tags`; the recording used a fresh
+database, so nothing was cached. Also seen: `D:/sim-bench/models/ram/` is empty since ~09:11 local today (the file was hashed
+there at 08:57 during the folder clean-up; not removed by the clean-up's archive scripts; cause unconfirmed, the clean-up
+session has ended). No other copy is on D:; the recording agent downloaded a fresh one (same size).
+**Reproduce**: run any album with triage_content from a worktree without `models/ram/`, on an empty cache.
+**Proposed fix**: one shared model folder set by config or env (e.g. `ALBUMIFY_MODELS_DIR`, default `<repo>/models`), read
+by every model loader (RAM++, AVA, ArcFace, siamese); a start-up check that lists missing model files before a run starts,
+instead of failing mid-run.
+
 ### SIGHTING-166: owner job ids carry a 2-byte random suffix; their collision test fails about 1 run in 50
 **Status**: RESOLVED 2026-12-28 (found while running spec-120 W6c tests; fix applied, see below)
 **Severity**: Low (a flaky test; in production two submits of one folder in one second would very rarely clash)
