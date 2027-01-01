@@ -2,6 +2,12 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [DOCS] Next-step page: the spec-120 proof run
+**Files**: `docs/project/next_step_2027-01-01.html`, `.desk/status/{album-service-120,launch}.json` (local)
+**Change**: one page with the 10 real checks drawn in order, plain meaning, cost (~$2 of the $5/day cap) and what waits
+for the owner (only the merge click); desk cards point to it.
+**Reason**: owner, 1 Jan: "produce html of next step or pass it through product development tool"; Neon reachable again.
+
 ### 2026-12-28 [BUGFIX] spec-120 review M1: a job queued as its account is deleted is never started
 **Files**: `sim_bench/serving/{dispatcher,queue_watcher}.py`, `sim_bench/public_api/deleter.py`, `tests/public_api/test_delete.py`,
 `specs/120-public-api-accounts/{REVIEW,updates}.md`, `TODO.md`, `docs/project/LEARNINGS.md`, `ROADMAP.md` (spec-120 row)

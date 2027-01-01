@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albumify Next Step</title>
+<style>
+/* One column: verdict -> where this sits -> the 10 checks drawn -> check table -> money -> what waits for you -> after this. */
+:root{
+  --bg:#f5f6f4;--surface:#fff;--sunk:#e9ece8;--fg:#1c2421;--muted:#5d6a65;--line:#d9dfdb;
+  --accent:#1f6f5c;--soft:#e2f0eb;--ok:#2f7d4f;--warn:#a86b00;--bad:#b23a3a;--todo:#9aa39f;--track:#e7ebe8;
+  --body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141917;--surface:#1c2320;--sunk:#232b28;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+  --accent:#5cc2a4;--soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#5f6a66;--track:#26302c;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917;--surface:#1c2320;--sunk:#232b28;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+  --accent:#5cc2a4;--soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#5f6a66;--track:#26302c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding:0 16px 56px}
+main{max-width:980px;margin:0 auto;display:grid;gap:34px}
+main>*{min-width:0}
+header{padding:28px 0 12px;border-bottom:2px solid var(--fg)}
+h1{font-size:27px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}
+p{margin:0 0 8px;max-width:75ch}.meta{color:var(--muted);font-size:13px}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.todo{color:var(--todo)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);padding:14px 16px;display:grid;gap:4px;align-content:start}
+.tile b{font-size:16px;line-height:1.3}.tile span{font-size:13.5px;color:var(--muted)}
+.k{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.steps span{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--todo);padding:6px 9px}
+.steps span.d{border-left-color:var(--ok)}.steps span.n{border-left-color:var(--warn);background:var(--soft);font-weight:600}
+.steps i{color:var(--muted);font-style:normal}
+.diagram{background:var(--surface);border:1px solid var(--line);padding:14px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;color:var(--muted)}
+.wrap{overflow-x:auto;border:1px solid var(--line)}
+.who{font:600 11px var(--mono);padding:2px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.callout{background:var(--soft);border-left:4px solid var(--accent);padding:12px 16px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Next step: the proof run</h1>
+  <p class="meta">1 Jan 2027 · album service (spec-120) · live work in <code>D:\sim-bench-117</code>, branch <code>spec/120-public-api-accounts</code></p>
+</header>
+
+<section class="tiles">
+  <div class="tile"><span class="k">What</span><b>Run the album service on the real cloud, 10 checks in a row</b><span>Database (Neon), photo storage (R2), GPU worker and public API (Modal).</span></div>
+  <div class="tile"><span class="k">Why now</span><b class="ok">The cloud database is back</b><span>Connected today at 1 Jan (first answer in 8.9 s, free quota reset). This was the only thing waiting.</span></div>
+  <div class="tile"><span class="k">What it proves</span><b>An uploaded album comes back full, not empty</b><span>Closes the launch blocker SIGHTING-160, where an uploaded album read back with 0 photos.</span></div>
+  <div class="tile"><span class="k">Waits for you</span><b>Nothing until the merge click</b><span>Spend stays under $5 a day (your decision 22). I open the merge request; you click merge.</span></div>
+</section>
+
+<section>
+  <h2>Where this sits</h2>
+  <div class="steps">
+    <span class="d">W1-W4 accounts, uploads, queue</span><i>→</i>
+    <span class="d">W5 one run record</span><i>→</i>
+    <span class="d">W6 album reads, people edits, delete</span><i>→</i>
+    <span class="d">W7 auto-delete, reports, deploy ready</span><i>→</i>
+    <span class="n">Proof run (this page)</span><i>→</i>
+    <span>Merge (you click)</span><i>→</i>
+    <span>Website spec-122 W0</span>
+  </div>
+  <p class="meta" style="margin-top:8px">Green = built and tested on the local database · highlighted = next · grey = after.</p>
+</section>
+
+<section>
+  <h2>The 10 checks, in order</h2>
+  <p>Each check starts only if the one before passed. A failure stops the run: I file a sighting, fix it with a test, and start again from that check.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  C1["1 · Database tables<br/>new columns land on Neon"] --> C2["2 · Deploy<br/>sign-in key in the cloud secret,<br/>API + worker go live"]
+  C2 --> C3["3 · API answers<br/>health ok, no token = refused"]
+  C3 --> C4["4 · 50-photo trial<br/>upload → album → photos + people read back"]
+  C4 --> B{{"Album full?"}}
+  B -- "no" --> S["Stop: file sighting,<br/>fix, re-run from 4"]
+  B -- "yes" --> C6["6 · Re-run the album<br/>in another style"]
+  C6 --> C5["5 · Speed<br/>1,000-photo album opens &lt; 1 s,<br/>staging 1,000 photos &lt; 15 min"]
+  C5 --> C7["7 · Database sleeps<br/>compute drops to 0 within ~10 min"]
+  C7 --> C8["8 · Delete + clean-up<br/>after 31 days storage is empty"]
+  C8 --> C9["9 · Secret scan<br/>no key in cloud logs or the branch"]
+  C9 --> C10["10 · 200-photo close-out<br/>upload to album end to end"]
+  C10 --> PR["Open merge request → you click merge"]
+  style B fill:#FFF1D6,stroke:#C98A1B
+  style S fill:#F6DADA,stroke:#B23A3A
+  style PR fill:#E3F3E5,stroke:#3E8A4B
+</pre>
+  </div>
+</section>
+
+<section>
+  <h2>What each check means</h2>
+  <div class="wrap"><table>
+    <tr><th>#</th><th>Check</th><th>Plain meaning</th><th>Cost</th><th>Status</th></tr>
+    <tr><td>1</td><td>Database tables</td><td>The whole album-service test set runs against the real Neon database (~8 min).</td><td>free</td><td class="todo">○ next</td></tr>
+    <tr><td>2</td><td>Deploy</td><td>Confirm the sign-in key (<code>CLERK_ISSUER</code>) is in the cloud secret. The roadmap says it was added 18 Dec, the build agent says it is missing; I look and add it if needed. Then put the API and worker live.</td><td>free</td><td class="todo">○</td></tr>
+    <tr><td>3</td><td>API answers</td><td>Its public address says "ok"; any album request without sign-in is refused.</td><td>free</td><td class="todo">○</td></tr>
+    <tr><td>4</td><td>50-photo trial</td><td>The blocker check. 50 photos from <code>D:\Budapest2025_Google</code> (124 photos) uploaded by a test account; the album must come back with photos, picks and people.</td><td>~$0.30 GPU</td><td class="todo">○</td></tr>
+    <tr><td>6</td><td>Re-run</td><td>Re-make the trial album in the "minimal" style and read it back.</td><td>~$0.30</td><td class="todo">○</td></tr>
+    <tr><td>5</td><td>Speed</td><td>Staging time per photo, scaled to 1,000; a 1,000-photo album opens in under 1 s. Needs one small copy tool still to write. Browser upload rules for storage (CORS) wait for the website address (spec-122 W1).</td><td>free</td><td class="todo">○</td></tr>
+    <tr><td>7</td><td>Database sleeps</td><td>After ~10 min idle the database stops costing. I check it from the wake-up delay of the next connection.</td><td>free</td><td class="todo">○</td></tr>
+    <tr><td>8</td><td>Delete + clean-up</td><td>Delete the trial album, move its clock 31 days on (test account only), run the daily clean-up; its photos must be gone from storage.</td><td>free</td><td class="todo">○</td></tr>
+    <tr><td>9</td><td>Secret scan</td><td>No password or key appears in the cloud logs or anywhere in the branch.</td><td>free</td><td class="todo">○</td></tr>
+    <tr><td>10</td><td>200-photo close-out</td><td>One full run of 200 photos from upload to album on the live API.</td><td>~$1.20</td><td class="todo">○</td></tr>
+  </table></div>
+  <p class="meta" style="margin-top:8px">Estimated total ~$2, inside the $5-a-day cap. Cost is logged in spec-120's progress log.</p>
+</section>
+
+<section>
+  <h2>Decisions</h2>
+  <div class="callout">
+    <p><b>None are waiting for you.</b> Everything on this page is inside the plan you approved (decisions 21-24).</p>
+    <p>Decided by me, tell me if you disagree: trial photos come from <code>D:\Budapest2025_Google</code> · the 200-photo run uses the same trip plus <code>D:\Slovakia26</code> if needed · storage CORS moves to website W1, because it needs the website address.</p>
+  </div>
+  <div class="wrap" style="margin-top:12px"><table>
+    <tr><th>When</th><th>Who</th><th>What</th></tr>
+    <tr><td>after check 10</td><td><span class="who">you</span></td><td>Click merge on the pull request to <code>main</code> (decision 24)</td></tr>
+    <tr><td>by 19 Jan</td><td><span class="who">you</span></td><td>Example trips, consent and privacy text for the website</td></tr>
+    <tr><td>website W1</td><td><span class="who">you</span></td><td>Google / Clerk settings, ~15 min (<a href="../../specs/124-google-sign-in/brief.html">step-by-step guide</a>)</td></tr>
+    <tr><td>by 15 Feb</td><td><span class="who">you</span></td><td>Pick the domain name</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>After this</h2>
+  <div class="steps">
+    <span class="n">Proof run, 1-3 Jan</span><i>→</i>
+    <span>Merge, ~4 Jan</span><i>→</i>
+    <span>Website W0-W6, ~5 Jan to ~16 Feb</span><i>→</i>
+    <span>Share links + hardening</span><i>→</i>
+    <span>Launch, likely 17-23 March</span>
+  </div>
+</section>
+
+<footer>
+  Links:
+  <a href="albumify_map.html">Albumify map (plans drawn)</a> ·
+  <a href="productization_status_2026-12-28.html">Status page</a> ·
+  <a href="../../specs/120-public-api-accounts/spec.html">spec-120 plan</a> ·
+  <a href="../../specs/120-public-api-accounts/updates.html">spec-120 progress log (check commands)</a> ·
+  <a href="../../ROADMAP.html">Roadmap</a>
+</footer>
+</main>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+mermaid.initialize({startOnLoad:true, theme: dark ? "dark" : "neutral", flowchart:{useMaxWidth:false}});
+</script>
+</body>
+</html>
