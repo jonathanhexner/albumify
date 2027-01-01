@@ -1,6 +1,6 @@
 # Tasks: Code review gate v2 (126)
 
-**Status:** Code Review (W1-W6 done 2027-01-01) · [spec.md](spec.html) · [updates.md](updates.html)
+**Status:** Implemented 2027-01-01 · [spec.md](spec.html) · [updates.md](updates.html)
 
 ## Design Notes
 - **D1**: One `Check` protocol, `calc(CheckInputs) -> CheckResult` (findings + per-module numbers); `ReviewGate` holds a list of checks. A new rule is a new class (open/closed), each file one responsibility.
@@ -53,6 +53,6 @@
 - [x] T6.1 Section 9 in `docs/guides/CODE_REVIEW_CHECKLIST.md`; gate step in `.claude/commands/code-review.md` (R12)
 - [x] T6.2 Baseline `specs/126-review-gate-v2/baseline_scorecard.md` over `main...2073a65`; worst 10 in updates.md (R13)
 - [x] T6.3a The gate over this branch: 0 FAIL in its own modules (`scorecard.md`)
-- [ ] T6.3b `/code-review` -> `specs/126-review-gate-v2/REVIEW.md` with SOLID filled (R14)
+- [x] T6.3b `/code-review` -> `specs/126-review-gate-v2/REVIEW.md` with SOLID filled (R14)
 
 **Checkpoint**: full `tests/scripts/` green; REVIEW.md has no High open. R12 R13 R14

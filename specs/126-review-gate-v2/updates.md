@@ -2,7 +2,21 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap: owner decision 35 (cross-cutting) · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** Code Review 2027-01-01 (owner request 2027-01-01, decision 35; approved as asked; W1-W6 done)
+**Status:** Implemented 2027-01-01 (owner request 2027-01-01, decision 35; approved as asked)
+
+## 2027-01-01 — Code review: 0 High, Implemented
+
+[REVIEW.md](REVIEW.html) walks sections 1-9: all pass, section 8 pass-with-followup. Fixed during the review:
+dead `module_name`; non-ASCII file names (git quoting); `valid` read as an id; `mapper.get` read as a route; an
+unreadable import-linter report now WARNs instead of passing. SOLID: one 3 (`telemetry.py` S) -> TODO spec-126 F1.
+
+| Claim | Evidence |
+|---|---|
+| Review fixes hold | `tests/scripts/test_review_gate.py` 18 passed (new: `test_lookalike_names_are_not_routes_or_ids`, `test_unreadable_report_with_broken_contracts_warns`, non-ASCII path in `test_changed_files_since_base`) |
+| Nothing nearby broke | `tests/scripts tests/architecture tests/test_prd_lint.py` 180 passed |
+| Own scorecard | `scorecard.md` 13 modules, 0 FAIL, 0 WARN |
+| Baseline unchanged by the fixes | `baseline_scorecard.md` 78 FAIL, 69 WARN |
+| Follow-ups | TODO.md "spec-126 review gate v2": F1-F4 |
 
 ## 2027-01-01 — W1-W6 landed: the gate runs, baseline recorded, its own scorecard 0 FAIL
 
@@ -11,8 +25,8 @@ ASCII Markdown scorecard with an empty SOLID table. Checklist section 9 and `/co
 
 | Claim | Evidence |
 |---|---|
-| Every rule behaves as specified (R1-R10) | `tests/scripts/test_review_gate.py`: **16 passed**, no network (fixtures in `tests/scripts/fixtures/review_gate/`, throwaway git repos) |
-| Nothing nearby broke | `tests/scripts tests/architecture tests/test_prd_lint.py`: **178 passed**, 0 failed |
+| Every rule behaves as specified (R1-R10) | `tests/scripts/test_review_gate.py`: **18 passed**, no network (fixtures in `tests/scripts/fixtures/review_gate/`, throwaway git repos) |
+| Nothing nearby broke | `tests/scripts tests/architecture tests/test_prd_lint.py`: **180 passed**, 0 failed |
 | Dev tools installed on Windows (R11) | radon 6.0.1, import-linter 2.18 (grimp 3.21) in `D:/sim-bench/.venv`; numpy still 1.26.4 |
 | Leak contracts find real breaks (R6) | 4 today: `pipeline/context.py` -> `face_cluster.filter_context`, `pipeline/cache_handler.py` -> `api.database.models`, `pipeline/base.py` -> `pipeline.steps.configs._validate`, `public_api/deleter.py:247` -> `api.database.run_rows` |
 | jscpd path works | one real run with `--allow-npx-download` (18 s, 56 modules): 1 duplicate block; the offline fallback finds 0 (it needs 11 identical lines, jscpd matches tokens) |

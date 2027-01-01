@@ -18,6 +18,7 @@ from scripts.review_gate_lib.model import FAIL, INFO, WARN, CheckInputs, CheckRe
 
 logger = logging.getLogger(__name__)
 BROKEN_IMPORT = re.compile(r"^-\s+(\S+)\s+->\s+(\S+)\s+\(l\.(\d+)")
+BROKEN_SUMMARY = re.compile(r"Contracts: \d+ kept, (\d+) broken")
 RUNNER = ("import sys; from importlinter.cli import lint_imports_command; "
           "sys.argv = ['lint-imports', sys.argv[1], '--no-cache']; lint_imports_command()")
 
@@ -34,6 +35,17 @@ def parse_broken(output: str) -> List[Tuple[str, str, str, int]]:
         if m:
             out.append((contract, m.group(1), m.group(2), int(m.group(3))))
     return out
+
+
+def read_report(output: str) -> Tuple[List[Tuple[str, str, str, int]], str]:
+    """(broken imports, problem). The problem is set when the report says contracts broke but no import line
+    parsed: the report format changed, and the gate must not pass silently."""
+    broken = parse_broken(output)
+    summary = BROKEN_SUMMARY.search(output)
+    if summary and int(summary.group(1)) and not broken:
+        return broken, (f"import-linter reports {summary.group(1)} broken contracts but no import line could be "
+                        "read; run lint-imports by hand")
+    return broken, ""
 
 
 def module_path(repo: Path, module: str) -> str:
@@ -61,7 +73,10 @@ class LeakCheck:
             tail = done.stderr.decode("utf-8", errors="replace").strip().splitlines()[-1:] or ["no output"]
             result.findings.append(Finding(self.config, "leak", WARN, 1, f"import-linter did not run: {tail[0]}"))
             return result
-        self._attribute(inputs, parse_broken(output), result)
+        broken, problem = read_report(output)
+        if problem:
+            result.findings.append(Finding(self.config, "leak", WARN, 1, problem))
+        self._attribute(inputs, broken, result)
         return result
 
     @staticmethod

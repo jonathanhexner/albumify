@@ -8,6 +8,12 @@
 - `[x]` DONE - Completed
 - `[!]` BLOCKED - Waiting on something
 
+## spec-126 review gate v2 — REVIEW.md follow-ups (2027-01-01)
+- [ ] spec-126 F1 (SOLID S=3): split `scripts/review_gate_lib/telemetry.py` into boundary detection (`boundaries.py`: routes, Modal, job handlers) and log coverage (`missing_parts`), so a new boundary kind does not touch the log rules. | 2027-01-01 | Claude
+- [ ] spec-126 F2: a shared boundary-logging helper (`log_boundary(kind, id)` context manager in a generic module, name already in `TELEMETRY_WRAPPERS`) so routes do not each grow 3 log lines; then fix the 22 new-boundary telemetry FAILs of the baseline (`public_api/app.py` routes first). Needs a spec. | 2027-01-01 | Claude
+- [ ] spec-126 F3: ticket the baseline's worst 10 (`specs/126-review-gate-v2/updates.md`), starting with `serving/run_output.build_image_metrics` (complexity 43) and `public_api/deleter.py:247` importing the frozen owner API. | 2027-01-01 | Owner
+- [ ] spec-126 F4: `.claude/agents/spec-implementer.md` still says "walk all 8 sections"; make it 9 (agent config, left for the owner to change). | 2027-01-01 | Owner
+
 ## spec-120 W6c / T6.7a / W7 — REVIEW.md follow-ups (2026-12-28)
 - [ ] spec-120 R1: one `_now()` / `_utc()` helper for `public_api/` and `serving/retention.py` (now 8 copies of `_now`, 2 of `_utc`; was hyg L6). | 2026-12-28 | Claude
 - [ ] spec-120 R2 (F1 still open): move the people edits out of `album_repo.py` (611 LOC) into `public_api/people_edits.py`. | 2026-12-28 | Claude

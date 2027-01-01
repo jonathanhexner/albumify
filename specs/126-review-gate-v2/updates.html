@@ -267,6 +267,9 @@
 id="toc-spec-126--progress--verification-updates">spec-126 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2027-01-01--code-review-0-high-implemented"
+id="toc-2027-01-01--code-review-0-high-implemented">2027-01-01 — Code
+review: 0 High, Implemented</a></li>
 <li><a
 href="#2027-01-01--w1-w6-landed-the-gate-runs-baseline-recorded-its-own-scorecard-0-fail"
 id="toc-2027-01-01--w1-w6-landed-the-gate-runs-baseline-recorded-its-own-scorecard-0-fail">2027-01-01
@@ -285,8 +288,50 @@ CHANGES_LOG entry (for the integrator)</a></li>
 <p><strong>Spec:</strong> <a href="spec.html">spec.md</a> · <a
 href="tasks.html">tasks.md</a> · roadmap: owner decision 35
 (cross-cutting) · see <a href="../../ROADMAP.html">ROADMAP.md</a></p>
-<p><strong>Status:</strong> Code Review 2027-01-01 (owner request
-2027-01-01, decision 35; approved as asked; W1-W6 done)</p>
+<p><strong>Status:</strong> Implemented 2027-01-01 (owner request
+2027-01-01, decision 35; approved as asked)</p>
+<h2 id="2027-01-01--code-review-0-high-implemented">2027-01-01 — Code
+review: 0 High, Implemented</h2>
+<p><a href="REVIEW.html">REVIEW.md</a> walks sections 1-9: all pass,
+section 8 pass-with-followup. Fixed during the review: dead
+<code>module_name</code>; non-ASCII file names (git quoting);
+<code>valid</code> read as an id; <code>mapper.get</code> read as a
+route; an unreadable import-linter report now WARNs instead of passing.
+SOLID: one 3 (<code>telemetry.py</code> S) -&gt; TODO spec-126 F1.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Review fixes hold</td>
+<td><code>tests/scripts/test_review_gate.py</code> 18 passed (new:
+<code>test_lookalike_names_are_not_routes_or_ids</code>,
+<code>test_unreadable_report_with_broken_contracts_warns</code>,
+non-ASCII path in <code>test_changed_files_since_base</code>)</td>
+</tr>
+<tr>
+<td>Nothing nearby broke</td>
+<td><code>tests/scripts tests/architecture tests/test_prd_lint.py</code>
+180 passed</td>
+</tr>
+<tr>
+<td>Own scorecard</td>
+<td><code>scorecard.md</code> 13 modules, 0 FAIL, 0 WARN</td>
+</tr>
+<tr>
+<td>Baseline unchanged by the fixes</td>
+<td><code>baseline_scorecard.md</code> 78 FAIL, 69 WARN</td>
+</tr>
+<tr>
+<td>Follow-ups</td>
+<td>TODO.md "spec-126 review gate v2": F1-F4</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2027-01-01--w1-w6-landed-the-gate-runs-baseline-recorded-its-own-scorecard-0-fail">2027-01-01
 — W1-W6 landed: the gate runs, baseline recorded, its own scorecard 0
@@ -305,7 +350,7 @@ Checklist section 9 and <code>/code-review</code> now require it.</p>
 <tbody>
 <tr>
 <td>Every rule behaves as specified (R1-R10)</td>
-<td><code>tests/scripts/test_review_gate.py</code>: <strong>16
+<td><code>tests/scripts/test_review_gate.py</code>: <strong>18
 passed</strong>, no network (fixtures in
 <code>tests/scripts/fixtures/review_gate/</code>, throwaway git
 repos)</td>
@@ -313,7 +358,7 @@ repos)</td>
 <tr>
 <td>Nothing nearby broke</td>
 <td><code>tests/scripts tests/architecture tests/test_prd_lint.py</code>:
-<strong>178 passed</strong>, 0 failed</td>
+<strong>180 passed</strong>, 0 failed</td>
 </tr>
 <tr>
 <td>Dev tools installed on Windows (R11)</td>

@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 import subprocess
 from pathlib import Path
-from typing import List, Optional
+from typing import List
 
 from scripts.review_gate_lib.model import GateInputs, ModuleFile
 
@@ -17,7 +17,8 @@ TEST_PREFIXES = ("tests/",)
 
 
 def git(repo: Path, *args: str, check: bool = True) -> str:
-    done = subprocess.run(["git", *args], cwd=repo, capture_output=True, check=check)
+    # quotepath off: a non-ASCII file name comes back as itself, not as a quoted octal escape
+    done = subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=repo, capture_output=True, check=check)
     return done.stdout.decode("utf-8", errors="replace")
 
 
@@ -55,10 +56,3 @@ class ChangedFiles:
             return git(inputs.repo, "show", f"{inputs.head}:{path}")
         return (inputs.repo / path).read_text(encoding="utf-8", errors="replace")
 
-
-def module_name(path: str) -> Optional[str]:
-    """``sim_bench/storage/database.py`` -> ``sim_bench.storage.database`` (package ``__init__`` -> the package)."""
-    if not path.endswith(".py"):
-        return None
-    parts = path[:-3].split("/")
-    return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)

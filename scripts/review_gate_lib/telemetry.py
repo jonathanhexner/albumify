@@ -3,7 +3,7 @@
 A boundary is a FastAPI route, a Modal function / method, or a job handler (``run`` / ``calc`` / ``handle*`` in
 ``sim_bench/serving``, or any ``handle_*`` / ``*_handler``). It is logged when it has: a start and an end log (two
 non-error log calls outside except blocks), an error log (error level, or any level inside an except block), and an
-id (a name ending in ``id``) in some log call. A telemetry decorator or ``with`` helper (``TELEMETRY_WRAPPERS``)
+id (``id``, ``*_id`` or ``*Id``) in some log call. A telemetry decorator or ``with`` helper (``TELEMETRY_WRAPPERS``)
 covers all three. Pipeline steps are logged by ``PipelineExecutor`` (start, duration, error per step), so they
 count as covered, and so does a body that only returns a literal (``/health``). A new boundary (absent at the
 merge base) that misses a part is a FAIL; an existing one a WARN.
@@ -22,10 +22,11 @@ from scripts.review_gate_lib.size import is_step_file
 ROUTE_VERBS = {"get", "post", "put", "patch", "delete", "head", "options", "api_route", "websocket"}
 MODAL_DECORATORS = {"function", "local_entrypoint", "web_endpoint", "fastapi_endpoint", "asgi_app", "method"}
 MODAL_RECEIVERS = re.compile(r"^(app|stub|modal)$")
-ROUTE_RECEIVERS = re.compile(r"app|router", re.IGNORECASE)
+ROUTE_RECEIVERS = re.compile(r"(^|_)(app|router)$", re.IGNORECASE)   # app, router, public_router; not mapper
 JOB_PACKAGE = "sim_bench/serving/"
 JOB_METHODS = {"run", "calc"}
 HANDLER_NAME = re.compile(r"^handle_|_handler$")
+ID_NAME = re.compile(r"(^|_)id$|[a-z]Id$")          # id, job_id, self.run_id, jobId; not valid / paid
 TELEMETRY_WRAPPERS = {"logged", "traced", "log_boundary", "telemetry", "instrumented"}
 FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
@@ -91,7 +92,7 @@ def _except_nodes(func: ast.FunctionDef) -> Set[int]:
 def _has_id(call: ast.Call) -> bool:
     names = [n.id for n in ast.walk(call) if isinstance(n, ast.Name)]
     names += [n.attr for n in ast.walk(call) if isinstance(n, ast.Attribute) and n is not call.func]
-    return any(name.lower().endswith("id") for name in names)
+    return any(ID_NAME.search(name) for name in names)
 
 
 def _wrapped(func: ast.FunctionDef) -> bool:

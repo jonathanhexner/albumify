@@ -36,7 +36,7 @@ def control_depth(code: str) -> tuple[int, int]:
             pending_control = False
             level = sum(stack)
             if level > deepest:
-                deepest, line = level, code.count("\n", 0, m.start()) + 1
+                deepest, line = level, _line(code, m.start())
         elif token == "}":
             stack = stack[:-1]
         elif token == ";":

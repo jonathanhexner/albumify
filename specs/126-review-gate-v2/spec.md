@@ -1,6 +1,6 @@
 # spec-126 — Code review gate v2: a scorecard for every new or changed module
 
-**Status:** Code Review (W1-W6 done 2027-01-01) · **Created:** 2027-01-01 · **Roadmap:** owner decision 35 (cross-cutting, every stage) · **Brief:** [brief.html](brief.html) · **Extends:** [CODE_REVIEW_CHECKLIST.md](../../docs/guides/CODE_REVIEW_CHECKLIST.md)
+**Status:** Implemented 2027-01-01 (REVIEW.md: 0 High) · **Created:** 2027-01-01 · **Roadmap:** owner decision 35 (cross-cutting, every stage) · **Brief:** [brief.html](brief.html) · **Extends:** [CODE_REVIEW_CHECKLIST.md](../../docs/guides/CODE_REVIEW_CHECKLIST.md)
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -27,9 +27,9 @@ adds SOLID 1-5 per module. The owner asked for this on 2027-01-01 (decision 35) 
 | R11 | ● done | radon and import-linter are dev extras (`setup.cfg` `[options.extras_require] dev`) and installed in `.venv` | real: `pip show radon import-linter` in `D:/sim-bench/.venv` on Windows |
 | R12 | ● done | Checklist section 9 "Gate v2 scorecard": thresholds, every REVIEW.md carries the scorecard, SOLID 1-5 per new/changed module, none below 3, every 3 gets a TODO ticket | `docs/guides/CODE_REVIEW_CHECKLIST.md` section 9 present; `.claude/commands/code-review.md` runs the gate |
 | R13 | ● done | Baseline: the gate over spec-120's `main...HEAD` is saved and its worst 10 findings are listed; nothing in those modules is fixed here | real: `specs/126-review-gate-v2/baseline_scorecard.md` and the updates.md list |
-| R14 | ◐ partly (gate 0 FAIL; REVIEW.md pending) | The gate's own modules pass the gate (0 FAIL) and its review has the scorecard with SOLID filled | real: `specs/126-review-gate-v2/REVIEW.md` |
+| R14 | ● done | The gate's own modules pass the gate (0 FAIL) and its review has the scorecard with SOLID filled | real: `specs/126-review-gate-v2/REVIEW.md` |
 
-**Definition of done:** R1-R14 ●, `tests/scripts/test_review_gate.py` green with no network, the gate's own scorecard 0 FAIL, REVIEW.md with no High open.
+**Definition of done (met 2027-01-01):** R1-R14 ●, `tests/scripts/test_review_gate.py` green with no network, the gate's own scorecard 0 FAIL, REVIEW.md with no High open.
 
 ## 3. Plan
 
@@ -44,20 +44,18 @@ flowchart TD
   S4 --> C4{{"check R6 R11"}}
   C4 --> S5["<b>● W5: Boundary telemetry</b><br/><i>review_gate_lib/telemetry.py (new)</i>"]
   S5 --> C5{{"check R7"}}
-  C5 --> S6["<b>◐ W6: Checklist 9, baseline, own review</b><br/><i>CODE_REVIEW_CHECKLIST.md, .claude/commands/code-review.md</i>"]
+  C5 --> S6["<b>● W6: Checklist 9, baseline, own review</b><br/><i>CODE_REVIEW_CHECKLIST.md, .claude/commands/code-review.md</i>"]
   S6 --> C6{{"check R12 R13 R14"}}
   classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
-  class S1,S2,S3,S4,S5 done
-  class S6 todo
+  class S1,S2,S3,S4,S5,S6 done
   class C1,C2,C3,C4,C5,C6 check
 ```
 
 ## 4. Class diagram
 
-Every check has the same shape, `calc(CheckInputs) -> CheckResult` (findings plus per-module numbers), so a new rule is a new class in the list,
-not an edit to the gate.
+Every check is `calc(CheckInputs) -> CheckResult`: a new rule is a new class, not an edit to the gate.
 
 ```mermaid
 classDiagram
@@ -177,10 +175,8 @@ classDiagram
 | `docs/guides/CODE_REVIEW_CHECKLIST.md` | section 9 | 8 sections | + "9 · Gate v2 scorecard" (thresholds, SOLID rule) | R12 | ● done |
 | `.claude/commands/code-review.md` | procedure | walks sections 1-8 | runs the gate and pastes the scorecard, fills SOLID | R12 R14 | ● done |
 
-- **Decision:** extras go in `setup.cfg`, not `pyproject.toml`: the project metadata lives in setup.cfg; a `[project]`
-  table in pyproject would make setuptools ignore it.
-- **Decision:** leak contracts check direct imports only (`allow_indirect_imports`), so every break names one file and line.
-- **Decision:** jscpd runs only from a local binary or with `--allow-npx-download` (`npx --no-install` still asks the npm registry); the fallback matches exact lines, so it is stricter than jscpd's tokens (on spec-120 jscpd found 1 block, the fallback 0).
-- **Decision:** `with` is not a nesting level (a resource scope, not a branch); a route that only returns a literal (`/health`) needs no logs.
-- **Non-goals:** fixing the baseline findings; a shared logging helper for routes (follow-up); TS cyclomatic complexity.
+- **Decisions:** dev extras in `setup.cfg` (a `[project]` table in pyproject would hide its metadata); leak contracts
+  check direct imports only (one file and line per break); jscpd only from a local binary or `--allow-npx-download`,
+  the exact-line fallback is stricter (spec-120: 1 block vs 0); `with` is not a nesting level; `/health` needs no logs.
+- **Non-goals:** fixing the baseline findings; a shared route-logging helper (TODO F2); TS cyclomatic complexity.
 - **Risk:** the telemetry and swallow rules are heuristics; the scorecard says so and the reviewer overrides in REVIEW.md.

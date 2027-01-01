@@ -8,16 +8,16 @@ Scope: changed since merge base with `2073a65`. 13 modules. Verdict: **PASS** - 
 |---|---|---|---|---|---|---|---|---|---|---|
 | `scripts/review_gate.py` | 79 | 8 | 2 | 0 (0) | 0 | 0 | - | 0 | 0 | pass |
 | `scripts/review_gate_lib/__init__.py` | 0 | 0 | 0 | 0 (0) | 0 | 0 | - | 0 | 0 | pass |
-| `scripts/review_gate_lib/changed_files.py` | 43 | 8 | 1 | 0 (0) | 0 | 0 | - | 0 | 0 | pass |
+| `scripts/review_gate_lib/changed_files.py` | 38 | 8 | 1 | 0 (0) | 0 | 0 | - | 0 | 0 | pass |
 | `scripts/review_gate_lib/complexity.py` | 75 | 10 | 2 | 1 (0) | 0 | 0 | - | 0 | 0 | pass |
 | `scripts/review_gate_lib/duplicates.py` | 104 | 6 | 3 | 0 (0) | 0 | 0 | - | 0 | 0 | pass |
 | `scripts/review_gate_lib/exceptions.py` | 55 | 10 | 3 | 1 (0) | 0 | 0 | - | 0 | 0 | pass |
-| `scripts/review_gate_lib/leaks.py` | 60 | 8 | 2 | 0 (0) | 0 | 0 | - | 0 | 0 | pass |
+| `scripts/review_gate_lib/leaks.py` | 71 | 8 | 2 | 0 (0) | 0 | 0 | - | 0 | 0 | pass |
 | `scripts/review_gate_lib/model.py` | 40 | 3 | 0 | 0 (0) | 0 | 0 | - | 0 | 0 | pass |
 | `scripts/review_gate_lib/pyast.py` | 21 | 5 | 1 | 0 (0) | 0 | 0 | - | 0 | 0 | pass |
 | `scripts/review_gate_lib/scorecard.py` | 61 | 6 | 2 | 0 (0) | 0 | 0 | - | 0 | 0 | pass |
 | `scripts/review_gate_lib/size.py` | 34 | 7 | 2 | 1 (0) | 0 | 0 | - | 0 | 0 | pass |
-| `scripts/review_gate_lib/telemetry.py` | 118 | 10 | 2 | 2 (0) | 0 | 0 | - | 0 | 0 | pass |
+| `scripts/review_gate_lib/telemetry.py` | 119 | 10 | 2 | 2 (0) | 0 | 0 | - | 0 | 0 | pass |
 | `scripts/review_gate_lib/typescript.py` | 54 | 7 | 3 | 0 (0) | 0 | 0 | - | 0 | 0 | pass |
 
 ## Findings

@@ -42,7 +42,7 @@ pre{background:var(--sunk);padding:12px;border-radius:8px;overflow:auto;font:13p
 <body>
 <main>
 <header>
-  <div class="meta">spec-126 · owner decision 35 · 2027-01-01 · status: Code Review</div>
+  <div class="meta">spec-126 · owner decision 35 · 2027-01-01 · status: Implemented (REVIEW.md: 0 High)</div>
   <h1>Code review gate v2: every changed module gets a scorecard</h1>
   <p class="meta">Source of truth: <a href="spec.html">spec.md</a> · <a href="tasks.html">tasks</a> ·
     <a href="updates.html">updates</a> · <a href="baseline_scorecard.md">baseline scorecard</a></p>
@@ -86,7 +86,7 @@ pre{background:var(--sunk);padding:12px;border-radius:8px;overflow:auto;font:13p
     <tr><td>Telemetry</td><td>a new route / Modal function / job handler without start, end, error and id logs</td></tr>
   </table>
   <details><summary>How we know it works</summary>
-    <p>16 tests in <code>tests/scripts/test_review_gate.py</code> (no network); 178 tests green around it; the gate
+    <p>18 tests in <code>tests/scripts/test_review_gate.py</code> (no network); 180 tests green around it; the gate
       passes its own code; a real run over spec-120 found the numbers above.</p></details>
   <details><summary>Risks</summary>
     <p>Telemetry and swallow rules read code shape, not intent: a reviewer can overrule a finding in REVIEW.md with one

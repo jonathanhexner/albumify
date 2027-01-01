@@ -12,7 +12,7 @@ from scripts.review_gate_lib.changed_files import ChangedFiles
 from scripts.review_gate_lib.complexity import ComplexityCheck
 from scripts.review_gate_lib.duplicates import DuplicateCheck, parse_jscpd_report
 from scripts.review_gate_lib.exceptions import ExceptionCheck
-from scripts.review_gate_lib.leaks import LeakCheck
+from scripts.review_gate_lib.leaks import LeakCheck, read_report
 from scripts.review_gate_lib.model import FAIL, INFO, WARN, CheckInputs, Finding, GateInputs, ModuleFile
 from scripts.review_gate_lib.scorecard import ScorecardInputs, ScorecardWriter
 from scripts.review_gate_lib.size import SizeCheck
@@ -63,11 +63,12 @@ class ut_ChangedFiles:
         (repo / "tests").mkdir()
         (repo / "tests" / "test_x.py").write_text("def test_x():\n    pass\n", encoding="utf-8")
         (repo / "notes.md").write_text("not code\n", encoding="utf-8")
+        (repo / "pkg" / "café.py").write_text("c = 1\n", encoding="utf-8")   # git must not quote the name
         _git(repo, "add", "pkg/old.py")
         _git(repo, "commit", "-q", "-m", "change old")            # committed + untracked new files
 
         modules = ChangedFiles().calc(GateInputs(repo=repo, base="main"))
-        assert [m.path for m in modules] == ["pkg/new.py", "pkg/old.py", "web/page.tsx"]
+        assert [m.path for m in modules] == ["pkg/café.py", "pkg/new.py", "pkg/old.py", "web/page.tsx"]
         old = next(m for m in modules if m.path == "pkg/old.py")
         assert old.base_text == "x = 1\n" and old.text == "x = 2\n"
         assert next(m for m in modules if m.path == "pkg/new.py").base_text == ""
@@ -178,6 +179,13 @@ class ut_Leaks:
         assert out.metrics["gen/store.py"]["leaks"] == "1"
 
 
+    def test_unreadable_report_with_broken_contracts_warns(self):
+        new_format = "Contracts: 2 kept, 1 broken.\n\nsome.module => other.module at line 3\n"
+        assert read_report(new_format) == ([], "import-linter reports 1 broken contracts but no import line could "
+                                               "be read; run lint-imports by hand")
+        assert read_report("Contracts: 3 kept, 0 broken.\n") == ([], "")
+
+
 class ut_Telemetry:
     def test_telemetry_new_vs_existing_boundary(self):
         base = "def create_app(app):\n    @app.get('/v1/albums/{job_id}')\n    def get_album(job_id):\n        pass\n"
@@ -188,6 +196,14 @@ class ut_Telemetry:
             (FAIL, "new modal run_job: no start/end, error, id log"),
             (FAIL, "new job handler handle_retry: no error, id log")}
         assert out.metrics["pkg/boundaries_mod.py"]["telemetry"] == "2/5"      # /health returns a literal: covered
+
+    def test_lookalike_names_are_not_routes_or_ids(self):
+        text = "\n".join(["import logging", "logger = logging.getLogger(__name__)", "", "",
+                          "@mapper.get('/x')", "def not_a_route():", "    pass", "", "",
+                          "def handle_check(valid):", "    logger.info('start %s', valid)", "    logger.info('end')",
+                          "    logger.error('bad %s', valid)", ""])
+        out = TelemetryCheck().calc(_inputs(ModuleFile("pkg/look.py", "py", text)))
+        assert _messages(out.findings) == ["new job handler handle_check: no id log"]
 
     def test_pipeline_steps_are_covered_by_the_executor(self):
         step = ModuleFile("sim_bench/pipeline/steps/some_step.py", "py", "def handle_x(job_id):\n    pass\n")
