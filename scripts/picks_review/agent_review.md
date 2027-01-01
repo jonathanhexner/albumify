@@ -32,3 +32,4 @@ When unsure, do not flag: only obvious failures.
 
 Only list photos you judged. Then rebuild the page with the flags:
 `python -m scripts.build_picks_review --run <run> --out <this folder> --agent-flags <this folder>/agent_flags.json`
+(plus the same `--db` / `--photo-root` as the first build, e.g. `--db neon` for a cloud run).

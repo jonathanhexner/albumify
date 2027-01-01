@@ -15,7 +15,7 @@ from PIL import Image
 from scripts import build_picks_review
 from scripts.build_picks_review import BuildInputs, PicksReviewBuilder
 from scripts.picks_review.labels import AgentFlags, Label
-from scripts.picks_review.run_source import NO_SCENE, RunPhoto, RunRecord
+from scripts.picks_review.run_source import NO_SCENE, RunFace, RunPerson, RunPhoto, RunRecord
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -101,6 +101,22 @@ def test_no_faces_gives_an_empty_people_tab(trip, caplog):
     run, tmp = trip
     res = PicksReviewBuilder().calc(BuildInputs(run=run, out_dir=tmp / "out", results_root=tmp / "nowhere"))
     assert res.n_people == 0 and "People tab will be empty" in caplog.text
+
+
+def test_people_rows_give_crops_cut_from_the_photos(trip):
+    """A cloud run has no faces.csv here: the DB's people rows (photo + face box) become the People tab."""
+    run, tmp = trip
+    faces = (RunFace("E:/cloud/b.jpg", (0.25, 0.25, 0.5, 0.5)), RunFace("E:/cloud/a.jpg", (0.0, 0.0, 0.5, 0.5)))
+    people = (RunPerson(-1, faces[:1]), RunPerson(3, faces), RunPerson(5, (RunFace("E:/cloud/absent.jpg", (0, 0, 1, 1)),)))
+    cloud = RunRecord(run_id=run.run_id, album=run.album, photos=run.photos, people=people)
+    res = PicksReviewBuilder().calc(BuildInputs(run=cloud, out_dir=tmp / "out", results_root=tmp / "nowhere",
+                                                photo_root=tmp / "photos"))
+    data = json.loads((tmp / "out" / "items.json").read_text(encoding="utf-8"))
+    # biggest first, noise last; the face whose photo is not here is left out, the person kept
+    assert [(p["id"], p["size"], len(p["crops"])) for p in data["people"]] == [(3, 2, 2), (5, 1, 0), (-1, 1, 1)]
+    assert data["people"][0]["crops"][0]["photo"] == "b.jpg" and res.n_people == 3
+    crop = Image.open(tmp / "out" / data["people"][0]["crops"][0]["img"])
+    assert crop.size == (48, 36)                             # 0.5 of 64x48 plus a quarter margin each side
 
 
 def test_cli_rebuilds_from_items_json(trip):

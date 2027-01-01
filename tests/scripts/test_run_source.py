@@ -6,10 +6,10 @@ import sqlite3
 
 import pytest
 
-from scripts.picks_review.run_source import NO_SCENE, RunSource
+from scripts.picks_review.run_source import NO_SCENE, RunFace, RunPerson, RunSource
 
 
-def _make_db(path, scenes, selected, metrics, run_id="abc12345-run", album="Trip"):
+def _make_db(path, scenes, selected, metrics, run_id="abc12345-run", album="Trip", people=None):
     con = sqlite3.connect(path)
     con.executescript("""
         create table albums (id text, name text);
@@ -20,6 +20,10 @@ def _make_db(path, scenes, selected, metrics, run_id="abc12345-run", album="Trip
     con.execute("insert into pipeline_runs values (?, 'alb')", (run_id,))
     con.execute("insert into pipeline_results values (?, ?, ?, ?, 'results/Trip/fc')",
                 (run_id, json.dumps(scenes), json.dumps(selected), json.dumps(metrics)))
+    if people is not None:
+        con.execute("create table people (run_id text, person_index integer, face_instances text)")
+        for index, faces in people.items():
+            con.execute("insert into people values (?, ?, ?)", (run_id, index, json.dumps(faces)))
     con.commit()
     con.close()
 
@@ -78,3 +82,22 @@ def test_from_items_turns_the_original_link_back_into_a_path(tmp_path):
     path = tmp_path / "items.json"
     path.write_text(json.dumps(items), encoding="utf-8")
     assert RunSource.from_items(path).photos[0].path == str(photo)
+
+
+def test_a_sqlalchemy_url_reads_the_same_run_and_its_people(tmp_path):
+    """--db takes a URL too (Neon in real use); a SQLite URL keeps the test offline."""
+    db = tmp_path / "cloud.db"
+    faces = [{"image_path": r"D:\Trip\a.jpg", "face_index": 0, "bbox": [0.1, 0.2, 0.3, 0.4]},
+             {"image_path": r"D:\Trip\b.jpg", "bbox": None}]
+    _make_db(db, {"0": ["D:/Trip/a.jpg"]}, ["D:/Trip/a.jpg"], {}, people={2: faces})
+    run = RunSource(f"sqlite:///{db.as_posix()}").load("abc")
+    assert [p.key for p in run.picks()] == ["a.jpg"]
+    assert run.people == (RunPerson(2, (RunFace(r"D:\Trip\a.jpg", (0.1, 0.2, 0.3, 0.4)),)),)
+    assert RunSource(db).load("abc").people == run.people        # the file path reads the same rows
+
+
+def test_neon_without_a_database_url_is_named(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("ALBUMIFY_ENV_FILE", str(tmp_path / "missing.env"))
+    with pytest.raises(LookupError, match="DATABASE_URL not set"):
+        RunSource("neon").load("abc")
