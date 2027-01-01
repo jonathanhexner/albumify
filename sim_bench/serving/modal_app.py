@@ -500,7 +500,8 @@ def sweep_queue() -> dict:
 #   public_api()   the website's API (sim_bench/public_api/app.py) at a public HTTPS address; /health needs no
 #                  sign-in. Keys only from the albumify-cloud secret: DATABASE_URL, R2_*, CLERK_ISSUER.
 #
-# Both light (no torch). Deploy: `modal deploy -m sim_bench.serving.modal_app` (both apps; the cpu app holds these).
+# Both light (no torch). Deploy both apps (the cpu app holds these): `modal deploy -m sim_bench.serving.modal_app`
+# deploys only `app` (the GPU one); then `modal deploy -m sim_bench.serving.modal_app::cpu_app` (proof run 2027-01-01).
 # tests/serving/test_modal_images.py checks each image installs every package its code imports.
 # ---------------------------------------------------------------------------------------------
 

@@ -25,6 +25,19 @@ for _var in ("DATABASE_URL", "R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACC
     os.environ.pop(_var, None)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def shared_parity_postgres():
+    """The needs_neon parity child only: build the Postgres schema once and share one warm engine (tests/_db.py).
+    Without ALBUMIFY_TEST_DATABASE_URL (every normal run) this does nothing."""
+    from tests._db import start_shared_postgres, stop_shared_postgres
+    shared = start_shared_postgres()
+    try:
+        yield shared
+    finally:
+        if shared is not None:
+            stop_shared_postgres()
+
+
 @pytest.fixture
 def control_db_url(tmp_path: Path) -> str:
     """URL for the job tables (``ControlDB``); Postgres in the needs_neon parity run (spec-117 R3)."""

@@ -19,8 +19,17 @@ class ut_SpecBuilder:
 
     def test_minimal_pipeline_key_is_derived_from_the_name(self):
         res = SpecBuilder().calc(SpecInputs(pipeline="minimal"))
-        assert res.steps == ["discover_images", "score_iqa", "score_ava", "filter_quality",
+        assert res.steps == ["discover_images", "extract_geo_metadata", "score_iqa", "score_ava", "filter_quality",
                              "extract_scene_embedding", "cluster_scenes", "select_best"]
+
+    def test_every_rerun_style_reads_capture_times_before_scenes(self):
+        """SIGHTING-171: the minimal style had no extract_geo_metadata, so its photos had no capture time: the re-run
+        album was named by its job's day ("1 Jan 2027", not "22 Aug 2025") and scene time splits did nothing."""
+        from sim_bench.public_api.limits import load_limits
+        for style in load_limits().rerun_styles:
+            steps = SpecBuilder().calc(SpecInputs(pipeline=style)).steps
+            assert "extract_geo_metadata" in steps, style
+            assert steps.index("extract_geo_metadata") < steps.index("cluster_scenes"), style
 
     def test_unknown_pipeline_raises_with_the_key_it_looked_for(self):
         with pytest.raises(KeyError, match="nope_pipeline"):

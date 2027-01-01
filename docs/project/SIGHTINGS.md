@@ -4,6 +4,43 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-172: staging a public upload takes 1.12 s a photo on large originals: 1,000 photos would take ~19 min (target 15)
+**Status**: OPEN 2027-01-01 (found in the spec-120 proof run, check 5; not fixed: a performance change, proposed below)
+**Severity**: Medium (R10 target missed for big trips; the album still arrives, later)
+**Persona**: Serving / performance
+
+**Problem**: `stage_upload` (Modal, 2 CPU) staged the 50-photo Budapest trial (249 MB, 5.0 MB a photo) in 38 s
+(0.77 s a photo, 1,000 = 12.8 min) but the 200-photo Slovakia26 close-out (1,437 MB, 7.2 MB a photo) in 224 s
+(1.12 s a photo, 1,000 = 18.7 min), although its 768 px copies were already on the volume ("0 new"): the time is
+the R2 download, one decode and the 2048 px view copy.
+**Suspicion**: `UploadStager._stage` downloads and decodes one original at a time on the main thread (only the view
+PUTs run in a pool); full 12-50 MP decodes for a 2048 px copy.
+**Proposed fix**: prefetch originals from R2 in a small thread pool (bounded, like the PUT queue) and decode with
+`Image.draft()` (JPEG DCT scaling to the nearest size >= 2048 px), or give `stage_upload` 4 CPUs; measure again on
+the 200-photo folder. `draft()` changes pixels slightly: check against `STAGING_VERSION`.
+**Reproduction**: `scripts/public_upload_trial.py --src D:/Slovakia26 --n 200 --probe <probe>`; staging = "+N s running
+waiting for gpu" minus "+N s staging".
+
+---
+
+### SIGHTING-171: a re-run in the `minimal` style has no capture times: named by its job's day, no time splits
+**Status**: RESOLVED 2027-01-01 (found and fixed in the spec-120 proof run, check 6; decision 37)
+**Severity**: Medium (every minimal re-run of an unnamed album showed the wrong name; scenes lost time splits)
+**Persona**: Pipeline config / public API
+
+**Problem**: the real re-run of the 50-photo trial album (`22 Aug 2025`) in `minimal` read back as `1 Jan 2027`, with
+0 of 50 photos dated (the default run had 19 of 50).
+**Root cause**: `minimal_pipeline` in `configs/pipeline.yaml` had no `extract_geo_metadata`, the step that reads the
+EXIF capture time. Without it `photos.taken_at` is empty, so the album is named by the job's day (T6.7a rule), and
+`SceneClusterer.split_at_time_gaps` and the near-duplicate time checks do nothing. The unit tests used fake photos
+with dates, so only a real run showed it.
+**Fix**: `extract_geo_metadata` added after `discover_images` in `minimal_pipeline` (EXIF only, no model).
+**Verified**: `tests/serving/test_pipeline_runner.py::ut_SpecBuilder::test_every_rerun_style_reads_capture_times_before_scenes`;
+real re-run after redeploy `up-20270101-231517-38876d`: named `22 Aug 2025`, 21 of 50 photos dated, 6 scenes.
+**Prevention**: the guard test above covers every style in `rerun_styles`.
+
+---
+
 ### SIGHTING-170: HEIC photos score sharpness 0.00 and are removed as blurry
 **Status**: RESOLVED 2027-01-01 (branch `fix/170-heic-telemetry`); not a HEIC decode bug: the noise correction zeroed sharp textured photos at 768 px
 **Severity**: High for picks (wanted photos silently removed before scenes; counts against Gate 1)
@@ -156,7 +193,7 @@ selector off. Facebook and LinkedIn are also on (not in roadmap decision 11).
 **Prevention**: spec-124 check against the real app, and spec-122 R1 runs the same check on the site's Google button.
 
 ### SIGHTING-164: the 30-second `dispatch` poller keeps Neon awake 24/7 and used up the free compute quota
-**Status**: FIX IN CODE 2026-12-19 (owner approved option D; spec-120 T7.5). Not deployed: `albumify-curator-cpu` stays stopped until the Neon quota resets (~2026-12-31); resolved once Neon is seen sleeping after the real trial
+**Status**: RESOLVED 2027-01-01 (fix deployed in the spec-120 proof run; after 13 idle minutes a fresh connection found a compute started 0.36 s earlier, i.e. Neon had suspended to 0)
 **Severity**: High (blocks every cloud run until the quota resets ~2026-12-31; at launch it would cost money with zero users)
 **Persona**: Serving / cloud cost
 
@@ -259,7 +296,7 @@ re-check the Best 30 spread and SIGHTING-162 counts after the fix.
 ---
 
 ### SIGHTING-160: an uploaded album is made but the public API reads it as empty
-**Status**: OPEN 2026-11-29 (fix planned: spec-120 W5, R16)
+**Status**: RESOLVED 2027-01-01 (spec-120 W5 R16 fix, proven in the proof run: the 50-photo trial `up-20270101-164912-b947a2` read back 20 picks, 50 photos with 50 display and 50 view copies, 3 people, through `PublicAlbumRepo` and the `/v1/albums` routes; the 200-photo close-out `up-20270101-232102-5c1921` 95 picks, 200 + 200 copies, 5 people)
 **Severity**: High for launch (every public album would be empty); no users affected yet
 **Persona**: Backend / data
 

@@ -60,6 +60,7 @@ default_pipeline:
 # MINIMAL: No face detection (fast, scene-only)
 minimal_pipeline:
   - discover_images
+  - extract_geo_metadata        # SIGHTING-171: capture times (album name, scene time splits, near-dup times); EXIF only
   - score_iqa
   - score_ava
   - filter_quality
