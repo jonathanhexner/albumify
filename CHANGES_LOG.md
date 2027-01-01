@@ -2,6 +2,14 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [FEATURE] spec-125 W1-W3: Gate 1 yardstick, labelling page for any run, agent pre-review
+**Files**: `scripts/score_review.py`, `scripts/build_picks_review.py`, `scripts/picks_review/{run_source,labels,score_report}.py`,
+`scripts/picks_review/{review.html,agent_review.md}`, `reports/2026-11-13_slovakia26_picks_review/build_review.py` (thin call),
+`tests/scripts/test_{score_review,run_source,labels,build_picks_review}.py`, `reports/2027-01-01_gate1_baseline/`
+**Change**: score any run against the owner's labels (Best 10/30/all, missed, unjudged, Gate 1 verdict, agent-vs-owner table);
+build a labelling folder for any run. Slovakia26 run 52776cc5 reproduces 10/10, 28/30, 219/299 (Gate 1 pass). Merged from lane/125-gate1-score.
+**Reason**: spec-125 (owner decisions 31-33): Gate 1 on three trips before launch.
+
 ### 2027-01-01 [DOCS] Google Photos study: UI yardstick for the website (decision 34)
 **Files**: `docs/project/ux/google_photos_study/{study.html,study.md,personas.md,tasks.md,scorecard_template.md,mock_v7_gaps.md}` (screenshots untracked)
 **Change**: 12 tasks with Google Photos tap baselines (phone 75, desktop 36), 3 personas, a round scorecard, and the mock v7 gaps: it fails 5 of 12 tasks, 3 of them dead ends (save photo, save Best 30, restore after delete).
