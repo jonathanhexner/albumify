@@ -2,6 +2,13 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-02 [PERF] SIGHTING-172: public upload staging 1.07 -> 0.13 s a photo on Modal (1,000 photos ~2.2 min, target 15)
+**Files**: `sim_bench/serving/upload_stager.py`, `sim_bench/serving/staging.py`, `sim_bench/storage/object_store.py`, `scripts/public_upload_trial.py` (--start),
+`tests/serving/test_upload_stager.py` (ut_FasterStaging, 8), `docs/architecture/{classes,data_flow}.html`, SIGHTINGS, spec-120 updates
+**Change**: originals read (R2 GET + decode + copies) in 4 threads, accepted in upload order; reduced JPEG decode for the view copy of photos
+already staged; the 768 px input unchanged byte for byte (STAGING_VERSION kept); R2 pool 21. Cost $0.07. Merged from fix/172-staging-speed.
+**Reason**: spec-120 proof run check 5 missed the 15 min target for 1,000 large originals.
+
 ### 2027-01-01 [TEST] spec-120 proof run: real checks 1-10 on Neon, R2 and Modal; SIGHTING-171 fix
 **Files**: `tests/_db.py` (SharedPostgres: schema once per child session, shared engine, rows cleared in one statement), `tests/conftest.py`,
 `tests/storage/test_neon_parity.py` (8 shards), `configs/pipeline.yaml` (minimal_pipeline gains extract_geo_metadata),

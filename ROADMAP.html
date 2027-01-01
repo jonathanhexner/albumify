@@ -900,13 +900,11 @@ spec.md + updates.md (rendered .html); spec-119 onward also a layered
 to 1,000 photos and keep their albums; quota, spend cap, durable queue,
 R2 uploads; old API frozen</td>
 <td>C · public API (active)</td>
-<td>In Progress — W1-W7 code and tests done 2026-12-28 (accounts, reads,
-uploads + limits, queue + staging, run record, album reads + view
-copies, people edits + re-run, delete with a 30-day copy + purge,
-optional trip name (named by dates otherwise), 7-day originals sweep,
-reports, Modal sweep + public API deploy-ready); real checks
-(SIGHTING-160 trial, deploy, Neon columns) wait for the Neon quota reset
-~31 Dec</td>
+<td><strong>Code Review 2027-01-02</strong>: W1-W7 built; gate v2 0
+FAIL; real cloud checks pass (SIGHTING-160 albums full, 50 + 200-photo
+trials, delete + 31-day sweep, 0 secrets, staging 0.13 s/photo after
+SIGHTING-172); R2 CORS waits for the website upload screen (owner admin
+token); merging to main when the full suite is green (decision 36)</td>
 <td><a href="specs/120-public-api-accounts/updates.html">updates</a> ·
 <a href="specs/120-public-api-accounts/tasks.html">tasks</a> · <a
 href="specs/120-public-api-accounts/brief.html">brief</a> · <a
