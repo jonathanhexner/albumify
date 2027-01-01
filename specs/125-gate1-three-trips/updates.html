@@ -267,6 +267,11 @@
 id="toc-spec-125--progress--verification-updates">spec-125 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2027-01-01--w1-w3-built-yardstick-labelling-page-for-any-run-agent-pre-review"
+id="toc-2027-01-01--w1-w3-built-yardstick-labelling-page-for-any-run-agent-pre-review">2027-01-01
+— W1-W3 built: yardstick, labelling page for any run, agent
+pre-review</a></li>
 <li><a href="#2027-01-01--drafted-from-spec-118s-open-rows"
 id="toc-2027-01-01--drafted-from-spec-118s-open-rows">2027-01-01 —
 Drafted from spec-118's open rows</a></li>
@@ -278,7 +283,109 @@ Drafted from spec-118's open rows</a></li>
 <p><strong>Spec:</strong> <a href="spec.html">spec.md</a> · <a
 href="tasks.html">tasks.md</a> · roadmap <strong>Gate 1</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
-<p><strong>Status:</strong> Draft 2027-01-01</p>
+<p><strong>Status:</strong> In Progress 2027-01-01</p>
+<h2
+id="2027-01-01--w1-w3-built-yardstick-labelling-page-for-any-run-agent-pre-review">2027-01-01
+— W1-W3 built: yardstick, labelling page for any run, agent
+pre-review</h2>
+<p>Owner decisions 31-33 (ROADMAP, 2027-01-01) approved building this
+spec: the algorithm lane starts now, launch waits for Gate 1 on all
+three trips, the owner labels Germany + Budapest and agents pre-flag
+obvious failures. The spec now carries those decisions (R7, R8 agent
+pre-review; R5, R10 labelling pages; R12 Gate 1 before launch). Branch
+<code>lane/125-gate1-score</code> (worktree
+<code>D:\albumify-lanes\score</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 reproduces Slovakia from the run itself</td>
+<td><code>python -m scripts.score_review --run 52776cc5 --review reports/2026-11-13_slovakia26_picks_review/picks_review.json</code>
+read run <code>52776cc5</code> from
+<code>~/.sim_bench/sim_bench.db</code>: Best 10 10/10, Best 30 28/30,
+all 219/299 (3 picks unjudged), 29 missed, gate pass</td>
+</tr>
+<tr>
+<td>R2 both rankings agree on Slovakia</td>
+<td><code>tests/scripts/test_score_review.py::test_reproduces_slovakia[tiers]</code>
+and <code>[score]</code></td>
+</tr>
+<tr>
+<td>R3 gate verdicts</td>
+<td><code>test_score_review.py::test_gate_verdicts</code> (6 cases:
+pass, 27/30 pass, 26/30 fail, Best 10 drop, unlabelled → incomplete,
+fail wins over incomplete)</td>
+</tr>
+<tr>
+<td>R4 run sources and errors</td>
+<td><code>tests/scripts/test_run_source.py</code> (5),
+<code>tests/scripts/test_labels.py</code> (4),
+<code>test_score_review.py::test_bad_label_file_is_named</code></td>
+</tr>
+<tr>
+<td>R5 builder generalises the Slovakia one</td>
+<td>rebuilt run <code>52776cc5</code> into a scratch folder with
+<code>scripts/build_picks_review.py</code>: <code>items.json</code>
+<strong>identical</strong> to the committed one (659 photos, 106 groups,
+9 people); <code>tests/scripts/test_build_picks_review.py</code>
+(9)</td>
+</tr>
+<tr>
+<td>R6 photos stay out of git</td>
+<td><code>test_build_picks_review.py::test_images_are_git_ignored</code>
+(jpg, png, webp, crops); photo guard ok on every commit</td>
+</tr>
+<tr>
+<td>R7 R8 agent pre-review</td>
+<td>blind agent review (Claude, Best 30 + scene-mates, owner labels not
+seen): same verdict 27/30, caught both owner drops (2/2), 3 extra drops
+the owner kept.
+<code>reports/2027-01-01_gate1_baseline/agent_flags_slovakia_best30.json</code>,
+<code>slovakia26/score.md</code></td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>42 in <code>tests/scripts</code> green;
+<code>tests/scripts tests/album tests/architecture</code> 240
+passed</td>
+</tr>
+</tbody>
+</table>
+<p>Found and fixed while testing: <code>RunSource.from_items</code> kept
+the page's <code>file://</code> link as the photo path, so rebuilding a
+page from <code>items.json</code> failed
+(<code>test_cli_rebuilds_from_items_json</code>,
+<code>test_from_items_turns_the_original_link_back_into_a_path</code>).</p>
+<p><strong>Not done yet:</strong></p>
+<ul>
+<li>R9 baseline: <code>score.json</code> / <code>score.md</code> and the
+agent flags are in <code>reports/2027-01-01_gate1_baseline/</code>;
+<code>report.html</code>, <code>summary.md</code> and the
+<code>reports/EXPERIMENTS.md</code> entry were not written by this agent
+(its harness blocks report files); the text is in the lane's
+hand-off.</li>
+<li>R10: no Germany or Budapest run to label yet.
+<code>D:\albumify-recorded\db\albumify.db</code> has one Budapest run
+(<code>e3e0f783</code>), failed at <code>triage_content</code>
+("checkpoint url or path is invalid"); no Germany run. When a run
+finishes:
+<code>python -m scripts.build_picks_review --db D:/albumify-recorded/db/albumify.db --run &lt;id&gt; --trip budapest --results-root &lt;recorder cwd&gt;</code>.</li>
+</ul>
+<h3
+id="intended-changes_log-entry-this-lane-does-not-edit-changes_logmd">Intended
+CHANGES_LOG entry (this lane does not edit CHANGES_LOG.md)</h3>
+<pre><code>## 2027-01-01 [FEATURE] spec-125 W1-W3: Gate 1 yardstick, labelling page for any run, agent pre-review
+Files: scripts/score_review.py, scripts/build_picks_review.py, scripts/picks_review/{run_source,labels,score_report}.py,
+scripts/picks_review/{review.html,agent_review.md}, reports/2026-11-13_slovakia26_picks_review/build_review.py (thin call),
+tests/scripts/test_{score_review,run_source,labels,build_picks_review}.py, reports/2027-01-01_gate1_baseline/
+Change: score any run against picks_review.json (Best 10/30/all, missed, unjudged, Gate 1 verdict, agent-vs-owner table);
+build a labelling folder for any run (generalised Slovakia builder, shared template, agent flags on cards).
+Reason: spec-125 R1-R8 (owner decisions 31-33): Gate 1 on three trips before launch.</code></pre>
 <h2 id="2027-01-01--drafted-from-spec-118s-open-rows">2027-01-01 —
 Drafted from spec-118's open rows</h2>
 <p>The owner closed spec-118 as Implemented on 2027-01-01. Its review
