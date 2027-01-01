@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>REVIEW</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="REVIEW.md">REVIEW.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-125--code-review-w1-w3"
+id="toc-spec-125--code-review-w1-w3">spec-125 — Code review (W1-W3)</a>
+<ul>
+<li><a href="#part-1--how-it-works" id="toc-part-1--how-it-works">Part 1
+— How it works</a></li>
+<li><a href="#part-2--findings-per-checklist-section"
+id="toc-part-2--findings-per-checklist-section">Part 2 — Findings per
+checklist section</a></li>
+<li><a href="#per-module-scorecard-roadmap-decision-35"
+id="toc-per-module-scorecard-roadmap-decision-35">Per-module scorecard
+(ROADMAP decision 35)</a></li>
+<li><a href="#part-3--verdict-per-area-and-follow-ups"
+id="toc-part-3--verdict-per-area-and-follow-ups">Part 3 — Verdict per
+area and follow-ups</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-125--code-review-w1-w3">spec-125 — Code review (W1-W3)</h1>
+<p><strong>Date:</strong> 2027-01-01 · <strong>Branch:</strong>
+<code>lane/125-gate1-score</code> vs
+<code>spec/120-public-api-accounts</code> (3 commits: bf708b0, 2ea267c,
+4825c40 + this review) · <strong>Checklist:</strong>
+<code>docs/guides/CODE_REVIEW_CHECKLIST.md</code> ·
+<strong>Scope:</strong> W1-W3 (R1-R8). W4 partly done, W5-W6 not started
+(they need the Germany and Budapest runs and the owner's labels), so the
+spec stays <strong>In Progress</strong>.</p>
+<p><strong>Verdict: ACCEPT W1-W3, 0 High, 0 Medium open.</strong> One
+Medium found during the review (classes.html missing the new classes,
+§7) was fixed in the same pass. 4 Low follow-ups filed in
+<code>TODO.md</code> (spec-125 F1-F4).</p>
+<h2 id="part-1--how-it-works">Part 1 — How it works</h2>
+<pre class="mermaid"><code>flowchart LR
+  DB[(&quot;sim_bench.db / recorded albumify.db&quot;)] --&gt; RS[&quot;run_source.py&lt;br/&gt;RunSource, RunRecord, RunPhoto&quot;]
+  IT[(&quot;items.json&quot;)] --&gt; RS
+  RS --&gt; SR[&quot;score_review.py&lt;br/&gt;ReviewScorer.calc&quot;]
+  LB[&quot;labels.py&lt;br/&gt;PicksReview, AgentFlags&quot;] --&gt; SR
+  TI[&quot;sim_bench/album/tiers.py&lt;br/&gt;AlbumTiers (existing)&quot;] --&gt; SR
+  SR --&gt; RP[&quot;score_report.py&lt;br/&gt;render_markdown&quot;] --&gt; OUT[&quot;score.md + score.json&quot;]
+  RS --&gt; BP[&quot;build_picks_review.py&lt;br/&gt;PicksReviewBuilder.calc&quot;]
+  LB --&gt; BP
+  T[&quot;picks_review/review.html, agent_review.md&lt;br/&gt;(templates)&quot;] --&gt; BP
+  BP --&gt; F[&quot;review folder: items.json/js, review.html, img/ crops/ (untracked)&quot;]
+  W[&quot;slovakia build_review.py (thin)&quot;] --&gt; BP</code></pre>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>LOC</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/picks_review/run_source.py</code></td>
+<td>148</td>
+<td>one run as plain records, from the DB or <code>items.json</code>;
+shared <code>--run/--items/--db</code> CLI args</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/labels.py</code></td>
+<td>91</td>
+<td>read + check owner labels and agent flags</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/score_report.py</code></td>
+<td>52</td>
+<td><code>ReviewScore</code> → markdown</td>
+</tr>
+<tr>
+<td><code>scripts/score_review.py</code></td>
+<td>205</td>
+<td>score + gate verdict + agent comparison; CLI</td>
+</tr>
+<tr>
+<td><code>scripts/build_picks_review.py</code></td>
+<td>174</td>
+<td>labelling folder for any run; CLI</td>
+</tr>
+<tr>
+<td><code>reports/2026-11-13_slovakia26_picks_review/build_review.py</code></td>
+<td>19</td>
+<td>thin call (was 114 lines of builder)</td>
+</tr>
+</tbody>
+</table>
+<p>Layering: <code>scripts/score_review.py</code> and
+<code>scripts/build_picks_review.py</code> →
+<code>scripts/picks_review/*</code> →
+<code>sim_bench.album.tiers</code>. Nothing in <code>sim_bench/</code>
+imports <code>scripts/</code> (grep). <code>score_report.py</code> is
+import-free (duck-typed) so there is no cycle.</p>
+<h2 id="part-2--findings-per-checklist-section">Part 2 — Findings per
+checklist section</h2>
+<h3 id="1-structure--pass">§1 Structure — pass</h3>
+<ul>
+<li>All modules &lt; 300 LOC; each docstring states one responsibility.
+Max 4 params on any function (<code>BuildInputs</code> /
+<code>ScoreInputs</code> group the rest).</li>
+<li>Dead code: <code>ruff check --select F</code> clean on all new files
+and tests.</li>
+<li>The Slovakia builder was moved, not copied (114 → 19 lines).</li>
+</ul>
+<h3 id="2-code-quality--pass">§2 Code quality — pass</h3>
+<ul>
+<li>One <code>try/except</code> (<code>labels._read</code>): a JSON
+parse error is re-raised as <code>ValueError</code> naming the file. No
+swallowing.</li>
+<li>Missing photos stop the build before anything is written
+(<code>FileNotFoundError</code>, count + first path +
+<code>--photo-root</code> hint).</li>
+<li>The one soft path, no <code>faces.csv</code> → empty People tab, is
+logged as a warning and covered by a test. The People tab is not
+load-bearing for labels.</li>
+<li>Nesting ≤ 2 levels. <code>gate</code> compares integers to
+<code>gate_rate * size</code> (no float subtraction edge at 27/30,
+tested).</li>
+</ul>
+<h3 id="3-naming-and-package-structure--pass-with-follow-up-low">§3
+Naming and package structure — pass-with-follow-up (Low)</h3>
+<ul>
+<li><code>scripts/picks_review/</code> groups the 3+ shared files
+(subpackage rule). Names match contents.</li>
+<li>L1: no <code>__all__</code> in the new modules.
+<code>scripts/</code> modules do not use <code>__all__</code> elsewhere
+(project convention for scripts), so no ticket.</li>
+</ul>
+<h3 id="4-layering-and-coupling--pass">§4 Layering and coupling —
+pass</h3>
+<ul>
+<li><code>AlbumTiers</code> is reused, not re-implemented (Best N = the
+app's cut). Run loading is written once (<code>run_source</code>) and
+shared by both CLIs via <code>add_run_arguments</code> /
+<code>load_run</code>.</li>
+<li>Single writer: the review folder is written only by
+<code>PicksReviewBuilder</code>; <code>picks_review.json</code> only by
+the page.</li>
+</ul>
+<h3 id="5-testability--pass">§5 Testability — pass</h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Count</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Real data (committed JSON of the owner's review)</td>
+<td>3</td>
+<td><code>test_score_review.py::test_reproduces_slovakia[tiers/score]</code>,
+<code>::test_cli_writes_score_files</code></td>
+</tr>
+<tr>
+<td>Synthetic unit</td>
+<td>25</td>
+<td><code>test_score_review.py</code>, <code>test_run_source.py</code>
+(temp sqlite), <code>test_labels.py</code>,
+<code>test_build_picks_review.py</code> (PIL images in tmp)</td>
+</tr>
+<tr>
+<td>Static (git-ignore)</td>
+<td>4</td>
+<td><code>test_build_picks_review.py::test_images_are_git_ignored</code></td>
+</tr>
+</tbody>
+</table>
+<p>32 new tests (42 in <code>tests/scripts</code> with the 10 existing
+ones, all green);
+<code>tests/scripts tests/album tests/architecture</code>: 240 passed.
+Real end-to-end checks (manual, data on this PC): the run read from
+<code>~/.sim_bench/sim_bench.db</code> reproduces 10/10, 28/30, 219/299;
+the Slovakia page rebuilt from the DB gives a byte-equal
+<code>items.json</code> (659 photos). No mocks. Failure-mode
+walk-through:</p>
+<table>
+<thead>
+<tr>
+<th>Bug class</th>
+<th>Test that fails if it recurs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Best N cut differently from the app</td>
+<td><code>test_tiers_ranking_caps_a_scene</code></td>
+</tr>
+<tr>
+<td>A Best 30 photo with no label counted as kept (silent pass)</td>
+<td><code>test_gate_verdicts[incomplete]</code></td>
+</tr>
+<tr>
+<td>27/30 rejected by float rounding</td>
+<td><code>test_gate_verdicts</code> case 27/30 → pass</td>
+</tr>
+<tr>
+<td>Rebuilding from <code>items.json</code> fails on
+<code>file://</code> links (found in this work)</td>
+<td><code>test_cli_rebuilds_from_items_json</code>,
+<code>test_from_items_turns_the_original_link_back_into_a_path</code></td>
+</tr>
+<tr>
+<td>Photos committed</td>
+<td><code>test_images_are_git_ignored</code> + photo guard hook</td>
+</tr>
+<tr>
+<td>Agent table counts photos only one side judged</td>
+<td><code>test_agent_disagreements</code> (<code>only-agent.jpg</code>
+excluded)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="6-boundary-contracts--pass">§6 Boundary contracts — pass</h3>
+<ul>
+<li>Boundaries: <code>picks_review.json</code> /
+<code>agent_flags.json</code> (checked on load: <code>photos</code>
+object, verdict in a fixed set, agent name required, unknown reasons
+warned); DB rows (exactly one run must match, else
+<code>LookupError</code>); <code>items.json</code> group kinds (unknown
+kind → <code>ValueError</code>). No Pydantic/Pandera: script-level
+files, checked by hand, each check tested.</li>
+<li>No config knob gates a downstream step (§6 last item not
+applicable).</li>
+</ul>
+<h3 id="7-documentation--pass-after-a-fix-in-this-pass">§7 Documentation
+— pass (after a fix in this pass)</h3>
+<ul>
+<li>spec.md (PRD format, <code>prd_lint</code> 0 errors), tasks.md,
+updates.md with evidence, this REVIEW.md.</li>
+<li><strong>M1 (fixed):</strong>
+<code>docs/architecture/classes.html</code> did not list the new
+classes. 4 rows were added under §4 "Internal record types", next to
+<code>AlbumTiers</code>.</li>
+<li>db_schemas / data_flow: no DB column, pipeline step or read-side
+change.</li>
+<li>CHANGES_LOG: this lane must not edit it; the intended entry is at
+the end of the updates.md 2027-01-01 entry.</li>
+<li>LEARNINGS: no new failure class (the <code>file://</code> bug was
+caught by a test before use).</li>
+</ul>
+<h3 id="8-risk-register--pass-with-follow-up-low">§8 Risk register —
+pass-with-follow-up (Low)</h3>
+<ul>
+<li>L2 (F1): <code>_tier_picks</code> passes no capture time, so equal
+scores break ties by file name, not capture time as the app does. No
+effect on Slovakia (same numbers both ways).</li>
+<li>L3 (F2): thumbnails are named by stem. <code>a.jpg</code> +
+<code>a.heic</code> in one run would share one image (the original
+builder did the same).</li>
+<li>L4: agent flags on cards can anchor the owner (spec risk, decided:
+flags never pre-fill a verdict).</li>
+<li>Backwards compat: the Slovakia page rebuilds identically; its
+committed <code>review.html</code> is the page the owner used and stays
+as it was (the shared template is a trip-neutral copy plus agent
+lines).</li>
+<li>Performance: offline scripts. Rebuild of 659 photos takes 1 min 55 s
+(thumbnails), as before.</li>
+</ul>
+<h2 id="per-module-scorecard-roadmap-decision-35">Per-module scorecard
+(ROADMAP decision 35)</h2>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>S</th>
+<th>O</th>
+<th>L</th>
+<th>I</th>
+<th>D</th>
+<th>Max branch complexity (radon)</th>
+<th>Swallowed exc.</th>
+<th>Logging at boundaries</th>
+<th>Dup &gt; 10 lines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_source.py</code></td>
+<td>5 only loads runs</td>
+<td>4 new source = new classmethod</td>
+<td>5 n/a (no subclassing)</td>
+<td>5 <code>RunRecord</code> exposes <code>picks()</code>,
+<code>by_key</code> only</td>
+<td>4 <code>db_path</code> injected, SQL fixed</td>
+<td><code>load</code> 3</td>
+<td>none</td>
+<td>DB path + counts logged on load</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>labels.py</code></td>
+<td>5 only reads label files</td>
+<td>4 one parser for both files</td>
+<td>5 n/a</td>
+<td>5 two small types</td>
+<td>5 path in, data out</td>
+<td><code>_parse_labels</code> 5</td>
+<td>none (re-raise)</td>
+<td>file + count logged</td>
+<td>none (shared <code>_parse_labels</code>)</td>
+</tr>
+<tr>
+<td><code>score_report.py</code></td>
+<td>5 only formats</td>
+<td>4 sections are functions</td>
+<td>5 n/a</td>
+<td>5 one function</td>
+<td>5 duck-typed input</td>
+<td><code>render_markdown</code> 5</td>
+<td>none</td>
+<td>n/a (pure)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>score_review.py</code></td>
+<td>4 scorer + CLI in one file (CLI is 25 lines)</td>
+<td>4 ranking picked by name (<code>RANKINGS</code>)</td>
+<td>5 n/a</td>
+<td>4 <code>ReviewScore</code> is broad but flat</td>
+<td>4 <code>AlbumTiers</code> injectable</td>
+<td><code>compare_agent</code> 10, <code>gate</code> 9</td>
+<td>none</td>
+<td>run scored + gate logged; files written logged</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>build_picks_review.py</code></td>
+<td>4 builder + CLI + thumbnail helper</td>
+<td>4 page size/edges in <code>__init__</code></td>
+<td>5 n/a</td>
+<td>5 <code>calc</code> + 2 public helpers</td>
+<td>4 template dir fixed, roots injected</td>
+<td><code>calc</code> 9</td>
+<td>none</td>
+<td>build summary + missing faces logged</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Slovakia <code>build_review.py</code></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>1</td>
+<td>none</td>
+<td>via builder</td>
+<td>none (Slovakia <code>review.html</code> vs template: generated copy,
+historical)</td>
+</tr>
+</tbody>
+</table>
+<p>All functions ≤ 10 (radon; comprehension conditions count). No bare
+<code>except</code>, no swallowed exceptions.</p>
+<h2 id="part-3--verdict-per-area-and-follow-ups">Part 3 — Verdict per
+area and follow-ups</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yardstick (R1-R4)</td>
+<td>accept</td>
+</tr>
+<tr>
+<td>Labelling page (R5, R6)</td>
+<td>accept</td>
+</tr>
+<tr>
+<td>Agent pre-review (R7, R8)</td>
+<td>accept</td>
+</tr>
+<tr>
+<td>Baseline (R9)</td>
+<td>partly: score files + agent flags committed; report.html /
+summary.md / EXPERIMENTS.md entry → F4</td>
+</tr>
+<tr>
+<td>Germany + Budapest pages (R10)</td>
+<td>not started: no finished recorded run → F3</td>
+</tr>
+</tbody>
+</table>
+<p>Follow-ups (<code>TODO.md</code>, section "spec-125 W1-W3"): F1
+capture-time tie-break · F2 thumbnail stem collision · F3
+Germany/Budapest pages when runs exist · F4 baseline report files.
+Blockers for W1-W3: none. The spec cannot become Implemented until
+R10-R12 are done (owner labels + Gate 1 verdict).</p>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

@@ -8,6 +8,12 @@
 - `[x]` DONE - Completed
 - `[!]` BLOCKED - Waiting on something
 
+## spec-125 W1-W3 — REVIEW.md follow-ups (2027-01-01)
+- [ ] spec-125 F1: pass capture time into `TierPick.taken_at` in `score_review._tier_picks` so score ties break like the app (no effect on Slovakia; matters for burst shots with equal scores). | 2027-01-01 | Claude
+- [ ] spec-125 F2: `PicksReviewBuilder._photo_entry` names thumbnails by stem, so `a.jpg` + `a.heic` in one run share one thumbnail; name by key when stems collide, or fail loudly. | 2027-01-01 | Claude
+- [ ] spec-125 F3: build the Germany and Budapest labelling pages when their recorded runs finish (`--db D:/albumify-recorded/db/albumify.db`); the Budapest attempt `e3e0f783` failed at `triage_content` ("checkpoint url or path is invalid"). | 2027-01-01 | Claude
+- [ ] spec-125 F4: save the baseline `report.html` + `summary.md` and the `reports/EXPERIMENTS.md` entry (text in the lane hand-off; the implementing agent could not write report files). | 2027-01-01 | Claude
+
 ## spec-120 W6c / T6.7a / W7 — REVIEW.md follow-ups (2026-12-28)
 - [ ] spec-120 R1: one `_now()` / `_utc()` helper for `public_api/` and `serving/retention.py` (now 8 copies of `_now`, 2 of `_utc`; was hyg L6). | 2026-12-28 | Claude
 - [ ] spec-120 R2 (F1 still open): move the people edits out of `album_repo.py` (611 LOC) into `public_api/people_edits.py`. | 2026-12-28 | Claude
