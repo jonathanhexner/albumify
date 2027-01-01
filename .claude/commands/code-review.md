@@ -16,6 +16,7 @@ Apply `docs/guides/CODE_REVIEW_CHECKLIST.md` to the active spec.
    - `git log main..HEAD` — every commit on this branch.
    - The spec's `spec.md` and `tasks.md`.
    - Test suite output: `.venv/Scripts/python -m pytest tests/architecture tests/<area>` for the affected area.
+   - **Gate v2 scorecard** (checklist section 9): `.venv/Scripts/python -m scripts.review_gate --base main --out specs/<NNN>-<name>/scorecard.md`.
 
 3. **Walk every section** of `docs/guides/CODE_REVIEW_CHECKLIST.md`:
    - For each criterion, mark `pass` / `pass-with-followup` / `fail`.
@@ -26,6 +27,8 @@ Apply `docs/guides/CODE_REVIEW_CHECKLIST.md` to the active spec.
    - Part 1: How it works (module inventory + dependency map + data flow)
    - Part 2: Findings (one subsection per checklist section, with severity tags)
    - Part 3: Accept / reject verdict per area + recommended follow-up tickets
+   - Part 4: Gate v2 scorecard (section 9): the script's summary, every FAIL fixed or waived, and the SOLID table
+     filled (1-5 per new/changed module, one line of evidence, none below 3, a TODO ticket for every 3)
 
 5. **File follow-up tickets** for every `pass-with-followup` and `fail`:
    - Non-trivial features → new spec dir under `specs/NNN-<name>/` (full PRD via WORKFLOW.md)
@@ -33,7 +36,7 @@ Apply `docs/guides/CODE_REVIEW_CHECKLIST.md` to the active spec.
    - Trivial housekeeping → line in `TODO.md`
    - **Never** dump into `docs/project/FEATURE_REQUESTS.md` — that file is a deprecated bin.
 
-6. **Block handoff** if any §1-§7 criterion is marked `fail`:
+6. **Block handoff** if any §1-§7 or §9 criterion is marked `fail` (an unwaived scorecard FAIL counts):
    - Report the failing criteria to the user.
    - Refuse to flip the spec status to `Implemented` in `MASTER_PLAN.md` / `TODO.md` / `CHANGES_LOG.md`.
    - Offer to either (a) fix the failures now, (b) waive with explicit user approval (recorded in REVIEW.md verdict section), or (c) keep the spec at `In Progress` pending follow-up.
