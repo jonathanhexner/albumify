@@ -2,6 +2,17 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [BUGFIX] SIGHTING-170: sharp photos scored 0.00 on 768 px copies; unscored photos kept; memory telemetry; no photo names in logs
+**Files**: `sim_bench/quality_assessment/{noise_robust,rule_based,photo_scoring,quality_filter}.py`, `sim_bench/pipeline/steps/{score_iqa,filter_quality}.py`,
+`sim_bench/pipeline/context.py`, `sim_bench/serving/{staging,upload_stager,db_progress,curate_job,runners}.py`, `sim_bench/utils/memory_telemetry.py` (new),
+`sim_bench/pipeline/executor.py`, `sim_bench/control/{models,run_steps}.py`; tests `tests/quality_assessment/test_unscored_photos.py`,
+`tests/utils/test_memory_telemetry.py`, `tests/serving/test_upload_stager.py`
+**Change**: noise estimate read only from flat patches (the spec-098 one read 768 px texture as noise and zeroed sharp photos); score cache
+`rule_based_v3`; an unreadable photo is "unscored", never 0.0, and is kept; pillow-heif registered in the scorer and folder staging; one memory
+line per step + `run_steps.peak_rss_mb`; local runs refuse to start below `ALBUMIFY_MIN_FREE_COMMIT_GB` (default 6); upload stager logs counts,
+not names (G7). Re-scored rejects: Germany 67 of 138 now pass, Slovakia 53 of 89. Merged from fix/170-heic-telemetry.
+**Reason**: Germany/Slovakia labelling reviews found sharp photos removed as blurry; local crashes had no memory trail; privacy rule.
+
 ### 2027-01-01 [REFACTOR] spec-120 passes code-review gate v2 (owner decision 35): 76 FAIL -> 0, no behaviour change
 **Files**: ~40 changed, 14 new: `sim_bench/logging/boundary.py`-style `log_boundary` helper + public API request middleware, Modal
 functions and 7 job handlers wrapped; `album/best_picker.py` + `album/scene_clusterer.py` (thin `select_best` 41 lines,
