@@ -2,8 +2,52 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and tests done 2026-12-28, deploy and real checks ~31 Dec; W8 gate v2 debt pass done 2027-01-01: gate 0 FAIL)
+**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and tests done 2026-12-28, deploy and real checks ~31 Dec; W8 gate v2 debt pass done 2027-01-01: gate 0 FAIL; proof run 2027-01-01: checks 1-4, 6-10 pass, check 5 staging target missed (SIGHTING-172) and R2 CORS waits for the owner's admin token)
 
+
+## 2027-01-01 — Proof run: real checks 1-10 on Neon, R2 and Modal
+
+Branch `lane/120-proof-run`. Owner decisions 22 (spend under $5 a day), 36 (merge by Claude when green), 37
+(fix-then-report). Only probe accounts (`probe_w4_trial`, `probe_closeout`, `.invalid` emails) uploaded or were
+deleted; Neon holds no real public account (2 probe accounts before the run). The in-process API calls below use the
+real `create_app` routes on Neon and R2 with only the sign-in verifier replaced by a local key: no Clerk test user
+exists, so the deployed API was checked for health and refusals only (check 3).
+
+| # | Check | Result | Evidence | Cost |
+|---|---|---|---|---|
+| 1 | Neon parity: `pytest -m needs_neon tests/storage/test_neon_parity.py -k test_public_api_suite_passes_on_postgres` | **pass** | 16.5 min wall (was 118 min): 8 shards, each `passed`, none `failed`; the same code unsharded: 398 passed, 1 skipped (64 min). New columns present on Neon (`jobs.deleted_at/name`, `accounts.deleted_at`, `uploads.name/originals_deleted_at`, `originals_of`, `rerun_of`) | $0 |
+| 2 | `CLERK_ISSUER` in secret `albumify-cloud`; deploy | **pass** | keys checked by a throwaway Modal function that returns present/absent only: `DATABASE_URL`, `R2_*` (4), `CLERK_ISSUER` present (`ALBUMIFY_SITE_ORIGINS` absent). `modal deploy -m sim_bench.serving.modal_app` deploys **only** `albumify-curator` (GPU); `albumify-curator-cpu` needs `...modal_app::cpu_app` (comment in `modal_app.py` corrected). Both deployed from `e8ab6c7` + this branch, again after the SIGHTING-171 fix | $0 |
+| 3 | API on its public address | **pass** | `https://jonathan-hexner--albumify-api.us-east.modal.run/health` 200 `{"status":"ok"}` (8.9 s cold start); `/v1/me`, `/v1/albums`, `POST /v1/uploads` without a token and `/v1/me` with a bad token: 401 | $0 |
+| 4 | SIGHTING-160 50-photo trial (`D:/Budapest2025_Google`) | **pass** | `scripts/public_upload_trial.py --n 50`: job `up-20270101-164912-b947a2` succeeded in 2.4 min (A10); read back `22 Aug 2025`, 20 picks, 50 photos, 50 display + 50 view copies, 3 people, 38/38 run_steps; `/v1/albums/{id}` 200, `/photos?best=all` 50 photos with 50 + 50 signed links (a view link fetched: 200), `/people` 3. SIGHTING-160 resolved | in the total |
+| 5 | Staging 1,000 < 15 min; 1,000-photo album < 1 s; R2 CORS | **partly**: album read pass; staging **fail** on big originals; CORS **blocked** | Read, measured in a Modal container in the API's region (1 CPU, Neon round trip 12 ms), probe copy `probe-big-1000` (the trial's rows x20, same R2 keys; dropped after): `/v1/albums/{id}` 0.10 s, `/photos` (Best 30) 0.10 s, `/photos?best=all` 1,000 photos + 2,000 signed links 0.61 s. Staging: 50 photos / 249 MB in 38 s (0.77 s a photo, 1,000 = 12.8 min); 200 photos / 1,437 MB in 224 s (1.12 s, 1,000 = **18.7 min**): SIGHTING-172, fix proposed. CORS: `r2_cors.py` dry run with `ALBUMIFY_SITE_ORIGINS=https://albumify-tester.vercel.app` (the tester app's address, until the website has one) prints the GET/PUT rule; `--apply` needs `R2_ADMIN_ACCESS_KEY_ID` / `R2_ADMIN_SECRET_ACCESS_KEY`, not in `.env`: owner | in the total |
+| 6 | Re-run in `minimal` | **pass after a fix** | `POST /v1/albums/{id}/rerun {"style":"minimal"}` 201 -> `up-20270101-231150-ed11a1`, succeeded in 1 min (L4), `/v1/albums` style minimal, `rerun_of` set, 13 picks, 50 + 50 links, `/people` 0; but named `1 Jan 2027` with 0 photos dated: **SIGHTING-171** (minimal had no `extract_geo_metadata`), fixed, redeployed, re-run `up-20270101-231517-38876d`: `22 Aug 2025`, 21/50 dated, 6 scenes | in the total |
+| 7 | SIGHTING-164: Neon compute drops to 0 after idle | **pass** | no Neon use from this run for 13 min after the sweep (21:35-21:48 UTC); then a fresh connection took 2.29 s (the next one 0.95 s) and `pg_postmaster_start_time()` was 0.36 s before the first query: the compute had been suspended and started for that connection. SIGHTING-164 resolved (deployed without the 30 s `dispatch`; `watch_queue` runs on a kick, `sweep` and `sweep_queue` daily) | $0 |
+| 8 | Delete, 31 days on, sweep, R2 empty | **pass** | `DELETE /v1/albums/{id}` 204 for the trial and its 2 re-runs (404 after, listed under `?deleted=true`); their `jobs.deleted_at` and `uploads.created_at/completed_at` moved 31 days back (probe only, 3 + 3 rows); `modal run -m sim_bench.serving.modal_app::sweep`: retention deleted 100 originals of 2 uploads (the trial's and the Nov W4 probe's), purge removed 3 albums (179 + 104 + 104 job files), 0 held, 0 failed. After: R2 `uploads/<id>/` 0 and `jobs/<id>/` 0 objects for all 3; `jobs`, `uploads`, `photos`, `faces`, `job_people`, `run_steps`, `pipeline_runs` 0 rows each (before: 50 / 179, 0 / 104, 0 / 104 objects) | $0 |
+| 9 | Secret scan: deployed side and branch | **pass** | `modal app logs` of `albumify-curator-cpu` (199 lines, 12 h: `public_api`, `stage_upload`, `watch_queue`), `albumify-curator` (1,335 lines) and the `sweep` run: 6 secret values (5 from `.env` + the DB password alone), **0 hits**; `scripts/secret_scan.py --env D:/sim-bench/.env --repo . --since main`: 5 values, **0 hits** | $0 |
+| 10 | 200-photo close-out (`D:/Slovakia26`) | **pass** | `--n 200 --probe probe_closeout` (`probe_w4_trial` had used its 3 albums this month): `up-20270101-232102-5c1921` succeeded in 5.2 min; `18-21 Aug 2026`, 95 picks, 30 Best, 200 photos, 200 display + 200 view copies, 5 people, 38/38 run_steps | in the total |
+
+Cloud cost of this run: Modal `modal billing report --for today` (UTC day 1 Jan) **$0.88** in all, of which $0.65 was spent before this run: **~$0.23 for checks 1-10** (GPU: 50 photos A10 97 s, two 50-photo minimal re-runs on L4 ~40 s each, 200 photos 46 s). Neon and R2 within their free tiers. Day total under the $5 cap (decision 22).
+
+**Check 1 setup time (fixed).** Cause: from the PC every Neon round trip is ~0.17 s and a new connection ~2.5 s.
+Each test opened 2-3 engines (a new TLS connection each) and re-checked the whole schema (`ControlDB` schema step,
+`create_all`, `_migrate_new_columns`: ~25 catalogue queries), 6-54 s of setup per test. Fix, test code only:
+`tests/_db.py::SharedPostgres` builds the schema for real once per child session, gives every test one warm engine
+and skips the repeated schema checks for it; between tests one `DO` statement ends this run's idle-in-transaction
+sessions and truncates (was 3 round trips). Then `test_neon_parity.py` runs the suite as 8 child pytests at once,
+each on its own schema (`ALBUMIFY_PARITY_SHARDS`), since the remaining time is the tests' own round trips.
+
+| Claim | Evidence |
+|---|---|
+| Setup per test: 5-15 s -> 0.5 s (rows only) | profile: `ControlDB` 5.1 s (6 queries + 1 connect) and API tables 8.4 s per test before; `_empty_postgres` 0.48 s after |
+| Still correct on Postgres | unsharded child on Neon: 398 passed, 1 skipped (as before); sharded check 1 passed |
+| 118 min -> 64 min (one child) -> 16.5 min (8 shards) | check 1 wall time 990 s on a busy shared PC |
+| Normal runs unchanged | no `ALBUMIFY_TEST_DATABASE_URL`: the session fixture does nothing; `tests/public_api tests/control` on SQLite 484 passed |
+| The migration tests still prove the column adds | they use their own SQLite files; the Neon schema build runs once per child on an empty schema |
+
+Also: `scripts/public_upload_trial.py --probe` (another probe account once one has used its month;
+`tests/scripts/test_public_upload_trial.py` 2). Gate: `python -m scripts.review_gate --base main` 140 modules,
+**0 FAIL**, 64 WARN. Left: one throwaway schema `test_de92bd25` (17 tables, no connections) on Neon from an earlier
+run of unknown origin, not dropped (not known to be this run's).
 
 ## 2027-01-01 — Gate v2 debt pass (owner decision 35): gate 0 FAIL before merge
 

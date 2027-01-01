@@ -278,6 +278,9 @@ reports, sweep and API on Modal)</a></li>
 href="#2027-01-01--gate-v2-debt-pass-owner-decision-35-0-fail-pre-merge"
 id="toc-2027-01-01--gate-v2-debt-pass-owner-decision-35-0-fail-pre-merge">2027-01-01
 — Gate v2 debt pass (owner decision 35): 0 FAIL, pre-merge</a></li>
+<li><a href="#2027-01-01--f6-update-the-proof-run-real-checks-1-10"
+id="toc-2027-01-01--f6-update-the-proof-run-real-checks-1-10">2027-01-01
+— F6 update: the proof run (real checks 1-10)</a></li>
 </ul></li>
 </ul>
 </nav>
@@ -1861,6 +1864,75 @@ the filter registry)</td>
 </table>
 <p>0 High. Follow-ups G1-G6 in TODO.md (section "spec-120 gate v2").
 spec-120 stays In Progress (its real checks, F6).</p>
+<h2 id="2027-01-01--f6-update-the-proof-run-real-checks-1-10">2027-01-01
+— F6 update: the proof run (real checks 1-10)</h2>
+<p><a href="updates.html">updates.md</a> entry "Proof run" holds every
+check's command, result and evidence.</p>
+<table>
+<thead>
+<tr>
+<th>Piece F6 named</th>
+<th>Real evidence</th>
+<th>F6 status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deployed API</td>
+<td>public address: <code>/health</code> 200, every <code>/v1/*</code>
+without or with a bad token 401 (check 3); routes on Neon + R2 through
+<code>create_app</code> with a local sign-in key (checks 4, 6)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Upload to album (SIGHTING-160)</td>
+<td>50-photo and 200-photo trials read back full: picks, every display
+and view copy, people (checks 4, 10)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Re-run</td>
+<td>minimal re-run reads back; found <strong>SIGHTING-171</strong>
+(minimal had no capture times: wrong album name, no time splits), fixed
+with a guard test, re-run verified (check 6)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Purge on real R2, retention sweep</td>
+<td>deployed <code>sweep</code>: 100 originals and 3 albums (387 job
+files) removed, every row gone, R2 prefixes empty (check 8)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Neon sleeps (SIGHTING-164)</td>
+<td>compute found freshly started after 13 idle minutes (check 7)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>0 hits in the deployed apps' logs and the branch (check 9)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Speed (W6a T6.4b)</td>
+<td>1,000-photo album reads 0.10 / 0.10 / 0.61 s in Modal (pass);
+staging 1,000 large photos ~18.7 min &gt; 15
+(<strong>SIGHTING-172</strong>, Medium, open, fix proposed)</td>
+<td>open as SIGHTING-172</td>
+</tr>
+<tr>
+<td>R2 bucket CORS</td>
+<td>rule printed for <code>https://albumify-tester.vercel.app</code>;
+<code>--apply</code> needs an R2 admin token the owner has not
+created</td>
+<td>open (owner)</td>
+</tr>
+</tbody>
+</table>
+<p>New findings of the run: SIGHTING-171 (Medium, fixed), SIGHTING-172
+(Medium, open), the deploy command in <code>modal_app.py</code> named
+one app for two (Low, fixed). F6 is closed except SIGHTING-172 and the
+CORS apply; neither is a High. 0 High open.</p>
 </div>
 </body>
 </html>

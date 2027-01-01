@@ -36,6 +36,9 @@ def main() -> int:
     ap.add_argument("--src", required=True, type=Path)
     ap.add_argument("--n", type=int, default=50)
     ap.add_argument("--timeout-min", type=float, default=45)
+    ap.add_argument("--probe", default=PROBE_SUB,
+                    help="probe account id (its email is <probe>@albumify.invalid); another one once a probe has used "
+                         "its month's albums")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -47,11 +50,16 @@ def main() -> int:
     if db.is_sqlite:
         logger.error("DATABASE_URL is not Neon; the Modal workers could not see this job")
         return 2
-    account_id, job_id = upload(db, a.src, a.n)
+    account_id, job_id = upload(db, a.src, a.n, _probe(a.probe))
     return wait(db, account_id, job_id, a.timeout_min)
 
 
-def upload(db, src: Path, n: int) -> tuple:
+def _probe(sub: str) -> tuple:
+    """(sign-in id, email) of a probe account: never a real person's (``.invalid`` never delivers mail)."""
+    return (PROBE_SUB, PROBE_EMAIL) if sub == PROBE_SUB else (sub, f"{sub.replace('_', '-')}@albumify.invalid")
+
+
+def upload(db, src: Path, n: int, probe: tuple = (PROBE_SUB, PROBE_EMAIL)) -> tuple:
     """The probe account uploads ``n`` photos of ``src`` through the real service and R2; (account id, job id)."""
     from sim_bench.public_api.accounts import AccountRepo
     from sim_bench.public_api.auth import Claims
@@ -61,8 +69,9 @@ def upload(db, src: Path, n: int) -> tuple:
     from sim_bench.storage.object_store import R2ObjectStore
 
     accounts = AccountRepo(db)
-    accounts.invite(PROBE_EMAIL)
-    account = accounts.record_consent(accounts.get_or_create(Claims(PROBE_SUB, PROBE_EMAIL)).id)
+    probe_sub, probe_email = probe
+    accounts.invite(probe_email)
+    account = accounts.record_consent(accounts.get_or_create(Claims(probe_sub, probe_email)).id)
     photos = select_images(src, 0, n)
     uploads = UploadService(db, R2ObjectStore.from_env().under("uploads/"), kick=ModalQueueKick())
     ticket = uploads.create(account, [FileIn(p.name, p.stat().st_size) for p in photos])

@@ -298,3 +298,22 @@ Threes and their tickets (TODO.md, "spec-120 gate v2"): G1 `pipeline/context.py`
 | WARNs 65 | **Accept with follow-up** (G2) |
 
 0 High. Follow-ups G1-G6 in TODO.md (section "spec-120 gate v2"). spec-120 stays In Progress (its real checks, F6).
+
+## 2027-01-01 — F6 update: the proof run (real checks 1-10)
+
+[updates.md](updates.html) entry "Proof run" holds every check's command, result and evidence.
+
+| Piece F6 named | Real evidence | F6 status |
+|---|---|---|
+| Deployed API | public address: `/health` 200, every `/v1/*` without or with a bad token 401 (check 3); routes on Neon + R2 through `create_app` with a local sign-in key (checks 4, 6) | closed |
+| Upload to album (SIGHTING-160) | 50-photo and 200-photo trials read back full: picks, every display and view copy, people (checks 4, 10) | closed |
+| Re-run | minimal re-run reads back; found **SIGHTING-171** (minimal had no capture times: wrong album name, no time splits), fixed with a guard test, re-run verified (check 6) | closed |
+| Purge on real R2, retention sweep | deployed `sweep`: 100 originals and 3 albums (387 job files) removed, every row gone, R2 prefixes empty (check 8) | closed |
+| Neon sleeps (SIGHTING-164) | compute found freshly started after 13 idle minutes (check 7) | closed |
+| Secrets | 0 hits in the deployed apps' logs and the branch (check 9) | closed |
+| Speed (W6a T6.4b) | 1,000-photo album reads 0.10 / 0.10 / 0.61 s in Modal (pass); staging 1,000 large photos ~18.7 min > 15 (**SIGHTING-172**, Medium, open, fix proposed) | open as SIGHTING-172 |
+| R2 bucket CORS | rule printed for `https://albumify-tester.vercel.app`; `--apply` needs an R2 admin token the owner has not created | open (owner) |
+
+New findings of the run: SIGHTING-171 (Medium, fixed), SIGHTING-172 (Medium, open), the deploy command in
+`modal_app.py` named one app for two (Low, fixed). F6 is closed except SIGHTING-172 and the CORS apply; neither is a
+High. 0 High open.
