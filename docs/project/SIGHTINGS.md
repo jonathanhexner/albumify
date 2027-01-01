@@ -4,6 +4,20 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-169: HEIC photos score sharpness 0.00 and are removed as blurry
+**Status**: OPEN 2027-01-01 (found by the Germany labelling agent; fix queued, decision 37)
+**Severity**: High for picks (wanted photos silently removed before scenes; counts against Gate 1)
+**Persona**: Pipeline / quality
+
+**Problem**: in Germany run `4ffee023` (cloud worker), 29 of the 138 photos removed before scenes have sharpness exactly
+0.00; 21 of those 29 are HEIC. A blind review judged several removed photos sharp and worth keeping (pool, boat,
+horse ride, family dinner). Slovakia's baseline also lost 20 wanted photos to the sharpness filter (spec-125).
+**Suspicion**: the sharpness step reads HEIC as an empty or failed image (decoder not registered in that step, or the
+768 px staged copy differs) and scores 0 instead of raising; the filter then drops it as blurry.
+**Reproduce**: score one of those HEIC files through `score_iqa` / the sharpness helper locally and on the worker; compare
+with the same photo converted to JPEG.
+**Prevention (planned)**: a decode failure must raise or mark "unscored" (never 0.0); a test with a HEIC fixture.
+
 ### SIGHTING-168: local album runs crash natively (0xC0000005) on big trips; the PC's commit charge is at 95% and the pipeline logs no memory use
 **Status**: OPEN 2027-01-01 (local recording runs paused by the owner)
 **Severity**: High for local runs and tests on this PC; the cloud worker is not affected so far

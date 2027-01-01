@@ -2,6 +2,14 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [BUGFIX] spec-125 R5: labelling pages for cloud runs
+**Files**: `scripts/picks_review/run_source.py`, `scripts/build_picks_review.py`, `scripts/picks_review/agent_review.md`,
+`tests/scripts/test_{run_source,build_picks_review}.py`
+**Change**: `--db` takes a SQLite path, a SQLAlchemy URL or `neon`; one named-parameter query for both; without the run's face
+export the People tab is cut from the photos using the DB's face boxes. Germany page built (780 photos, 387 picks, 8 people;
+blind agent flags 309 keep / 78 drop / 18 miss). Merged from fix/125-labels-from-neon.
+**Reason**: the Germany run lives in Neon and its face export is not on this PC.
+
 ### 2027-01-01 [FEATURE] spec-122 W1 (decisions 30, 34, 39): website skeleton, recorded feed, private tester app v0
 **Files**: `web/**` (Next.js app: AlbumFeed with live ApiClient + RecordedFeed, LinkSigner, security headers, optional Clerk; screens:
 albums, album with Best 5-50/All and moments, photo view with swipe/keys/Save, people + rename, left out), `web/scripts/predeploy.mjs`
