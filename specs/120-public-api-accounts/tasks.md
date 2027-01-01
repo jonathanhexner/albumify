@@ -138,6 +138,15 @@ their columns); grouping steps into user phases and the time-left text belong to
   (tests done 2026-12-28; `scripts/secret_scan.py --env D:/sim-bench/.env --since main`: 0 hits on the tree and this
   branch's history; the real deploy, `/health` and a scan of the deployed image's logs wait for ~31 Dec)
 
+## W8: Gate v2 debt (owner decision 35, pre-merge; 2027-01-01)
+- [x] T8a.1 Shared boundary logging: `sim_bench/utils/boundary_log.py` `log_boundary(kind, id)`; public API middleware `public_api/request_log.py`; Modal functions and serving job handlers wrapped — `tests/public_api/test_request_log.py` 5
+- [x] T8a.2 Thin steps: `select_best` -> `album/best_picker.py` `BestPicker.calc`; `cluster_scenes` -> `album/scene_clusterer.py` `SceneClusterer.calc` (randomized old-vs-new equivalence; Budapest gate)
+- [x] T8a.3 Domain leak: `run_rows` moved to `serving/`; `pipeline.context` reclassified in the engine contract (G1)
+- [x] T8a.4 Complexity, size and nesting FAILs split into named functions / tables (76 -> 0); gate exit 0 on `--base main`
+- [x] T8a.5 Full suite, Budapest gate, REVIEW.md section "2027-01-01 — Gate v2 debt pass" with SOLID; follow-ups G1-G7 in TODO.md
+
+**Checkpoint:** `python -m scripts.review_gate --base main` exits 0; full suite 0 failed; Budapest green.
+
 ## Close-out
 - [ ] T8.1 One invited account: 200 photos from upload to album on the deployed API (real data)
 - [ ] T8.2 Full suite, `needs_neon` parity, Budapest gate, `/code-review` → REVIEW.md

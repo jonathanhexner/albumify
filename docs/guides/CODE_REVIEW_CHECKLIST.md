@@ -127,7 +127,7 @@ untracked; tests, specs, reports, notebooks and archives left out) and exits 1 o
 | Pipeline step file (`sim_bench/pipeline/steps/*.py`) | > 80 | — |
 | Duplicate block within or across changed files (jscpd when installed, else exact-line windows) | ≥ 11 lines | — |
 | Domain leak: import-linter contracts in `pyproject.toml` (generic storage / utils / config / logging / pipeline engine import no domain package; the public API does not import the frozen owner API) | a break in a changed module | a break elsewhere is INFO |
-| Boundary telemetry: FastAPI route, Modal function, job handler needs start + end log, an error log, an id in a log | a **new** boundary missing any | an existing one |
+| Boundary telemetry: FastAPI route, Modal function, job handler needs start + end log, an error log, an id in a log (`with log_boundary(kind, id)` from `sim_bench/utils/boundary_log.py` covers all four; a module that calls `install_boundary_logging(app)` covers its routes) | a **new** boundary missing any | an existing one |
 | TypeScript: control nesting, empty `catch {}` | nesting > 3, any empty catch | try blocks > 5 |
 
 Reviewer duties:
