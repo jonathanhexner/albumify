@@ -1,0 +1,14 @@
+# What the Vercel CLI uploads from web/ (decision 39: the private tester app). .tester-data/ is NOT ignored here:
+# it carries the recorded album bodies (JSON, no photos) into the build; git ignores it (root .gitignore).
+node_modules
+.next
+.vercel
+playwright-report
+test-results
+tests
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.webp
+.env*

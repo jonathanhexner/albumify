@@ -1,0 +1,6 @@
+{"best": "all", "n_photos": 4, "n_picks": 3, "n_scenes": 2, "n_scenes_total": 2, "short": false, "links_expire_at": "2027-01-01T09:20:29Z", "photos": [
+  {"photo_id": "p1", "rank": 1, "picked": true, "reason": "Best of this moment", "scene": 1, "taken_at": "2025-08-22T19:57:16", "display_url": "img/display/p1.jpg", "view_url": "img/view/p1.jpg"},
+  {"photo_id": "p2", "rank": 2, "picked": true, "reason": "Only photo of this moment", "scene": null, "taken_at": null, "display_url": "img/display/p2.jpg", "view_url": null},
+  {"photo_id": "p3", "rank": 3, "picked": true, "reason": "2nd best of this moment", "scene": 0, "taken_at": "2025-08-22T12:00:00", "display_url": "img/display/p3.jpg", "view_url": "img/view/p3.jpg"},
+  {"photo_id": "p4", "rank": null, "picked": false, "reason": "A better one was kept", "scene": 0, "taken_at": "2025-08-22T12:00:05", "display_url": "img/display/p4.jpg", "view_url": "img/view/p4.jpg"}
+]}
