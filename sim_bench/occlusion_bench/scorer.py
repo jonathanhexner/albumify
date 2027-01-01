@@ -13,18 +13,18 @@ Framework-agnostic: no PipelineContext here (spec-053).
 from __future__ import annotations
 
 import logging
-import os
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
 import numpy as np
 
+from sim_bench.model_hub.models_dir import resolve_model
+
 logger = logging.getLogger(__name__)
 
 TILE_GRID = 3  # 3x3 tiles, matching the benchmark's clip_embed layout
-DEFAULT_ARTIFACT = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    "models", "occlusion", "clip_b32_gmax_v2.npz")
+ARTIFACT_FILE = "occlusion/clip_b32_gmax_v2.npz"  # under the models folder, via resolve_model (SIGHTING-167)
+DEFAULT_ARTIFACT = str(resolve_model(ARTIFACT_FILE))  # at import: for callers that only probe that it exists
 
 
 @dataclass
@@ -43,7 +43,7 @@ class OcclusionScorer:
     """CLIP global+tile-max logistic head; lazy CLIP load; device configurable (default CPU)."""
 
     def __init__(self, artifact_path: Optional[str] = None, device: str = "cpu"):
-        self._artifact_path = artifact_path or DEFAULT_ARTIFACT
+        self._artifact_path = str(resolve_model(artifact_path or ARTIFACT_FILE))
         self.device = device  # spec-109 P1: CLIP was hard-coded to CPU
         a = np.load(self._artifact_path, allow_pickle=True)
         self._mean = a["mean"].astype(np.float64)

@@ -17,12 +17,12 @@ from __future__ import annotations
 import gc
 import logging
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
 
 from sim_bench.album.near_duplicates import NearDupInputs, NearDuplicates
+from sim_bench.model_hub.models_dir import resolve_model
 from sim_bench.pipeline.clustering_labels import is_noise
 from sim_bench.pipeline.context import StepDecision
 from sim_bench.pipeline.scoring.occlusion_penalty import OcclusionPenaltyComputer, OcclusionPenaltyFactory
@@ -85,9 +85,9 @@ class SiameseLoader:
         checkpoint_path = siamese.get("checkpoint_path") if siamese.get("enabled", False) else None
         if checkpoint_path is None:
             return None
-        checkpoint = Path(checkpoint_path)
+        checkpoint = resolve_model(checkpoint_path)          # SIGHTING-167: one models folder
         if not checkpoint.exists():
-            logger.warning(f"Siamese checkpoint not found: {checkpoint_path}")
+            logger.warning(f"Siamese checkpoint not found: {checkpoint}")
             return None
         if self.model is None or self.checkpoint != checkpoint_path:
             from sim_bench.image_quality_models.siamese_model_wrapper import SiameseQualityModel
@@ -95,6 +95,12 @@ class SiameseLoader:
             self.model = SiameseQualityModel(checkpoint, device='cpu')
             self.checkpoint = checkpoint_path
         return self.model
+
+    @staticmethod
+    def model_files(config: dict) -> List[str]:
+        """For the pre-run check (SIGHTING-167): the Siamese checkpoint when enabled; without it selection degrades."""
+        siamese = config.get("siamese") or {}
+        return [siamese["checkpoint_path"]] if siamese.get("enabled") and siamese.get("checkpoint_path") else []
 
     def release(self) -> None:
         """SIGHTING-117: drop the model and collect now (the checkpoint is kept: the next ``get`` reloads)."""

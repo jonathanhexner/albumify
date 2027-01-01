@@ -133,7 +133,7 @@ class PicksReviewBuilder:
                  "why": p.why, "score": p.score, "sharp": p.sharp, "faces": p.faces}
         flag = agent.labels.get(p.key) if agent else None
         if flag:
-            entry["agent"] = {"verdict": flag.verdict, "reasons": list(flag.reasons)}
+            entry["agent"] = {"verdict": flag.verdict, "reasons": list(flag.reasons), "note": flag.note}
         return entry
 
 

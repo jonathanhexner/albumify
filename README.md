@@ -160,6 +160,26 @@ pip install -r requirements-minimal.txt
 pip install -r requirements-dev.txt
 ```
 
+### Model files (`ALBUMIFY_MODELS_DIR`)
+
+The trained weights are git-ignored (RAM++ alone is 2.9 GB), so a new checkout or worktree has none. Every model
+loader reads them from ONE folder (`sim_bench/model_hub/models_dir.py`):
+
+- `ALBUMIFY_MODELS_DIR` if set, else `<repo>/models` (on Modal: `/root/models`, the models Volume).
+- Config paths such as `models/album_app/ava_resnet50.pt` mean `<models folder>/album_app/ava_resnet50.pt`; absolute
+  paths are used as given.
+- Layout: `ram/ram_plus_swin_large_14m.pth` (triage_content), `album_app/ava_resnet50.pt` (score_ava),
+  `occlusion/clip_b32_gmax_v2.npz` (score_occlusion), `album_app/siamese_comparison_model.pt` (select_best, when `siamese.enabled`),
+  `album_app/arcface_resnet50.pt` (extract_face_embeddings, custom backend only).
+
+```bash
+# Windows (PowerShell): point a worktree at the original checkout's models
+$env:ALBUMIFY_MODELS_DIR = "D:/sim-bench/models"
+```
+
+Before a run on this PC starts, the API checks the files its steps need and refuses the run with one error naming
+every missing file (SIGHTING-167), instead of failing mid-run.
+
 **Recommendation:**
 - **Users**: Use `requirements.txt` (includes notebook for analysis)
 - **CI/Testing**: Use `requirements-minimal.txt` (faster, smaller)

@@ -65,7 +65,8 @@ let save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};stats()
 const $=id=>document.getElementById(id);let gi=0,lbi=-1;
 $('runlbl').textContent=R.album+' · run '+R.run.slice(0,8)+' · '+R.n_picks+' picks';
 const allPicks=R.groups.flatMap(g=>g.photos.filter(p=>p.pick));
-const agentLine=p=>p.agent?`<br><span class=agent>agent: ${p.agent.verdict}${p.agent.reasons.length?' - '+p.agent.reasons.join(', '):''}</span>`:'';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const agentLine=p=>p.agent?`<br><span class=agent>agent: ${esc(p.agent.verdict)}${p.agent.reasons.length?' - '+esc(p.agent.reasons.join(', ')):''}${p.agent.note?' ('+esc(p.agent.note)+')':''}</span>`:'';
 function stats(){const judged=allPicks.filter(p=>S.v[p.key]).length,drops=allPicks.filter(p=>S.v[p.key]==='drop').length,
  miss=Object.values(S.v).filter(v=>v==='miss').length,gd=R.groups.filter(g=>S.done[g.id]).length;
  $('cnt').textContent=`scenes ${gd}/${R.groups.length} · picks judged ${judged}/${allPicks.length} · dropped ${drops} · should-pick ${miss}`;

@@ -61,6 +61,10 @@ class SelectBestStep(BaseStep):
         )
         self._siamese = SiameseLoader()
 
+    def model_files(self, config: dict) -> list[str]:
+        """For the pre-run check (SIGHTING-167): the Siamese checkpoint when enabled; without it selection degrades."""
+        return SiameseLoader.model_files(config)
+
     def release(self) -> None:
         """SIGHTING-117: free the optional Siamese quality model after selection."""
         self._siamese.release()

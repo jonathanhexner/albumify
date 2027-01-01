@@ -74,13 +74,14 @@ def test_writes_a_review_folder(trip):
 
 def test_agent_flags_reach_the_page(trip):
     run, tmp = trip
-    agent = AgentFlags(run_id=run.run_id, agent="claude", labels={"b.jpg": Label("drop", ("blurry",))})
+    agent = AgentFlags(run_id=run.run_id, agent="claude", labels={"b.jpg": Label("drop", ("other",), "face hidden by a filter")})
     res = PicksReviewBuilder().calc(BuildInputs(run=run, out_dir=tmp / "out", results_root=tmp / "results",
                                                 agent=agent))
     photos = {p["key"]: p for g in json.loads((tmp / "out" / "items.json").read_text())["groups"] for p in g["photos"]}
-    assert photos["b.jpg"]["agent"] == {"verdict": "drop", "reasons": ["blurry"]}
+    assert photos["b.jpg"]["agent"] == {"verdict": "drop", "reasons": ["other"], "note": "face hidden by a filter"}
     assert res.n_agent_flags == 1
-    assert "agentLine(p)" in (tmp / "out" / "review.html").read_text(encoding="utf-8")
+    page = (tmp / "out" / "review.html").read_text(encoding="utf-8")
+    assert "agentLine(p)" in page and "p.agent.note" in page      # the note shows on the card, escaped
 
 
 def test_missing_photos_stop_the_build_and_photo_root_finds_them(trip, tmp_path):

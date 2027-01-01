@@ -25,6 +25,7 @@ from sim_bench.api.database.models import (Album, Person, PipelineRun,
 from sim_bench.api.schemas.pipeline import RunRow
 from sim_bench.api.services.config_service import ConfigService
 from sim_bench.control.jobs import FAILED, SUCCEEDED, TERMINAL
+from sim_bench.pipeline.model_check import check_spec_models
 from sim_bench.pipeline.run_spec import RunSpec
 from sim_bench.pipeline.spec import validate_spec_or_raise
 from sim_bench.serving.job_service import Estimate, JobService, SubmitInputs
@@ -99,7 +100,8 @@ class PipelineService:
             runner: Where it runs: local | modal_gpu | modal_cpu
 
         Returns the run id, which is also the id of its job (R11). Raises ``ValueError`` when the album or the
-        spec is bad, or the L4 spend cap refuses it (R1); then nothing is left behind.
+        spec is bad, a local run's model files are missing (SIGHTING-167), or the L4 spend cap refuses it (R1); then
+        nothing is left behind.
         """
         self._logger.info(f"Starting pipeline for album {album_id} on {runner}")
 
@@ -118,6 +120,8 @@ class PipelineService:
         # Before anything is created, so a bad spec costs neither a run row nor L4 time.
         spec = RunSpec.build(steps, step_configs, fail_fast=fail_fast, album_name=album.name)
         validate_spec_or_raise(spec.to_pipeline_spec())
+        if runner == "local":            # SIGHTING-167: missing model files fail here, not mid-run (L4: its Volume)
+            check_spec_models(spec.to_pipeline_spec())
 
         run_id = str(uuid.uuid4())
         self._logger.info(f"Created pipeline run {run_id} with steps: {steps}")
@@ -256,13 +260,13 @@ class PipelineService:
         return out
 
     def _in_flight(self, run: PipelineRun, job) -> Dict:
-        """Stage, step, started, and the progress and heartbeat the worker reported so far."""
+        """``live``'s fields of a run still going: stage, step, start, progress counts, heartbeat."""
         progress = job.progress or {}
         out: Dict = {"stage": progress.get("stage") or job.status if job.status == "running" else job.status,
                      "current_step": progress.get("current_step"), "completed_steps": self.steps(run),
                      "started_at": job.started_at or run.started_at}
-        out.update({key: progress[key] for key in ("step_fraction", "photos_done", "photos_total")
-                    if progress.get(key) is not None})
+        out.update({k: progress[k] for k in ("step_fraction", "photos_done", "photos_total")
+                    if progress.get(k) is not None})
         if job.heartbeat_at is not None:
             out["heartbeat_at"] = job.heartbeat_at
         return out

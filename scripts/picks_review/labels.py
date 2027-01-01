@@ -27,6 +27,7 @@ REASONS = ("blurry", "eyes closed / not looking", "stranger in frame", "bad fram
 class Label:
     verdict: str
     reasons: Tuple[str, ...] = ()
+    note: str = ""
 
 
 @dataclass(frozen=True)
@@ -87,5 +88,5 @@ def _parse_labels(data: dict, path: Path) -> Dict[str, Label]:
         unknown = [r for r in reasons if r not in REASONS]
         if unknown:
             logger.warning("%s: photo %s has reasons outside the page's list: %s", path, key, unknown)
-        labels[key] = Label(verdict=verdict, reasons=reasons)
+        labels[key] = Label(verdict=verdict, reasons=reasons, note=str(entry.get("note") or ""))
     return labels
