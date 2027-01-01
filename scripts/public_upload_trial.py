@@ -42,7 +42,17 @@ def main() -> int:
     from sim_bench.storage.database import load_env
     load_env()
     from sim_bench.control.db import ControlDB
-    from sim_bench.control.jobs import TERMINAL, JobRepo
+
+    db = ControlDB()
+    if db.is_sqlite:
+        logger.error("DATABASE_URL is not Neon; the Modal workers could not see this job")
+        return 2
+    account_id, job_id = upload(db, a.src, a.n)
+    return wait(db, account_id, job_id, a.timeout_min)
+
+
+def upload(db, src: Path, n: int) -> tuple:
+    """The probe account uploads ``n`` photos of ``src`` through the real service and R2; (account id, job id)."""
     from sim_bench.public_api.accounts import AccountRepo
     from sim_bench.public_api.auth import Claims
     from sim_bench.public_api.uploads import FileIn, UploadService
@@ -50,14 +60,10 @@ def main() -> int:
     from sim_bench.serving.staging import select_images
     from sim_bench.storage.object_store import R2ObjectStore
 
-    db = ControlDB()
-    if db.is_sqlite:
-        logger.error("DATABASE_URL is not Neon; the Modal workers could not see this job")
-        return 2
     accounts = AccountRepo(db)
     accounts.invite(PROBE_EMAIL)
     account = accounts.record_consent(accounts.get_or_create(Claims(PROBE_SUB, PROBE_EMAIL)).id)
-    photos = select_images(a.src, 0, a.n)
+    photos = select_images(src, 0, n)
     uploads = UploadService(db, R2ObjectStore.from_env().under("uploads/"), kick=ModalQueueKick())
     ticket = uploads.create(account, [FileIn(p.name, p.stat().st_size) for p in photos])
     logger.info("upload %s: %d photos, %.0f MB; estimate %s, upload %.1f min, processing %.1f min",
@@ -72,25 +78,36 @@ def main() -> int:
     logger.info("uploaded in %.0f s", time.time() - t0)
     job_id = uploads.complete(account, ticket.upload_id)
     logger.info("job %s queued, queue kicked; waiting for watch_queue", job_id)
+    return account.id, job_id
+
+
+def wait(db, account_id: str, job_id: str, timeout_min: float) -> int:
+    """Follow the job to its end (each status / stage change logged); 0 when it succeeded and reads back."""
+    from sim_bench.control.jobs import TERMINAL, JobRepo
 
     repo, last, t1 = JobRepo(db), None, time.time()
-    while time.time() - t1 < a.timeout_min * 60:
+    while time.time() - t1 < timeout_min * 60:
         job = repo.get(job_id)
         now = (job.status, (job.progress or {}).get("stage"))
         if now != last:
             logger.info("+%4.0f s  %s %s", time.time() - t1, job.status, now[1] or "")
             last = now
         if job.status in TERMINAL:
-            for e in repo.events(job_id):
-                logger.info("  event: %s", e.message)
-            logger.info("job %s ended %s after %.1f min (error: %s)", job_id, job.status,
-                        (time.time() - t1) / 60, job.error)
-            if job.status != "succeeded":
-                return 1
-            return 0 if read_back(db, account.id, job_id) else 1
+            return _ended(db, job, account_id, (time.time() - t1) / 60)
         time.sleep(5)
-    logger.error("job %s still %s after %.0f min", job_id, repo.get(job_id).status, a.timeout_min)
+    logger.error("job %s still %s after %.0f min", job_id, repo.get(job_id).status, timeout_min)
     return 1
+
+
+def _ended(db, job, account_id: str, minutes: float) -> int:
+    from sim_bench.control.jobs import JobRepo
+
+    for e in JobRepo(db).events(job.id):
+        logger.info("  event: %s", e.message)
+    logger.info("job %s ended %s after %.1f min (error: %s)", job.id, job.status, minutes, job.error)
+    if job.status != "succeeded":
+        return 1
+    return 0 if read_back(db, account_id, job.id) else 1
 
 
 def read_back(db, account_id: str, job_id: str) -> bool:
@@ -103,22 +120,25 @@ def read_back(db, account_id: str, job_id: str) -> bool:
 
     repo = PublicAlbumRepo(sessionmaker(bind=db.engine, expire_on_commit=False))
     album = repo.album(account_id, job_id)
-    best_view, all_view = repo.photos(account_id, job_id), repo.photos(account_id, job_id, ALL)   # Best default
-    best = best_view.photos if best_view else []
-    every = all_view.photos if all_view else []
+    best = _photos(repo.photos(account_id, job_id))                  # Best default
+    every = _photos(repo.photos(account_id, job_id, ALL))
     people = repo.people(account_id, job_id) or []
     steps = RunStepRepo(db).rows(job_id)
     n_display = sum(p.display_key is not None for p in every)
     n_view = sum(p.view_key is not None for p in every)
     logger.info("read back: album %r, %s picks, %d best photos, %d photos (%d display, %d view copies), %d people",
-                album.name if album else None, album.n_picks if album else None, len(best), len(every),
+                getattr(album, "name", None), getattr(album, "n_picks", None), len(best), len(every),
                 n_display, n_view, len(people))
     logger.info("run_steps: %d rows, %s", len(steps),
                 ", ".join(f"{n} {s}" for s, n in _count(r.status for r in steps).items()))
-    ok = bool(album and album.n_picks and best and every and people and n_display == n_view == len(every))
+    ok = all([album, getattr(album, "n_picks", None), best, every, people, n_display == n_view == len(every)])
     if not ok:
         logger.error("the album does not read back through the public API (or a photo lacks a display / view copy)")
     return ok
+
+
+def _photos(view) -> list:
+    return view.photos if view else []
 
 
 def _count(items):

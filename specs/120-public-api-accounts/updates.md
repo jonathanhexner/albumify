@@ -2,7 +2,52 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and tests done 2026-12-28, deploy and real checks ~31 Dec)
+**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and tests done 2026-12-28, deploy and real checks ~31 Dec; W8 gate v2 debt pass done 2027-01-01: gate 0 FAIL)
+
+
+## 2027-01-01 — Gate v2 debt pass (owner decision 35): gate 0 FAIL before merge
+
+Branch `lane/120-gate-v2-debt`. Every FAIL of `python -m scripts.review_gate --base main` fixed with no behaviour
+change (76 -> 0; WARN 70 -> 65; 94 modules after merging spec-120's SIGHTING-167 fix `73f33d3`). [REVIEW.md](REVIEW.html) section "2027-01-01 — Gate v2 debt
+pass" holds the findings and the SOLID table; scorecard [scorecard_gate_v2.md](scorecard_gate_v2.md).
+
+| Decision (this pass) | Rule |
+|---|---|
+| Telemetry | one helper `log_boundary(kind, id)` (`sim_bench/utils/boundary_log.py`): start, end with ms, error by exception type only; the public API logs every request once by middleware (`install_boundary_logging`), and the gate counts that as covering the module's routes |
+| Thin steps | `select_best` and `cluster_scenes` are context -> helper `calc()` -> context; logic in `sim_bench/album/best_picker.py` and `scene_clusterer.py` |
+| Owner-API import | `run_rows` moved to `sim_bench/serving/` (the writer of those rows); the public API imports no `sim_bench.api` |
+| `pipeline.context` leak | reclassified: `PipelineContext` is the albums' data carrier, not engine code; taken out of the engine contract with the reason in `pyproject.toml` (ticket G1 to lift it properly) |
+
+| Claim | Evidence |
+|---|---|
+| Gate passes on `--base main` | `python -m scripts.review_gate --base main`: after merging the SIGHTING-167 fix: 94 modules, **0 FAIL**, 65 WARN, exit 0 (before: 74 modules, 76 FAIL, 70 WARN) |
+| Boundary logs: start, end, error, id; no secrets or photo names | `tests/public_api/test_request_log.py` 5 (token, URL value and exception message absent from every line) |
+| Gate accepts an installed request logger for routes only | `tests/scripts/test_review_gate.py::ut_Telemetry::test_routes_are_covered_by_an_installed_request_logger` |
+| No behaviour change: `build_image_metrics`, `RunOutput.remap` | old (`HEAD`) vs new on 3000 random contexts and 500 remaps: identical |
+| No behaviour change: `select_best` | old vs new step on 1500 random runs (scene and face-subcluster paths, noise, thresholds, near-dup times): selected, near_dup_of, every score map, decisions, progress calls and the config schema identical |
+| No behaviour change: `normalize`, `prd_lint` | 2000 random contexts; every `specs/*/spec.md` (121 specs, 275 messages) and the code index (915 classes): identical |
+| Full suite | on the merged code (`7669ca3` + the SIGHTING-169 test fix): **2427 passed, 0 failed**, 71 skipped, 138 deselected (`tests/ -q --ignore=tests/face_clustering/e2e_budapest`, 22 min on a shared PC). The run before the fix had 1 failure, `test_pipeline_runner_playwright::test_page_renders_without_error`: reproduced at the base (1 of 2 alone), root cause a fixed 3 s wait against a 6-12 s first render under load, fixed and filed as SIGHTING-169 (resolved). Before the merge: 2415 passed, 0 failed |
+| Budapest gate | (`-m budapest tests/face_clustering/e2e_budapest/`): **11 passed** on the merged code (and 11 before the merge). It drives the face-clustering app, which does not run `select_best` / `cluster_scenes`; for those two steps the evidence is the randomized old-vs-new equivalence |
+
+Flake found and fixed on the way: SIGHTING-169 (`tests/test_pipeline_runner_playwright.py`). Follow-ups: G1-G7 in TODO.md (section "spec-120 gate v2"). spec-120 stays In Progress (its real checks, F6).
+
+**Intended CHANGES_LOG entry (for the lead to add):**
+
+```
+## 2027-01-01
+- [REFACTOR] spec-120 gate v2 debt pass (owner decision 35): 76 gate FAILs -> 0 on --base main, no behaviour change.
+  New: sim_bench/utils/boundary_log.py (log_boundary), sim_bench/public_api/request_log.py (request middleware),
+  sim_bench/album/best_picker.py + best_picker_config.py (select_best logic), sim_bench/album/scene_clusterer.py
+  (cluster_scenes logic), sim_bench/public_api/album_views.py + people_edits.py (album_repo split),
+  sim_bench/serving/job_estimate.py + job_files.py (JobService split), sim_bench/pipeline/isolation.py (executor
+  isolated-step parent side). Moved: sim_bench/api/database/run_rows.py -> sim_bench/serving/run_rows.py.
+  Changed: thin select_best / cluster_scenes steps; Modal functions and serving job handlers wrapped in
+  log_boundary; complexity splits in run_output, job_service, album_repo, uploads, limits, wording, curate_job,
+  loader, local_renders, album_builder, normalizer, near_duplicates, scene_split, pipeline_service, object_store,
+  prd_lint, public_upload_trial, secret_scan, backfill_run_steps; pyproject import contract (pipeline.context out,
+  pipeline.isolation in); review gate telemetry accepts install_boundary_logging for routes; CODE_REVIEW_CHECKLIST
+  section 9 and docs/architecture/classes.html. Reason: code-review gate v2 before spec-120 merges to main.
+```
 
 ## 2026-12-28 — Code review of W6c + T6.7a + W7: 0 High, one Medium fixed
 

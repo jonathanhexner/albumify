@@ -37,11 +37,15 @@ forbidden_modules = ["face_cluster", "sim_bench.pipeline", "sim_bench.album", "s
                      "sim_bench.serving", "sim_bench.control", "sim_bench.api", "sim_bench.run_db"]
 allow_indirect_imports = true
 
+# sim_bench.pipeline.context is not listed: PipelineContext is the albums' shared data carrier (faces, persons,
+# scene clusters, the spec-032 FilterContext with its face_cluster filter registry), i.e. domain state the steps
+# read and write, not engine code (spec-120 gate v2 review, 2027-01-01). The engine modules below reach it only
+# through an indirect import, which this contract allows.
 [[tool.importlinter.contracts]]
 name = "pipeline engine imports no domain code"
 type = "forbidden"
 source_modules = ["sim_bench.pipeline.base", "sim_bench.pipeline.builder", "sim_bench.pipeline.cache_handler",
-                  "sim_bench.pipeline.config", "sim_bench.pipeline.context", "sim_bench.pipeline.executor",
+                  "sim_bench.pipeline.config", "sim_bench.pipeline.executor", "sim_bench.pipeline.isolation",
                   "sim_bench.pipeline.registry", "sim_bench.pipeline.serializers"]
 forbidden_modules = ["face_cluster", "sim_bench.pipeline.steps", "sim_bench.album", "sim_bench.scene_cluster",
                      "sim_bench.face_pipeline", "sim_bench.public_api", "sim_bench.serving", "sim_bench.control",

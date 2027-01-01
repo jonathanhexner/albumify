@@ -108,6 +108,17 @@ def load_wording(language: str = DEFAULT_LANGUAGE, path: Optional[Path] = None) 
     """``configs/wording/<language>.yaml`` (or ``path``), checked; ``ValueError`` naming the file and the key for a
     missing, unknown, repeated or empty key, a text that is not text, ``{n}`` used anywhere but ``picked.near_dup``,
     or a ``picked.near_dup`` that does not use a plain ``{n}`` (no format, no other field)."""
+    path = _wording_path(language, path)
+    raw = _read_sections(path)
+    sections: Dict[str, Mapping[str, str]] = {section: _section(path, section, keys, raw.get(section) or {})
+                                              for section, keys in KEYS.items()}
+    if len(sections["album"]["months"].split()) != 12:
+        raise ValueError(f"{path}: album.months must be 12 month names separated by spaces")
+    logger.info("wording %r from %s", language, path)
+    return Wording(language=language, **sections)
+
+
+def _wording_path(language: str, path: Optional[Path]) -> Path:
     if path is None:
         path = WORDING_DIR / f"{language}.yaml"
         if not path.is_file():
@@ -115,28 +126,31 @@ def load_wording(language: str = DEFAULT_LANGUAGE, path: Optional[Path] = None) 
     path = Path(path)
     if not path.is_file():
         raise ValueError(f"no wording file: {path}")
+    return path
+
+
+def _read_sections(path: Path) -> Dict[str, Any]:
+    """The file's sections; ``ValueError`` for a file that is not sections, or an unknown section."""
     raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader) or {}
     if not isinstance(raw, dict):
         raise ValueError(f"{path}: expected sections {sorted(KEYS)}, got {type(raw).__name__}")
     unknown = set(raw) - set(KEYS)
     if unknown:
         raise ValueError(f"{path}: unknown sections {sorted(unknown)}; known {sorted(KEYS)}")
-    sections: Dict[str, Mapping[str, str]] = {}
-    for section, keys in KEYS.items():
-        texts = raw.get(section) or {}
-        if not isinstance(texts, dict):
-            raise ValueError(f"{path}: {section} must be key: text pairs")
-        missing = [k for k in keys if not isinstance(texts.get(k), str) or not texts[k].strip()]
-        extra = sorted(set(texts) - set(keys))
-        if missing or extra:
-            raise ValueError(f"{path}: {section} missing or empty {missing}, unknown {extra}")
-        for key in keys:
-            _check_fields(path, section, key, texts[key])
-        sections[section] = MappingProxyType({k: texts[k] for k in keys})
-    if len(sections["album"]["months"].split()) != 12:
-        raise ValueError(f"{path}: album.months must be 12 month names separated by spaces")
-    logger.info("wording %r from %s", language, path)
-    return Wording(language=language, **sections)
+    return raw
+
+
+def _section(path: Path, section: str, keys: Sequence[str], texts: Any) -> Mapping[str, str]:
+    """One section's texts, checked: every key present, not empty, no unknown key, braces only where allowed."""
+    if not isinstance(texts, dict):
+        raise ValueError(f"{path}: {section} must be key: text pairs")
+    missing = [k for k in keys if not isinstance(texts.get(k), str) or not texts[k].strip()]
+    extra = sorted(set(texts) - set(keys))
+    if missing or extra:
+        raise ValueError(f"{path}: {section} missing or empty {missing}, unknown {extra}")
+    for key in keys:
+        _check_fields(path, section, key, texts[key])
+    return MappingProxyType({k: texts[k] for k in keys})
 
 
 def _fields(path: Path, where: str, text: str) -> List[Tuple[str, str, Optional[str]]]:

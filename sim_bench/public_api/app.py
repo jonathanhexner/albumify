@@ -49,6 +49,7 @@ from sim_bench.public_api.auth import AuthError, AuthVerifier, bearer_token
 from sim_bench.public_api.deleter import ACCOUNT_DELETED, AlbumDeleter, DeleteRefused
 from sim_bench.public_api.limits import Limits, QuotaExceeded, QuotaGuard, SpendCapReached, load_limits, next_month
 from sim_bench.public_api.reports import ReportRefused, ReportService
+from sim_bench.public_api.request_log import install_boundary_logging
 from sim_bench.public_api.schemas import (AccountOut, AlbumOut, DeveloperOut, MergeIn, PersonOut, PhotoOut,
                                           PhotosOut, RenameIn, ReportIn, ReportOut, RerunIn, UploadCompleteOut,
                                           UploadIn, UploadTicketOut, UsageOut)
@@ -100,6 +101,7 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
     app.add_middleware(CORSMiddleware, allow_origins=list(limits.site_origins),
                        allow_origin_regex=limits.site_origin_regex or None,
                        allow_headers=CORS_HEADERS, allow_methods=CORS_METHODS, max_age=limits.cors_max_age_s)
+    install_boundary_logging(app)            # every route: start, end, error, request id (gate v2 telemetry)
 
     @app.get("/health")
     def health():

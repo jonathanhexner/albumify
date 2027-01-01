@@ -37,24 +37,25 @@ from __future__ import annotations
 
 import logging
 from collections import Counter
-from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional, Sequence, Union
 
-from sqlalchemy import Select, and_, case, func, select, update
+from sqlalchemy import Select, and_, case, func, select
 from sqlalchemy.engine import Row
 from sqlalchemy.orm import Session, aliased
-from sqlalchemy.orm.exc import StaleDataError
 
 from sim_bench.album.schema import PICK
 from sim_bench.album.tiers import AlbumTiers, TierInputs, TierPick
-from sim_bench.control.album_builder import MERGE, NOT_A_PERSON, RENAME
-from sim_bench.control.jobs import FAILED, LOADING, QUEUED, RUNNING, STAGING, SUCCEEDED, TERMINAL
-from sim_bench.control.models import Face, Job, Person, Photo, RunStep, Upload, UserEdit
+from sim_bench.control.jobs import FAILED, SUCCEEDED, TERMINAL
+from sim_bench.control.models import Face, Job, Person, Photo, RunStep, Upload
 from sim_bench.control.run_steps import COMPLETED
 from sim_bench.control.run_steps import FAILED as STEP_FAILED_STATUS
+from sim_bench.public_api.album_views import (ALL, CHANGED, DONE, SCORES, STATES, AlbumNotReady, AlbumView,
+                                             BadBestSize, BadEdit, DeveloperPhoto, DeveloperView, EditConflict,
+                                             PersonView, PhotosView, PhotoView, Progress, StepState, StepTiming)
 from sim_bench.public_api.limits import Limits, load_limits
-from sim_bench.public_api.names import BIDI_CONTROLS, INVISIBLE, clean_text, dates_name
+from sim_bench.public_api.names import BIDI_CONTROLS, INVISIBLE, dates_name
+from sim_bench.public_api.people_edits import PeopleEdits
 from sim_bench.public_api.wording import Wording, load_wording
 
 logger = logging.getLogger(__name__)
@@ -63,147 +64,9 @@ __all__ = ["AlbumView", "Progress", "StepState", "PhotoView", "PhotosView", "Per
            "DeveloperPhoto", "StepTiming", "PublicAlbumRepo", "AlbumNotReady", "BadBestSize", "BadEdit",
            "EditConflict", "ALL", "CHANGED", "STATES", "DONE", "SCORES", "BIDI_CONTROLS", "INVISIBLE"]
 
-ALL = "all"
-DONE = "done"
-CHANGED = "changed"          # EditConflict.status: another edit changed the same people first
-
-# jobs.status -> the state the website shows (every job status has one: tests/public_api/test_album_reads.py)
-STATES = {QUEUED: QUEUED, STAGING: STAGING, RUNNING: RUNNING, LOADING: LOADING, SUCCEEDED: DONE, FAILED: FAILED}
-
-# developer scores: (answer name, column), in this order
-SCORES = (("composite", Photo.composite), ("iqa", Photo.iqa), ("ava", Photo.ava), ("sharpness", Photo.sharpness),
-          ("occlusion", Photo.occlusion), ("tilt", Photo.tilt), ("tilt_confidence", Photo.tilt_confidence))
-
-
-class AlbumNotReady(Exception):
-    """Photos, people or developer data asked for while the album is still being made (-> 409)."""
-
-    def __init__(self, status: str):
-        super().__init__(f"the album is still being made ({STATES.get(status, status)})")
-        self.status = status
-
-
-class BadBestSize(ValueError):
-    """``best`` is not one of the offered sizes nor ``"all"`` (-> 422)."""
-
-
-class BadEdit(ValueError):
-    """A people edit that cannot be made as asked (-> 422); the message comes from the wording file."""
-
-
-class EditConflict(Exception):
-    """A people edit the album cannot take now (-> 409): it failed after loading (``status`` ``failed``), or a group
-    was merged away by another edit meanwhile (``changed``). The message comes from the wording file."""
-
-    def __init__(self, message: str, status: str):
-        super().__init__(message)
-        self.status = status
-
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
-
-
-# --- views ------------------------------------------------------------------------------------------------------
-
-@dataclass(frozen=True, slots=True)
-class StepState:
-    step: str
-    status: str                 # pending | running | completed | failed
-
-
-@dataclass(frozen=True, slots=True)
-class Progress:
-    state: str                  # queued | staging | running | loading | done | failed
-    steps: List[StepState]      # in run order
-    done: int
-    total: int
-    fraction: float
-
-
-@dataclass(frozen=True, slots=True)
-class AlbumView:
-    job_id: str
-    name: Optional[str]
-    status: str                 # the job's status: queued, staging, running, loading, succeeded, failed
-    created_at: datetime
-    n_photos: int
-    n_picks: int
-    error: Optional[str]        # why it failed, in fixed public words (Wording.error); None unless failed
-    progress: Optional[Progress] = None      # one album only, not the list
-    style: Optional[str] = None              # the pipeline it was made with (``jobs.pipeline``), W6b
-    rerun_of: Optional[str] = None           # the album it re-runs (W6b); None = made from its own upload
-    rerun_until: Optional[datetime] = None   # a re-run is offered until then (originals' upload + rerun_days);
-                                             # None = it cannot be re-run (not finished, too late, no upload)
-    rerun_styles: List[str] = field(default_factory=list)   # the styles it can be re-run in (never its own)
-    deleted_at: Optional[datetime] = None    # W6c: deleted (listed only with ``deleted=True``); None = not deleted
-    restore_until: Optional[datetime] = None  # a deleted album can be restored until then
-
-    @property
-    def state(self) -> str:
-        return STATES.get(self.status, self.status)
-
-
-@dataclass(frozen=True, slots=True)
-class PhotoView:
-    photo_id: str
-    rank: Optional[int]         # 1-based position in this answer; None for a photo not picked
-    picked: bool
-    reason: str
-    scene: Optional[int]        # moment number, 0 = the trip's first; None = in no moment
-    taken_at: Optional[str]
-    display_key: Optional[str]  # job-relative (display/<photo>.jpg); the API signs it
-    view_key: Optional[str]     # view/<photo>.jpg; None when the album has no view copies
-
-
-@dataclass(frozen=True, slots=True)
-class PhotosView:
-    best: Union[int, str]       # the N asked for, or "all"
-    n_photos: int               # every photo of the album
-    n_picks: int
-    n_scenes: int               # moments in this answer
-    n_scenes_total: int         # moments of the album (distinct scene >= 0 over in-album photos)
-    short: bool                 # fewer picks than N: every pick is shown
-    photos: List[PhotoView] = field(default_factory=list)
-
-
-@dataclass(frozen=True, slots=True)
-class PersonView:
-    person_id: str
-    name: Optional[str]
-    face_count: int
-    image_count: int            # distinct photos with this person's faces
-    small: bool                 # fewer faces than ``small_group_faces``: listed under "Smaller groups"
-    crop_key: Optional[str]     # thumbnail: a core face first, then the most confident detection
-
-
-@dataclass(frozen=True, slots=True)
-class DeveloperPhoto:
-    photo_id: str
-    status: Optional[str]
-    in_album: bool
-    scene: Optional[int]
-    scores: Dict[str, Optional[float]]
-    decisions: List[Dict[str, Any]]
-    reason_detail: str
-    beaten_by: List[str]
-
-
-@dataclass(frozen=True, slots=True)
-class StepTiming:
-    position: int
-    step: str
-    status: str
-    started_at: Optional[datetime]
-    ended_at: Optional[datetime]
-    duration_ms: Optional[int]
-    error: Optional[str]        # Wording.step_failed for a failed step; the stored error text is never shown
-
-
-@dataclass(frozen=True, slots=True)
-class DeveloperView:
-    photos: List[DeveloperPhoto]
-    steps: List[StepTiming]
 
 
 # --- the repository ---------------------------------------------------------------------------------------------
@@ -216,7 +79,7 @@ def _moment(scene_id: Optional[int]) -> Optional[int]:
     return scene_id if scene_id is not None and scene_id >= 0 else None
 
 
-class PublicAlbumRepo:
+class PublicAlbumRepo(PeopleEdits):
     """``sessions`` opens a session that may write; ``read_sessions`` one for reads only (autocommit on Postgres:
     no BEGIN/COMMIT round trips). Both default to the same factory. ``limits``: Best sizes, the default size, the
     per-moment cap and the small-group size (``configs/public.yaml``). ``wording``: every text a user sees
@@ -262,16 +125,25 @@ class PublicAlbumRepo:
         failed = row.status == FAILED
         if failed and row.error:
             logger.debug("album %s failed at %s: %s", row.job_id, row.failed_step, row.error)   # raw text: logs only
-        until = None if row.deleted_at is not None else self._rerun_until(row)
-        deleted = _utc(row.deleted_at) if row.deleted_at is not None else None
         name = row.name or dates_name(row.first_taken, row.last_taken, row.created_at, self.wording.months)
         return AlbumView(job_id=row.job_id, name=name, status=row.status, created_at=row.created_at,
                          n_photos=row.n_inputs or 0, n_picks=int(row.n_picks or 0),
                          error=self.wording.error(row.failed_step) if failed else None, progress=progress,
-                         style=row.style, rerun_of=row.rerun_of, rerun_until=until,
-                         rerun_styles=[st for st in self.limits.rerun_styles if st != row.style] if until else [],
-                         deleted_at=deleted,
-                         restore_until=deleted + timedelta(days=self.limits.restore_days) if deleted else None)
+                         style=row.style, rerun_of=row.rerun_of, **self._rerun_fields(row),
+                         **self._deleted_fields(row))
+
+    def _rerun_fields(self, row: Row) -> Dict[str, Any]:
+        """``rerun_until`` and ``rerun_styles`` (never the album's own style); none for a deleted album."""
+        until = None if row.deleted_at is not None else self._rerun_until(row)
+        styles = [st for st in self.limits.rerun_styles if st != row.style] if until else []
+        return {"rerun_until": until, "rerun_styles": styles}
+
+    def _deleted_fields(self, row: Row) -> Dict[str, Any]:
+        """``deleted_at`` and ``restore_until`` (W6c); both None for an album not deleted."""
+        if row.deleted_at is None:
+            return {"deleted_at": None, "restore_until": None}
+        deleted = _utc(row.deleted_at)
+        return {"deleted_at": deleted, "restore_until": deleted + timedelta(days=self.limits.restore_days)}
 
     def _rerun_until(self, row: Row) -> Optional[datetime]:
         """Until when the album can be re-run (``UploadService.rerun``'s window): finished, made from an upload, the
@@ -363,37 +235,26 @@ class PublicAlbumRepo:
 
     def _photos(self, best: Union[int, str], rows: Sequence[Row]) -> PhotosView:
         by_id = {r.photo_id: r for r in rows}
-        picks = [TierPick(photo_id=r.photo_id, score=r.composite, scene=r.scene_id if r.scene_id is not None else -1,
-                          taken_at=r.taken_at)
-                 for r in rows if r.photo_status == PICK]
+        picks = _tier_picks(rows)
         tiers = self._tiers.calc(TierInputs(picks, top=None if best == ALL else best))
-        moment_size = Counter(_moment(r.scene_id) for r in rows if r.in_album and _moment(r.scene_id) is not None)
-        place: Dict[str, int] = {}
-        seen: Counter = Counter()
-        for p in tiers.ranked:                                    # place of each pick in its moment, rank order
-            m = _moment(by_id[p.photo_id].scene_id)
-            if m is not None:
-                seen[m] += 1
-            place[p.photo_id] = seen[m] if m is not None else 1
-
-        def view(r: Row, rank: Optional[int]) -> PhotoView:
-            picked = r.photo_status == PICK
-            m = _moment(r.scene_id)
-            reason = (self.wording.pick(len(r.beat or []), moment_size.get(m, 0) if m is not None else 0,
-                                        place[r.photo_id])
-                      if picked else self.wording.left(r.photo_status))
-            return PhotoView(photo_id=r.photo_id, rank=rank, picked=picked, reason=reason, scene=m,
-                             taken_at=r.taken_at, display_key=r.display_key, view_key=r.view_key)
-
+        moment_size = _moment_sizes(rows)
+        place = _places(tiers.ranked, by_id)
         chosen = tiers.ranked if best == ALL else tiers.best
-        out = [view(by_id[p.photo_id], i + 1) for i, p in enumerate(chosen)]
+        out = [self._photo_view(by_id[p.photo_id], i + 1, moment_size, place) for i, p in enumerate(chosen)]
         if best == ALL:
-            rest = sorted((r for r in rows if r.photo_status != PICK),
-                          key=lambda r: (r.composite is None, -(r.composite or 0.0), r.photo_id))
-            out += [view(r, None) for r in rest]
-        return PhotosView(best=best, n_photos=len(rows), n_picks=len(picks),
-                          n_scenes=len({p.scene for p in out if p.scene is not None}),
+            out += [self._photo_view(r, None, moment_size, place) for r in _not_picked(rows)]
+        return PhotosView(best=best, n_photos=len(rows), n_picks=len(picks), n_scenes=_n_scenes(out),
                           n_scenes_total=len(moment_size), short=tiers.short, photos=out)
+
+    def _photo_view(self, r: Row, rank: Optional[int], moment_size: Counter, place: Dict[str, int]) -> PhotoView:
+        """One photo with its true reason: a pick's from the near-duplicates it beat and its place in its moment."""
+        picked = r.photo_status == PICK
+        m = _moment(r.scene_id)
+        reason = (self.wording.pick(len(r.beat or []), moment_size.get(m, 0) if m is not None else 0,
+                                    place[r.photo_id])
+                  if picked else self.wording.left(r.photo_status))
+        return PhotoView(photo_id=r.photo_id, rank=rank, picked=picked, reason=reason, scene=m,
+                         taken_at=r.taken_at, display_key=r.display_key, view_key=r.view_key)
 
     # --- people -------------------------------------------------------------------------------------------------
 
@@ -412,18 +273,7 @@ class PublicAlbumRepo:
             return None
         if not ready:
             return []
-        people: Dict[str, Dict[str, Any]] = {}
-        for r in rows:
-            if r.person_id is None:
-                continue
-            p = people.setdefault(r.person_id, {"name": r.label or None, "face_count": int(r.face_count or 0),
-                                                "position": r.position, "photos": set(), "thumb": None})
-            if r.photo_id is not None:
-                p["photos"].add(r.photo_id)
-            if r.crop_key:
-                rank = (not r.is_core, -(r.det_score or 0.0), r.crop_key)   # core first, then the most confident
-                if p["thumb"] is None or rank < p["thumb"]:
-                    p["thumb"] = rank
+        people = _group_people(rows)
         small = self.limits.small_group_faces
         ordered = sorted(people.items(), key=lambda kv: (-kv[1]["face_count"], kv[1]["position"], kv[0]))
         return [PersonView(person_id=pid, name=p["name"], face_count=p["face_count"], image_count=len(p["photos"]),
@@ -445,167 +295,69 @@ class PublicAlbumRepo:
             if not ready:
                 return None if ready is None else DeveloperView(photos=[], steps=[])
             steps = s.scalars(self._steps_query(account_id, job_id, RunStep)).all()
-        photos = [DeveloperPhoto(photo_id=r.photo_id, status=r.photo_status, in_album=bool(r.in_album),
-                                 scene=_moment(r.scene_id),
-                                 scores={name: r._mapping[f"score_{name}"] for name, _ in SCORES},
-                                 decisions=list(r.decisions or []), reason_detail=r.reason_detail or "",
-                                 beaten_by=list(r.beaten_by or []))
-                  for r in sorted((r for r in rows if r.photo_id is not None), key=lambda r: r.photo_id)]
-        return DeveloperView(photos=photos, steps=[
-            StepTiming(position=t.position, step=t.step, status=t.status, started_at=t.started_at,
-                       ended_at=t.ended_at, duration_ms=t.duration_ms,
-                       error=self.wording.step_failed if t.status == STEP_FAILED_STATUS else None) for t in steps])
+        photos = [_developer_photo(r) for r in sorted((r for r in rows if r.photo_id is not None),
+                                                      key=lambda r: r.photo_id)]
+        return DeveloperView(photos=photos, steps=[self._step_timing(t) for t in steps])
 
-    # --- edits (W6b, R12) ----------------------------------------------------------------------------------------
-    # Every edit: one session, the people rows locked (``FOR UPDATE`` on Postgres; SQLite has no row locks and runs
-    # one writer at a time), the change and its ``user_edits`` row committed together. Another edit that changed
-    # the same rows first is a 409 (``EditConflict``), never a 500.
-
-    def _editable(self, s: Session, account_id: str, job_id: str,
-                  person_ids: Sequence[str]) -> Optional[Dict[str, Person]]:
-        """The people among ``person_ids`` of the account's finished album, by id, locked for this transaction;
-        groups marked "not a person" included (each edit decides). None if the album is not the account's.
-        ``AlbumNotReady`` (409) while it is being made; ``EditConflict`` (409) if it failed. One query when any of
-        the people is found, two when none is."""
-        rows = s.execute(select(Job.status.label("job_status"), Person)
-                         .join(Job, and_(Job.id == Person.job_id, Job.owner_id == account_id,
-                                         Job.deleted_at.is_(None)))
-                         .where(Person.job_id == job_id, Person.person_id.in_(list(person_ids)))
-                         .with_for_update(of=Person)).all()
-        status = rows[0].job_status if rows else s.scalar(
-            select(Job.status).where(Job.id == job_id, Job.owner_id == account_id, Job.deleted_at.is_(None)))
-        if status is None:
-            return None
-        if status not in TERMINAL:
-            raise AlbumNotReady(status)
-        if status != SUCCEEDED:            # failed after loading: its rows may exist, but the album shows nobody
-            raise EditConflict(self.wording.people["album_failed"], FAILED)
-        return {r.Person.person_id: r.Person for r in rows}
-
-    def _shown(self, s: Session, job_id: str, found: Dict[str, Person], wanted: Sequence[str]) -> bool:
-        """True if every one of ``wanted`` is found and shown. A group merged away meanwhile (a ``merge`` edit lists
-        it among its ``others``) is ``EditConflict`` (409: the page is out of date); one that never was, or one
-        marked "not a person", is False (404). The merge log is read only on this failing path."""
-        missing = [pid for pid in wanted if pid not in found]
-        if not missing:
-            return not any(found[pid].not_a_person for pid in wanted)
-        merged = {o for pay in s.scalars(select(UserEdit.payload).where(UserEdit.job_id == job_id,
-                                                                         UserEdit.kind == MERGE))
-                  for o in (pay or {}).get("others", [])}
-        if merged & set(missing):
-            raise EditConflict(self.wording.people["changed_meanwhile"], CHANGED)
-        return False
-
-    def _commit(self, s: Session) -> None:
-        """Commit; rows another edit changed or removed since they were read (no row lock on SQLite) -> 409."""
-        try:
-            s.commit()
-        except StaleDataError:
-            s.rollback()
-            raise EditConflict(self.wording.people["changed_meanwhile"], CHANGED) from None
-
-    def _log(self, s: Session, job_id: str, kind: str, payload: Dict[str, Any]) -> None:
-        """The edit's ``user_edits`` row, in the caller's transaction: committed with the change or not at all."""
-        s.add(UserEdit(job_id=job_id, ts=self._clock(), kind=kind, payload=payload))
-
-    def clean_name(self, name: str) -> str:
-        """``name`` with spaces tidied and control and direction-override characters removed (they would show a
-        name blank or reversed). ``BadEdit`` if nothing visible is left or it is longer than ``max_name``."""
-        name = clean_text(name)
-        if not name or len(name) > self.limits.max_name:
-            raise BadEdit(self.wording.people["bad_name"])
-        return name
-
-    def rename_person(self, account_id: str, job_id: str, person_id: str, name: str) -> Optional[str]:
-        """Rename one person of the account's album (``job_people.label``, what :meth:`people` reads) and log it;
-        returns the cleaned name, None if the album or person is not the account's (or marked "not a person").
-        ``BadEdit`` for a name :meth:`clean_name` refuses. The same name again changes and logs nothing. Three
-        queries: find, change, log."""
-        name = self.clean_name(name)
-        with self._sessions() as s:
-            found = self._editable(s, account_id, job_id, [person_id])
-            if found is None or not self._shown(s, job_id, found, [person_id]):
-                return None
-            person = found[person_id]
-            if person.label == name:
-                return name
-            previous = person.label
-            person.label = name
-            self._log(s, job_id, RENAME, {"person_id": person_id, "label": name, "previous": previous})
-            self._commit(s)
-        return name
-
-    def merge_people(self, account_id: str, job_id: str, into: str, others: Sequence[str]) -> Optional[str]:
-        """Merge ``others`` into ``into``: their faces move to ``into`` (``faces.person_id``), its face count is
-        counted again from the faces rows, its samples become the union (its own first), it keeps its name or takes
-        the first named other's, and the others are deleted. Logged with what each person was (``before``) and the
-        faces each other gave (``moved_faces``: person id -> face ids), so a later undo can split them again.
-        Returns ``into``; None if the album or any of the people is not the account's (then nothing changes).
-        ``BadEdit``: no others, more than ``max_merge``, ``into`` among them, or ``into`` has no face group."""
-        others = list(dict.fromkeys(others))              # each once, order kept
-        if not others:
-            raise BadEdit(self.wording.people["merge_none"])
-        if len(others) > self.limits.max_merge:
-            raise BadEdit(self.wording.people["merge_too_many"])
-        if into in others:
-            raise BadEdit(self.wording.people["merge_self"])
-        with self._sessions() as s:
-            found = self._editable(s, account_id, job_id, [into, *others])
-            if found is None or not self._shown(s, job_id, found, [into, *others]):
-                return None
-            keep, gone = found[into], [found[o] for o in others]
-            if keep.cluster_id is None:
-                raise BadEdit(self.wording.people["cannot_merge"])
-            before = {p.person_id: _state(p) for p in (keep, *gone)}
-            moved = self._move_faces(s, job_id, keep, gone)
-            keep.sample_ids = list(dict.fromkeys([*(keep.sample_ids or []),
-                                                  *(i for p in gone for i in (p.sample_ids or []))]))
-            if not keep.label:
-                keep.label = next((p.label for p in gone if p.label), "")
-            for p in gone:
-                s.delete(p)
-            self._log(s, job_id, MERGE, {"into": into, "others": others, "moved_faces": moved, "before": before})
-            self._commit(s)
-        logger.info("album %s: merged %d people into %s (%d faces moved)", job_id, len(others), into,
-                    sum(map(len, moved.values())))
-        return into
-
-    @staticmethod
-    def _move_faces(s: Session, job_id: str, keep: Person, gone: Sequence[Person]) -> Dict[str, List[int]]:
-        """Point the faces of ``gone`` at ``keep``'s group and set ``keep.face_count`` from the faces rows (not by
-        adding stored counts). Returns person id -> the face ids it gave. One select, one update."""
-        by_cluster = {p.cluster_id: p.person_id for p in gone if p.cluster_id is not None}
-        rows = s.execute(select(Face.face_id, Face.person_id).where(
-            Face.job_id == job_id, Face.person_id.in_([keep.cluster_id, *by_cluster]))).all()
-        moved: Dict[str, List[int]] = {p.person_id: [] for p in gone}
-        for face_id, cluster in sorted(rows):
-            if cluster in by_cluster:
-                moved[by_cluster[cluster]].append(face_id)
-        if by_cluster:
-            s.execute(update(Face).where(Face.job_id == job_id, Face.person_id.in_(list(by_cluster)))
-                      .values(person_id=keep.cluster_id).execution_options(synchronize_session=False))
-        keep.face_count = len(rows)
-        return moved
-
-    def mark_not_a_person(self, account_id: str, job_id: str, person_id: str) -> Optional[str]:
-        """Mark one group "not a person" (``job_people.not_a_person``): every read leaves it out from now on (R11);
-        its rows stay, so a later undo can bring it back. Returns ``person_id``, also when it is marked already
-        (then nothing changes or is logged again); None if the album or person is not the account's."""
-        with self._sessions() as s:
-            found = self._editable(s, account_id, job_id, [person_id])
-            if found is None:
-                return None
-            if person_id in found and found[person_id].not_a_person:
-                return person_id
-            if not self._shown(s, job_id, found, [person_id]):
-                return None
-            found[person_id].not_a_person = True
-            self._log(s, job_id, NOT_A_PERSON, {"person_id": person_id})
-            self._commit(s)
-        return person_id
+    def _step_timing(self, t: RunStep) -> StepTiming:
+        return StepTiming(position=t.position, step=t.step, status=t.status, started_at=t.started_at,
+                          ended_at=t.ended_at, duration_ms=t.duration_ms,
+                          error=self.wording.step_failed if t.status == STEP_FAILED_STATUS else None)
 
 
-def _state(p: Person) -> Dict[str, Any]:
-    """What a person was before a merge, as logged (for a later undo)."""
-    return {"cluster_id": p.cluster_id, "face_count": p.face_count, "sample_ids": list(p.sample_ids or []),
-            "label": p.label, "position": p.position}
+def _tier_picks(rows: Sequence[Row]) -> List[TierPick]:
+    return [TierPick(photo_id=r.photo_id, score=r.composite, scene=r.scene_id if r.scene_id is not None else -1,
+                     taken_at=r.taken_at) for r in rows if r.photo_status == PICK]
+
+
+def _moment_sizes(rows: Sequence[Row]) -> Counter:
+    """Moment -> how many of the album's photos are in it."""
+    return Counter(_moment(r.scene_id) for r in rows if r.in_album and _moment(r.scene_id) is not None)
+
+
+def _n_scenes(photos: Sequence[PhotoView]) -> int:
+    return len({p.scene for p in photos if p.scene is not None})
+
+
+def _places(ranked, by_id: Dict[str, Row]) -> Dict[str, int]:
+    """Place of each pick in its moment, in rank order (1 for a pick in no moment)."""
+    place: Dict[str, int] = {}
+    seen: Counter = Counter()
+    for p in ranked:
+        m = _moment(by_id[p.photo_id].scene_id)
+        if m is not None:
+            seen[m] += 1
+        place[p.photo_id] = seen[m] if m is not None else 1
+    return place
+
+
+def _not_picked(rows: Sequence[Row]) -> List[Row]:
+    """The photos not picked, best score first (no score last), then by id."""
+    return sorted((r for r in rows if r.photo_status != PICK),
+                  key=lambda r: (r.composite is None, -(r.composite or 0.0), r.photo_id))
+
+
+def _thumb_rank(r: Row) -> tuple:
+    return (not r.is_core, -(r.det_score or 0.0), r.crop_key)   # core first, then the most confident
+
+
+def _group_people(rows: Sequence[Row]) -> Dict[str, Dict[str, Any]]:
+    """Person id -> name, face count, position, photos and the best thumbnail's rank, from people x faces rows."""
+    people: Dict[str, Dict[str, Any]] = {}
+    for r in rows:
+        if r.person_id is None:
+            continue
+        p = people.setdefault(r.person_id, {"name": r.label or None, "face_count": int(r.face_count or 0),
+                                            "position": r.position, "photos": set(), "thumb": None})
+        if r.photo_id is not None:
+            p["photos"].add(r.photo_id)
+        if r.crop_key and (p["thumb"] is None or _thumb_rank(r) < p["thumb"]):
+            p["thumb"] = _thumb_rank(r)
+    return people
+
+
+def _developer_photo(r: Row) -> DeveloperPhoto:
+    return DeveloperPhoto(photo_id=r.photo_id, status=r.photo_status, in_album=bool(r.in_album),
+                          scene=_moment(r.scene_id), scores={name: r._mapping[f"score_{name}"] for name, _ in SCORES},
+                          decisions=list(r.decisions or []), reason_detail=r.reason_detail or "",
+                          beaten_by=list(r.beaten_by or []))

@@ -21,6 +21,7 @@ from sqlalchemy import and_, func, or_, select
 from sim_bench.control.jobs import LIVE, QUEUED
 from sim_bench.control.models import Job
 from sim_bench.serving.dispatcher import DELETED_OWNERS, JobDispatcher
+from sim_bench.utils.boundary_log import log_boundary
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +54,10 @@ class QueueWatcher:
         return bool(n)
 
     def run(self) -> WatchResult:
+        with log_boundary("job queue_watcher", "watch"):
+            return self._watch()
+
+    def _watch(self) -> WatchResult:
         t0, ticks, started = self._clock(), 0, 0
         while True:
             started += self.dispatcher.tick()

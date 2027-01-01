@@ -148,26 +148,28 @@ class UploadService:
             raise UploadRefused("no photos in the upload")
         if len(files) > lim.max_photos:
             raise UploadRefused(f"{len(files)} photos is over the limit of {lim.max_photos} per upload")
-        out, total = [], 0
-        for i, f in enumerate(files):
-            ctype = lim.content_type(f.name)
-            if ctype is None:
-                raise UploadRefused(f"{f.name}: only {', '.join(t.upper() for t in lim.types)} photos are accepted",
-                                    415)
-            if f.content_type and f.content_type.lower() not in (ctype, "application/octet-stream"):
-                raise UploadRefused(f"{f.name}: the file says it is {f.content_type}, not a {ctype} photo", 415)
-            if f.size <= 0:
-                raise UploadRefused(f"{f.name} is empty")
-            if f.size > lim.max_file_bytes:
-                raise UploadRefused(f"{f.name} is {f.size / 1024 ** 2:.1f} MB, over the limit of "
-                                    f"{lim.max_file_mb:g} MB per photo", 413)
-            total += f.size
-            out.append({"name": f.name, "key": f"{i:04d}{Path(f.name).suffix.lower()}", "size": int(f.size),
-                        "content_type": ctype})
+        out = [self._checked_file(i, f) for i, f in enumerate(files)]
+        total = sum(f.size for f in files)
         if total > lim.max_total_bytes:
             raise UploadRefused(f"the photos add up to {total / 1024 ** 3:.2f} GB, over the limit of "
                                 f"{lim.max_total_gb:g} GB per upload", 413)
         return out
+
+    def _checked_file(self, i: int, f: FileIn) -> Dict:
+        """One file's row (object key ``<i:04d><ext>``, the content type it is signed with), or ``UploadRefused``."""
+        lim = self.limits
+        ctype = lim.content_type(f.name)
+        if ctype is None:
+            raise UploadRefused(f"{f.name}: only {', '.join(t.upper() for t in lim.types)} photos are accepted", 415)
+        if f.content_type and f.content_type.lower() not in (ctype, "application/octet-stream"):
+            raise UploadRefused(f"{f.name}: the file says it is {f.content_type}, not a {ctype} photo", 415)
+        if f.size <= 0:
+            raise UploadRefused(f"{f.name} is empty")
+        if f.size > lim.max_file_bytes:
+            raise UploadRefused(f"{f.name} is {f.size / 1024 ** 2:.1f} MB, over the limit of "
+                                f"{lim.max_file_mb:g} MB per photo", 413)
+        return {"name": f.name, "key": f"{i:04d}{Path(f.name).suffix.lower()}", "size": int(f.size),
+                "content_type": ctype}
 
     # -- R6: estimate -------------------------------------------------------------------------------------------
 
@@ -230,15 +232,7 @@ class UploadService:
         if upload.completed_at is not None:
             self.kick.kick()                      # a retry may follow a lost kick; a second kick is harmless
             return upload.id
-        arrived = self.store.sizes(f"{upload_id}/")
-        missing = [f["name"] for f in upload.files if f"{upload_id}/{f['key']}" not in arrived]
-        if missing:
-            raise UploadIncomplete(missing)
-        wrong = [f["name"] for f in upload.files if arrived[f"{upload_id}/{f['key']}"] != f["size"]]
-        if wrong:          # the signed URL fixes the size, so this is never a browser mistake: drop the files
-            self.store.delete_prefix(f"{upload_id}/")
-            raise UploadRefused(f"{len(wrong)} files arrived at another size than declared ({wrong[0]}); "
-                                "start the upload again")
+        self._check_arrived(upload)
         # checked again: another upload may have finished since this one was created
         self.quota.check(account.id, upload.n_photos, exclude=upload.id)
         self.spend.check(upload.estimated_dollars, exclude=upload.id)
@@ -249,6 +243,20 @@ class UploadService:
         logger.info("upload %s complete: job queued (%d photos, %s)", upload.id, upload.n_photos, upload.runner)
         self.kick.kick()
         return upload.id
+
+    def _check_arrived(self, upload: Upload) -> None:
+        """Every file in the store at its declared size: ``UploadIncomplete`` for missing ones; a wrong size drops
+        the files and is ``UploadRefused`` (the signed URL fixes the size, so it is never a browser mistake)."""
+        upload_id = upload.id
+        arrived = self.store.sizes(f"{upload_id}/")
+        missing = [f["name"] for f in upload.files if f"{upload_id}/{f['key']}" not in arrived]
+        if missing:
+            raise UploadIncomplete(missing)
+        wrong = [f["name"] for f in upload.files if arrived[f"{upload_id}/{f['key']}"] != f["size"]]
+        if wrong:
+            self.store.delete_prefix(f"{upload_id}/")
+            raise UploadRefused(f"{len(wrong)} files arrived at another size than declared ({wrong[0]}); "
+                                "start the upload again")
 
     def _create_run(self, account: Account, upload: Upload) -> None:
         """The upload's run, whole (spec-120 R16): job, fixed run spec, planned steps, album and run rows."""

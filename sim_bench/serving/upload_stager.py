@@ -28,6 +28,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
 from sim_bench.serving.input_store import InputStore
 from sim_bench.serving.staging import ANALYSIS_EDGE, downsample_image, open_photo
 from sim_bench.storage.object_store import MAX_QUEUED_UPLOADS, UPLOAD_WORKERS, VIEW_DIR, ObjectStore, job_key
+from sim_bench.utils.boundary_log import log_boundary
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +91,25 @@ def unused_stem(stem: str, used: Set[str]) -> str:
     return f"{stem}_{n}"
 
 
+@dataclass
+class _Batch:
+    """What ``UploadStager.calc`` has accepted so far, and the view-copy uploads still running."""
+    job_id: str
+    puts: ThreadPoolExecutor
+    keys: List[str] = field(default_factory=list)
+    originals: Dict[str, str] = field(default_factory=dict)
+    sizes: Dict[str, List[int]] = field(default_factory=dict)
+    skipped: List[Tuple[str, str]] = field(default_factory=list)
+    used: Set[str] = field(default_factory=set)             # photo ids of the files accepted so far
+    pending: List[Future] = field(default_factory=list)
+    n_new: int = 0
+    n_views: int = 0
+
+    def result(self) -> "StageResult":
+        return StageResult(keys=self.keys, originals=self.originals, sizes=self.sizes, n_new=self.n_new,
+                           skipped=self.skipped, n_views=self.n_views)
+
+
 @dataclass(frozen=True, slots=True)
 class _Staged:
     """One accepted file: its input key, photo id, original size, the 768 px bytes if new, its view copy if any."""
@@ -111,39 +131,39 @@ class UploadStager:
         self.view_edge, self.max_queued = view_edge, max_queued
 
     def calc(self, inputs: StageInputs) -> StageResult:
-        keys: List[str] = []
-        originals: Dict[str, str] = {}
-        sizes: Dict[str, List[int]] = {}
-        skipped: List[Tuple[str, str]] = []
-        used: Set[str] = set()                  # photo ids of the files accepted so far
-        n_new = n_views = 0
+        with log_boundary("job stage_upload", inputs.job_id):
+            return self._stage(inputs)
+
+    def _stage(self, inputs: StageInputs) -> StageResult:
         with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="view") as puts:
-            pending: List[Future] = []
+            batch = _Batch(job_id=inputs.job_id, puts=puts)
             for f in inputs.files:
-                one = self._stage_one(inputs.originals, f, keys, used, skipped)
-                if one is None:
-                    continue
-                used.add(one.stem)
-                if one.staged is not None:
-                    self.inputs.put_bytes(one.key, one.staged)
-                    n_new += 1
-                if one.view is not None:
-                    if len(pending) >= self.max_queued:     # R2 slower than decoding: wait, keep memory bounded
-                        pending.pop(0).result()
-                    pending.append(puts.submit(self.views.put,
-                                               job_key(inputs.job_id, f"{VIEW_DIR}/{one.stem}.jpg"), one.view))
-                    n_views += 1
-                keys.append(one.key)
-                originals[one.key] = f["name"]
-                sizes[one.key] = one.size
-            for done in pending:
+                one = self._stage_one(inputs.originals, f, batch.keys, batch.used, batch.skipped)
+                if one is not None:
+                    self._accept(f, one, batch)
+            for done in batch.pending:
                 done.result()                    # a failed view-copy upload fails the job, before the GPU run
-        for name, why in skipped:
+        for name, why in batch.skipped:
             logger.warning("job %s: skipped %s: %s", inputs.job_id, name, why)
-        if not keys:
+        if not batch.keys:
             raise NoReadablePhoto()
-        return StageResult(keys=keys, originals=originals, sizes=sizes, n_new=n_new, skipped=skipped,
-                           n_views=n_views)
+        return batch.result()
+
+    def _accept(self, f: Dict, one: "_Staged", batch: _Batch) -> None:
+        """One accepted file: its 768 px copy into the input store if new, its view copy queued for upload."""
+        batch.used.add(one.stem)
+        if one.staged is not None:
+            self.inputs.put_bytes(one.key, one.staged)
+            batch.n_new += 1
+        if one.view is not None:
+            if len(batch.pending) >= self.max_queued:     # R2 slower than decoding: wait, keep memory bounded
+                batch.pending.pop(0).result()
+            batch.pending.append(batch.puts.submit(self.views.put,
+                                                   job_key(batch.job_id, f"{VIEW_DIR}/{one.stem}.jpg"), one.view))
+            batch.n_views += 1
+        batch.keys.append(one.key)
+        batch.originals[one.key] = f["name"]
+        batch.sizes[one.key] = one.size
 
     def _stage_one(self, originals: str, f: Dict, keys: List[str], used: Set[str],
                    skipped: List[Tuple[str, str]]) -> Optional[_Staged]:
@@ -192,9 +212,7 @@ def launch_upload_job(db, stager: UploadStager, job_id: str, *,
         res = stager.calc(StageInputs(job_id=job_id, files=upload.files, originals_of=upload.originals_of))
         if mark_used is not None:
             mark_used(job_id, res.keys)
-        repo.log(job_id, f"staged {len(res.keys)} photos ({res.n_new} new)"
-                         + (f"; skipped {len(res.skipped)}: " + ", ".join(n for n, _ in res.skipped[:5])
-                            if res.skipped else ""))
+        repo.log(job_id, _staged_note(res))
         repo.transition(job_id, RUNNING, f"{len(res.keys)} photos on {job.runner} ({job.pipeline})",
                         n_inputs=len(res.keys))
         repo.set_progress(job_id, {"stage": "waiting for gpu"}, heartbeat=False)
@@ -208,3 +226,9 @@ def launch_upload_job(db, stager: UploadStager, job_id: str, *,
             repo.fail(job_id, f"preparing the photos failed: {e}",
                       failed_step=NO_READABLE_PHOTO if isinstance(e, NoReadablePhoto) else STAGE_UPLOAD)
         raise
+
+
+def _staged_note(res: StageResult) -> str:
+    """The job log's line for a staged upload: how many photos, how many new, the first five skipped."""
+    skipped = f"; skipped {len(res.skipped)}: " + ", ".join(n for n, _ in res.skipped[:5]) if res.skipped else ""
+    return f"staged {len(res.keys)} photos ({res.n_new} new)" + skipped

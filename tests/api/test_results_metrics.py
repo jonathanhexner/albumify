@@ -10,7 +10,7 @@ import pytest
 from sim_bench.pipeline.context import PipelineContext, StepDecision
 from sim_bench.serving.run_output import build_image_metrics, build_reason_by_path
 from sim_bench.api.services.result_service import ResultService
-from sim_bench.pipeline.steps.select_best import SelectBestStep
+from sim_bench.album.best_picker import BestPicker, PickInputs, PickResult, Scorers
 from app.streamlit.components.metrics import METRIC_HELP, _build_metric_row
 from app.streamlit.models import ImageInfo
 
@@ -93,26 +93,26 @@ class ut_CompositeBreakdownPersisted:
         class _FakeZeroPenalty:
             # occlusion + tilt penalties were added to the composite by
             # spec-097/099; process() initializes them. This test bypasses
-            # process() and drives _compute_composite_scores directly, so it
-            # must supply them too (0.0 = no penalty, keeps the sum == 0.65).
+            # process() and drives BestPicker.composite_scores directly (the
+            # select_best step's helper, spec-120 gate v2), so it must supply
+            # them too (0.0 = no penalty, keeps the sum == 0.65).
             def compute_penalty(self, image_path, context):
                 return 0.0
 
-        step = SelectBestStep()
-        step._quality_strategy = _FakeQuality()
-        step._penalty_computer = _FakePenalty()
-        step._occlusion_penalty = _FakeZeroPenalty()
-        step._tilt_penalty = _FakeZeroPenalty()
+        picker = BestPicker({}, Scorers(quality=_FakeQuality(), person=_FakePenalty(),
+                                        occlusion=_FakeZeroPenalty(), tilt=_FakeZeroPenalty()))
         ctx = PipelineContext()
         path = "D:/x/img.jpg"
+        kept = PickResult()      # the step writes these breakdowns back to the context
 
-        scored = step._compute_composite_scores(ctx, [path], None)
+        scored = picker.composite_scores(
+            PickInputs(scores=ctx, scene_clusters={}, scene_embeddings={}, scene_cluster_labels={}), [path], kept)
 
-        assert ctx.quality_scores[path] == 0.8
-        assert ctx.person_penalties[path] == -0.15
+        assert kept.quality_scores[path] == 0.8
+        assert kept.person_penalties[path] == -0.15
         # The composite returned is exactly quality + penalty.
         assert scored[0][1] == pytest.approx(0.65)
-        assert (ctx.quality_scores[path] + ctx.person_penalties[path]
+        assert (kept.quality_scores[path] + kept.person_penalties[path]
                 == pytest.approx(scored[0][1]))
 
 

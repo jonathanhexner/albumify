@@ -2,6 +2,16 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [REFACTOR] spec-120 passes code-review gate v2 (owner decision 35): 76 FAIL -> 0, no behaviour change
+**Files**: ~40 changed, 14 new: `sim_bench/logging/boundary.py`-style `log_boundary` helper + public API request middleware, Modal
+functions and 7 job handlers wrapped; `album/best_picker.py` + `album/scene_clusterer.py` (thin `select_best` 41 lines,
+`cluster_scenes` 31), `serving/run_rows` (deleter no longer imports the owner API), `album_repo` split, `JobService.run` split,
+`build_image_metrics` split, `pipeline/isolation.py`, `Limits` table; gate: routes count as logged under `install_boundary_logging`;
+`pyproject.toml` contract reclassifies `pipeline.context` (ticket G1); tests `test_request_log.py`; spec-120 REVIEW/updates/tasks, TODO G1-G7
+**Change**: old-vs-new equivalence checks (build_image_metrics 3000 cases, select_best 1500 runs, remap, normalize, prd_lint on 121
+specs), full suite 2427 passed / 0 failed, Budapest 11 passed. SIGHTING-169 (busy-PC Playwright wait) fixed. Merged from lane/120-gate-v2-debt.
+**Reason**: owner: every new or modified module must pass the gate before merge.
+
 ### 2027-01-01 [BUGFIX] spec-125 R5: labelling pages for cloud runs
 **Files**: `scripts/picks_review/run_source.py`, `scripts/build_picks_review.py`, `scripts/picks_review/agent_review.md`,
 `tests/scripts/test_{run_source,build_picks_review}.py`

@@ -108,60 +108,80 @@ def _chrono_sorter(context, stem):
     return key
 
 
-def normalize(context, job_id: str, created_at: str) -> Album:
-    """Assemble the Album from a finished PipelineContext. Thin translator over `classify()`."""
+def _stemmer(context):
+    """Photo path -> id: the stem of the input photo (a straightened copy is named by its original)."""
     sf = getattr(context, "straightened_from", {}) or {}
 
     def stem(p: str) -> str:
         return Path(sf.get(p, p)).stem
 
-    def by_stem(d: dict) -> Dict[str, float]:
-        return {stem(p): v for p, v in (d or {}).items()}
+    return stem
 
-    scores = by_stem(getattr(context, "composite_scores", {}))
-    iqa = by_stem(getattr(context, "iqa_scores", {}))
-    ava = by_stem(getattr(context, "ava_scores", {}))
-    occ = by_stem(getattr(context, "occlusion_scores", {}))
-    tilt = by_stem(getattr(context, "tilt_angles", {}))
-    captions = {stem(p): c for p, c in (getattr(context, "image_captions", {}) or {}).items()}
-    labels = {stem(p): int(c) for p, c in (getattr(context, "scene_cluster_labels", {}) or {}).items()}
-    selected = [stem(p) for p in (getattr(context, "selected_images", []) or [])]
-    set_aside = {Path(e["image"]).stem: e for e in (getattr(context, "set_aside", []) or [])}
+
+def _by_stem(context, name: str, stem) -> Dict:
+    return {stem(p): v for p, v in (getattr(context, name, {}) or {}).items()}
+
+
+# (short name, context field) of the per-photo facts the album shows
+_FACTS = (("scores", "composite_scores"), ("iqa", "iqa_scores"), ("ava", "ava_scores"),
+          ("occ", "occlusion_scores"), ("tilt", "tilt_angles"), ("captions", "image_captions"))
+
+
+def _list(context, name: str) -> list:
+    return getattr(context, name, []) or []
+
+
+def _set_aside(context) -> Dict[str, dict]:
+    """Photo id -> its triage entry (``image``, ``reason``)."""
+    return {Path(e["image"]).stem: e for e in _list(context, "set_aside")}
+
+
+def _pick_rows(selected: List[str], status: Dict, facts: Dict[str, Dict], chrono) -> List[Pick]:
+    """The picks in chronological order (the album's reading order, Pick.order), each with the photos it beat."""
+    picks = []
+    for i, sid in enumerate(sorted(dict.fromkeys(selected), key=chrono)):
+        near = sorted((d for d, (st, _, beaten) in status.items() if st == NEAR_DUP and beaten == [sid]),
+                      key=chrono)
+        picks.append(Pick(
+            id=sid, order=i, scene_cluster=facts["labels"].get(sid, -1),
+            score=ScoreBreakdown(composite=facts["scores"].get(sid), sharpness=facts["iqa"].get(sid),
+                                 aesthetic=facts["ava"].get(sid), occlusion=facts["occ"].get(sid),
+                                 tilt=facts["tilt"].get(sid)),
+            beat=near, caption=facts["captions"].get(sid, ""),
+        ))
+    return picks
+
+
+def _people(context) -> List[Person]:
+    people_clusters = getattr(context, "people_clusters", {}) or {}
+    return [Person(id=f"person_{pid}", face_count=len(members) if hasattr(members, "__len__") else 0)
+            for pid, members in sorted(people_clusters.items(), key=lambda kv: str(kv[0]))]
+
+
+def normalize(context, job_id: str, created_at: str) -> Album:
+    """Assemble the Album from a finished PipelineContext. Thin translator over `classify()`."""
+    stem = _stemmer(context)
+    facts = {short: _by_stem(context, name, stem) for short, name in _FACTS}
+    scores = facts["scores"]
+    labels = {k: int(c) for k, c in _by_stem(context, "scene_cluster_labels", stem).items()}
+    selected = [stem(p) for p in _list(context, "selected_images")]
+    set_aside = _set_aside(context)
 
     # Canonical ordering + scene numbering: the pipeline's own orders are not stable across runs
     # (SIGHTING-126), and album.json has to be (spec-110 AC4).
     chrono = _chrono_sorter(context, stem)
     labels = _canonical_scene_ids(labels, chrono)
 
-    near_dup_of = {stem(p): stem(w) for p, w in (getattr(context, "near_dup_of", None) or {}).items()}
+    near_dup_of = {stem(p): stem(w) for p, w in _by_stem(context, "near_dup_of", lambda p: p).items()}
 
     all_ids = set(scores) | set(labels) | set(set_aside) | set(selected)
     status = classify(all_ids, selected, labels, set_aside, scores, near_dup_of)
-
-    # picks: chronological, which is also the album's reading order (Pick.order)
-    picks = []
-    for i, sid in enumerate(sorted(dict.fromkeys(selected), key=chrono)):
-        cid = labels.get(sid, -1)
-        near = sorted((d for d, (st, _, beaten) in status.items() if st == NEAR_DUP and beaten == [sid]),
-                      key=chrono)
-        picks.append(Pick(
-            id=sid, order=i, scene_cluster=cid,
-            score=ScoreBreakdown(composite=scores.get(sid), sharpness=iqa.get(sid),
-                                 aesthetic=ava.get(sid), occlusion=occ.get(sid), tilt=tilt.get(sid)),
-            beat=near, caption=captions.get(sid, ""),
-        ))
-
+    picks = _pick_rows(selected, status, {**facts, "labels": labels}, chrono)
     dropped = [Dropped(id=sid, reason=st, reason_detail=detail, beaten_by=beaten)
                for sid, (st, detail, beaten) in sorted(status.items())
                if st != PICK]
-
-    people_clusters = getattr(context, "people_clusters", {}) or {}
-    people = [Person(id=f"person_{pid}", face_count=len(members) if hasattr(members, "__len__") else 0)
-              for pid, members in sorted(people_clusters.items(), key=lambda kv: str(kv[0]))]
-
-    n_scenes = len({c for c in labels.values() if c >= 0})
+    people = _people(context)
     counts = Counts(uploaded=len(all_ids), kept=len(picks), people=len(people),
-                    scenes=n_scenes, set_aside=len(set_aside))
-
+                    scenes=len({c for c in labels.values() if c >= 0}), set_aside=len(set_aside))
     return Album(job_id=job_id, created_at=created_at, counts=counts, picks=picks,
                  dropped=dropped, people=people, theme=getattr(context, "album_theme", {}) or {})

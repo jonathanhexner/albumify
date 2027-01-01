@@ -244,7 +244,7 @@ class AlbumDeleter:
         return True
 
     def _delete_api_rows(self, job_id: str) -> None:
-        from sim_bench.api.database.run_rows import delete_album_if_empty, delete_run_rows
+        from sim_bench.serving.run_rows import delete_album_if_empty, delete_run_rows
 
         session = self._api_sessions()
         try:

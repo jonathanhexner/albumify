@@ -16,7 +16,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Sequence
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select
 
 from sim_bench.control.db import ControlDB
 from sim_bench.control.models import RunStep
