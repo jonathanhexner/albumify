@@ -21,7 +21,8 @@ const PROJECT = process.env.VERCEL_PROJECT ?? "albumify-tester";
 const OUT = path.resolve(import.meta.dirname, "..", ".tester-data");
 const PREFIX = "tester/recorded/";
 const R2_VARS = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET"];
-const PROTECTED = new Set(["all", "all_except_custom_domains"]);
+// "all" only: the probe deploy of 2027-01-01 showed "all_except_custom_domains" leaves <project>.vercel.app open
+const PROTECTED = new Set(["all"]);
 const VERCEL = process.platform === "win32" ? "vercel.cmd" : "vercel";
 
 function vercelApi(endpoint, query = []) {
@@ -30,24 +31,34 @@ function vercelApi(endpoint, query = []) {
   return JSON.parse(out);
 }
 
-/** Trip folders the recording has (listed in api/albums.json and with an album.json). */
+/** Trips to ship: every album in api/albums.json whose trip folder is complete (api/checks.json says ok). A trip
+ * still being exported (Slovakia and Germany arrive later in the same layout) is left for the next deploy. */
 function trips() {
-  const checks = JSON.parse(readFileSync(path.join(RECORDED, "api", "checks.json"), "utf-8"));
-  return Object.keys(checks.trips ?? {}).filter((t) => existsSync(path.join(RECORDED, t, "api", "album.json")));
+  const read = (rel) => JSON.parse(readFileSync(path.join(RECORDED, rel), "utf-8"));
+  const checks = read("api/checks.json").trips ?? {};
+  const byRun = new Map(Object.entries(checks).map(([trip, c]) => [c.run_id, trip]));
+  return read("api/albums.json")
+    .map((a) => byRun.get(a.job_id) ?? (a.name ?? "").toLowerCase())
+    .filter((t) => t && checks[t]?.ok === true && existsSync(path.join(RECORDED, t, "api", "album.json")));
 }
 
-function customDomains(domains) {
-  return domains.filter((d) => !d.name.endsWith(".vercel.app"));
+/** Why the project is not private, or [] when every address needs a Vercel login. */
+function privacyProblems(project) {
+  const type = project.ssoProtection?.deploymentType ?? "off";
+  const bypass = Object.keys(project.protectionBypass ?? {}).length;   // a bypass secret skips the login
+  return [
+    PROTECTED.has(type) ? null : `Vercel Authentication is "${type}", not "all"`,
+    bypass ? `${bypass} protection-bypass secret(s) on the project; revoke them first` : null,
+  ].filter(Boolean);
 }
 
 async function check() {
   const project = vercelApi(`/v9/projects/${PROJECT}`);
-  const type = project.ssoProtection?.deploymentType ?? null;
-  const domains = vercelApi(`/v9/projects/${PROJECT}/domains`).domains ?? [];
-  const uncovered = type === "all_except_custom_domains" ? customDomains(domains) : [];
-  console.log(`protection: Vercel Authentication = ${type ?? "off"}; domains: ${domains.map((d) => d.name).join(", ") || "none"}`);
-  if (!PROTECTED.has(type) || uncovered.length) {
-    console.error(`NOT PRIVATE: ${uncovered.length ? `custom domains outside the login: ${uncovered.map((d) => d.name)}` : "Vercel Authentication is off"}`);
+  const domains = (vercelApi(`/v9/projects/${PROJECT}/domains`).domains ?? []).map((d) => d.name);
+  console.log(`protection: Vercel Authentication = ${project.ssoProtection?.deploymentType ?? "off"}; domains: ${domains.join(", ")}`);
+  const problems = privacyProblems(project);
+  if (problems.length) {
+    console.error(`NOT PRIVATE: ${problems.join("; ")}`);
     process.exit(1);
   }
   console.log("private: every address of the project needs a Vercel login");
@@ -137,7 +148,9 @@ async function verify() {
   const project = vercelApi(`/v9/projects/${PROJECT}`);
   const deployments = vercelApi("/v6/deployments", [`projectId=${project.id}`, "limit=100"]).deployments ?? [];
   const domains = (vercelApi(`/v9/projects/${PROJECT}/domains`).domains ?? []).map((d) => d.name);
-  const urls = [...domains, ...deployments.map((d) => d.url)].map((u) => `https://${u}/albums`);
+  const aliases = project.targets?.production?.alias ?? [];
+  const hosts = new Set([...domains, ...aliases, ...deployments.map((d) => d.url)]);
+  const urls = [...hosts].map((u) => `https://${u}/albums`);
   const results = await Promise.all(urls.map(answer));
   for (const r of results) console.log(`${r.login ? "PRIVATE" : "OPEN   "} ${r.status} ${r.url}`);
   if (results.some((r) => !r.login)) {

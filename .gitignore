@@ -317,3 +317,5 @@ web/test-results/
 web/playwright-report/
 web/next-env.d.ts
 web/*.tsbuildinfo
+# web/lib/ is source (the feed, the API client), not a Python build folder: undo the lib/ rule above
+!web/lib/

@@ -50,8 +50,8 @@ test("dark mode follows the system", async ({ page }) => {
 
 test("albums list: a card per recorded album, with a cover", async ({ page }) => {
   await page.goto("/albums");
-  await expect(page.locator(".card")).toHaveCount(1);   // only Budapest is recorded so far; others appear later
-  await expect(page.locator(".card h2")).toHaveText("Budapest");
+  // Budapest first recorded; Slovakia and Germany appear when their export lands (read from api/albums.json)
+  await expect(page.locator(".card h2", { hasText: "Budapest" })).toHaveCount(1);
   expect((await imagesLoaded(page, ".card .cover img")).every((w) => w > 0)).toBe(true);
 });
 
