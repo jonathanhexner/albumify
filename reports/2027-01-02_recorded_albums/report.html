@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recorded albums</title>
+<style>
+:root { --bg:#fafaf8; --fg:#1d1d1b; --muted:#66655f; --line:#deddd6; --ok:#2e7d4f; --warn:#a0522d; --card:#fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#171716; --fg:#ecebe6; --muted:#a3a29b; --line:#3a3a36; --ok:#6fcf97; --warn:#e6a06b; --card:#20201e; } }
+:root[data-theme="dark"] { --bg:#171716; --fg:#ecebe6; --muted:#a3a29b; --line:#3a3a36; --ok:#6fcf97; --warn:#e6a06b; --card:#20201e; }
+body { background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, sans-serif; margin:0; padding:24px 16px; }
+main { max-width:980px; margin:0 auto; }
+h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:19px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+.muted { color:var(--muted); } code { font-size:13px; }
+.scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:14px; }
+th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; } th { color:var(--muted); font-weight:600; }
+td.n { text-align:right; font-variant-numeric:tabular-nums; }
+.pass { color:var(--ok); font-weight:600; } .warn { color:var(--warn); font-weight:600; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:12px; }
+figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+figure img { width:100%; height:180px; object-fit:cover; display:block; } figcaption { padding:6px 8px; font-size:13px; color:var(--muted); }
+pre { background:var(--card); border:1px solid var(--line); padding:10px; overflow-x:auto; font-size:12.5px; border-radius:6px; }
+.flow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:13px; }
+.flow span { border:1px solid var(--line); background:var(--card); padding:4px 8px; border-radius:4px; } .flow b { color:var(--muted); font-weight:400; }
+</style>
+</head>
+<body><main>
+<h1>Recorded albums of the 3 trips</h1>
+<p class="muted">2027-01-01 · code <code>D:\sim-bench-117</code> (branch <code>spec/120-public-api-accounts</code>, no code changed) · output <code>D:\albumify-recorded\</code></p>
+
+<p><b>Goal.</b> Owner decision 30: the website mock is the real website running on recorded albums of the 3 trips.
+One real album was made per trip, and the public album API (spec-120) answers were saved exactly as it returns them,
+with every image they point at. The website can use them as a recorded feed with no translation.</p>
+
+<p><b>Result:</b> <span class="pass">all 3 albums recorded, every check passed</span>. Cloud cost was <b>$0.65</b>
+against an estimate of $0.62 and a $5 cap.</p>
+
+<h2>Per trip</h2>
+<div class="scroll"><table>
+<tr><th>Trip</th><th>Run id</th><th>Ran on</th><th>Time</th><th>Photos</th><th>Picks</th><th>Near-dup</th><th>Not picked</th><th>Set aside</th><th>Removed early</th><th>Moments</th><th>People (small)</th><th>Faces</th><th>Checks</th></tr>
+<tr><td>Slovakia</td><td><code>a9acd5cf</code></td><td>Modal A10G</td><td class="n">6.5 min*</td><td class="n">715</td><td class="n">336</td><td class="n">183</td><td class="n">51</td><td class="n">56</td><td class="n">89</td><td class="n">100</td><td class="n">8 (0)</td><td class="n">1,194</td><td class="pass">PASS</td></tr>
+<tr><td>Germany</td><td><code>4ffee023</code></td><td>Modal L4</td><td class="n">36.9 min</td><td class="n">788</td><td class="n">387</td><td class="n">157</td><td class="n">98</td><td class="n">8</td><td class="n">138</td><td class="n">96</td><td class="n">8 (1)</td><td class="n">1,098</td><td class="pass">PASS</td></tr>
+<tr><td>Budapest</td><td><code>a680ba08</code></td><td>this PC, CPU</td><td class="n">28.5 min</td><td class="n">122</td><td class="n">46</td><td class="n">20</td><td class="n">28</td><td class="n">2</td><td class="n">26</td><td class="n">13</td><td class="n">6 (3)</td><td class="n">345</td><td class="pass">PASS</td></tr>
+</table></div>
+<p class="muted">* Slovakia's feature cache was warm from the November runs (pipeline 132 s). Germany and Budapest ran
+with a cold cache. Full run ids: <code>a9acd5cf-4dfe-4453-9e32-3e0cc8197627</code>,
+<code>4ffee023-faf2-490f-abba-f77b0a1e7826</code>, <code>a680ba08-617f-4ca0-84f7-becb5d915725</code>.
+The checks are: album done; photos and people non-empty (guards SIGHTING-160); Best 10 = 10 and Best 30 = 30; every
+referenced image present (3,272 files, 1.1 GB); no photo without a display or view link; no person without a crop.</p>
+
+<h2>How it was made</h2>
+<div class="flow"><span>trip folder</span><b>→</b><span>owner API: POST albums, POST pipeline/run (default profile)</span><b>→</b><span>Modal GPU worker → Neon + R2<br><small>(Budapest: this PC → SQLite)</small></span><b>→</b><span>probe account owns the run</span><b>→</b><span>fill display + 2048 px view copies</span><b>→</b><span>public API in-process: every GET</span><b>→</b><span>images downloaded, links → img/…</span></div>
+<pre>cwd D:\sim-bench-117, PYTHONPATH=D:/sim-bench-117, ALBUMIFY_ENV_FILE=D:/sim-bench/.env
+python D:/albumify-recorded/tools/run_cloud.py --trip slovakia --source D:/Slovakia26      # --estimate-only first
+python D:/albumify-recorded/tools/run_cloud.py --trip germany  --source D:/Google_Germany
+python D:/albumify-recorded/tools/export_cloud.py slovakia germany
+# Budapest (local SQLite, CPU): run_trip.py --trip budapest --source D:/Budapest2025_Google; export_recorded.py</pre>
+<p>These are filled in with the branch's own code, because the deployed worker (v7, 2026-12-18) and folder runs don't
+make them:</p>
+<ul>
+<li>display copies for every photo (<code>LocalRenders</code>; v7 made them for picks only);</li>
+<li>2048 px view copies without GPS, as <code>UploadStager</code> makes them for website uploads;</li>
+<li>the photo rows' keys, set only on the probe-owned jobs.</li>
+</ul>
+
+<h2>Cost (Modal billing report, 2027-01-01)</h2>
+<div class="scroll"><table>
+<tr><th>Item</th><th>Cost</th></tr>
+<tr><td>A10G GPU (Slovakia)</td><td class="n">$0.084</td></tr>
+<tr><td>L4 GPU (Germany)</td><td class="n">$0.372</td></tr>
+<tr><td>CPU + memory + egress (both)</td><td class="n">$0.192</td></tr>
+<tr><td><b>Total</b></td><td class="n"><b>$0.65</b></td></tr>
+</table></div>
+
+<h2>Failures on the way</h2>
+<ul>
+<li><span class="warn">Budapest, first attempt <code>e3e0f783</code>:</span> step 3 <code>triage_content</code> could not find the RAM++ checkpoint. The worktree has none, because the file is gitignored. I used the public Hugging Face file outside the repo via a PYTHONPATH shim. Fixed in the repo since by <code>b8ad7e0</code> (SIGHTING-167).</li>
+<li><span class="warn">Local Slovakia <code>af9711de</code>:</span> an access violation (0xC0000005) inside RAM++ at photo 85 of 707. It also crashed at RAM++ load in a standalone test (exit 139) and in one restart worker. The crash is random, and it is SIGHTING-127. On the owner's instruction, local runs stopped; the local Germany run <code>9dd14460</code> was stopped by hand before RAM++.</li>
+<li><span class="warn">Germany's estimate was low:</span> 29 min on the GPU against 17.6 min estimated. With a cold cache, RAM++ took 1,147 s (1.46 s/photo) and tilt took 191 s. The estimate assumes 0.6 s/photo.</li>
+</ul>
+
+<h2>Samples (Best 10, top 4 per trip)</h2>
+<p class="muted">Downscaled copies kept in <code>samples/</code> (untracked). The full sets are in <code>D:\albumify-recorded\&lt;trip&gt;\img\</code>.</p>
+<h3>Slovakia</h3>
+<div class="grid">
+<figure><img src="samples/slovakia_01.jpg" alt="Slovakia rank 1"><figcaption>#1 · Best of 4 nearly the same</figcaption></figure>
+<figure><img src="samples/slovakia_02.jpg" alt="Slovakia rank 2"><figcaption>#2 · Best of this moment</figcaption></figure>
+<figure><img src="samples/slovakia_03.jpg" alt="Slovakia rank 3"><figcaption>#3 · Best of this moment</figcaption></figure>
+<figure><img src="samples/slovakia_04.jpg" alt="Slovakia rank 4"><figcaption>#4 · Best of 2 nearly the same</figcaption></figure>
+</div>
+<h3>Germany</h3>
+<div class="grid">
+<figure><img src="samples/germany_01.jpg" alt="Germany rank 1"><figcaption>#1 · Best of this moment</figcaption></figure>
+<figure><img src="samples/germany_02.jpg" alt="Germany rank 2"><figcaption>#2 · Best of 2 nearly the same</figcaption></figure>
+<figure><img src="samples/germany_03.jpg" alt="Germany rank 3"><figcaption>#3 · Best of 3 nearly the same</figcaption></figure>
+<figure><img src="samples/germany_04.jpg" alt="Germany rank 4"><figcaption>#4 · Best of this moment</figcaption></figure>
+</div>
+<h3>Budapest</h3>
+<div class="grid">
+<figure><img src="samples/budapest_01.jpg" alt="Budapest rank 1"><figcaption>#1 · Best of 5 nearly the same</figcaption></figure>
+<figure><img src="samples/budapest_02.jpg" alt="Budapest rank 2"><figcaption>#2 · 2nd best of this moment</figcaption></figure>
+<figure><img src="samples/budapest_03.jpg" alt="Budapest rank 3"><figcaption>#3 · Best of this moment</figcaption></figure>
+<figure><img src="samples/budapest_04.jpg" alt="Budapest rank 4"><figcaption>#4 · Best of 2 nearly the same</figcaption></figure>
+</div>
+
+<h2>Gaps and proposed follow-ups</h2>
+<ul>
+<li>Deploy the branch worker before the website trial, so the worker itself makes display copies for every photo.</li>
+<li>Base the L4 estimate on cold-cache timing; it is about 1.7x low for a first upload.</li>
+<li>No upload rows exist, so <code>rerun_until</code> is null: re-run cannot be exercised from the recording. People have no names. <code>links_expire_at</code> is stale.</li>
+<li>Budapest comes from the local database and the other two from Neon. <code>api/albums.json</code> merges the two lists.</li>
+</ul>
+</main></body></html>
