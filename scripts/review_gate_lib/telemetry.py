@@ -4,7 +4,8 @@ A boundary is a FastAPI route, a Modal function / method, or a job handler (``ru
 ``sim_bench/serving``, or any ``handle_*`` / ``*_handler``). It is logged when it has: a start and an end log (two
 non-error log calls outside except blocks), an error log (error level, or any level inside an except block), and an
 id (``id``, ``*_id`` or ``*Id``) in some log call. A telemetry decorator or ``with`` helper (``TELEMETRY_WRAPPERS``)
-covers all three. Pipeline steps are logged by ``PipelineExecutor`` (start, duration, error per step), so they
+covers all three. Routes are covered as a whole when their module calls a request-logging installer
+(``ROUTE_LOG_INSTALLERS``, e.g. ``install_boundary_logging(app)``: one middleware logging every request). Pipeline steps are logged by ``PipelineExecutor`` (start, duration, error per step), so they
 count as covered, and so does a body that only returns a literal (``/health``). A new boundary (absent at the
 merge base) that misses a part is a FAIL; an existing one a WARN.
 """
@@ -28,6 +29,7 @@ JOB_METHODS = {"run", "calc"}
 HANDLER_NAME = re.compile(r"^handle_|_handler$")
 ID_NAME = re.compile(r"(^|_)id$|[a-z]Id$")          # id, job_id, self.run_id, jobId; not valid / paid
 TELEMETRY_WRAPPERS = {"logged", "traced", "log_boundary", "telemetry", "instrumented"}
+ROUTE_LOG_INSTALLERS = {"install_boundary_logging"}
 FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
@@ -83,6 +85,16 @@ def boundaries(module_path: str, text: str) -> List[Boundary]:
         return []  # ComplexityCheck reports the syntax error
     found = [(q, f, boundary_kind(module_path, f, c)) for q, f, c in _walk_functions(tree.body)]
     return [Boundary(q, kind, f) for q, f, kind in found if kind]
+
+
+def installs_route_logging(text: str) -> bool:
+    """True when the module calls a request-logging installer (a middleware that logs every route)."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return False
+    calls = (n for n in ast.walk(tree) if isinstance(n, ast.Call))
+    return any((_dotted(c) or [""])[-1] in ROUTE_LOG_INSTALLERS for c in calls)
 
 
 def _except_nodes(func: ast.FunctionDef) -> Set[int]:
@@ -153,9 +165,10 @@ class TelemetryCheck:
             return
         found = boundaries(module.path, module.text)
         existing = {b.qualname for b in boundaries(module.path, module.base_text)}
+        routes_logged = installs_route_logging(module.text)
         covered = 0
         for b in found:
-            missing = missing_parts(b.node)
+            missing = [] if routes_logged and b.kind == "route" else missing_parts(b.node)
             covered += not missing
             if missing:
                 new = b.qualname not in existing

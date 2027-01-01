@@ -4,8 +4,8 @@ The worker builds a ``RunOutput`` from its finished context and writes ``results
 plane reads it back, points it at the original photos (:meth:`RunOutput.remap`) and hands it to ``RunPersister``.
 No pictures, no framework objects: the same file comes back from this PC and from the L4.
 
-Over 300 lines on purpose: ``build_image_metrics`` (about 150, moved as it was from ``PipelineService``) is the one
-extraction of per-image metrics from a context, and it belongs with the output it fills.
+``build_image_metrics`` (moved from ``PipelineService``) is the one extraction of per-image metrics from a context;
+it belongs with the output it fills. Its parts are small named readers (face scores, the InsightFace face rows).
 """
 from __future__ import annotations
 
@@ -48,6 +48,99 @@ def build_reason_by_path(step_decisions) -> dict:
     return reason_by_path
 
 
+_FACE_SCORES = ("face_pose_scores", "face_eyes_scores", "face_smile_scores")
+
+
+def _face_scores(context, cache_keys) -> List[List[float]]:
+    """[pose, eyes, smile] values found for the ``<path>:face_<index>`` keys, in key order; missing ones skipped."""
+    found: List[List[float]] = [[], [], []]
+    for key in cache_keys:
+        for values, name in zip(found, _FACE_SCORES):
+            value = getattr(context, name).get(key)
+            if value is not None:
+                values.append(value)
+    return found
+
+
+def _either_path(mapping, path_normalized: str, path: str) -> Any:
+    """``mapping`` under the forward-slash path, else the path as given; ``{}`` when neither or no mapping."""
+    if not mapping:
+        return {}
+    return mapping.get(path_normalized) or mapping.get(path, {})
+
+
+def _forward(path: str) -> str:
+    return path.replace('\\', '/')
+
+
+def _per_image_face_scores(context, path: str, path_normalized: str, insightface_faces) -> List[List[float]]:
+    """Face scores are keyed by cache key: the MediaPipe faces' keys first, the InsightFace faces' when MediaPipe
+    gave no pose score (spec-085: moved as it was)."""
+    faces = context.faces.get(path, [])
+    keys = [f"{_forward(str(face.original_path))}:face_{face.face_index}" for face in faces]
+    scores = _face_scores(context, keys)
+    if not scores[0] and insightface_faces:
+        more = _face_scores(context, [f"{path_normalized}:face_{f.get('face_index', 0)}" for f in insightface_faces])
+        scores = [have + extra for have, extra in zip(scores, more)]
+    return scores
+
+
+def _filter_entry(face_info: Dict) -> Optional[Dict]:
+    """The face's filter scores and box for the UI overlay; None when it has neither."""
+    filter_scores = face_info.get('filter_scores', {})
+    face_bbox = face_info.get('bbox')  # {x, y, w, h, x_px, y_px, w_px, h_px}
+    if not (filter_scores or face_bbox):
+        return None
+    entry = {
+        'face_index': face_info.get('face_index', 0),
+        'confidence': filter_scores.get('confidence') or face_info.get('confidence'),
+        'bbox_ratio': filter_scores.get('bbox_ratio'),
+        'relative_size': filter_scores.get('relative_size'),
+        'eye_ratio': filter_scores.get('eye_ratio'),
+        'filter_passed': face_info.get('filter_passed', True),
+    }
+    if face_bbox:
+        entry['bbox'] = face_bbox  # Include face bounding box for UI overlay
+    return entry
+
+
+def _frontal_entry(face_info: Dict) -> Dict:
+    frontal_scores_data = face_info.get('frontal_scores', {})
+    return {
+        'face_index': face_info.get('face_index', 0),
+        'frontal_score': face_info.get('frontal_score'),
+        'eye_bbox_ratio': frontal_scores_data.get('eye_bbox_ratio'),
+        'asymmetry': frontal_scores_data.get('asymmetry'),
+        'is_clusterable': face_info.get('is_clusterable', True),
+    }
+
+
+def _values(faces, name: str) -> list:
+    return [f[name] for f in faces if f.get(name) is not None]
+
+
+def _passed_face_metrics(passed) -> Dict:
+    """Frontal scores, best frontal score, best centrality and roll angles of the faces that passed filtering."""
+    frontal = [_frontal_entry(f) for f in passed if f.get('frontal_score') is not None]
+    return dict(
+        frontal_scores=frontal or None,
+        best_frontal_score=max((f['frontal_score'] for f in frontal), default=None),
+        best_centrality=max(_values(passed, 'centrality'), default=None),
+        roll_angles=_values(passed, 'roll_angle') or None,
+    )
+
+
+def _insightface_metrics(insightface_data: Dict) -> Dict:
+    """Filter scores of every InsightFace face; the frontal metrics only of the faces that passed."""
+    faces = insightface_data.get('faces', [])
+    return dict(
+        filter_stats=insightface_data.get('filter_stats', {}) or None,
+        filter_scores=[e for e in map(_filter_entry, faces) if e] or None,
+        frontal_stats=insightface_data.get('frontal_stats', {}) or None,
+        **_passed_face_metrics([f for f in faces if f.get('filter_passed', True)]),
+    )
+
+
 def build_image_metrics(context, path: str, reason_by_path: dict = None, selected=None) -> dict:
     """Build complete metrics dict for a single image.
 
@@ -60,111 +153,12 @@ def build_image_metrics(context, path: str, reason_by_path: dict = None, selecte
     so the Results table can show *why* an image was selected/filtered.
     ``selected`` (spec-116): the run's picks by input path; default ``context.selected_images``.
     """
-    # Normalize path for cache key lookups (steps use forward slashes)
-    path_normalized = path.replace('\\', '/')
-
-    # MediaPipe faces (if available)
-    faces = context.faces.get(path, [])
-
-    # Aggregate face scores by iterating over detected faces
-    pose_scores = []
-    eyes_scores = []
-    smile_scores = []
-    for face in faces:
-        face_path = str(face.original_path).replace('\\', '/')
-        cache_key = f"{face_path}:face_{face.face_index}"
-        pose = context.face_pose_scores.get(cache_key)
-        if pose is not None:
-            pose_scores.append(pose)
-        eyes = context.face_eyes_scores.get(cache_key)
-        if eyes is not None:
-            eyes_scores.append(eyes)
-        smile = context.face_smile_scores.get(cache_key)
-        if smile is not None:
-            smile_scores.append(smile)
-
-    # InsightFace person detection (if available)
-    person_data = context.persons.get(path_normalized, {}) if hasattr(context, 'persons') and context.persons else {}
-    # Also try original path format
-    if not person_data:
-        person_data = context.persons.get(path, {}) if hasattr(context, 'persons') and context.persons else {}
-
-    # InsightFace faces (if available) - try both path formats
-    insightface_data = {}
-    if hasattr(context, 'insightface_faces') and context.insightface_faces:
-        insightface_data = context.insightface_faces.get(path_normalized, {})
-        if not insightface_data:
-            insightface_data = context.insightface_faces.get(path, {})
+    path_normalized = _forward(path)                    # steps key their caches with forward slashes
+    person_data = _either_path(getattr(context, 'persons', None), path_normalized, path)
+    insightface_data = _either_path(getattr(context, 'insightface_faces', None), path_normalized, path)
     insightface_faces = insightface_data.get('faces', [])
-
-    # Get InsightFace face scores if MediaPipe faces not available
-    if not pose_scores and insightface_faces:
-        for face_info in insightface_faces:
-            face_index = face_info.get('face_index', 0)
-            cache_key = f"{path_normalized}:face_{face_index}"
-            pose = context.face_pose_scores.get(cache_key)
-            if pose is not None:
-                pose_scores.append(pose)
-            eyes = context.face_eyes_scores.get(cache_key)
-            if eyes is not None:
-                eyes_scores.append(eyes)
-            smile = context.face_smile_scores.get(cache_key)
-            if smile is not None:
-                smile_scores.append(smile)
-
-    # Extract face filtering and frontal scores from InsightFace faces
-    filter_stats = insightface_data.get('filter_stats', {})
-    frontal_stats = insightface_data.get('frontal_stats', {})
-
-    # Get best frontal score, roll angle, and centrality from all faces
-    best_frontal_score = None
-    best_centrality = None
-    roll_angles = []
-    filter_scores_list = []
-    frontal_scores_list = []
-
-    for face_info in insightface_faces:
-        # Filter scores
-        filter_scores = face_info.get('filter_scores', {})
-        face_bbox = face_info.get('bbox')  # {x, y, w, h, x_px, y_px, w_px, h_px}
-        if filter_scores or face_bbox:
-            entry = {
-                'face_index': face_info.get('face_index', 0),
-                'confidence': filter_scores.get('confidence') or face_info.get('confidence'),
-                'bbox_ratio': filter_scores.get('bbox_ratio'),
-                'relative_size': filter_scores.get('relative_size'),
-                'eye_ratio': filter_scores.get('eye_ratio'),
-                'filter_passed': face_info.get('filter_passed', True),
-            }
-            if face_bbox:
-                entry['bbox'] = face_bbox  # Include face bounding box for UI overlay
-            filter_scores_list.append(entry)
-
-        # Frontal scores (only for faces that passed filtering)
-        if face_info.get('filter_passed', True):
-            frontal_score = face_info.get('frontal_score')
-            if frontal_score is not None:
-                frontal_scores_data = face_info.get('frontal_scores', {})
-                frontal_scores_list.append({
-                    'face_index': face_info.get('face_index', 0),
-                    'frontal_score': frontal_score,
-                    'eye_bbox_ratio': frontal_scores_data.get('eye_bbox_ratio'),
-                    'asymmetry': frontal_scores_data.get('asymmetry'),
-                    'is_clusterable': face_info.get('is_clusterable', True),
-                })
-
-                if best_frontal_score is None or frontal_score > best_frontal_score:
-                    best_frontal_score = frontal_score
-
-            centrality = face_info.get('centrality')
-            if centrality is not None:
-                if best_centrality is None or centrality > best_centrality:
-                    best_centrality = centrality
-
-            roll_angle = face_info.get('roll_angle')
-            if roll_angle is not None:
-                roll_angles.append(roll_angle)
-
+    pose_scores, eyes_scores, smile_scores = _per_image_face_scores(context, path, path_normalized,
+                                                                    insightface_faces)
     # spec-085 (C-lite): build the canonical ImageMetrics directly. The schema
     # is the single definition of the shape; this function only supplies the
     # values (the bespoke extraction from context). Returns a dict for the
@@ -175,7 +169,7 @@ def build_image_metrics(context, path: str, reason_by_path: dict = None, selecte
         ava_score=context.ava_scores.get(path),
         sharpness=context.sharpness_scores.get(path),
         cluster_id=context.scene_cluster_labels.get(path),
-        face_count=len(faces) or len(insightface_faces),
+        face_count=len(context.faces.get(path, [])) or len(insightface_faces),
         face_pose_scores=pose_scores or None,
         face_eyes_scores=eyes_scores or None,
         face_smile_scores=smile_scores or None,
@@ -189,15 +183,7 @@ def build_image_metrics(context, path: str, reason_by_path: dict = None, selecte
         person_detected=person_data.get('person_detected'),
         body_facing_score=person_data.get('body_facing_score'),
         person_confidence=person_data.get('confidence'),
-        # Face filtering metrics
-        filter_stats=filter_stats or None,
-        filter_scores=filter_scores_list or None,
-        # Frontal scoring metrics
-        frontal_stats=frontal_stats or None,
-        frontal_scores=frontal_scores_list or None,
-        best_frontal_score=best_frontal_score,
-        best_centrality=best_centrality,
-        roll_angles=roll_angles or None,
+        **_insightface_metrics(insightface_data),
     ).model_dump()
 
 
@@ -237,6 +223,58 @@ def _scaled_box(box: Optional[List[float]], scale: float) -> Optional[List[float
     return [v * scale for v in box]
 
 
+def _selected_inputs(context) -> List[str]:
+    """The picks by input photo: a straightened pick's derived file is folded back (spec-116 R5)."""
+    folded = getattr(context, "straightened_from", {}) or {}
+    return [folded.get(str(p), str(p)) for p in (context.selected_images or [])]
+
+
+def _people(context) -> List[Dict]:
+    from sim_bench.api.services.people_service import people_payload
+
+    clusters = context.refined_people_clusters or context.people_clusters
+    return people_payload(clusters, context.people_thumbnails or None, context.attachment_decisions or None)
+
+
+def _decision_dicts(step_decisions) -> Optional[List[Dict]]:
+    return [{"item_id": d.item_id, "item_type": d.item_type, "step": d.step, "decision": d.decision,
+             "reason": d.reason, "config_used": d.config_used, "metrics": d.metrics}
+            for d in (step_decisions or [])] or None
+
+
+def _scale_face_boxes(metrics: Dict, scale: float) -> None:
+    """The pixel fields of each face box in ``metrics`` (in place) times ``scale``."""
+    for face in metrics.get("filter_scores") or []:
+        bbox = face.get("bbox") or {}
+        for name in _PX_FIELDS:
+            if bbox.get(name) is not None:
+                bbox[name] = bbox[name] * scale
+
+
+def _remap_person(person: Dict, path_map) -> None:
+    """A person's face boxes and thumbnail box in the original's pixels (in place)."""
+    for face in person["face_instances"]:
+        face["bbox"] = _scaled_box(face.get("bbox"), path_map.scale(face["image_path"]))
+    thumb = person.get("thumbnail_image_path")
+    person["thumbnail_bbox"] = _scaled_box(person.get("thumbnail_bbox"), path_map.scale(thumb) if thumb else 1.0)
+    if thumb and path_map.original(thumb) == thumb and person["face_instances"]:
+        # a crop file the worker wrote (legacy pipelines): not returned, so use a face in its photo
+        first = person["face_instances"][0]
+        person["thumbnail_image_path"], person["thumbnail_bbox"] = first["image_path"], first.get("bbox")
+
+
+def _walk_paths(value: Any, path_map) -> Any:
+    """Every string and dict key that IS a staged path, mapped to the original; free text left alone."""
+    if isinstance(value, str):
+        return path_map.original(value)
+    if isinstance(value, list):
+        return [_walk_paths(v, path_map) for v in value]
+    if isinstance(value, dict):
+        return {_walk_paths(k, path_map) if isinstance(k, str) else k: _walk_paths(v, path_map)
+                for k, v in value.items()}
+    return value
+
+
 @dataclass
 class RunOutput:
     total_images: int = 0
@@ -256,12 +294,8 @@ class RunOutput:
     def from_context(cls, context, result) -> "RunOutput":
         """``result`` is the executor's ``PipelineResult``. Picks are named by their input photo: a straightened
         pick's derived file stays on the worker, so ``straightened_from`` is folded back here (spec-116 R5)."""
-        from sim_bench.api.services.people_service import people_payload
-
-        folded = getattr(context, "straightened_from", {}) or {}
-        selected = [folded.get(str(p), str(p)) for p in (context.selected_images or [])]
+        selected = _selected_inputs(context)
         reasons = build_reason_by_path(context.step_decisions)   # spec-084: built once
-        people_clusters = context.refined_people_clusters or context.people_clusters
         return cls(
             total_images=len(context.image_paths),
             filtered_images=len(context.active_images),
@@ -271,12 +305,8 @@ class RunOutput:
             scene_clusters={str(k): [str(p) for p in v] for k, v in (context.scene_clusters or {}).items()},
             face_subclusters=_face_subclusters(context),
             selected_images=selected,
-            people=people_payload(people_clusters, context.people_thumbnails or None,
-                                  context.attachment_decisions or None),
-            step_decisions=[
-                {"item_id": d.item_id, "item_type": d.item_type, "step": d.step, "decision": d.decision,
-                 "reason": d.reason, "config_used": d.config_used, "metrics": d.metrics}
-                for d in (context.step_decisions or [])] or None,
+            people=_people(context),
+            step_decisions=_decision_dicts(context.step_decisions),
             step_timings={r.step_name: r.duration_ms for r in result.step_results},
             siamese_comparisons=context.siamese_comparisons or [],
             total_duration_ms=result.total_duration_ms,
@@ -295,31 +325,9 @@ class RunOutput:
 
         Paths also sit inside nested values (decisions, comparisons, ``<path>:face_N`` keys), so every string
         and dict key that IS a staged path is mapped; free text is left alone."""
-        def walk(value: Any) -> Any:
-            if isinstance(value, str):
-                return path_map.original(value)
-            if isinstance(value, list):
-                return [walk(v) for v in value]
-            if isinstance(value, dict):
-                return {walk(k) if isinstance(k, str) else k: walk(v) for k, v in value.items()}
-            return value
-
         data = asdict(self)
         for path, metrics in data["image_metrics"].items():
-            scale = path_map.scale(path)
-            for face in metrics.get("filter_scores") or []:
-                bbox = face.get("bbox") or {}
-                for name in _PX_FIELDS:
-                    if bbox.get(name) is not None:
-                        bbox[name] = bbox[name] * scale
+            _scale_face_boxes(metrics, path_map.scale(path))
         for person in data["people"]:
-            for face in person["face_instances"]:
-                face["bbox"] = _scaled_box(face.get("bbox"), path_map.scale(face["image_path"]))
-            thumb = person.get("thumbnail_image_path")
-            person["thumbnail_bbox"] = _scaled_box(person.get("thumbnail_bbox"),
-                                                   path_map.scale(thumb) if thumb else 1.0)
-            if thumb and path_map.original(thumb) == thumb and person["face_instances"]:
-                # a crop file the worker wrote (legacy pipelines): not returned, so use a face in its photo
-                first = person["face_instances"][0]
-                person["thumbnail_image_path"], person["thumbnail_bbox"] = first["image_path"], first.get("bbox")
-        return RunOutput(**walk(data))
+            _remap_person(person, path_map)
+        return RunOutput(**_walk_paths(data, path_map))

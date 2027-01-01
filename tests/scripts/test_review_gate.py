@@ -197,6 +197,14 @@ class ut_Telemetry:
             (FAIL, "new job handler handle_retry: no error, id log")}
         assert out.metrics["pkg/boundaries_mod.py"]["telemetry"] == "2/5"      # /health returns a literal: covered
 
+    def test_routes_are_covered_by_an_installed_request_logger(self):
+        text = "\n".join(["def create_app(app):", "    install_boundary_logging(app)", "",
+                          "    @app.get('/v1/albums')", "    def list_albums():", "        pass", "",
+                          "    @app.function()", "    def run_job(job_id):", "        pass", ""])
+        out = TelemetryCheck().calc(_inputs(ModuleFile("pkg/api.py", "py", text)))
+        assert _messages(out.findings) == ["new modal create_app.run_job: no start/end, error, id log"]
+        assert out.metrics["pkg/api.py"]["telemetry"] == "1/2"
+
     def test_lookalike_names_are_not_routes_or_ids(self):
         text = "\n".join(["import logging", "logger = logging.getLogger(__name__)", "", "",
                           "@mapper.get('/x')", "def not_a_route():", "    pass", "", "",

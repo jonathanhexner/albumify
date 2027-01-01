@@ -29,6 +29,7 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import QUEUED, STAGING
 from sim_bench.control.models import Job, Upload
 from sim_bench.storage.object_store import ObjectStore
+from sim_bench.utils.boundary_log import log_boundary
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +79,10 @@ class RetentionSweeper:
 
     def calc(self, inputs: Optional[SweepInputs] = None) -> SweepResult:
         now = inputs.now if inputs is not None else self._clock()
+        with log_boundary("job retention_sweep", now.date()):
+            return self._sweep(now)
+
+    def _sweep(self, now: datetime) -> SweepResult:
         res = SweepResult()
         for upload_id, needed in self.due(now):
             if needed:

@@ -221,7 +221,7 @@ class PipelineService:
             raise KeyError(run_id)
         files = self._service.delete_job(run_id) if has_job else 0     # refuses a live job, before any delete
         if run is not None:
-            from sim_bench.api.database.run_rows import delete_run_rows
+            from sim_bench.serving.run_rows import delete_run_rows
             delete_run_rows(self._session, run_id)              # shared with the public site's purge (spec-120)
             self._session.commit()
         return {"run_id": run_id, "deleted_files": files, "deleted_run": run is not None}
