@@ -4,6 +4,22 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-169: `test_pipeline_runner_playwright` fails when the PC is busy: a fixed 3 s wait after the first page load
+**Status**: RESOLVED 2027-01-01 (spec-120 gate v2 lane)
+**Severity**: Low (a test, no product code)
+**Persona**: Test infrastructure
+
+**Symptom**: `tests/test_pipeline_runner_playwright.py::ut_PipelineRunnerE2E::test_page_renders_without_error` failed in
+the full suite and 2 of 2 times alone on `lane/120-gate-v2-debt`; at `spec/120-public-api-accounts` (base) it failed 1 of 2
+alone. The file run passed.
+**Root cause**: each test waited a fixed `wait_for_timeout(3000)` after `goto`; the test page's first render (cold
+import of `app.streamlit.components.pipeline_runner`, 3-5 s, plus Streamlit start) took 6-12 s with other lanes' suites
+on the same PC (page dumped at 3 s and 6 s: only "Stop / Deploy"; at 12 s the full page and `PAGE_RENDERED_OK`).
+Not the refactor: the same import took 4.6-5.4 s at the base and 3.1-4.4 s on the branch.
+**Fix**: the five initial waits are `wait_for_selector("text=PAGE_RENDERED_OK", timeout=30000)`: the page's own
+end-of-render marker. Verified: the test 3 of 3 alone, the file 5 of 5.
+**Prevention**: LEARNINGS 2027-01-01 (wait for a marker, never a fixed time, in Playwright tests).
+
 ### SIGHTING-168: local album runs crash natively (0xC0000005) on big trips; the PC's commit charge is at 95% and the pipeline logs no memory use
 **Status**: OPEN 2027-01-01 (local recording runs paused by the owner)
 **Severity**: High for local runs and tests on this PC; the cloud worker is not affected so far

@@ -141,3 +141,160 @@ No module of `control/` or `storage/` imports `public_api/` (grep).
 0 High, 1 Medium open (F6: the real checks, ticketed in updates.md and tasks T6.4b / T6.7c / T6.10 / T7.3-T7.5),
 5 Low (R1-R3 in TODO.md, R4-R5 documented here). M1 found and fixed. Nothing blocks; spec-120 stays In Progress until
 the real checks pass (owner decision 24: merge after the SIGHTING-160 proof run and a clean review).
+
+## 2027-01-01 — Gate v2 debt pass (owner decision 35): 0 FAIL, pre-merge
+
+Branch `lane/120-gate-v2-debt` (from spec-120's `HEAD`, base `main`). Scope: every FAIL of the gate v2 scorecard on
+`--base main` fixed, with no behaviour change; WARNs cut where cheap; SOLID scored per module. Scorecard:
+[scorecard_gate_v2.md](scorecard_gate_v2.md) (`python -m scripts.review_gate --base main --out ...`).
+
+| Gate run | Modules | FAIL | WARN | Exit |
+|---|---|---|---|---|
+| Before (spec-126 baseline, `2073a65`) | 56 | 78 | 69 | 1 |
+| Before (this branch's start, `ad7ba08`) | 74 | 76 | 70 | 1 |
+| After the refactor (`1d0b440`) | 84 | 0 | 64 | 0 |
+| **After merging spec-120's SIGHTING-167 fix (`7669ca3`)** | 94 | **0** | 65 | **0** |
+
+### Part 1 — How it works (what moved)
+
+```
+public_api/app.py ── install_boundary_logging(app) ──> public_api/request_log.py ──> utils/boundary_log.py
+serving/modal_app.py (every Modal function) ── with log_boundary("modal <name>", id) ──────────┘
+serving/{job_service,curate_job,upload_stager,worker_persister,queue_watcher,retention}.py ─┘
+
+pipeline/steps/select_best.py (thin, 41 SLOC) ──> album/best_picker.py  BestPicker.calc(PickInputs) -> PickResult
+                                                └> album/best_picker_config.py  SELECT_BEST_SCHEMA
+pipeline/steps/cluster_scenes.py (thin, 31 SLOC)──> album/scene_clusterer.py  SceneClusterer.calc(...) -> ...Result
+public_api/album_repo.py (reads) ─ inherits ─> public_api/people_edits.py (PeopleEdits) ; views -> album_views.py
+serving/job_service.py ──> serving/job_estimate.py (cost_estimate), serving/job_files.py (FolderStager, discard)
+public_api/deleter.py ──> serving/run_rows.py (moved from api/database/run_rows.py: no owner-API import)
+pipeline/executor.py ──> pipeline/isolation.py (drain / stop / outcome of an isolated step)
+```
+
+Every other FAIL was a function split into small named functions in the same module, or a table
+(`Limits._CHECKS`). Public names kept (re-exported where moved: `album_repo` re-exports the views and refusals,
+`job_service` re-exports `Estimate`).
+
+### Part 2 — Findings by checklist section
+
+| Section | Verdict | Evidence |
+|---|---|---|
+| 1 Structure | pass-with-follow-up | Every changed module under 300 SLOC or with a `Size note:` (`modal_app.py`: the deploy manifest, tests read its source); step files 41 and 31 SLOC; dead `_apply_siamese_tiebreaker` (no caller) removed with the move; unused `update` import in `control/run_steps.py` removed. Follow-up: 65 WARNs, mostly >4 parameters on constructors (G2). |
+| 2 Code quality | pass | Max complexity 10, nesting 3 in every changed module (gate). No new `try` except `log_boundary` (logs by type and re-raises) and the moved bodies' own I/O guards. Precedence: `_staged_note` keeps the original `a + b if c else ""` grouping (checked). |
+| 3 Naming | pass | New modules say what they hold (`best_picker`, `scene_clusterer`, `album_views`, `people_edits`, `job_estimate`, `job_files`, `isolation`, `boundary_log`, `request_log`); `__all__` on each. |
+| 4 Layering | pass-with-follow-up | Public API -> owner API import gone (`deleter.py` -> `serving/run_rows.py`; `test_modal_images` updated to the new module name). `sim_bench.pipeline.context` taken out of the "engine" contract in `pyproject.toml` with the reason (PipelineContext is the albums' data carrier and holds the face_cluster `FilterContext`); `pipeline/isolation.py` added to the engine contract. This is a reclassification, not a fix: G1. |
+| 5 Testability | pass | Inventory: new `tests/public_api/test_request_log.py` (5: start/end/ms/notes, error by type and re-raised with no message text, every request logged with route template + status + 12-char id, a 401 logged, ids unique); `tests/scripts/test_review_gate.py` +1 (installer covers routes, not Modal functions). Adapted: `test_results_metrics.py` (drove the moved private `_compute_composite_scores`; now `BestPicker.composite_scores`), `test_modal_images.py` (module name). No behaviour change, shown three ways: (a) old-vs-new randomized equivalence run against `HEAD`'s files: `build_image_metrics` 3000 contexts + `RunOutput.remap` 500, `SelectBestStep` 1500 runs (scene and face-subcluster paths, noise, thresholds, near-dup times, progress calls, decisions, schema), `normalize` 2000, `prd_lint` every `specs/*/spec.md`; (b) the full suite; (c) the Budapest gate. |
+| 6 Boundary contracts | pass | No contract changed. Telemetry now at every public-API request, Modal function and serving job handler; logs carry kind, id, ms, status, exception type only (no token, URL values, body, photo name: asserted in `test_request_log.py`). |
+| 7 Documentation | pass | `docs/architecture/classes.html` (one row: the split and the moved names); checklist section 9 telemetry row names `log_boundary` and `install_boundary_logging`; this section, updates.md, tasks.md W8. CHANGES_LOG entry drafted in updates.md (the lead writes CHANGES_LOG). |
+| 8 Risk register | pass-with-follow-up | Gate rule change: a module calling `install_boundary_logging(app)` counts its routes as logged (`scripts/review_gate_lib/telemetry.py`, tested); only routes, not Modal functions or handlers. G1-G6 ticketed in TODO.md. |
+| 9 Gate v2 | pass | 0 FAIL on `--base main` (94 modules after the merge); SOLID below. Merge note: spec-120's SIGHTING-167 fix (`73f33d3`) merged in; both lanes had split `PipelineService.live` the same way (theirs kept); `resolve_model` and `model_files` of the old step moved into `SiameseLoader`. |
+
+Reviewer overrules: none. Judgement rules: no domain rule in a generic module (`boundary_log.py` imports nothing of
+the project; `request_log.py` sits in `public_api`, not `utils`).
+
+**Results:** full suite on the merged code (`7669ca3` + the SIGHTING-169 test fix): **2427 passed, 0 failed**, 71 skipped, 138 deselected (`tests/ -q --ignore=tests/face_clustering/e2e_budapest`, 22 min on a shared PC). The run before the fix had 1 failure, `test_pipeline_runner_playwright::test_page_renders_without_error`: reproduced at the base (1 of 2 alone), root cause a fixed 3 s wait against a 6-12 s first render under load, fixed and filed as SIGHTING-169 (resolved). Before the merge: 2415 passed, 0 failed. Budapest gate (`-m budapest tests/face_clustering/e2e_budapest/`): **11 passed** on the merged code (and 11 before the merge). It drives the face-clustering app, which does not run `select_best` / `cluster_scenes`; for those two steps the evidence is the randomized old-vs-new equivalence.
+
+### SOLID (1-5; none below 3; every 3 has a TODO ticket)
+
+| Module | S | O | L | I | D | Evidence |
+|---|---|---|---|---|---|---|
+| `scripts/backfill_run_steps.py` | 4 | 4 | 5 | 4 | 4 | one job: copy recorded steps into `run_steps`; `backfill(db, session)` takes its stores |
+| `scripts/build_picks_review.py` | 4 | 4 | 5 | 4 | 4 | CLI over `picks_review/*`; builds one report |
+| `scripts/check_google_signin.py` | 5 | 4 | 5 | 5 | 4 | one probe, one exit code |
+| `scripts/picks_review/labels.py` | 5 | 4 | 5 | 5 | 4 | labels file read/write only |
+| `scripts/picks_review/run_source.py` | 4 | 4 | 5 | 3 | 4 | I=3: `_from_results` 6 parameters (G2) |
+| `scripts/picks_review/score_report.py` | 4 | 4 | 5 | 4 | 4 | one report from labels + picks |
+| `scripts/prd_lint.py` | 4 | 4 | 5 | 4 | 4 | each rule a small `_check_*` over parsed sections; `lint(spec, root)` root injected |
+| `scripts/public_upload_trial.py` | 4 | 4 | 5 | 4 | 4 | upload / wait / read_back split; real services passed in |
+| `scripts/r2_cors.py` | 5 | 4 | 5 | 5 | 4 | one bucket rule set |
+| `scripts/review_gate.py` + `review_gate_lib/*` (12) | 4 | 5 | 5 | 4 | 4 | scored in [spec-126 REVIEW](../126-review-gate-v2/REVIEW.html); `telemetry.py` S=3 kept (spec-126 TODO F1), now also reads installers (one function added) |
+| `scripts/score_review.py` | 4 | 4 | 5 | 4 | 4 | one scoring pass over a labels file |
+| `scripts/secret_scan.py` | 5 | 4 | 5 | 5 | 4 | values read, tree + history scanned, never printed |
+| `sim_bench/album/best_picker.py` | 4 | 4 | 5 | 4 | 3 | D=3: `PickInputs.scores` is the pipeline context the scoring strategies read (G3); `Scorers` injectable (test uses fakes) |
+| `sim_bench/album/best_picker_config.py` | 5 | 4 | 5 | 5 | 5 | data only |
+| `sim_bench/album/near_duplicates.py` | 5 | 4 | 5 | 5 | 5 | plain data in, map out |
+| `sim_bench/album/normalizer.py` | 4 | 4 | 5 | 3 | 4 | I=3: `classify` 6 parameters (existing, G2) |
+| `sim_bench/album/scene_clusterer.py` | 4 | 4 | 5 | 4 | 4 | clustering method from `load_clustering_method`; inputs plain dicts + optional SceneDistance |
+| `sim_bench/album/scene_split.py` | 5 | 4 | 5 | 5 | 5 | labels + times in, labels out |
+| `sim_bench/album/tiers.py` | 5 | 4 | 5 | 5 | 5 | pure ranking |
+| `sim_bench/api/routers/pipeline.py` | 4 | 4 | 5 | 4 | 4 | frozen owner API; 7 routes unlogged (WARN, G4) |
+| `sim_bench/api/services/pipeline_service.py` | 3 | 3 | 5 | 4 | 4 | S/O=3: owner-API facade over runs, results, steps, live state (frozen; G4) |
+| `sim_bench/control/album_builder.py` | 4 | 4 | 5 | 4 | 4 | read / apply edits / assemble split; edit kinds in one `_apply` |
+| `sim_bench/control/db.py` | 5 | 4 | 5 | 5 | 4 | engine + sessions |
+| `sim_bench/control/jobs.py` | 4 | 4 | 5 | 3 | 4 | I=3: `JobRepo.create` 7 parameters (G2) |
+| `sim_bench/control/loader.py` | 4 | 4 | 5 | 4 | 4 | files -> rows; `_PhotoSources` groups a row's inputs |
+| `sim_bench/control/local_renders.py` | 4 | 4 | 5 | 4 | 4 | `_Run` carries one calc's state; store injected |
+| `sim_bench/control/models.py` | 4 | 4 | 5 | 4 | 5 | ORM models only |
+| `sim_bench/control/run_steps.py` | 4 | 4 | 5 | 3 | 4 | I=3: `end` 6 parameters (G2) |
+| `sim_bench/pipeline/context.py` | 3 | 4 | 5 | 3 | 3 | the shared data bag of every step; imports face_cluster `FilterContext` (G1) |
+| `sim_bench/pipeline/executor.py` | 4 | 4 | 5 | 4 | 4 | runs steps; isolated-step parent side now in `isolation.py`; 8 try blocks (WARN) |
+| `sim_bench/pipeline/isolation.py` | 5 | 4 | 5 | 5 | 4 | drain / stop / outcome of one child |
+| `sim_bench/pipeline/run.py` | 4 | 4 | 5 | 3 | 4 | I=3: `run_pipeline` 7 parameters (G2) |
+| `sim_bench/pipeline/steps/cluster_scenes.py` | 5 | 4 | 5 | 5 | 4 | thin: context -> `SceneClusterer.calc` -> context |
+| `sim_bench/pipeline/steps/configs/cluster_scenes.py` | 5 | 4 | 5 | 5 | 5 | typed config |
+| `sim_bench/pipeline/steps/select_best.py` | 5 | 4 | 5 | 5 | 4 | thin: context -> `BestPicker.calc` -> context |
+| `sim_bench/public_api/__init__.py` | 5 | 5 | 5 | 5 | 5 | empty |
+| `sim_bench/public_api/accounts.py` | 5 | 4 | 5 | 5 | 4 | accounts only |
+| `sim_bench/public_api/album_repo.py` | 4 | 4 | 5 | 4 | 4 | reads only (edits in the mixin, views in `album_views`); sessions injected |
+| `sim_bench/public_api/album_views.py` | 5 | 4 | 5 | 5 | 5 | dataclasses + refusals |
+| `sim_bench/public_api/app.py` | 3 | 4 | 5 | 3 | 4 | S/I=3: 20 route closures in `create_app` (10 parameters); logging now one middleware (G5) |
+| `sim_bench/public_api/auth.py` | 5 | 4 | 5 | 4 | 4 | JWT verify; key set injectable |
+| `sim_bench/public_api/deleter.py` | 4 | 4 | 5 | 3 | 4 | I=3: `__init__` 7 parameters (G2); no owner-API import any more |
+| `sim_bench/public_api/limits.py` | 4 | 5 | 5 | 4 | 5 | rules a table: a new limit is a row |
+| `sim_bench/public_api/names.py` | 5 | 4 | 5 | 5 | 5 | text cleaning + date names |
+| `sim_bench/public_api/people_edits.py` | 4 | 4 | 4 | 4 | 3 | D=3: mixin uses the host's `_sessions`, `_clock`, `limits`, `wording` implicitly (G6) |
+| `sim_bench/public_api/reports.py` | 5 | 4 | 5 | 5 | 4 | one refusal type |
+| `sim_bench/public_api/request_log.py` | 5 | 4 | 5 | 5 | 5 | one middleware over `log_boundary` |
+| `sim_bench/public_api/schemas.py` | 5 | 4 | 5 | 5 | 5 | Pydantic models |
+| `sim_bench/public_api/signin_probe.py` | 4 | 4 | 5 | 4 | 4 | one probe |
+| `sim_bench/public_api/uploads.py` | 3 | 4 | 5 | 3 | 4 | S/I=3: create, complete, re-run, estimate in one service, `__init__` 11 parameters (G5) |
+| `sim_bench/public_api/wording.py` | 5 | 4 | 5 | 5 | 5 | load + check the words file |
+| `sim_bench/serving/curate_job.py` | 4 | 4 | 5 | 3 | 4 | I=3: `run_pipeline` 8 parameters (G2); runner, builder, persister injected |
+| `sim_bench/serving/db_progress.py` | 4 | 4 | 5 | 3 | 4 | I=3: `__init__` 7 parameters (G2) |
+| `sim_bench/serving/dispatcher.py` | 4 | 4 | 5 | 4 | 5 | start / spend / watchdog injected |
+| `sim_bench/serving/input_store.py` | 5 | 4 | 5 | 5 | 5 | content-keyed store |
+| `sim_bench/serving/job_estimate.py` | 5 | 4 | 5 | 5 | 5 | pure cost rule |
+| `sim_bench/serving/job_files.py` | 4 | 4 | 5 | 5 | 4 | staging + clean-up of one job's files |
+| `sim_bench/serving/job_service.py` | 3 | 4 | 5 | 4 | 4 | S=3: create, run, cancel, delete, estimate of jobs in one class (G5); run now 7 small methods |
+| `sim_bench/serving/modal_app.py` | 3 | 4 | 5 | 4 | 3 | the deploy manifest (Size note); images + functions together by Modal's design; concrete stores built inside (G5) |
+| `sim_bench/serving/pipeline_runner.py` | 5 | 4 | 5 | 5 | 4 | spec -> plan |
+| `sim_bench/serving/queue_kick.py` | 5 | 4 | 5 | 5 | 4 | one kick |
+| `sim_bench/serving/queue_watcher.py` | 5 | 4 | 5 | 4 | 5 | clock and sleep injected |
+| `sim_bench/serving/retention.py` | 5 | 4 | 5 | 5 | 4 | one sweep |
+| `sim_bench/serving/run_output.py` | 4 | 4 | 5 | 4 | 4 | one output + small readers |
+| `sim_bench/serving/run_record.py` | 4 | 4 | 5 | 4 | 4 | one place a run is made |
+| `sim_bench/serving/run_rows.py` | 5 | 4 | 5 | 5 | 4 | two delete functions |
+| `sim_bench/serving/run_watchdog.py` | 5 | 4 | 5 | 5 | 5 | remote injected |
+| `sim_bench/serving/staging.py` | 5 | 4 | 5 | 5 | 5 | image resize helpers |
+| `sim_bench/serving/upload_stager.py` | 4 | 4 | 5 | 4 | 4 | `_Batch` holds one calc's state; stores injected |
+| `sim_bench/serving/worker_persister.py` | 4 | 4 | 5 | 4 | 4 | results -> store + rows, one call |
+| `sim_bench/storage/object_store.py` | 4 | 5 | 5 | 4 | 5 | `ObjectStore` with local and R2 implementations, substitutable (tests) |
+| `sim_bench/album/services/face_embedding_service.py` | 4 | 4 | 5 | 4 | 4 | SIGHTING-167 lane (merged in): model path through `resolve_model`; gate pass |
+| `sim_bench/image_quality_models/ava_model_wrapper.py` | 4 | 4 | 5 | 4 | 4 | SIGHTING-167 lane: one model wrapper, path resolved once |
+| `sim_bench/image_quality_models/siamese_model_wrapper.py` | 4 | 4 | 5 | 4 | 4 | SIGHTING-167 lane: as above |
+| `sim_bench/model_hub/models_dir.py` | 5 | 4 | 5 | 5 | 5 | SIGHTING-167 lane: one resolver (`ALBUMIFY_MODELS_DIR`) |
+| `sim_bench/occlusion_bench/scorer.py` | 4 | 4 | 5 | 4 | 4 | SIGHTING-167 lane: path change only; one swallowed-exception WARN (existing) |
+| `sim_bench/pipeline/model_check.py` | 5 | 4 | 5 | 5 | 4 | SIGHTING-167 lane: steps declare `model_files`, one check before a local run |
+| `sim_bench/pipeline/steps/score_ava.py` | 4 | 4 | 5 | 4 | 4 | SIGHTING-167 lane: 69 SLOC step, `model_files` |
+| `sim_bench/pipeline/steps/score_occlusion.py` | 4 | 4 | 5 | 4 | 4 | SIGHTING-167 lane: `model_files` added |
+| `sim_bench/pipeline/steps/triage_content.py` | 4 | 4 | 5 | 4 | 4 | SIGHTING-167 lane: `model_files` added |
+| `sim_bench/triage/content.py` | 4 | 4 | 5 | 4 | 4 | SIGHTING-167 lane: RAM++ path through `resolve_model` |
+| `sim_bench/utils/boundary_log.py` | 5 | 4 | 5 | 5 | 5 | one context manager, no project import |
+
+Threes and their tickets (TODO.md, "spec-120 gate v2"): G1 `pipeline/context.py`; G2 the >4-parameter functions
+(`run_source`, `normalizer.classify`, `jobs.create`, `run_steps.end`, `run.run_pipeline`, `deleter.__init__`,
+`curate_job.run_pipeline`, `db_progress.__init__`); G3 `best_picker` score source; G4 owner-API
+`pipeline_service` / `routers/pipeline.py` (frozen: only if the owner API is touched again); G5 `app.py`,
+`uploads.py`, `job_service.py`, `modal_app.py`; G6 `people_edits` mixin.
+
+### Part 3 — Verdict
+
+| Area | Verdict |
+|---|---|
+| Gate v2 FAILs (76) | **Accept**: 0 FAIL, exit 0 |
+| Telemetry (shared helper, middleware, Modal, handlers) | **Accept** |
+| Thin steps (select_best, cluster_scenes) | **Accept**: equivalence + Budapest |
+| Contract reclassification of `pipeline.context` | **Accept with follow-up** (G1, owner may prefer moving the filter registry) |
+| WARNs 65 | **Accept with follow-up** (G2) |
+
+0 High. Follow-ups G1-G6 in TODO.md (section "spec-120 gate v2"). spec-120 stays In Progress (its real checks, F6).

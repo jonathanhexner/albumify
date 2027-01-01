@@ -292,6 +292,9 @@ launch)</a></li>
 <li><a href="#w7-retention-reports-deploy"
 id="toc-w7-retention-reports-deploy">W7: Retention, reports,
 deploy</a></li>
+<li><a href="#w8-gate-v2-debt-owner-decision-35-pre-merge-2027-01-01"
+id="toc-w8-gate-v2-debt-owner-decision-35-pre-merge-2027-01-01">W8: Gate
+v2 debt (owner decision 35, pre-merge; 2027-01-01)</a></li>
 <li><a href="#close-out" id="toc-close-out">Close-out</a></li>
 </ul></li>
 </ul>
@@ -867,6 +870,34 @@ waits for ~31 Dec)</li>
 <code>/health</code> and a scan of the deployed image's logs wait for
 ~31 Dec)</li>
 </ul>
+<h2 id="w8-gate-v2-debt-owner-decision-35-pre-merge-2027-01-01">W8: Gate
+v2 debt (owner decision 35, pre-merge; 2027-01-01)</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T8a.1 Shared boundary
+logging: <code>sim_bench/utils/boundary_log.py</code>
+<code>log_boundary(kind, id)</code>; public API middleware
+<code>public_api/request_log.py</code>; Modal functions and serving job
+handlers wrapped — <code>tests/public_api/test_request_log.py</code>
+5</label></li>
+<li><label><input type="checkbox" checked="" />T8a.2 Thin steps:
+<code>select_best</code> -&gt; <code>album/best_picker.py</code>
+<code>BestPicker.calc</code>; <code>cluster_scenes</code> -&gt;
+<code>album/scene_clusterer.py</code> <code>SceneClusterer.calc</code>
+(randomized old-vs-new equivalence; Budapest gate)</label></li>
+<li><label><input type="checkbox" checked="" />T8a.3 Domain leak:
+<code>run_rows</code> moved to <code>serving/</code>;
+<code>pipeline.context</code> reclassified in the engine contract
+(G1)</label></li>
+<li><label><input type="checkbox" checked="" />T8a.4 Complexity, size
+and nesting FAILs split into named functions / tables (76 -&gt; 0); gate
+exit 0 on <code>--base main</code></label></li>
+<li><label><input type="checkbox" checked="" />T8a.5 Full suite,
+Budapest gate, REVIEW.md section "2027-01-01 — Gate v2 debt pass" with
+SOLID; follow-ups G1-G7 in TODO.md</label></li>
+</ul>
+<p><strong>Checkpoint:</strong>
+<code>python -m scripts.review_gate --base main</code> exits 0; full
+suite 0 failed; Budapest green.</p>
 <h2 id="close-out">Close-out</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" />T8.1 One invited account: 200 photos

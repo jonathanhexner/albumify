@@ -274,6 +274,10 @@ href="#2026-12-28--w6c-delete-restore-purge-t67a-album-name-w7-retention-reports
 id="toc-2026-12-28--w6c-delete-restore-purge-t67a-album-name-w7-retention-reports-sweep-and-api-on-modal">2026-12-28
 — W6c (delete, restore, purge), T6.7a (album name), W7 (retention,
 reports, sweep and API on Modal)</a></li>
+<li><a
+href="#2027-01-01--gate-v2-debt-pass-owner-decision-35-0-fail-pre-merge"
+id="toc-2027-01-01--gate-v2-debt-pass-owner-decision-35-0-fail-pre-merge">2027-01-01
+— Gate v2 debt pass (owner decision 35): 0 FAIL, pre-merge</a></li>
 </ul></li>
 </ul>
 </nav>
@@ -829,6 +833,1034 @@ and tasks T6.4b / T6.7c / T6.10 / T7.3-T7.5), 5 Low (R1-R3 in TODO.md,
 R4-R5 documented here). M1 found and fixed. Nothing blocks; spec-120
 stays In Progress until the real checks pass (owner decision 24: merge
 after the SIGHTING-160 proof run and a clean review).</p>
+<h2
+id="2027-01-01--gate-v2-debt-pass-owner-decision-35-0-fail-pre-merge">2027-01-01
+— Gate v2 debt pass (owner decision 35): 0 FAIL, pre-merge</h2>
+<p>Branch <code>lane/120-gate-v2-debt</code> (from spec-120's
+<code>HEAD</code>, base <code>main</code>). Scope: every FAIL of the
+gate v2 scorecard on <code>--base main</code> fixed, with no behaviour
+change; WARNs cut where cheap; SOLID scored per module. Scorecard: <a
+href="scorecard_gate_v2.md">scorecard_gate_v2.md</a>
+(<code>python -m scripts.review_gate --base main --out ...</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Gate run</th>
+<th>Modules</th>
+<th>FAIL</th>
+<th>WARN</th>
+<th>Exit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before (spec-126 baseline, <code>2073a65</code>)</td>
+<td>56</td>
+<td>78</td>
+<td>69</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Before (this branch's start, <code>ad7ba08</code>)</td>
+<td>74</td>
+<td>76</td>
+<td>70</td>
+<td>1</td>
+</tr>
+<tr>
+<td>After the refactor (<code>1d0b440</code>)</td>
+<td>84</td>
+<td>0</td>
+<td>64</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>After merging spec-120's SIGHTING-167 fix
+(<code>7669ca3</code>)</strong></td>
+<td>94</td>
+<td><strong>0</strong></td>
+<td>65</td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="part-1--how-it-works-what-moved">Part 1 — How it works (what
+moved)</h3>
+<pre><code>public_api/app.py ── install_boundary_logging(app) ──&gt; public_api/request_log.py ──&gt; utils/boundary_log.py
+serving/modal_app.py (every Modal function) ── with log_boundary(&quot;modal &lt;name&gt;&quot;, id) ──────────┘
+serving/{job_service,curate_job,upload_stager,worker_persister,queue_watcher,retention}.py ─┘
+
+pipeline/steps/select_best.py (thin, 41 SLOC) ──&gt; album/best_picker.py  BestPicker.calc(PickInputs) -&gt; PickResult
+                                                └&gt; album/best_picker_config.py  SELECT_BEST_SCHEMA
+pipeline/steps/cluster_scenes.py (thin, 31 SLOC)──&gt; album/scene_clusterer.py  SceneClusterer.calc(...) -&gt; ...Result
+public_api/album_repo.py (reads) ─ inherits ─&gt; public_api/people_edits.py (PeopleEdits) ; views -&gt; album_views.py
+serving/job_service.py ──&gt; serving/job_estimate.py (cost_estimate), serving/job_files.py (FolderStager, discard)
+public_api/deleter.py ──&gt; serving/run_rows.py (moved from api/database/run_rows.py: no owner-API import)
+pipeline/executor.py ──&gt; pipeline/isolation.py (drain / stop / outcome of an isolated step)</code></pre>
+<p>Every other FAIL was a function split into small named functions in
+the same module, or a table (<code>Limits._CHECKS</code>). Public names
+kept (re-exported where moved: <code>album_repo</code> re-exports the
+views and refusals, <code>job_service</code> re-exports
+<code>Estimate</code>).</p>
+<h3 id="part-2--findings-by-checklist-section-1">Part 2 — Findings by
+checklist section</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Verdict</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Structure</td>
+<td>pass-with-follow-up</td>
+<td>Every changed module under 300 SLOC or with a
+<code>Size note:</code> (<code>modal_app.py</code>: the deploy manifest,
+tests read its source); step files 41 and 31 SLOC; dead
+<code>_apply_siamese_tiebreaker</code> (no caller) removed with the
+move; unused <code>update</code> import in
+<code>control/run_steps.py</code> removed. Follow-up: 65 WARNs, mostly
+&gt;4 parameters on constructors (G2).</td>
+</tr>
+<tr>
+<td>2 Code quality</td>
+<td>pass</td>
+<td>Max complexity 10, nesting 3 in every changed module (gate). No new
+<code>try</code> except <code>log_boundary</code> (logs by type and
+re-raises) and the moved bodies' own I/O guards. Precedence:
+<code>_staged_note</code> keeps the original
+<code>a + b if c else ""</code> grouping (checked).</td>
+</tr>
+<tr>
+<td>3 Naming</td>
+<td>pass</td>
+<td>New modules say what they hold (<code>best_picker</code>,
+<code>scene_clusterer</code>, <code>album_views</code>,
+<code>people_edits</code>, <code>job_estimate</code>,
+<code>job_files</code>, <code>isolation</code>,
+<code>boundary_log</code>, <code>request_log</code>);
+<code>__all__</code> on each.</td>
+</tr>
+<tr>
+<td>4 Layering</td>
+<td>pass-with-follow-up</td>
+<td>Public API -&gt; owner API import gone (<code>deleter.py</code>
+-&gt; <code>serving/run_rows.py</code>; <code>test_modal_images</code>
+updated to the new module name). <code>sim_bench.pipeline.context</code>
+taken out of the "engine" contract in <code>pyproject.toml</code> with
+the reason (PipelineContext is the albums' data carrier and holds the
+face_cluster <code>FilterContext</code>);
+<code>pipeline/isolation.py</code> added to the engine contract. This is
+a reclassification, not a fix: G1.</td>
+</tr>
+<tr>
+<td>5 Testability</td>
+<td>pass</td>
+<td>Inventory: new <code>tests/public_api/test_request_log.py</code> (5:
+start/end/ms/notes, error by type and re-raised with no message text,
+every request logged with route template + status + 12-char id, a 401
+logged, ids unique); <code>tests/scripts/test_review_gate.py</code> +1
+(installer covers routes, not Modal functions). Adapted:
+<code>test_results_metrics.py</code> (drove the moved private
+<code>_compute_composite_scores</code>; now
+<code>BestPicker.composite_scores</code>),
+<code>test_modal_images.py</code> (module name). No behaviour change,
+shown three ways: (a) old-vs-new randomized equivalence run against
+<code>HEAD</code>'s files: <code>build_image_metrics</code> 3000
+contexts + <code>RunOutput.remap</code> 500, <code>SelectBestStep</code>
+1500 runs (scene and face-subcluster paths, noise, thresholds, near-dup
+times, progress calls, decisions, schema), <code>normalize</code> 2000,
+<code>prd_lint</code> every <code>specs/*/spec.md</code>; (b) the full
+suite; (c) the Budapest gate.</td>
+</tr>
+<tr>
+<td>6 Boundary contracts</td>
+<td>pass</td>
+<td>No contract changed. Telemetry now at every public-API request,
+Modal function and serving job handler; logs carry kind, id, ms, status,
+exception type only (no token, URL values, body, photo name: asserted in
+<code>test_request_log.py</code>).</td>
+</tr>
+<tr>
+<td>7 Documentation</td>
+<td>pass</td>
+<td><code>docs/architecture/classes.html</code> (one row: the split and
+the moved names); checklist section 9 telemetry row names
+<code>log_boundary</code> and <code>install_boundary_logging</code>;
+this section, updates.md, tasks.md W8. CHANGES_LOG entry drafted in
+updates.md (the lead writes CHANGES_LOG).</td>
+</tr>
+<tr>
+<td>8 Risk register</td>
+<td>pass-with-follow-up</td>
+<td>Gate rule change: a module calling
+<code>install_boundary_logging(app)</code> counts its routes as logged
+(<code>scripts/review_gate_lib/telemetry.py</code>, tested); only
+routes, not Modal functions or handlers. G1-G6 ticketed in TODO.md.</td>
+</tr>
+<tr>
+<td>9 Gate v2</td>
+<td>pass</td>
+<td>0 FAIL on <code>--base main</code> (94 modules after the merge);
+SOLID below. Merge note: spec-120's SIGHTING-167 fix
+(<code>73f33d3</code>) merged in; both lanes had split
+<code>PipelineService.live</code> the same way (theirs kept);
+<code>resolve_model</code> and <code>model_files</code> of the old step
+moved into <code>SiameseLoader</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Reviewer overrules: none. Judgement rules: no domain rule in a
+generic module (<code>boundary_log.py</code> imports nothing of the
+project; <code>request_log.py</code> sits in <code>public_api</code>,
+not <code>utils</code>).</p>
+<p><strong>Results:</strong> full suite on the merged code
+(<code>7669ca3</code> + the SIGHTING-169 test fix): <strong>2427 passed,
+0 failed</strong>, 71 skipped, 138 deselected
+(<code>tests/ -q --ignore=tests/face_clustering/e2e_budapest</code>, 22
+min on a shared PC). The run before the fix had 1 failure,
+<code>test_pipeline_runner_playwright::test_page_renders_without_error</code>:
+reproduced at the base (1 of 2 alone), root cause a fixed 3 s wait
+against a 6-12 s first render under load, fixed and filed as
+SIGHTING-169 (resolved). Before the merge: 2415 passed, 0 failed.
+Budapest gate
+(<code>-m budapest tests/face_clustering/e2e_budapest/</code>):
+<strong>11 passed</strong> on the merged code (and 11 before the merge).
+It drives the face-clustering app, which does not run
+<code>select_best</code> / <code>cluster_scenes</code>; for those two
+steps the evidence is the randomized old-vs-new equivalence.</p>
+<h3 id="solid-1-5-none-below-3-every-3-has-a-todo-ticket">SOLID (1-5;
+none below 3; every 3 has a TODO ticket)</h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>S</th>
+<th>O</th>
+<th>L</th>
+<th>I</th>
+<th>D</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/backfill_run_steps.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one job: copy recorded steps into <code>run_steps</code>;
+<code>backfill(db, session)</code> takes its stores</td>
+</tr>
+<tr>
+<td><code>scripts/build_picks_review.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>CLI over <code>picks_review/*</code>; builds one report</td>
+</tr>
+<tr>
+<td><code>scripts/check_google_signin.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one probe, one exit code</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/labels.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>labels file read/write only</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/run_source.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>_from_results</code> 6 parameters (G2)</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/score_report.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one report from labels + picks</td>
+</tr>
+<tr>
+<td><code>scripts/prd_lint.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>each rule a small <code>_check_*</code> over parsed sections;
+<code>lint(spec, root)</code> root injected</td>
+</tr>
+<tr>
+<td><code>scripts/public_upload_trial.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>upload / wait / read_back split; real services passed in</td>
+</tr>
+<tr>
+<td><code>scripts/r2_cors.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one bucket rule set</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate.py</code> + <code>review_gate_lib/*</code>
+(12)</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>scored in <a href="../126-review-gate-v2/REVIEW.html">spec-126
+REVIEW</a>; <code>telemetry.py</code> S=3 kept (spec-126 TODO F1), now
+also reads installers (one function added)</td>
+</tr>
+<tr>
+<td><code>scripts/score_review.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one scoring pass over a labels file</td>
+</tr>
+<tr>
+<td><code>scripts/secret_scan.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>values read, tree + history scanned, never printed</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/best_picker.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>3</td>
+<td>D=3: <code>PickInputs.scores</code> is the pipeline context the
+scoring strategies read (G3); <code>Scorers</code> injectable (test uses
+fakes)</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/best_picker_config.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>data only</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/near_duplicates.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>plain data in, map out</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/normalizer.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>classify</code> 6 parameters (existing, G2)</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/scene_clusterer.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>clustering method from <code>load_clustering_method</code>; inputs
+plain dicts + optional SceneDistance</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/scene_split.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>labels + times in, labels out</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/tiers.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>pure ranking</td>
+</tr>
+<tr>
+<td><code>sim_bench/api/routers/pipeline.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>frozen owner API; 7 routes unlogged (WARN, G4)</td>
+</tr>
+<tr>
+<td><code>sim_bench/api/services/pipeline_service.py</code></td>
+<td>3</td>
+<td>3</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>S/O=3: owner-API facade over runs, results, steps, live state
+(frozen; G4)</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/album_builder.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>read / apply edits / assemble split; edit kinds in one
+<code>_apply</code></td>
+</tr>
+<tr>
+<td><code>sim_bench/control/db.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>engine + sessions</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/jobs.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>JobRepo.create</code> 7 parameters (G2)</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/loader.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>files -&gt; rows; <code>_PhotoSources</code> groups a row's
+inputs</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/local_renders.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td><code>_Run</code> carries one calc's state; store injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/models.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>ORM models only</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/run_steps.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>end</code> 6 parameters (G2)</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/context.py</code></td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>3</td>
+<td>the shared data bag of every step; imports face_cluster
+<code>FilterContext</code> (G1)</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/executor.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>runs steps; isolated-step parent side now in
+<code>isolation.py</code>; 8 try blocks (WARN)</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/isolation.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>drain / stop / outcome of one child</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/run.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>run_pipeline</code> 7 parameters (G2)</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/cluster_scenes.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>thin: context -&gt; <code>SceneClusterer.calc</code> -&gt;
+context</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/configs/cluster_scenes.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>typed config</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/select_best.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>thin: context -&gt; <code>BestPicker.calc</code> -&gt; context</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/__init__.py</code></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/accounts.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>accounts only</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/album_repo.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>reads only (edits in the mixin, views in <code>album_views</code>);
+sessions injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/album_views.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>dataclasses + refusals</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/app.py</code></td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>S/I=3: 20 route closures in <code>create_app</code> (10 parameters);
+logging now one middleware (G5)</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/auth.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>JWT verify; key set injectable</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/deleter.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>__init__</code> 7 parameters (G2); no owner-API import
+any more</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/limits.py</code></td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>rules a table: a new limit is a row</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/names.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>text cleaning + date names</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/people_edits.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>D=3: mixin uses the host's <code>_sessions</code>,
+<code>_clock</code>, <code>limits</code>, <code>wording</code>
+implicitly (G6)</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/reports.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one refusal type</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/request_log.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>one middleware over <code>log_boundary</code></td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/schemas.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>Pydantic models</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/signin_probe.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one probe</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/uploads.py</code></td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>S/I=3: create, complete, re-run, estimate in one service,
+<code>__init__</code> 11 parameters (G5)</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/wording.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>load + check the words file</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/curate_job.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>run_pipeline</code> 8 parameters (G2); runner, builder,
+persister injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/db_progress.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>__init__</code> 7 parameters (G2)</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/dispatcher.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>start / spend / watchdog injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/input_store.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>content-keyed store</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/job_estimate.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>pure cost rule</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/job_files.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>staging + clean-up of one job's files</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/job_service.py</code></td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>S=3: create, run, cancel, delete, estimate of jobs in one class
+(G5); run now 7 small methods</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/modal_app.py</code></td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>3</td>
+<td>the deploy manifest (Size note); images + functions together by
+Modal's design; concrete stores built inside (G5)</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/pipeline_runner.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>spec -&gt; plan</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/queue_kick.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one kick</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/queue_watcher.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>clock and sleep injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/retention.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one sweep</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/run_output.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one output + small readers</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/run_record.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one place a run is made</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/run_rows.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>two delete functions</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/run_watchdog.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>remote injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/staging.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>image resize helpers</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/upload_stager.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td><code>_Batch</code> holds one calc's state; stores injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/worker_persister.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>results -&gt; store + rows, one call</td>
+</tr>
+<tr>
+<td><code>sim_bench/storage/object_store.py</code></td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td><code>ObjectStore</code> with local and R2 implementations,
+substitutable (tests)</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/services/face_embedding_service.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane (merged in): model path through
+<code>resolve_model</code>; gate pass</td>
+</tr>
+<tr>
+<td><code>sim_bench/image_quality_models/ava_model_wrapper.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: one model wrapper, path resolved once</td>
+</tr>
+<tr>
+<td><code>sim_bench/image_quality_models/siamese_model_wrapper.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: as above</td>
+</tr>
+<tr>
+<td><code>sim_bench/model_hub/models_dir.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>SIGHTING-167 lane: one resolver
+(<code>ALBUMIFY_MODELS_DIR</code>)</td>
+</tr>
+<tr>
+<td><code>sim_bench/occlusion_bench/scorer.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: path change only; one swallowed-exception WARN
+(existing)</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/model_check.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>SIGHTING-167 lane: steps declare <code>model_files</code>, one check
+before a local run</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/score_ava.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: 69 SLOC step, <code>model_files</code></td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/score_occlusion.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: <code>model_files</code> added</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/triage_content.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: <code>model_files</code> added</td>
+</tr>
+<tr>
+<td><code>sim_bench/triage/content.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: RAM++ path through
+<code>resolve_model</code></td>
+</tr>
+<tr>
+<td><code>sim_bench/utils/boundary_log.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>one context manager, no project import</td>
+</tr>
+</tbody>
+</table>
+<p>Threes and their tickets (TODO.md, "spec-120 gate v2"): G1
+<code>pipeline/context.py</code>; G2 the &gt;4-parameter functions
+(<code>run_source</code>, <code>normalizer.classify</code>,
+<code>jobs.create</code>, <code>run_steps.end</code>,
+<code>run.run_pipeline</code>, <code>deleter.__init__</code>,
+<code>curate_job.run_pipeline</code>,
+<code>db_progress.__init__</code>); G3 <code>best_picker</code> score
+source; G4 owner-API <code>pipeline_service</code> /
+<code>routers/pipeline.py</code> (frozen: only if the owner API is
+touched again); G5 <code>app.py</code>, <code>uploads.py</code>,
+<code>job_service.py</code>, <code>modal_app.py</code>; G6
+<code>people_edits</code> mixin.</p>
+<h3 id="part-3--verdict-2">Part 3 — Verdict</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gate v2 FAILs (76)</td>
+<td><strong>Accept</strong>: 0 FAIL, exit 0</td>
+</tr>
+<tr>
+<td>Telemetry (shared helper, middleware, Modal, handlers)</td>
+<td><strong>Accept</strong></td>
+</tr>
+<tr>
+<td>Thin steps (select_best, cluster_scenes)</td>
+<td><strong>Accept</strong>: equivalence + Budapest</td>
+</tr>
+<tr>
+<td>Contract reclassification of <code>pipeline.context</code></td>
+<td><strong>Accept with follow-up</strong> (G1, owner may prefer moving
+the filter registry)</td>
+</tr>
+<tr>
+<td>WARNs 65</td>
+<td><strong>Accept with follow-up</strong> (G2)</td>
+</tr>
+</tbody>
+</table>
+<p>0 High. Follow-ups G1-G6 in TODO.md (section "spec-120 gate v2").
+spec-120 stays In Progress (its real checks, F6).</p>
 </div>
 </body>
 </html>

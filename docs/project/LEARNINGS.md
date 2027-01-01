@@ -6,6 +6,12 @@ This file tracks lessons learned from bugs and issues to prevent repeating past 
 
 <!-- Add new entries at the top, newest first -->
 
+### 2027-01-01: a Playwright test that waits a fixed time fails when the PC is busy (SIGHTING-169)
+**What happened**: a Streamlit page test waited 3 s after `goto`; with several lanes' suites on one PC the first render
+took 6-12 s and the test failed, though the page was fine.
+**Prevention**: wait for the page's own end marker (`wait_for_selector("text=<MARKER>", timeout=30000)`), never
+`wait_for_timeout` as the readiness check; reproduce a suspected flake at the base before blaming (or clearing) a change.
+
 ### 2027-01-01: a git-ignored file must not be found relative to the code folder (SIGHTING-167)
 **What happened**: RAM++ was looked up at `<code folder>/models/ram/...`; the 2.9 GB model is git-ignored, so every worktree or new checkout lacked it, and runs passed only while `ram_tags` were cached. A fresh DB failed mid-run at triage_content.
 **Prevention**: one resolver (`sim_bench/model_hub/models_dir.py`: `ALBUMIFY_MODELS_DIR`, default `<repo>/models`) used by every model loader, and a pre-run check (`sim_bench/pipeline/model_check.py`) that refuses a local run naming every missing file. A cache hit can hide a missing dependency: check inputs before the run, not when the cache misses.
