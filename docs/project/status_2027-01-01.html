@@ -51,14 +51,14 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 <main>
 <header>
   <h1>Albumify status</h1>
-  <p class="meta">Friday 1 Jan 2027, 14:00 · live work in <code>D:\sim-bench-117</code> · plan: <a href="roadmap_next_2027-01.html">road ahead (v3)</a></p>
+  <p class="meta">Friday 1 Jan 2027, 14:30 · live work in <code>D:\sim-bench-117</code> · plan: <a href="roadmap_next_2027-01.html">road ahead (v3)</a></p>
   <nav class="toc"><a href="#lanes">Lanes</a><a href="#done">Done today</a><a href="#running">Running now</a><a href="#you">Waiting for you</a><a href="#found">Found today</a><a href="#next">Next days</a><a href="../../ROADMAP.html">Roadmap</a></nav>
 </header>
 
 <section class="tiles">
   <div class="tile"><span class="k">Launch</span><b>When the gates pass, no fixed date</b><span>Gate 1 on 3 trips + nothing worse than Google Photos (your decision 32).</span></div>
   <div class="tile"><span class="k">Gate 1 so far</span><b style="color:var(--ok)">Slovakia passes</b><span>Best 10 10/10, Best 30 28/30. Germany and Budapest need your labels.</span></div>
-  <div class="tile"><span class="k">Your tester app</span><b>~12 Jan</b><span>Your 3 trips as albums, private on your Vercel account.</span></div>
+  <div class="tile"><span class="k">Your tester app</span><b style="color:var(--ok)">Live, private</b><span><a href="https://albumify-tester.vercel.app">albumify-tester.vercel.app</a> (Vercel login). Budapest now; all 3 trips deploying.</span></div>
   <div class="tile"><span class="k">Waiting for you</span><b>Budapest labels, when you can</b><span>Budapest labelling page is ready (~45 min) on the desk card; Germany next.</span></div>
 </section>
 
@@ -78,14 +78,14 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
     </div>
     <div class="lane l1"><h3>App on your trips</h3>
       <div class="it d"><a href="ux/google_photos_study/study.html">Google Photos study</a><small>12 tasks, tap targets, mock gaps</small></div>
-      <div class="it r">Record 3 albums<small>Budapest done · Slovakia + Germany made on the cloud GPU, being saved</small></div>
-      <div class="it r">Website skeleton + tester app v0<small>building; Vercel login protection verified</small></div>
-      <div class="it">5 screens, usability rounds<small>~10 Jan onward</small></div>
+      <div class="it d"><a href="../../reports/2027-01-02_recorded_albums/report.html">3 albums recorded</a><small>Slovakia 336/715, Germany 387/788, Budapest 46/122; cloud $0.65</small></div>
+      <div class="it d"><a href="https://albumify-tester.vercel.app">Tester app v0</a><small>merged; no task worse than Google Photos; 67 tests</small></div><div class="it r">Tester app with all 3 trips<small>deploying (1.1 GB of images to private storage)</small></div>
+      <div class="it">Next screens, usability rounds<small>upload, progress, delete/restore; persona rounds</small></div>
     </div>
     <div class="lane l2"><h3>Photo picks (<a href="../../specs/125-gate1-three-trips/spec.html">spec-125</a>)</h3>
       <div class="it d">Score script + labelling pages<small>merged; Slovakia reproduces</small></div>
       <div class="it d"><a href="../../reports/2027-01-01_gate1_baseline/report.html">Slovakia baseline</a><small>Gate 1 pass; agent agrees 27/30</small></div>
-      <div class="it y"><a href="../../reports/2027-01-01_budapest_picks_review/review.html">Label Budapest</a>, then Germany<small>Budapest ready: 46 picks, agent hints on 54 photos</small></div>
+      <div class="it y"><a href="../../reports/2027-01-01_budapest_picks_review/review.html">Label Budapest</a><small>ready: 46 picks, agent hints on 54 photos</small></div><div class="it r">Germany labelling page<small>agent building it from the cloud database + blind pre-review</small></div>
       <div class="it">Failure finders, fix loop<small>Slovakia first: 20 wanted photos lost to the sharpness filter</small></div>
     </div>
   </div>
@@ -102,7 +102,8 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
     <tr><td>Google Photos study</td><td>Mock v7 fails 5 of 12 tasks (save photo, save Best 30, restore, swipe, header)</td><td><a href="ux/google_photos_study/study.html">Study</a></td></tr>
     <tr><td>Budapest album recorded</td><td>Second run succeeded (first failed: SIGHTING-167)</td><td><code>D:\albumify-recorded\</code></td></tr>
     <tr><td>SIGHTING-167 fixed and merged</td><td>One models folder for every model; a run with missing models is refused at start; 100 tests pass</td><td><a href="SIGHTINGS.md">Sightings</a></td></tr>
-    <tr><td>Slovakia + Germany albums made</td><td>On the cloud GPU: Slovakia 6.5 min, Germany 37 min (after local crashes)</td><td><code>D:lbumify-recorded\</code></td></tr>
+    <tr><td>3 trips recorded</td><td>All checks pass; Slovakia 6.5 min and Germany 37 min on the cloud GPU ($0.65), Budapest on this PC</td><td><a href="../../reports/2027-01-02_recorded_albums/report.html">Report</a></td></tr>
+    <tr><td>Tester app v0 (spec-122 W1)</td><td>Albums, album with Best N and moments, photo view with swipe and save, people + rename, left out; taps never above Google Photos; private on every address</td><td><a href="https://albumify-tester.vercel.app">Open</a></td></tr>
     <tr><td>Budapest labelling page</td><td>46 picks; blind agent pre-review: 33 keep, 13 drop (9 near-duplicates), 8 missed photos</td><td><a href="../../reports/2027-01-01_budapest_picks_review/review.html">Page</a></td></tr>
     <tr><td>Your decisions 36-39</td><td>I merge when green, fix-then-report bugs, I draft legal text, private tester deploys</td><td><a href="../../ROADMAP.html">Roadmap</a></td></tr>
     <tr><td>Folders tidied</td><td>Only <code>D:\sim-bench</code> (Python setup, keys) and <code>D:\sim-bench-117</code> (live) remain, plus temporary agent copies</td><td><a href="../../../sim-bench-archive/2027-01-01/CLEANUP_SUMMARY.md">Clean-up summary</a></td></tr>
@@ -112,23 +113,24 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 <section id="running">
   <h2>Running now</h2>
   <div class="wrap"><table>
-    <tr><th>Who</th><th>Job</th><th>State</th></tr>
-    <tr><td>Agent</td><td>Save Slovakia + Germany albums (made on the cloud GPU) and write the report</td><td>exporting</td></tr>
-    <tr><td>Agent</td><td>Album service passes gate v2</td><td>fixes done; merging the models fix, full suite, Budapest check, review</td></tr>
-    <tr><td>Agent</td><td>Website skeleton + private tester app v0</td><td>protection verified; test deploy next</td></tr>
+    <tr><th>Who</th><th>Job</th><th>Where it runs</th></tr>
+    <tr><td>Deploy</td><td>Tester app with Slovakia, Germany and Budapest</td><td>upload to private cloud storage, then Vercel</td></tr>
+    <tr><td>Agent</td><td>Album service passes gate v2: full test suite, Budapest check, review</td><td>this PC (tests only, ~1.2 GB)</td></tr>
+    <tr><td>Agent</td><td>Germany labelling page + blind pre-review</td><td>reads the cloud database; light</td></tr>
     <tr><td>Recorder</td><td>PC memory every minute, until ~midnight</td><td><code>D:lbumify-lanes\mem\</code></td></tr>
   </table></div>
-  <p class="meta" style="margin-top:8px">All three agents were cut off by a usage limit around 12:50 and resumed at 13:40.</p>
+  <p class="meta" style="margin-top:8px">No album runs on this PC: albums are made on the cloud GPU.</p>
 </section>
 
 <section id="you">
   <h2>Waiting for you</h2>
   <div class="wrap"><table>
     <tr><th>When</th><th>What</th><th>Time</th></tr>
-    <tr><td>soon (I send the link)</td><td>Label Budapest picks; Germany after its album is made</td><td>~1 h each</td></tr>
+    <tr><td>whenever</td><td><a href="https://albumify-tester.vercel.app">Try the tester app</a>; tell me what feels worse than Google Photos</td><td>as you like</td></tr>
+    <tr><td>whenever</td><td><a href="../../reports/2027-01-01_budapest_picks_review/review.html">Label the Budapest picks</a>; Germany follows</td><td>~45 min</td></tr>
+    <tr><td>tonight</td><td>Restart the PC (frees ~27 GB; then we watch the TP-Link driver)</td><td>2 min</td></tr>
     <tr><td>when drafted</td><td>Approve the privacy, consent and terms text I draft</td><td>~30 min</td></tr>
-    <tr><td>~12 Jan onward</td><td>Use the tester app, give feedback</td><td>as you like</td></tr>
-    <tr><td>by 19 Jan</td><td>Pick the example trips; people shown must agree</td><td>~30 min</td></tr>
+    <tr><td>by 19 Jan</td><td>Pick the example trips (on the desk card)</td><td>~10 min</td></tr>
   </table></div>
 </section>
 
@@ -153,7 +155,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
     <tr><td>3-5 Jan</td><td>Website skeleton on the recorded albums; cloud checks 1-10 on the fixed album service</td></tr>
     <tr><td>~7-8 Jan</td><td>Merge when green (summary to you); service support for the website</td></tr>
     <tr><td>~8-10 Jan</td><td>Failure finders on the labelled trips; 5 screens start</td></tr>
-    <tr><td>~12 Jan</td><td>Tester app v0 in your hands</td></tr>
+    <tr><td>done 1 Jan</td><td>Tester app v0 in your hands (was planned for ~12 Jan)</td></tr>
   </table></div>
 </section>
 
