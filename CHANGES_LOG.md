@@ -2,6 +2,11 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [DOCS] Google Photos study: UI yardstick for the website (decision 34)
+**Files**: `docs/project/ux/google_photos_study/{study.html,study.md,personas.md,tasks.md,scorecard_template.md,mock_v7_gaps.md}` (screenshots untracked)
+**Change**: 12 tasks with Google Photos tap baselines (phone 75, desktop 36), 3 personas, a round scorecard, and the mock v7 gaps: it fails 5 of 12 tasks, 3 of them dead ends (save photo, save Best 30, restore after delete).
+**Reason**: owner decision 34: no task may be worse than Google Photos.
+
 ### 2027-01-01 [DOCS] Owner decisions 30-35: launch only when ready, tester app early, algorithm now, review gate v2
 **Files**: `ROADMAP.md` (decisions 30-35, Stage A back before launch), `docs/project/roadmap_next_2027-01.html` (v3: clickable boxes and items, answers, tester app section)
 **Change**: owner answered 1A 2A 3B 4A 5A; Gate 1 on all 3 trips and the Google Photos floor now gate launch; a private tester app is added.
