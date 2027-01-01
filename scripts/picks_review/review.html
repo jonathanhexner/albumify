@@ -43,7 +43,7 @@ details.help{margin-bottom:10px}details.help li{margin:3px 0}
 <li><b>Scene OK</b> keeps every undecided pick and moves on. Use it whenever the scene looks right.</li>
 <li>Click a photo for a large view. Keys there: <b>K</b> keep, <b>D</b> drop, <b>M</b> should pick, &larr;/&rarr; move, Esc close. Outside it: &larr;/&rarr; change scene.</li>
 <li>A dashed <span class=agent>agent: ...</span> line is an agent's pre-flag. It is only a hint: your verdict is the one that counts.</li>
-<li>Everything saves in this browser as you go. When done, <b>Export review</b> and save <code>picks_review.json</code> into this folder.</li></ul></details>
+<li>Everything saves as you go. Opened through the desk (phone link), it also saves <code>picks_review.json</code> here by itself; otherwise press <b>Export review</b> and save the file into this folder.</li></ul></details>
 <section id=picks>
 <div class=nav><button id=prev>&larr; Prev</button><select id=sel></select><button id=next>Next &rarr;</button><span id=gstat class=mut></span>
 <label class=mut><input type=checkbox id=undone> jump to unreviewed only</label></div>
@@ -122,8 +122,19 @@ function renderPeople(){$('plist').replaceChildren(...R.people.map(pp=>{const d=
  return d}))}
 $('tPicks').onclick=()=>{$('picks').hidden=false;$('people').hidden=true;$('tPicks').className='on';$('tPeople').className=''};
 $('tPeople').onclick=()=>{$('picks').hidden=true;$('people').hidden=false;$('tPeople').className='on';$('tPicks').className='';renderPeople()};
-$('exp').onclick=()=>{const photos={};R.groups.forEach(g=>g.photos.forEach(p=>{if(S.v[p.key])photos[p.key]={group:g.id,pick:p.pick,verdict:S.v[p.key],reasons:S.r[p.key]||[],app_reason:p.why}}));
- const out={run:R.run,album:R.album,exported:new Date().toISOString(),n_picks:R.n_picks,groups_reviewed:Object.keys(S.done),photos,scene_notes:S.notes,people:S.people,people_notes:S.pnote};
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='picks_review.json';a.click()};
+const review=()=>{const photos={};R.groups.forEach(g=>g.photos.forEach(p=>{if(S.v[p.key])photos[p.key]={group:g.id,pick:p.pick,verdict:S.v[p.key],reasons:S.r[p.key]||[],app_reason:p.why}}));
+ return {run:R.run,album:R.album,exported:new Date().toISOString(),n_picks:R.n_picks,groups_reviewed:Object.keys(S.done),photos,scene_notes:S.notes,people:S.people,people_notes:S.pnote}};
+// Opened through product-desk (e.g. from a phone ping): save picks_review.json next to this page as you go (desk spec-016 R4).
+const inDesk=window.parent!==window;let deskT=0;
+const deskSave=()=>window.parent.postMessage({type:'desk-save',name:'picks_review.json',data:review()},'*');
+window.addEventListener('message',e=>{const m=e.data||{};if(m.type==='desk-saved')$('exp').textContent=m.ok?'Saved':'Save failed: '+(m.error||'')});
+if(inDesk){$('exp').textContent='Save';const _s2=save;save=function(){_s2();clearTimeout(deskT);$('exp').textContent='Saving...';deskT=setTimeout(deskSave,1500)}}
+$('exp').onclick=()=>{if(inDesk){deskSave();return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(review(),null,1)],{type:'application/json'}));a.download='picks_review.json';a.click()};
+// A review saved earlier (on another device) fills an empty browser.
+if(!Object.keys(S.v).length)fetch('picks_review.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d||d.run!==R.run)return;
+ Object.entries(d.photos||{}).forEach(([k,x])=>{S.v[k]=x.verdict;if(x.reasons&&x.reasons.length)S.r[k]=x.reasons});
+ (d.groups_reviewed||[]).forEach(g=>S.done[g]=1);Object.assign(S.notes,d.scene_notes||{});Object.assign(S.people,d.people||{});Object.assign(S.pnote,d.people_notes||{});
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};render()}).catch(()=>{});
 render();
 </script>

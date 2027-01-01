@@ -13,6 +13,14 @@ import pytest
 # and a local folder. The needs_neon parity run (tests/storage/test_neon_parity.py) hands a throwaway
 # Postgres schema to its child pytest through ALBUMIFY_TEST_DATABASE_URL; only tests/_db.py uses it.
 os.environ["ALBUMIFY_NO_DOTENV"] = "1"
+
+# Temp folders off the small system drive: one public_api run wrote ~9 GB to the user Temp folder and filled C: for
+# every session (2027-01-01). pytest reads PYTEST_DEBUG_TEMPROOT lazily, at the first tmp_path, so setting it here works.
+_repo_drive = Path(__file__).resolve().anchor
+if "PYTEST_DEBUG_TEMPROOT" not in os.environ and not _repo_drive.upper().startswith("C:"):
+    _tmp_root = Path(_repo_drive) / "pytest-tmp"
+    _tmp_root.mkdir(exist_ok=True)
+    os.environ["PYTEST_DEBUG_TEMPROOT"] = str(_tmp_root)
 for _var in ("DATABASE_URL", "R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET"):
     os.environ.pop(_var, None)
 
