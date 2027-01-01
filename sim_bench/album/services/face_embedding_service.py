@@ -20,6 +20,7 @@ from PIL import Image
 from sklearn.cluster import AgglomerativeClustering
 from tqdm import tqdm
 
+from sim_bench.model_hub.models_dir import resolve_model
 from sim_bench.models.face_resnet import FaceResNet, create_transform
 
 logger = logging.getLogger(__name__)
@@ -64,7 +65,7 @@ class FaceEmbeddingService:
         if not checkpoint_path:
             raise ValueError("No face checkpoint_path specified in config")
 
-        checkpoint_path = Path(checkpoint_path)
+        checkpoint_path = resolve_model(checkpoint_path)
         if not checkpoint_path.exists():
             raise FileNotFoundError(f"Face model checkpoint not found: {checkpoint_path}")
 

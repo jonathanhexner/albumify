@@ -380,3 +380,14 @@ class ut_FailureStates:
         with pytest.raises(ValueError, match="Pipeline spec invalid"):
             world.svc.start_pipeline("alb", steps=["not_a_step"])
         assert world.session.query(PipelineRun).count() == 0 and world.jobs.repo.list() == []
+
+
+class ut_PreRunModelCheck:
+    """SIGHTING-167: a local run whose model files are missing fails at start, naming them, and leaves nothing."""
+
+    def test_missing_models_refuse_the_run_before_any_row(self, world, tmp_path, monkeypatch):
+        monkeypatch.setenv("ALBUMIFY_MODELS_DIR", str(tmp_path / "no_models"))
+        with pytest.raises(ValueError, match="ALBUMIFY_MODELS_DIR") as err:
+            world.svc.start_pipeline("alb", steps=["discover_images", "score_ava"])
+        assert "ava_resnet50.pt" in str(err.value)
+        assert world.session.query(PipelineRun).count() == 0 and world.jobs.repo.list() == []

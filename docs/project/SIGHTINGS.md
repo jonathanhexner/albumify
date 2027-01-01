@@ -5,7 +5,7 @@ This file tracks issues that need investigation and resolution.
 ---
 
 ### SIGHTING-167: a local run in any folder but the original fails at triage_content: the RAM++ model is looked up next to the code
-**Status**: OPEN 2027-01-01 (worked around: a fresh copy in `D:/albumify-recorded/models/ram/`)
+**Status**: RESOLVED 2027-01-01 (fix on branch `fix/sighting-167-models-dir`; was worked around by a fresh copy in `D:/albumify-recorded/models/ram/`)
 **Severity**: Medium (every worktree or new checkout fails its first local run; the model is 2.9 GB and git-ignored)
 **Persona**: Pipeline
 
@@ -21,6 +21,23 @@ session has ended). No other copy is on D:; the recording agent downloaded a fre
 **Proposed fix**: one shared model folder set by config or env (e.g. `ALBUMIFY_MODELS_DIR`, default `<repo>/models`), read
 by every model loader (RAM++, AVA, ArcFace, siamese); a start-up check that lists missing model files before a run starts,
 instead of failing mid-run.
+**Root cause**: no single owner of "where do model files live". Each loader built its own path: RAM++ and the
+occlusion probe from the code folder (`Path(__file__).parents[...]`), AVA / siamese / ArcFace from config values
+(`models/album_app/...`) relative to the process's cwd. The models are git-ignored, so any other folder had none, and
+nothing checked before the run; a cache hit hid the gap until a fresh database.
+**Fix**: `sim_bench/model_hub/models_dir.py`: `models_dir()` = `$ALBUMIFY_MODELS_DIR` or `<repo>/models` (unchanged for the
+original folder and for Modal, where it is the `/root/models` Volume); `resolve_model(path)` drops a leading `models/` and
+puts a relative path under it, absolute paths pass through. Used by `triage/content.py` (RamTagger),
+`occlusion_bench/scorer.py`, the AVA and siamese wrappers, `FaceEmbeddingService`, and the `score_ava` / `select_best`
+existence checks. Pre-run check: `sim_bench/pipeline/model_check.py::check_spec_models` asks each step of the run for its
+`model_files(config)` (triage_content, score_ava, score_occlusion, select_best when siamese is enabled) and `PipelineService.start_pipeline` calls it for local
+runs before any run row or job exists: one `ValueError` (HTTP 422) naming every missing file and the env var.
+**Prevention**: one resolver instead of per-loader path code; the pre-run check; tests
+`tests/pipeline/test_model_files.py` (resolution with / without the env var, absolute passthrough, the check names all
+missing files, the occlusion scorer and AVA step read the env folder) and
+`tests/api/test_pipeline_service_runners.py::ut_PreRunModelCheck` (a run with missing models leaves no row). Documented in
+`README.md` (Model files). Not covered by the check: ArcFace (only the non-default `custom` backend;
+`FaceEmbeddingService` still resolves and names the file when it loads); `face_recognition/inference.py` is a training CLI taking an explicit path.
 
 ### SIGHTING-166: owner job ids carry a 2-byte random suffix; their collision test fails about 1 run in 50
 **Status**: RESOLVED 2026-12-28 (found while running spec-120 W6c tests; fix applied, see below)
