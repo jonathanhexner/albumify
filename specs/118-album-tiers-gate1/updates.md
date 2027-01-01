@@ -2,7 +2,32 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap **Gate 1** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** Code Review 2026-12-06 — launch slice built and checked; owner decides Implemented
+**Status:** Implemented 2027-01-01 (owner) — launch slice built, reviewed and merged; open rows moved (below)
+
+## 2027-01-01 — Implemented (owner closed it); open rows moved
+
+The owner closed spec-118 as Implemented on 2027-01-01, after the launch slice was merged into spec-120 (2026-12-18) and
+its review found no High finding. The `D:/sim-bench-118` worktree was removed the same day (branch kept; every commit
+is in spec-120 and on the remote; its run results and logs archived outside the repo).
+
+Where each open row went:
+
+| Row | Was | Now |
+|---|---|---|
+| R3, R4, R7 (Best N from the API, old runs rank without a re-run) | ○ | spec-120 R11 / W6a: `photos(best)` with `best_sizes` 5-50 calls `AlbumTiers`; the old Results route is not extended |
+| R5, R6 page part (Best 10 / 30 selector on the Streamlit Results page) | ○ / ◐ | superseded: the album pages of spec-120 and spec-122 show Best N (owner D5, 2026-12-19). Assumed, owner may overrule |
+| R8 (review yardstick `scripts/score_review.py`) | ○ | [spec-125](../125-gate1-three-trips/spec.html) R1 |
+| R11 (Gate 1 verdict by the owner) | ○ | [spec-125](../125-gate1-three-trips/spec.html) R3 |
+| R12 (nothing else breaks) | ◐ | met for the slice: REVIEW.md full suite 1973 passed, the 1 failure also fails on the clean base |
+
+### How it was verified
+
+| Claim | Evidence |
+|---|---|
+| Launch slice done (R1 R2 R9 R10 R13 R14 ●) | this file, 2026-12-06 entry; `tests/album/test_tiers.py`, `tests/pipeline/test_select_best_reasons.py`, `tests/serving/test_run_output.py` |
+| No High finding | [REVIEW.md](REVIEW.html): 0 High, 1 Medium (ticketed), 4 Low |
+| Merged into live work | `git rev-list spec/120-public-api-accounts..spec/118-album-tiers` is empty (2027-01-01) |
+| Best N served through spec-120 | `specs/120-public-api-accounts/tasks.md` W6a `photos(best)`; spec-120 R11 |
 
 ## 2026-12-06 — Launch slice built: W1, W4, W7 done, checks run; status Code Review
 

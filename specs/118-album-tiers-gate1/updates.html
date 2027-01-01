@@ -267,6 +267,9 @@
 id="toc-spec-118--progress--verification-updates">spec-118 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2027-01-01--implemented-owner-closed-it-open-rows-moved"
+id="toc-2027-01-01--implemented-owner-closed-it-open-rows-moved">2027-01-01
+— Implemented (owner closed it); open rows moved</a></li>
 <li><a
 href="#2026-12-06--launch-slice-built-w1-w4-w7-done-checks-run-status-code-review"
 id="toc-2026-12-06--launch-slice-built-w1-w4-w7-done-checks-run-status-code-review">2026-12-06
@@ -304,8 +307,91 @@ id="toc-2026-11-13--drafted-from-the-slovakia26-picks-review">2026-11-13
 <p><strong>Spec:</strong> <a href="spec.html">spec.md</a> · <a
 href="tasks.html">tasks.md</a> · roadmap <strong>Gate 1</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
-<p><strong>Status:</strong> Code Review 2026-12-06 — launch slice built
-and checked; owner decides Implemented</p>
+<p><strong>Status:</strong> Implemented 2027-01-01 (owner) — launch
+slice built, reviewed and merged; open rows moved (below)</p>
+<h2
+id="2027-01-01--implemented-owner-closed-it-open-rows-moved">2027-01-01
+— Implemented (owner closed it); open rows moved</h2>
+<p>The owner closed spec-118 as Implemented on 2027-01-01, after the
+launch slice was merged into spec-120 (2026-12-18) and its review found
+no High finding. The <code>D:/sim-bench-118</code> worktree was removed
+the same day (branch kept; every commit is in spec-120 and on the
+remote; its run results and logs archived outside the repo).</p>
+<p>Where each open row went:</p>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Was</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R3, R4, R7 (Best N from the API, old runs rank without a
+re-run)</td>
+<td>○</td>
+<td>spec-120 R11 / W6a: <code>photos(best)</code> with
+<code>best_sizes</code> 5-50 calls <code>AlbumTiers</code>; the old
+Results route is not extended</td>
+</tr>
+<tr>
+<td>R5, R6 page part (Best 10 / 30 selector on the Streamlit Results
+page)</td>
+<td>○ / ◐</td>
+<td>superseded: the album pages of spec-120 and spec-122 show Best N
+(owner D5, 2026-12-19). Assumed, owner may overrule</td>
+</tr>
+<tr>
+<td>R8 (review yardstick <code>scripts/score_review.py</code>)</td>
+<td>○</td>
+<td><a href="../125-gate1-three-trips/spec.html">spec-125</a> R1</td>
+</tr>
+<tr>
+<td>R11 (Gate 1 verdict by the owner)</td>
+<td>○</td>
+<td><a href="../125-gate1-three-trips/spec.html">spec-125</a> R3</td>
+</tr>
+<tr>
+<td>R12 (nothing else breaks)</td>
+<td>◐</td>
+<td>met for the slice: REVIEW.md full suite 1973 passed, the 1 failure
+also fails on the clean base</td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Launch slice done (R1 R2 R9 R10 R13 R14 ●)</td>
+<td>this file, 2026-12-06 entry; <code>tests/album/test_tiers.py</code>,
+<code>tests/pipeline/test_select_best_reasons.py</code>,
+<code>tests/serving/test_run_output.py</code></td>
+</tr>
+<tr>
+<td>No High finding</td>
+<td><a href="REVIEW.html">REVIEW.md</a>: 0 High, 1 Medium (ticketed), 4
+Low</td>
+</tr>
+<tr>
+<td>Merged into live work</td>
+<td><code>git rev-list spec/120-public-api-accounts..spec/118-album-tiers</code>
+is empty (2027-01-01)</td>
+</tr>
+<tr>
+<td>Best N served through spec-120</td>
+<td><code>specs/120-public-api-accounts/tasks.md</code> W6a
+<code>photos(best)</code>; spec-120 R11</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-12-06--launch-slice-built-w1-w4-w7-done-checks-run-status-code-review">2026-12-06
 — Launch slice built: W1, W4, W7 done, checks run; status Code
@@ -386,7 +472,7 @@ deployed workers) has <code>extra="forbid"</code> on the
 Both keys were removed again from both DBs; the runs below used the step
 defaults (3 h, 10 min), which equal the yaml values. Release note:
 deploy workers before an API that adds the key (REVIEW finding M1).</p>
-<h3 id="how-it-was-verified">How it was verified</h3>
+<h3 id="how-it-was-verified-1">How it was verified</h3>
 <table>
 <thead>
 <tr>

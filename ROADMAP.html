@@ -392,6 +392,11 @@ caveat), short technical write-up</td>
 </table>
 <h2 id="current-position">Current position</h2>
 <ul>
+<li><strong>2027-01-01 — spec-118 Implemented (owner).</strong> Launch
+slice merged into spec-120 on 2026-12-18; Best N is served by spec-120
+R11; Gate 1 and the review yardstick move to spec-125 (Draft). The
+<code>sim-bench-118</code> and <code>sim-bench-117-m3</code> worktrees
+were removed (branches kept).</li>
 <li><strong>2026-12-28 — spec-120 W6c, T6.7a and W7 built (code + tests,
 SQLite only).</strong> Delete/restore/purge, optional trip name (else
 named by dates), originals deleted after 7 days, photo reports, daily
@@ -883,19 +888,22 @@ added in spec-120 W5; code after W5 is committed; ~1-2 days</td>
 <td>Album tiers: Best 10 / Best 30 / All, ranked and spread over scenes;
 Gate 1 judged on Best 30; review yardstick + parked quality backlog</td>
 <td>C · launch slice, then A · Gate 1 after launch</td>
-<td><strong>Code Review 2026-12-06</strong> — launch slice (W1, W4, W7)
-built and checked, merged into spec-120 2026-12-18; W2 (wire Best 30)
-moved into spec-120 W6; D5 answered 2026-12-19: ranking kept, the user
-picks Best 5/10/20/30/50 (spec-120 R11); <a
-href="specs/118-album-tiers-gate1/REVIEW.html">REVIEW</a>. Draft
-2026-11-13. Plan 2026-11-22 splits it: Best 30 + correct reasons
-(SIGHTING-149/150) before launch, plus scenes by time and true
-near-duplicates (SIGHTING-161/162, R13-R14, added 2026-12-06, ~4.5 days
-in all); Gate 1 verdict, review-scoring script and quality backlog after
-launch</td>
+<td><strong>Implemented 2027-01-01</strong> (owner) — launch slice (Best
+30, honest reasons, scenes by time, true near-duplicates) reviewed (0
+High) and merged into spec-120 2026-12-18; Best N served by spec-120
+R11; Gate 1 and the review yardstick carried to spec-125</td>
 <td><a href="specs/118-album-tiers-gate1/updates.html">updates</a> · <a
 href="specs/118-album-tiers-gate1/tasks.html">tasks</a> · <a
 href="reports/2026-11-13_slovakia26_picks_review/report.html">review</a></td>
+</tr>
+<tr>
+<td><a href="specs/125-gate1-three-trips/spec.html">125</a></td>
+<td>Gate 1 on three trips: review yardstick
+(<code>score_review.py</code>), owner labels, Gate 1 verdict (carried
+from spec-118 R8, R11)</td>
+<td>A · Gate 1 after launch</td>
+<td><strong>Draft 2027-01-01</strong></td>
+<td><a href="specs/125-gate1-three-trips/updates.html">updates</a></td>
 </tr>
 <tr>
 <td><strong>Built: the engine, run path and cloud storage the product

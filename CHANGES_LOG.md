@@ -2,6 +2,11 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [DOCS] spec-118 Implemented; spec-125 drafted
+**Files**: `specs/118-album-tiers-gate1/{spec,updates}.md`, `specs/125-gate1-three-trips/*`, `ROADMAP.md`
+**Change**: spec-118 closed as Implemented (owner); open rows moved: API Best N to spec-120 R11, Results-page tiers superseded by the album pages, yardstick and Gate 1 to the new Draft spec-125.
+**Reason**: owner asked to close 118 after its launch slice was merged into spec-120 and its worktree removed.
+
 ### 2027-01-01 [DOCS] Road-ahead proposal: app and algorithm in four parallel lanes
 **Files**: `docs/project/roadmap_next_2027-01.html`, `.desk/status/launch.json` (local)
 **Change**: proposal page: lanes (service proof run, app on recorded albums + usability benchmark, algorithm benchmark
