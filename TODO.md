@@ -12,7 +12,13 @@
 - [ ] spec-125 F1: pass capture time into `TierPick.taken_at` in `score_review._tier_picks` so score ties break like the app (no effect on Slovakia; matters for burst shots with equal scores). | 2027-01-01 | Claude
 - [ ] spec-125 F2: `PicksReviewBuilder._photo_entry` names thumbnails by stem, so `a.jpg` + `a.heic` in one run share one thumbnail; name by key when stems collide, or fail loudly. | 2027-01-01 | Claude
 - [ ] spec-125 F3: build the Germany and Budapest labelling pages when their recorded runs finish (`--db D:/albumify-recorded/db/albumify.db`); the Budapest attempt `e3e0f783` failed at `triage_content` ("checkpoint url or path is invalid"). | 2027-01-01 | Claude
-- [ ] spec-125 F4: save the baseline `report.html` + `summary.md` and the `reports/EXPERIMENTS.md` entry (text in the lane hand-off; the implementing agent could not write report files). | 2027-01-01 | Claude
+- [x] spec-125 F4 (done 2027-01-01 by the integrator): save the baseline `report.html` + `summary.md` and the `reports/EXPERIMENTS.md` entry (text in the lane hand-off; the implementing agent could not write report files). | 2027-01-01 | Claude
+
+## spec-126 review gate v2 — REVIEW.md follow-ups (2027-01-01)
+- [ ] spec-126 F1 (SOLID S=3): split `scripts/review_gate_lib/telemetry.py` into boundary detection (`boundaries.py`: routes, Modal, job handlers) and log coverage (`missing_parts`), so a new boundary kind does not touch the log rules. | 2027-01-01 | Claude
+- [ ] spec-126 F2: a shared boundary-logging helper (`log_boundary(kind, id)` context manager in a generic module, name already in `TELEMETRY_WRAPPERS`) so routes do not each grow 3 log lines; then fix the 22 new-boundary telemetry FAILs of the baseline (`public_api/app.py` routes first). Needs a spec. | 2027-01-01 | Claude
+- [ ] spec-126 F3: ticket the baseline's worst 10 (`specs/126-review-gate-v2/updates.md`), starting with `serving/run_output.build_image_metrics` (complexity 43) and `public_api/deleter.py:247` importing the frozen owner API. | 2027-01-01 | Owner
+- [x] spec-126 F4 (done 2027-01-01): `.claude/agents/spec-implementer.md` still says "walk all 8 sections"; make it 9 (agent config, left for the owner to change). | 2027-01-01 | Owner
 
 ## spec-120 W6c / T6.7a / W7 — REVIEW.md follow-ups (2026-12-28)
 - [ ] spec-120 R1: one `_now()` / `_utc()` helper for `public_api/` and `serving/retention.py` (now 8 copies of `_now`, 2 of `_utc`; was hyg L6). | 2026-12-28 | Claude

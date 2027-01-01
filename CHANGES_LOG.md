@@ -2,6 +2,16 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [FEATURE] spec-126 code-review gate v2: a scorecard for every changed module (owner decision 35)
+**Files**: `scripts/review_gate.py`, `scripts/review_gate_lib/`, `tests/scripts/test_review_gate.py`, `pyproject.toml` (import-linter
+contracts), `setup.cfg` (dev extras radon, import-linter), `docs/guides/CODE_REVIEW_CHECKLIST.md` (section 9),
+`.claude/commands/code-review.md`, `.claude/agents/spec-implementer.md` + `CLAUDE.md` (9 sections), `specs/126-review-gate-v2/`
+**Change**: `python -m scripts.review_gate --base main` checks complexity, nesting, swallowed exceptions, size, duplicates, domain
+leaks and boundary logging for every changed module and leaves a SOLID table for the reviewer; exit 1 on any FAIL. Baseline over the
+spec-120 work: 56 modules, 78 FAIL, 69 WARN (worst: `run_output.build_image_metrics` complexity 43; 21 public API routes without logging).
+Merged from lane/126-review-gate-v2.
+**Reason**: owner, 1 Jan: review every new/modified module for SOLID, domain leaks, branches, telemetry, size and duplication.
+
 ### 2027-01-01 [FEATURE] spec-125 W1-W3: Gate 1 yardstick, labelling page for any run, agent pre-review
 **Files**: `scripts/score_review.py`, `scripts/build_picks_review.py`, `scripts/picks_review/{run_source,labels,score_report}.py`,
 `scripts/picks_review/{review.html,agent_review.md}`, `reports/2026-11-13_slovakia26_picks_review/build_review.py` (thin call),

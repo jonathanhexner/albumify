@@ -38,7 +38,7 @@ Spec lifecycle: `Draft` → `In Progress` → `Code Review` → `Implemented`.
 
 ## Implementation gate (mandatory — strengthens §MANDATORY: Feature Development Workflow)
 - **No code without a spec.** Any non-trivial change requires `specs/NNN-<name>/spec.md` + `specs/NNN-<name>/tasks.md` BEFORE the first edit. If asked to implement without one, propose the spec first; skip only on explicit "just do it" from the user.
-- **No "Implemented" without REVIEW.md.** Run `/code-review` at the end of every implementation spec. Walk all 8 sections of `docs/guides/CODE_REVIEW_CHECKLIST.md`. Resolve high-severity findings before flipping the spec status.
+- **No "Implemented" without REVIEW.md.** Run `/code-review` at the end of every implementation spec. Walk all 9 sections of `docs/guides/CODE_REVIEW_CHECKLIST.md`, including the section 9 gate v2 scorecard (`scripts/review_gate.py`: SOLID 1-5 per new or changed module, no domain leaks, complexity, telemetry, size, duplicates; owner decision 35). Resolve high-severity findings before flipping the spec status.
 - **For spec-implementer subagent users**: it will refuse to start without a spec dir and refuse to finish without REVIEW.md. Drive it via `Agent(subagent_type="spec-implementer", ...)`.
 - Exemptions unchanged: bug fixes → file a sighting in `docs/project/SIGHTINGS.md`; pure refactor with no behavior change → CHANGES_LOG only; docs-only → CHANGES_LOG only.
 
