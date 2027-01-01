@@ -268,6 +268,11 @@ id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
 <li><a
+href="#2027-01-02--sighting-172-fixed-staging-107---013-s-a-photo-check-5-staging-now-passes"
+id="toc-2027-01-02--sighting-172-fixed-staging-107---013-s-a-photo-check-5-staging-now-passes">2027-01-02
+— SIGHTING-172 fixed: staging 1.07 -&gt; 0.13 s a photo (check 5 staging
+now passes)</a></li>
+<li><a
 href="#2027-01-01--proof-run-real-checks-1-10-on-neon-r2-and-modal"
 id="toc-2027-01-01--proof-run-real-checks-1-10-on-neon-r2-and-modal">2027-01-01
 — Proof run: real checks 1-10 on Neon, R2 and Modal</a></li>
@@ -397,8 +402,98 @@ tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done
 and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and
 tests done 2026-12-28, deploy and real checks ~31 Dec; W8 gate v2 debt
 pass done 2027-01-01: gate 0 FAIL; proof run 2027-01-01: checks 1-4,
-6-10 pass, check 5 staging target missed (SIGHTING-172) and R2 CORS
-waits for the owner's admin token)</p>
+6-10 pass, check 5 staging target missed (SIGHTING-172, fixed
+2027-01-02: 0.13 s a photo, 1,000 ~2.2 min) and R2 CORS waits for the
+owner's admin token)</p>
+<h2
+id="2027-01-02--sighting-172-fixed-staging-107---013-s-a-photo-check-5-staging-now-passes">2027-01-02
+— SIGHTING-172 fixed: staging 1.07 -&gt; 0.13 s a photo (check 5 staging
+now passes)</h2>
+<p>Branch <code>fix/172-staging-speed</code>. Owner decision 37
+(fix-then-report). <code>UploadStager</code> reads the originals (R2
+GET, decode, both copies) in <code>READ_WORKERS</code> = 4 threads, at
+most 8 ahead, and accepts them one at a time in upload order, so photo
+ids, duplicates and skips are as before. A photo whose 768 px input is
+already staged gets its 2048 px view copy from a reduced JPEG decode
+(<code>staging.draft_for</code>, DCT scaling only when the result stays
+&gt;= the copy's size); the 768 px input always comes from a full
+decode, byte for byte as before (<code>STAGING_VERSION</code>
+unchanged). R2 client pool 17 -&gt; 21 connections. HEIC: pillow-heif
+has no reduced decode, so HEIC is full-decoded as before.
+<code>scripts/public_upload_trial.py --start</code> picks photos further
+into a folder.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Staging on Modal (2 CPU): 1.07 -&gt; <strong>0.13 s a
+photo</strong>; 1,000 photos 17.8 -&gt; <strong>~2.2 min</strong>
+(target &lt; 15)</td>
+<td>the same case as the failing check (200 Slovakia26 originals,
+already staged, "0 new"), boundary log <code>job stage_upload</code>:
+before <code>up-20270101-232102-5c1921</code> 213.7 s for 1,437 MB;
+after <code>up-20270102-000136-7ce25f</code> (photos 201-400, 1,558 MB)
+<strong>25.9 s</strong> (the whole Modal call with the volume commit
+35.2 s; 1,000 = 2.9 min). Job succeeded in 2.3 min: 113 picks, 200
+photos, 200 display + 200 view copies, 5 people, 38/38 run_steps</td>
+</tr>
+<tr>
+<td>New photos (full decode + both copies) are as fast</td>
+<td>throwaway Modal function, same image, 2 CPU, the same 200 originals
+from R2 into an empty input store (nothing written to R2, the volume or
+the DB): 4 readers <strong>24.3 s</strong> (0.12 s a photo, 200 new); 1
+reader 80.6 s</td>
+</tr>
+<tr>
+<td>768 px inputs byte-identical to the old path</td>
+<td><code>tests/serving/test_upload_stager.py::ut_FasterStaging</code>
+(8: JPEG 5000x3750 Orientation 6 and HEIC 3000x4000 with camera EXIF,
+new and staged before; reduced decode only for JPEGs it can shrink;
+upright copy without EXIF; order under parallel reads; renamed photo
+whose first name was staged; missing original). Real photos, HEAD's
+<code>UploadStager</code> vs this one on 40 originals (12 HEIC + 12 JPEG
+Google_Germany, 16 JPEG Slovakia26, 192 MB): same manifest and skips;
+inputs byte-identical 40/40; view copies of new photos byte-identical
+40/40</td>
+</tr>
+<tr>
+<td>View copies of photos staged before: same size, orientation, capture
+time</td>
+<td>same 40: 32/40 byte-identical, the 8 Germany 4624x3468 JPEGs decoded
+at 1/2: same size and EXIF (Orientation, capture time, no GPS), mean
+difference 1.46 grey levels at most</td>
+</tr>
+<tr>
+<td>Local speed</td>
+<td>the 40 photos from a local store (no network): fresh 13.0 -&gt; 4.1
+s, staged before 9.5 -&gt; 2.8 s</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td><code>tests/serving tests/public_api tests/control tests/scripts/test_public_upload_trial.py</code>:
+<strong>728 passed, 0 failed</strong> (53.5 min on a shared PC)</td>
+</tr>
+<tr>
+<td>Gate</td>
+<td><code>python -m scripts.review_gate --base main</code>: 148 modules,
+<strong>0 FAIL</strong>, verdict PASS; changed modules pass (warnings in
+them 5 before, 5 after)</td>
+</tr>
+</tbody>
+</table>
+<p>Cost (Modal <code>billing report --for today</code>, UTC 1 Jan):
+$0.88 before this fix, <span
+class="math inline">0.95<em>a</em><em>f</em><em>t</em><em>e</em><em>r</em> : **</span>0.07**
+for the trial (200 photos, GPU ~1 min) and the throwaway staging
+function (2 CPU, ~2 min); day total under the $5 cap. Probe data
+removed: the trial album <code>up-20270102-000136-7ce25f</code> (probe
+<code>probe_closeout</code>) deleted and purged: R2 200 originals and
+746 job files -&gt; 0, its job and upload rows gone.</p>
 <h2
 id="2027-01-01--proof-run-real-checks-1-10-on-neon-r2-and-modal">2027-01-01
 — Proof run: real checks 1-10 on Neon, R2 and Modal</h2>

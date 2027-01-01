@@ -23,7 +23,7 @@ from sim_bench.serving.job_store import INPUT_SUFFIXES
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["downsample", "downsample_image", "open_photo", "select_images", "collect_images", "ANALYSIS_EDGE",
+__all__ = ["downsample", "downsample_image", "draft_for", "open_photo", "select_images", "collect_images", "ANALYSIS_EDGE",
            "GPS_IFD"]
 
 ANALYSIS_EDGE = 768
@@ -51,15 +51,41 @@ def open_photo(data: bytes) -> Image.Image:
     return Image.open(io.BytesIO(data))
 
 
-def downsample_image(img: Image.Image, max_edge: int = ANALYSIS_EDGE, drop_gps: bool = False) -> bytes:
+def downsample_image(img: Image.Image, max_edge: int = ANALYSIS_EDGE, drop_gps: bool = False,
+                     full_size: Optional[Tuple[int, int]] = None) -> bytes:
     """:func:`downsample` of a photo already open; call it more than once for several sizes from one decode.
-    ``drop_gps`` removes the GPS block (tag 0x8825) only: Orientation, capture time and the rest are kept."""
+    ``drop_gps`` removes the GPS block (tag 0x8825) only: Orientation, capture time and the rest are kept.
+    ``full_size``: the photo's stored size when ``img`` was decoded smaller (:func:`draft_for`); the copy's size is
+    worked out from it, so it is the same as from a full decode."""
     exif = img.info.get("exif")
     if drop_gps and exif:
         exif = _without_gps(img)
         if exif is None:        # no EXIF in the copy: turn its pixels instead, so it still shows upright
+            before = img.size
             img, exif = _turned(img), b""
-    return _downsample(img, max_edge, exif=exif)
+            if full_size is not None and img.size != before:
+                full_size = (full_size[1], full_size[0])
+    return _downsample(img, max_edge, exif=exif, full_size=full_size)
+
+
+def draft_for(img: Image.Image, max_edge: int) -> Tuple[int, int]:
+    """Let a JPEG not yet decoded decode at 1/2, 1/4 or 1/8 of its size (the decoder's DCT scaling) when that is still
+    at least the ``max_edge`` copy's size (SIGHTING-172): a 50 MP original then decodes ~4x faster for a 2048 px
+    copy. Other formats and photos too small to scale are left as they are. Returns the stored size, for
+    :func:`downsample_image`'s ``full_size``. The pixels differ slightly from a full decode, so this is never used
+    for the 768 px analysis input (its bytes must stay those of :func:`downsample`, :data:`STAGING_VERSION`)."""
+    full = (int(img.size[0]), int(img.size[1]))
+    target = _copy_size(full, max_edge)
+    if img.format == "JPEG" and target != full:
+        img.draft(img.mode, target)
+    return full
+
+
+def _copy_size(size: Tuple[int, int], max_edge: int) -> Tuple[int, int]:
+    """The size of a photo's ``max_edge`` copy: longest edge ``max_edge``, never enlarged."""
+    w, h = size
+    scale = max_edge / max(w, h)
+    return (round(w * scale), round(h * scale)) if scale < 1 else (w, h)
 
 
 def _without_gps(img: Image.Image) -> Optional[bytes]:
@@ -100,14 +126,14 @@ def downsample(path: Path, max_edge: int = ANALYSIS_EDGE) -> bytes:
     return _downsample(Image.open(path), max_edge)
 
 
-def _downsample(img: Image.Image, max_edge: int, *, exif: Optional[bytes] = None) -> bytes:
-    """``exif``: None = the photo's own; ``b""`` = none."""
+def _downsample(img: Image.Image, max_edge: int, *, exif: Optional[bytes] = None,
+                full_size: Optional[Tuple[int, int]] = None) -> bytes:
+    """``exif``: None = the photo's own; ``b""`` = none. ``full_size``: see :func:`downsample_image`."""
     exif = img.info.get("exif") if exif is None else exif
     img = img.convert("RGB")
-    w, h = img.size
-    scale = max_edge / max(w, h)
-    if scale < 1:
-        img = img.resize((round(w * scale), round(h * scale)), Image.LANCZOS)
+    target = _copy_size(full_size or img.size, max_edge)
+    if target != img.size:
+        img = img.resize(target, Image.LANCZOS)
     buf = io.BytesIO()
     kwargs = {"format": "JPEG", "quality": 85}
     if exif:

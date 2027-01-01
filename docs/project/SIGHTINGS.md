@@ -5,7 +5,7 @@ This file tracks issues that need investigation and resolution.
 ---
 
 ### SIGHTING-172: staging a public upload takes 1.12 s a photo on large originals: 1,000 photos would take ~19 min (target 15)
-**Status**: OPEN 2027-01-01 (found in the spec-120 proof run, check 5; not fixed: a performance change, proposed below)
+**Status**: RESOLVED 2027-01-02 (branch `fix/172-staging-speed`): 1.07 -> 0.13 s a photo on Modal, 1,000 photos ~2.2 min
 **Severity**: Medium (R10 target missed for big trips; the album still arrives, later)
 **Persona**: Serving / performance
 
@@ -20,6 +20,21 @@ PUTs run in a pool); full 12-50 MP decodes for a 2048 px copy.
 the 200-photo folder. `draft()` changes pixels slightly: check against `STAGING_VERSION`.
 **Reproduction**: `scripts/public_upload_trial.py --src D:/Slovakia26 --n 200 --probe <probe>`; staging = "+N s running
 waiting for gpu" minus "+N s staging".
+**Root cause**: confirmed: one original at a time on the main thread. On Modal a single 7 MB R2 GET is most of
+the time; the CPU part (decode, two resizes, two JPEG encodes) is ~0.3 s a photo on one core, and PIL releases the
+GIL for it, so threads use both CPUs. `draft()` alone would not have helped the measured folders: a 4000x3000 photo
+cannot be halved without going under 2048 px, and pillow-heif has no reduced decode.
+**Fix**: `UploadStager` reads originals (GET + decode + copies) in 4 threads, at most 8 ahead, accepted in upload
+order (same ids, duplicates, skips); photos already staged get their view copy from a reduced JPEG decode
+(`staging.draft_for`, only when it stays >= the copy's size); the 768 px input always from a full decode (byte for
+byte as before, `STAGING_VERSION` unchanged); R2 pool 21 connections.
+**Verified**: `stage_upload` on Modal, 200 Slovakia26 originals already staged (as the failing case): 213.7 s ->
+25.9 s; the same 200 as new photos (throwaway function, empty input store): 24.3 s; 1,000 photos ~2.2 min (the whole
+Modal call 2.9 min) vs the 15 min target. `tests/serving/test_upload_stager.py::ut_FasterStaging` (8); HEAD vs new on
+40 real JPEG + HEIC originals: inputs 40/40 and new-photo view copies 40/40 byte-identical; reduced-decode view copies
+same size and EXIF, mean difference <= 1.46 grey levels. Details: spec-120 updates.md, 2027-01-02.
+**Prevention**: the ordered-parallel test and the old-vs-new byte tests guard the behaviour; the trial script's
+`--start` lets a later check pick photos not staged before.
 
 ---
 
