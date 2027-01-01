@@ -12,9 +12,12 @@ from __future__ import annotations
 
 from typing import List
 
+from sim_bench.model_hub.models_dir import resolve_model
 from sim_bench.triage.metadata import TriageResult
 
-__all__ = ["calc", "RamTagger"]
+__all__ = ["calc", "RamTagger", "RAM_CHECKPOINT"]
+
+RAM_CHECKPOINT = "ram/ram_plus_swin_large_14m.pth"  # under the models folder (SIGHTING-167)
 
 # Document / screen content — almost never an album moment.
 _STRONG_JUNK = {
@@ -67,13 +70,10 @@ class RamTagger:
         for n in ("apply_chunking_to_forward", "find_pruneable_heads_and_indices", "prune_linear_layer"):
             if not hasattr(mu, n) and hasattr(pu, n):
                 setattr(mu, n, getattr(pu, n))
-        from pathlib import Path
         from ram.models import ram_plus
         from ram import get_transform
 
-        if checkpoint is None:
-            root = Path(__file__).resolve().parents[2]
-            checkpoint = str(root / "models" / "ram" / "ram_plus_swin_large_14m.pth")
+        checkpoint = str(resolve_model(checkpoint or RAM_CHECKPOINT))
         self.device = device
         self._model = ram_plus(pretrained=checkpoint, image_size=image_size, vit="swin_l").eval().to(device)
         self._tf = get_transform(image_size=image_size)

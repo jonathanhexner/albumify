@@ -71,6 +71,9 @@ class TriageContentStep(BaseStep):
         context.report_progress(self._metadata.name, 1.0,
                                 f"Set aside {n} (content); {len(context.image_paths)} remain")
 
+    def model_files(self, config: dict) -> list[str]:
+        return [content_triage.RAM_CHECKPOINT]
+
     def release(self) -> None:
         self._release_models("_tagger")
 

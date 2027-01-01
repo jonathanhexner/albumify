@@ -6,6 +6,7 @@ from typing import Optional, List, Tuple
 import numpy as np
 
 from sim_bench.album.near_duplicates import NearDupInputs, NearDuplicates
+from sim_bench.model_hub.models_dir import resolve_model
 from sim_bench.pipeline.base import BaseStep, StepMetadata
 from sim_bench.pipeline.clustering_labels import is_noise
 from sim_bench.pipeline.context import PipelineContext, StepDecision
@@ -183,9 +184,9 @@ class SelectBestStep(BaseStep):
         if checkpoint_path is None:
             return None
 
-        checkpoint = Path(checkpoint_path)
+        checkpoint = resolve_model(checkpoint_path)
         if not checkpoint.exists():
-            logger.warning(f"Siamese checkpoint not found: {checkpoint_path}")
+            logger.warning(f"Siamese checkpoint not found: {checkpoint}")
             return None
 
         if self._siamese_model is None or self._siamese_checkpoint != checkpoint_path:
@@ -195,6 +196,11 @@ class SelectBestStep(BaseStep):
             self._siamese_checkpoint = checkpoint_path
 
         return self._siamese_model
+
+    def model_files(self, config: dict) -> list[str]:
+        """For the pre-run check (SIGHTING-167): the Siamese checkpoint when enabled; without it selection degrades."""
+        siamese = config.get("siamese") or {}
+        return [siamese["checkpoint_path"]] if siamese.get("enabled") and siamese.get("checkpoint_path") else []
 
     def release(self) -> None:
         """SIGHTING-117: free the optional Siamese quality model after selection."""
