@@ -2,6 +2,16 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-01 [BUGFIX] SIGHTING-167: one models folder (ALBUMIFY_MODELS_DIR) and a pre-run model check
+**Files**: `sim_bench/model_hub/models_dir.py` (new), `sim_bench/pipeline/model_check.py` (new), `sim_bench/triage/content.py`,
+`sim_bench/occlusion_bench/scorer.py`, `sim_bench/image_quality_models/{ava,siamese}_model_wrapper.py`,
+`sim_bench/album/services/face_embedding_service.py`, `sim_bench/pipeline/steps/{score_ava,score_occlusion,select_best,triage_content}.py`,
+`sim_bench/api/services/pipeline_service.py`, `tests/pipeline/test_model_files.py` (new), `tests/api/test_pipeline_service_runners.py`, `README.md`,
+`docs/project/{SIGHTINGS,LEARNINGS}.md`; also `scripts/picks_review/*` (agent notes on review cards)
+**Change**: every model loader resolves files through one folder (env `ALBUMIFY_MODELS_DIR`, default `<repo>/models`); a local run
+with missing model files is refused at start naming each file; `score_ava` compacted, `PipelineService.live` split (gate v2).
+**Reason**: worktrees and new checkouts lack the git-ignored 2.9 GB RAM++ model, so runs failed mid-way (Budapest recording).
+
 ### 2027-01-01 [FEATURE] spec-126 code-review gate v2: a scorecard for every changed module (owner decision 35)
 **Files**: `scripts/review_gate.py`, `scripts/review_gate_lib/`, `tests/scripts/test_review_gate.py`, `pyproject.toml` (import-linter
 contracts), `setup.cfg` (dev extras radon, import-linter), `docs/guides/CODE_REVIEW_CHECKLIST.md` (section 9),

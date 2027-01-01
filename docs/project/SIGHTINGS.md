@@ -27,7 +27,7 @@ whether commit climbs with no runs (driver leak) or only with runs; add per-step
 (refuse a local run when free commit is too low); reboot clears the 27 GB.
 
 ### SIGHTING-167: a local run in any folder but the original fails at triage_content: the RAM++ model is looked up next to the code
-**Status**: RESOLVED 2027-01-01 (fix on branch `fix/sighting-167-models-dir`; was worked around by a fresh copy in `D:/albumify-recorded/models/ram/`)
+**Status**: RESOLVED 2027-01-01 (merged into spec/120 as 73f33d3; was worked around by a fresh copy in `D:/albumify-recorded/models/ram/`)
 **Severity**: Medium (every worktree or new checkout fails its first local run; the model is 2.9 GB and git-ignored)
 **Persona**: Pipeline
 
