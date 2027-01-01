@@ -8,6 +8,11 @@
 - `[x]` DONE - Completed
 - `[!]` BLOCKED - Waiting on something
 
+## spec-122 W1 (tester v0) — REVIEW.md follow-ups (2027-01-01)
+- [ ] spec-122 F1: a person's page can't list their photos; the public API needs a per-person photo route (or people on each photo, spec-120 gap G2), then `web/app/albums/[id]/people/[pid]` shows them. | 2027-01-01 | Claude
+- [ ] spec-122 F5: OpenAPI-typed `web/lib/api.ts` + stub service + contract test (T1.3); `ApiClient.saveLink` waits for the W0 download route (T0.3). | 2027-01-01 | Claude
+- [ ] spec-122 F6: `/impeccable teach` with the owner to write `PRODUCT.md`, then run the impeccable critique on the tester screens (its setup gate refused without it). | 2027-01-01 | Claude
+
 ## spec-125 W1-W3 — REVIEW.md follow-ups (2027-01-01)
 - [ ] spec-125 F1: pass capture time into `TierPick.taken_at` in `score_review._tier_picks` so score ties break like the app (no effect on Slovakia; matters for burst shots with equal scores). | 2027-01-01 | Claude
 - [ ] spec-125 F2: `PicksReviewBuilder._photo_entry` names thumbnails by stem, so `a.jpg` + `a.heic` in one run share one thumbnail; name by key when stems collide, or fail loudly. | 2027-01-01 | Claude

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/Icon";
 import { useSwipe } from "@/components/useSwipe";
+import { fill } from "@/lib/fill";
 import { takenLabel } from "@/lib/moments";
 import type { Photo } from "@/lib/types";
 
@@ -30,10 +31,6 @@ interface Props {
   words: PhotoViewWords;
   onIndex: (i: number) => void;
   onClose: () => void;
-}
-
-function fill(template: string, vars: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
 }
 
 export function PhotoView({ albumId, photos, index, words, onIndex, onClose }: Props) {

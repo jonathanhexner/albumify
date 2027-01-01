@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>REVIEW</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="REVIEW.md">REVIEW.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-122--code-review"
+id="toc-spec-122--code-review">spec-122 — Code review</a>
+<ul>
+<li><a
+href="#w1-amended-2027-01-01-skeleton-recorded-feed-tester-app-v0"
+id="toc-w1-amended-2027-01-01-skeleton-recorded-feed-tester-app-v0">W1
+(amended 2027-01-01): skeleton, recorded feed, tester app v0</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-122--code-review">spec-122 — Code review</h1>
+<p><strong>Spec:</strong> <a href="spec.html">spec.md</a> · <a
+href="tasks.html">tasks.md</a> · <a href="updates.html">updates</a> ·
+checklist: <code>docs/guides/CODE_REVIEW_CHECKLIST.md</code></p>
+<h2 id="w1-amended-2027-01-01-skeleton-recorded-feed-tester-app-v0">W1
+(amended 2027-01-01): skeleton, recorded feed, tester app v0</h2>
+<p>Reviewed 2027-01-01 on <code>lane/122-web-skeleton</code> against
+<code>spec/120-public-api-accounts</code>. Scope: <code>web/</code>
+(new), <code>.github/workflows/tests.yml</code> (web-unit job),
+<code>.gitignore</code>, <code>docs/architecture/classes.html</code>,
+spec-122 docs. W1 rows not in this slice stay open: T1.2 Clerk wiring
+with real keys, <code>scripts/check_web_secrets.py</code>, T1.3 stub +
+OpenAPI contract test, T1.4 consent screens, T1.5a
+<code>scripts/invite.py</code>, <code>configs/public.yaml</code>
+origins, <code>r2_cors.py</code>.</p>
+<h3 id="part-1-how-it-works">Part 1: how it works</h3>
+<pre><code> page (server component)            client component              storage
+ app/albums/**  --serverFeed()--&gt;  AlbumFeed  &lt;|-- ApiClient  (live public API, Clerk token, 401 retry)
+        |                                     &lt;|-- RecordedFeed (D:\albumify-recorded JSON, renames in memory)
+        |                                              |
+        |                                          LinkSigner &lt;|-- LocalSigner -&gt; /tester-img/ route (dev, e2e)
+        |                                                      &lt;|-- R2Signer    -&gt; signed R2 link, 1 h (tester app)
+        v
+ AlbumFrame (sticky header, Best switch, rail / bottom bar)
+   FaceStrip, MomentGrid(groupMoments) --&gt; PhotoView(useSwipe, keys, Save -&gt; /albums/[id]/save/[photo] -&gt; saveLink)
+ people/, people/[pid] (NameEditor -&gt; server action renamePerson), left-out/
+ words: lib/copy.ts t()/forError() over wording/en.json; client words pre-filled by lib/view_words.ts</code></pre>
+<p>Dependency direction: <code>app/</code> -&gt;
+<code>components/</code> -&gt; <code>lib/</code>; <code>lib/</code>
+imports no React and no <code>app/</code>; only
+<code>lib/server_feed.ts</code> knows both feeds; pages never import
+<code>ApiClient</code> or <code>RecordedFeed</code> directly (checked by
+grep).</p>
+<h3 id="part-2-findings-per-checklist-section">Part 2: findings per
+checklist section</h3>
+<p><strong>§1 Structure: pass.</strong> 45 modules, largest
+<code>PhotoView.tsx</code> 140 source lines; one responsibility per
+file; no function over 4 parameters (<code>max-params</code> warn: 0);
+no dead code (the duplicate <code>fill</code> helper found in review
+moved to <code>lib/fill.ts</code>).</p>
+<p><strong>§2 Code quality: pass.</strong> ESLint
+<code>complexity &lt;= 10</code> and <code>max-depth 3</code> clean (one
+11 fixed during build by splitting <code>Caption</code> out of
+<code>PhotoView</code>). try/catch: 3 blocks, each at an I/O boundary
+(<code>orNotFound</code> rethrows all but 404; save route and rename
+action log with ids and answer a status / site words). No silent
+defaults: the feed switch is explicit
+(<code>ALBUMIFY_FEED=recorded</code>, anything else = live, which fails
+loudly without <code>ALBUMIFY_API_URL</code>);
+<code>signerFromEnv</code> names every missing R2 variable.</p>
+<p><strong>§3 Naming and package structure: pass.</strong>
+<code>lib/</code> (logic, framework-free except
+<code>server_feed</code>, <code>load</code>), <code>components/</code>,
+<code>app/</code> per Next convention. TS modules export named symbols
+(the project's <code>__all__</code> rule is Python).</p>
+<p><strong>§4 Layering and coupling: pass.</strong> One writer for
+renames (the feed); the live client and the recorded feed are swappable
+behind <code>AlbumFeed</code> by construction. Moment grouping exists
+once (<code>lib/moments.ts</code>).</p>
+<p><strong>§5 Testability: pass.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Count</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static</td>
+<td>tsc, ESLint (complexity 10), review gate v2, photo guard</td>
+<td>CI <code>web-unit</code> + local</td>
+</tr>
+<tr>
+<td>Unit (vitest)</td>
+<td>35 in 4 files</td>
+<td><code>web/tests/unit/{api,recorded_feed,moments,copy}.test.ts</code></td>
+</tr>
+<tr>
+<td>E2E on real data (Playwright)</td>
+<td>16 tests x 2 projects (phone 390 touch, desktop 1400) = 32</td>
+<td><code>web/tests/e2e/{screens,taps}.spec.ts</code> on the recorded
+Budapest album</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Mocks: <code>api.test.ts</code> stubs <code>fetch</code> and the
+token source (no live service in CI; the live route set lands with W0).
+<code>recorded_feed.test.ts</code> uses a made-up JSON fixture (no
+photos in git). E2E uses no mocks.</li>
+<li>Failure walk-through: swipe doing nothing (mock gap G4) -&gt;
+<code>taps.spec.ts::T2</code> phone (real touch events); no Save (G1)
+-&gt; <code>T8</code> (checks a JPEG download &gt; 50 KB); frame
+scrolling away (G5) -&gt; <code>screens::album frame stays</code>;
+1-photo rows (G11) -&gt; visual + <code>T1</code>; hover-only reasons
+(G12) -&gt; <code>screens::reason under every photo</code>; controls
+under 44 px (G9) -&gt; <code>screens::44 px targets</code> on 6 pages x
+2 themes x 2 sizes; developer words (G10) -&gt;
+<code>copy.test.ts</code>; faces that don't load (G4 of spec-120) -&gt;
+<code>screens::people</code>; Vercel image service -&gt;
+<code>screens::photo view</code>.</li>
+<li>E2E skips as a whole file when <code>D:\albumify-recorded</code> is
+absent (verified: 32 skipped).</li>
+</ul>
+<p><strong>§6 Boundary contracts: pass-with-follow-up.</strong> The feed
+interface is typed from <code>sim_bench/public_api/schemas.py</code> by
+hand; T1.3's OpenAPI-generated types and contract test remain open (F5).
+Route inputs are checked: <code>/tester-img/</code> allows only
+<code>&lt;trip&gt;/img/{display,view,faces}/&lt;name&gt;.jpg</code> (e2e
+tries <code>..</code>); rename names are cleaned and bounded (60) in the
+feed and by the live service.</p>
+<p><strong>§7 Documentation: pass.</strong> spec.md amended (PRD lint 0
+errors), tasks.md T1.7-T1.11, updates.md entry,
+<code>docs/architecture/classes.html</code> row "Website (spec-122 W1)",
+LEARNINGS entry (Vercel protection, bypass secret, <code>lib/</code>
+ignore). No DB column, pipeline step or data-flow change. CHANGES_LOG
+text is at the end of the updates entry (the lane does not edit
+CHANGES_LOG.md or ROADMAP.md).</p>
+<p><strong>§8 Risk register: pass-with-follow-up.</strong></p>
+<ul>
+<li>Privacy (decision 39): project protection is Vercel Authentication
+<strong>all</strong>; the probe deploy proved the default
+(<code>all_except_custom_domains</code>) leaves
+<code>albumify-tester.vercel.app</code> open, so
+<code>predeploy.mjs check</code> refuses anything but <code>all</code>
+and any bypass secret; <code>verify</code> curls every address after
+each deploy (4 of 4 behind login). R2 objects are private (unsigned GET
+= 400), links expire after 1 hour.</li>
+<li>Renames in the recorded feed live in one server instance's memory; a
+Vercel cold start forgets them (F3).</li>
+<li>Hot path: recorded bodies are read once per instance and cached;
+every photo link is signed per request (HMAC, microseconds).</li>
+</ul>
+<p><strong>§9 Gate v2 scorecard.</strong>
+<code>python -m scripts.review_gate --base spec/120-public-api-accounts</code>:
+<strong>45 modules, 0 FAIL, 0 WARN, verdict PASS</strong> (TypeScript:
+nesting max 2, no empty catch; tests counted in the module list, rows
+omitted here).</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>SLOC</th>
+<th>Max nest</th>
+<th>Try</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web/lib/recorded.ts</code></td>
+<td>110</td>
+<td>1</td>
+<td>0</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>web/lib/moments.ts</code></td>
+<td>78</td>
+<td>2</td>
+<td>0</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>web/lib/api.ts</code></td>
+<td>72</td>
+<td>1</td>
+<td>0</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>web/lib/signer.ts</code></td>
+<td>57</td>
+<td>0</td>
+<td>0</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>web/lib/types.ts</code></td>
+<td>68</td>
+<td>0</td>
+<td>0</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>web/lib/{copy,errors,feed,headers,load,server_feed,view_words,fill}.ts</code></td>
+<td>11-37</td>
+<td>&lt;= 1</td>
+<td>load 1</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>web/components/PhotoView.tsx</code></td>
+<td>140</td>
+<td>1</td>
+<td>0</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>web/components/MomentGrid.tsx</code></td>
+<td>99</td>
+<td>1</td>
+<td>0</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>web/components/AlbumFrame.tsx</code></td>
+<td>74</td>
+<td>0</td>
+<td>0</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>web/components/{NameEditor,useSwipe,SaveAll,FaceStrip,Icon,SignIn,TesterRibbon}.tsx</code></td>
+<td>7-61</td>
+<td>&lt;= 1</td>
+<td>0</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>web/app/**</code> (9 pages, 2 routes, 1 action, layout, error,
+not-found)</td>
+<td>4-57</td>
+<td>&lt;= 1</td>
+<td>2</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>web/{proxy,next.config,playwright.config,vitest.config}.ts</code></td>
+<td>6-27</td>
+<td>0</td>
+<td>0</td>
+<td>pass</td>
+</tr>
+</tbody>
+</table>
+<p>SOLID (1-5; none below 3, so no tickets are required by the
+rule):</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>S</th>
+<th>O</th>
+<th>L</th>
+<th>I</th>
+<th>D</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lib/feed.ts</code></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>one interface; new sources add a class, pages unchanged; 7 methods,
+all used by screens</td>
+</tr>
+<tr>
+<td><code>lib/api.ts</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>HTTP only; a new route is one method; substitutes for
+<code>AlbumFeed</code>; fetch + token injected</td>
+</tr>
+<tr>
+<td><code>lib/recorded.ts</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>reads recorded bodies (+ in-memory renames); <code>LinkSigner</code>
+injected; passes the same feed tests' shape</td>
+</tr>
+<tr>
+<td><code>lib/signer.ts</code></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one <code>sign</code>; local and R2 interchangeable;
+<code>signerFromEnv</code> reads env directly</td>
+</tr>
+<tr>
+<td><code>lib/server_feed.ts</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>the one composition root; a third feed = one branch</td>
+</tr>
+<tr>
+<td><code>lib/moments.ts</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>pure grouping + labels from the digits; no I/O</td>
+</tr>
+<tr>
+<td><code>lib/copy.ts</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>words only; imports the JSON directly (one language by
+decision)</td>
+</tr>
+<tr>
+<td><code>lib/{types,errors,headers,load,fill,view_words}.ts</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>data types / one helper each</td>
+</tr>
+<tr>
+<td><code>components/AlbumFrame.tsx</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>frame only; sections from a table; content via children</td>
+</tr>
+<tr>
+<td><code>components/MomentGrid.tsx</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>grid + the photo-layer hook (history, focus); view itself
+delegated</td>
+</tr>
+<tr>
+<td><code>components/PhotoView.tsx</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>view + keys + preload as separate hooks; swipe in
+<code>useSwipe</code>; words passed in</td>
+</tr>
+<tr>
+<td><code>components/useSwipe.ts</code></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>pure <code>gestureOf</code> + a pointer hook taking callbacks</td>
+</tr>
+<tr>
+<td><code>components/{NameEditor,SaveAll,FaceStrip,Icon,SignIn,TesterRibbon}.tsx</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one job each; <code>NameEditor</code> takes the action as a
+prop</td>
+</tr>
+<tr>
+<td><code>app/**</code> pages and routes</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>read through <code>serverFeed()</code> only, render components</td>
+</tr>
+</tbody>
+</table>
+<p>Judgement rules: no domain logic in generic blocks
+(<code>signer</code>, <code>headers</code>, <code>fill</code> know
+nothing of albums); telemetry: the save route and rename action log
+start / failure with album and photo / person ids; page renders rely on
+Next's request log (no custom boundary in the Python sense).</p>
+<h3 id="part-3-verdict-and-follow-ups">Part 3: verdict and
+follow-ups</h3>
+<p><strong>Verdict: accept W1 slice, 0 High.</strong> Handoff not
+blocked. The spec stays <strong>In Progress</strong> (W0, W2-W6 and the
+open W1 rows above are not built).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Sev</th>
+<th>Follow-up</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Medium</td>
+<td>A person's page can't list their photos: the public API has no
+per-person photo route (spec-120 gap G2)</td>
+<td>TODO.md</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Low</td>
+<td>Photo view: focus trap in the dialog and a custom pinch-zoom
+(browser pinch only)</td>
+<td>W6 T6.1</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Low</td>
+<td>Recorded-feed renames are per server instance (a cold start on
+Vercel forgets them)</td>
+<td>accepted for tester v0</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Low</td>
+<td>Save Best N is sequential downloads; the phone share-sheet variant
+and the desktop ZIP</td>
+<td>W4 T4.3</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Medium</td>
+<td>OpenAPI-typed client + stub + contract test;
+<code>ApiClient.saveLink</code> waits for the W0 download route</td>
+<td>T1.3, T0.3</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Low</td>
+<td>impeccable critique needs <code>PRODUCT.md</code> (its setup gate);
+run <code>/impeccable teach</code> with the owner</td>
+<td>TODO.md</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { PhotoView, type PhotoViewWords } from "@/components/PhotoView";
+import { fill } from "@/lib/fill";
 import { dayLabel, gridOrder, type Day } from "@/lib/moments";
 
 export interface GridWords {
@@ -20,10 +21,6 @@ interface Props {
   albumId: string;
   days: Day[];
   words: GridWords;
-}
-
-function fill(template: string, vars: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
 }
 
 export function MomentGrid({ albumId, days, words }: Props) {

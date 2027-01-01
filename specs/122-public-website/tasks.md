@@ -22,11 +22,11 @@ Days are best / likely / worst: in all 23 / 31 / 40, plus share links (spec-123,
 - [ ] T1.6 CI: type check, unit tests, Playwright against the stub in `.github/workflows/tests.yml` — R1 R15
 
 **Amendment 2027-01-01 (owner decisions 30, 34, 39): recorded feed and the private tester app v0**
-- [ ] T1.7 `web/lib/feed.ts` `AlbumFeed` (the interface pages use), `web/lib/recorded.ts` `RecordedFeed` (reads `D:lbumify-recorded`, trip list from `api/albums.json`, missing trips skipped), `web/lib/signer.ts`; `ALBUMIFY_FEED=recorded` — R1; tests `web/tests/unit/recorded_feed.test.ts`, `web/tests/unit/api.test.ts`
-- [ ] T1.8 v0 screens on the feed: Albums list; Album (Best 5/10/20/30/50/All, moments, reason under each photo, sticky header, side rail / bottom bar, face strip); Photo view (swipe, keys, swipe down to close, why picked, Save photo, Shift+D, `i`); People and a person's page (rename in place); light/dark, 390/1400 px, 44 px — R7 R8 R10 R15; test `web/tests/e2e/screens.spec.ts`
-- [ ] T1.9 Taps for Google Photos tasks T1-T5 and T8 measured on phone and desktop, failing above Google's baseline — R15; test `web/tests/e2e/taps.spec.ts`
-- [ ] T1.10 Tester deploy: `web/scripts/predeploy.mjs` (bodies into git-ignored `web/.tester-data/`, images to a private R2 prefix, R2 variables set on Vercel unprinted); Vercel project `albumify-tester` with Vercel Authentication checked before each deploy; unauthenticated curl of every address = 401 or login — R1; real: curl results in updates.md
-- [ ] T1.11 ESLint (complexity <= 10) and the web unit-test job in `.github/workflows/tests.yml`; `scripts/review_gate.py` clean — R1
+- [x] T1.7 `web/lib/feed.ts` `AlbumFeed` (the interface pages use), `web/lib/recorded.ts` `RecordedFeed` (reads `D:lbumify-recorded`, trip list from `api/albums.json`, missing trips skipped), `web/lib/signer.ts`; `ALBUMIFY_FEED=recorded` — R1; tests `web/tests/unit/recorded_feed.test.ts`, `web/tests/unit/api.test.ts`
+- [x] T1.8 v0 screens on the feed: Albums list; Album (Best 5/10/20/30/50/All, moments, reason under each photo, sticky header, side rail / bottom bar, face strip); Photo view (swipe, keys, swipe down to close, why picked, Save photo, Shift+D, `i`); People and a person's page (rename in place); light/dark, 390/1400 px, 44 px — R7 R8 R10 R15; test `web/tests/e2e/screens.spec.ts`
+- [x] T1.9 Taps for Google Photos tasks T1-T5 and T8 measured on phone and desktop, failing above Google's baseline — R15; test `web/tests/e2e/taps.spec.ts`
+- [x] T1.10 Tester deploy: `web/scripts/predeploy.mjs` (bodies into git-ignored `web/.tester-data/`, images to a private R2 prefix, R2 variables set on Vercel unprinted); Vercel project `albumify-tester` with Vercel Authentication checked before each deploy; unauthenticated curl of every address = 401 or login — R1; real: curl results in updates.md
+- [x] T1.11 ESLint (complexity <= 10) and the web unit-test job in `.github/workflows/tests.yml`; `scripts/review_gate.py` clean — R1
 
 ## W2: Public pages and examples (2.5 / 3.5 / 5 days)
 - [ ] T2.1 Landing, How it works, Privacy (draft text, see open question) — R2; test `web/tests/e2e/public_pages.spec.ts`

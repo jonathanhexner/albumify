@@ -2,7 +2,42 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** Approved 2026-12-28 (owner; rounds 1-3 reviewed)
+**Status:** In Progress (approved 2026-12-28; amended 2027-01-01 by owner decisions 30, 34, 39; W1 tester v0 built)
+
+## 2027-01-01 — W1 amended and built: recorded feed + private tester app v0
+
+Owner decisions 30 (the mock is the real site on recorded albums), 34 (Google Photos is the floor) and 39 (private
+tester deploys) amended W1: spec.md R1/R15 and the plan, class diagram and file tables; tasks T1.7-T1.11 added and
+done. Branch `lane/122-web-skeleton`.
+
+**Tester app (private):** https://albumify-tester.vercel.app (Vercel project `albumify-tester`, team travel-lm).
+Sign in with the owner's Vercel account. Every address needs the Vercel login; it is never public.
+
+| Claim | Evidence |
+|---|---|
+| Recorded feed implements the same interface as the live client | `web/lib/feed.ts` `AlbumFeed`; `web/tests/unit/recorded_feed.test.ts` (12) + `web/tests/unit/api.test.ts` (11): 35 unit tests green with `moments`, `copy` |
+| Trip list from `api/albums.json`, missing trips skipped | `recorded_feed.test.ts::lists only the trips whose folder is there`; deploy ships only trips with `checks.json` ok (Budapest today; Slovakia/Germany appear on the next deploy after their export lands) |
+| v0 screens on real data, 390 and 1400 px, light and dark, 44 px, no sideways scroll | `web/tests/e2e/screens.spec.ts`: 10 tests x phone/desktop on the recorded Budapest album (122 photos, 46 picks, 6 people), all green |
+| Never worse than Google Photos (taps) | `web/tests/e2e/taps.spec.ts`: phone T1 1/3, T2 4/4, T3 1/2, T4 2/3, T5 3/3, T8 2/3; desktop T1 1/2, T2 4/4, T3 1/2, T4 2/2, T5 3/3, T8 2/2 (Albumify/Google) |
+| Mock v7 gaps fixed in what was built | Save photo + Shift+D (G1, T8), Save Best N (G2), swipe left/right and down to close on real touch events (G4, T2), sticky header + bottom bar / rail (G5), face strip (G7), 44 px (G9), no developer words (G10, `copy.test.ts`), 3 photos a row on a phone (G11), reasons always visible (G12), Best 5/10/20/30/50/All (G16), `i` key (G18) |
+| e2e skips cleanly without the recording (CI) | `ALBUMIFY_RECORDED_DIR=D:/no-such-dir npx playwright test`: 32 skipped, no server started |
+| Photos never in git | images go to R2 `tester/recorded/` (250 files, private; unsigned GET = 400), JSON bodies to git-ignored `web/.tester-data/` at deploy time; `scripts/check_no_photos.py` ok |
+| Private on every address | `web/scripts/predeploy.mjs check`: Vercel Authentication `all`, 0 bypass secrets; `verify` after the last deploy: 5 of 5 addresses (production domain, team alias, 3 deployment URLs) answer 302 to `vercel.com/sso-api`; `/`, an album, an image path, `/favicon.ico` on the production domain also 302 |
+| Probe first | a data-free build was deployed first: deployment URLs were behind the login but the production domain answered 500 to anyone under the default `all_except_custom_domains`; protection was set to `all` before any data shipped (LEARNINGS 2027-01-01) |
+| Tester app works behind the login | via `vercel curl` (its bypass secret revoked after): albums page lists Budapest with R2-signed covers, album page 30 tiles, a signed image answers 200 image/jpeg, Save redirects to a signed `attachment` link |
+| Gate | `python -m scripts.review_gate --base spec/120-public-api-accounts`: 45 modules, 0 FAIL, PASS; ESLint complexity <= 10 clean; `tsc` clean; CI `web-unit` job (clean-checkout run: 35 passed) |
+| Review | `REVIEW.md` W1 section: 0 High, follow-ups F1-F6 (TODO.md) |
+
+Choices: **images in private R2, not in the deployment.** Budapest alone is 70 MB of images; three trips would be
+~0.9 GB, past the free plan's upload size, and R2 signed links are what the live API returns anyway, so the tester
+exercises the real link path. Clerk code stays (`web/proxy.ts`, `web/components/SignIn.tsx`); without
+`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` the build skips sign-in (Vercel's login guards it).
+
+Open in W1: Clerk with real keys, `check_web_secrets.py`, stub + OpenAPI contract test, consent screens,
+`invite.py`, site origins / CORS. A person's page can't list their photos yet (no API route; F1).
+
+**Intended CHANGES_LOG entry (for the integrator):**
+`2027-01-01 [FEATURE] spec-122 W1 (amended by decisions 30/34/39): web/ Next.js 16 app with AlbumFeed (live ApiClient + RecordedFeed over D:lbumify-recorded), LinkSigner (local route / private R2 signed links), security headers, optional Clerk; v0 screens (albums, album with Best 5-50/All and moments, photo view with swipe/keys/Save, people + rename, left out); vitest (35) + Playwright (32, tap counts vs Google Photos T1-T5, T8); web-unit CI job; ESLint complexity 10; web/scripts/predeploy.mjs (privacy check, R2 upload, Vercel env, verify); private tester app https://albumify-tester.vercel.app. Files: web/**, .github/workflows/tests.yml, .gitignore (+ !web/lib/), docs/architecture/classes.html, docs/project/LEARNINGS.md, TODO.md, specs/122-public-website/*. Reason: owner decisions 30, 34, 39.`
 
 ## 2026-12-28 — Owner approved the plan
 
