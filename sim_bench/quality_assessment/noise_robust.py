@@ -14,6 +14,12 @@ images (39x on SIDD) and inverts quality ranking. These helpers fix that:
   clean-vs-noisy pairs it scored 100% pair accuracy / AUC 0.993 at ~20 ms/image
   (see reports/2026-07-10_defect_noise/).
 - noise_sigma_to_score: maps sigma to a [0, 1] higher-is-better quality component.
+- estimate_sensor_noise_sigma (SIGHTING-170): the same estimate made robust to fine texture, for photos scored at
+  the pipeline's 768 px analysis size. There, 5-6x downsampling packs real detail (grass, leaves, water) into the
+  finest wavelet band that ``estimate_noise_sigma`` reads as noise: sigma 12-24 instead of ~2 at full size, so
+  ``K_SIGMA * sigma^2`` exceeded the Laplacian variance and sharp photos scored exactly 0.0 (29 of 788 Germany
+  photos, 14 of 715 Slovakia). It takes the 10th percentile of per-block estimates (the flattest blocks: sky,
+  walls, where only noise is left), bias-corrected so pure noise reads the same, and never above the global one.
 
 Framework-agnostic (numpy in / float out) so notebooks can use them directly,
 per the spec-053 helper convention.
@@ -88,6 +94,41 @@ def estimate_noise_sigma(img: np.ndarray) -> float:
     else:
         sigma = estimate_sigma(img)
     return float(sigma)
+
+
+# SIGHTING-170: block size in wavelet coefficients (~32 px) and the percentile of the per-block estimates taken.
+# For pure Gaussian noise the 10th percentile of 256-coefficient block medians reads 0.91 x sigma (simulated at
+# sigma 2-10, 256 and 768 px), so it is divided by that to stay unbiased on noise-only images.
+_BLOCK = 16
+_BLOCK_PCT = 10
+_BLOCK_BIAS = 0.91
+_MAD_TO_SIGMA = 0.6745
+
+
+def estimate_sensor_noise_sigma(img: np.ndarray) -> float:
+    """Noise sigma that fine texture does not inflate (SIGHTING-170): ``min(global, flat-block estimate)``.
+
+    Args:
+        img: BGR (H, W, 3) or grayscale (H, W) image.
+
+    Returns:
+        Estimated sensor-noise sigma in pixel-value units (higher = noisier).
+    """
+    import pywt
+
+    sigma = estimate_noise_sigma(img)
+    h, w = img.shape[:2]
+    if max(h, w) > _SIGMA_CROP:  # the same central crop as the global estimate
+        top, left = max(0, (h - _SIGMA_CROP) // 2), max(0, (w - _SIGMA_CROP) // 2)
+        img = img[top:top + _SIGMA_CROP, left:left + _SIGMA_CROP]
+    channel = img[:, :, 1] if img.ndim == 3 else img
+    hh = np.abs(pywt.dwt2(channel.astype(np.float64), "db2")[1][2])   # finest diagonal band, as skimage uses
+    nh, nw = hh.shape[0] // _BLOCK, hh.shape[1] // _BLOCK
+    if nh * nw < 4:              # too small to have flat blocks: the global estimate is all there is
+        return sigma
+    blocks = hh[:nh * _BLOCK, :nw * _BLOCK].reshape(nh, _BLOCK, nw, _BLOCK).swapaxes(1, 2).reshape(nh * nw, -1)
+    flat = float(np.percentile(np.median(blocks, axis=1), _BLOCK_PCT)) / _MAD_TO_SIGMA / _BLOCK_BIAS
+    return min(sigma, flat)
 
 
 def noise_sigma_to_score(sigma: float, sigma_half: float = SIGMA_HALF) -> float:

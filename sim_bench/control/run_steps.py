@@ -3,7 +3,8 @@
     plan(job_id, steps)                      the steps a run will execute, all ``pending`` (replaces older rows:
                                               a re-run with the same id starts from a clean plan)
     start(job_id, position, step)            the step began (``running``, started_at)
-    end(job_id, position, step, ok, ...)     the step ended (``completed`` / ``failed``, ended_at, duration, error)
+    end(job_id, position, step, ok, ...)     the step ended (``completed`` / ``failed``, ended_at, duration, error,
+                                              peak RSS in MB: SIGHTING-168)
     rows(job_id) / done(job_id)              read back; ``done`` in the shape the app shows (step, duration_ms,
                                               status, error), finished steps only
 
@@ -57,7 +58,7 @@ class RunStepRepo:
             row.ended_at = row.duration_ms = row.error = None
 
     def end(self, job_id: str, position: int, step: str, *, ok: bool, duration_ms: Optional[int] = None,
-            error: Optional[str] = None) -> None:
+            error: Optional[str] = None, peak_rss_mb: Optional[float] = None) -> None:
         with self._db.session() as s:
             row = s.get(RunStep, (job_id, position))
             if row is None:
@@ -66,6 +67,7 @@ class RunStepRepo:
             row.step, row.status, row.ended_at = step, COMPLETED if ok else FAILED, _now()
             row.duration_ms = int(duration_ms) if duration_ms is not None else None
             row.error = error
+            row.peak_rss_mb = int(round(peak_rss_mb)) if peak_rss_mb is not None else None
 
     def rows(self, job_id: str) -> List[RunStep]:
         with self._db.read_session() as s:

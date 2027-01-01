@@ -154,8 +154,11 @@ class JobCurator:
                  runner: PipelineRunner = run_pipeline,
                  clock: Callable[[], str] = lambda: datetime.now(timezone.utc).isoformat(),
                  output_builder: OutputBuilder = RunOutput.from_context,
-                 db=None, persister=None):
+                 db=None, persister=None, start_guard: Optional[Callable[[], None]] = None):
+        """``start_guard``: called before the pipeline starts; raising fails the job with its message (the local
+        worker passes the free-commit check, SIGHTING-168)."""
         self._store = store
+        self._start_guard = start_guard
         self._db = db                       # ControlDB: live progress + heartbeat in the job row (spec-117 R5)
         self._persister = persister         # WorkerPersister: the worker writes the results (spec-117 R6)
         self._spec_builder = spec_builder or SpecBuilder()
@@ -193,6 +196,8 @@ class JobCurator:
                     job_id, len(sources), inputs.pipeline, inputs.device, len(plan.steps))
         progress = self._progress(job_id, plan, len(sources))
         try:
+            if self._start_guard is not None:     # SIGHTING-168: a local worker refuses a run the PC cannot hold
+                self._start_guard()
             out = self._run(inputs, planned, sources, progress)
         except Exception as e:
             if self._persister is not None:

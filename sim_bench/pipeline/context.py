@@ -77,6 +77,8 @@ class PipelineContext:
     sharpness_scores: dict[str, float] = field(default_factory=dict)
     # spec-098: wavelet noise score [0,1], higher = cleaner
     noise_scores: dict[str, float] = field(default_factory=dict)
+    # SIGHTING-170: photos score_iqa could not read; no score (never 0.0), so filter_quality keeps them
+    unscored_images: set[str] = field(default_factory=set)
 
     # spec-094 follow-up: zero-shot CLIP scene tags, keyed by image path string.
     # scene_tags[path] = [{"label": "...", "score": 0.31}, ...] full ranked list.

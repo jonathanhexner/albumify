@@ -291,11 +291,13 @@ def worker_curator(root, *, inputs_root=None, runner: str = "local", control_db_
     from sim_bench.serving.curate_job import JobCurator
     from sim_bench.serving.worker_persister import WorkerPersister
     from sim_bench.storage.object_store import make_object_store
+    from sim_bench.utils.memory_telemetry import check_commit_floor
 
     store = JobStore(root, inputs_root=inputs_root, objects=make_object_store(root))
     db = ControlDB(control_db_url or os.environ.get(CONTROL_DB_ENV) or None)
     persister = WorkerPersister(db, store, api_sessions=get_session_direct)
-    return JobCurator(store, db=db, persister=persister), store, db
+    guard = check_commit_floor if runner == "local" else None     # SIGHTING-168: local runs only
+    return JobCurator(store, db=db, persister=persister, start_guard=guard), store, db
 
 
 if __name__ == "__main__":

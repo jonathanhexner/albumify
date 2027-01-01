@@ -3,6 +3,8 @@ Rule-based image quality assessment using hand-crafted features.
 Implements sharpness, exposure, colorfulness, contrast, and noise metrics.
 """
 
+import logging
+
 import cv2
 import numpy as np
 from pathlib import Path
@@ -10,10 +12,27 @@ from typing import Dict, Any
 
 from sim_bench.quality_assessment.base import QualityAssessor
 from sim_bench.quality_assessment.noise_robust import (
-    estimate_noise_sigma,
+    estimate_sensor_noise_sigma,
     noise_robust_laplacian_var,
     noise_sigma_to_score,
 )
+
+logger = logging.getLogger(__name__)
+
+
+def _register_heif() -> None:
+    """Let PIL open HEIC (phones' default format) once, if pillow-heif is installed."""
+    global _HEIF_DONE
+    if not _HEIF_DONE:
+        _HEIF_DONE = True
+        try:
+            from pillow_heif import register_heif_opener
+            register_heif_opener()
+        except ImportError:
+            logger.info("pillow-heif not installed: HEIC photos cannot be scored")
+
+
+_HEIF_DONE = False
 
 
 class RuleBasedQuality(QualityAssessor):
@@ -53,9 +72,11 @@ class RuleBasedQuality(QualityAssessor):
         self.weights = {k: v/total for k, v in self.weights.items()}
         
     def _load_image_with_exif(self, image_path: str) -> np.ndarray:
-        """Load image with EXIF orientation correction."""
+        """Load image with EXIF orientation correction. HEIC included; an unreadable file raises (PIL's
+        ``UnidentifiedImageError`` / ``OSError``), never a blank image that would score 0 (SIGHTING-170)."""
         from PIL import Image, ImageOps
 
+        _register_heif()
         with Image.open(image_path) as pil_img:
             # Apply EXIF orientation (fixes rotation issues)
             pil_img = ImageOps.exif_transpose(pil_img)
@@ -126,7 +147,8 @@ class RuleBasedQuality(QualityAssessor):
 
     def _compute_noise_sigma(self, img: np.ndarray) -> float:
         """
-        Estimate sensor-noise sigma via wavelets (spec-098).
+        Estimate sensor-noise sigma via wavelets (spec-098), robust to fine texture (SIGHTING-170: at the
+        768 px analysis size the plain estimate read grass and leaves as noise and zeroed sharp photos).
 
         Args:
             img: BGR image
@@ -134,7 +156,7 @@ class RuleBasedQuality(QualityAssessor):
         Returns:
             Noise sigma (raw; higher = noisier). Map with noise_sigma_to_score().
         """
-        return estimate_noise_sigma(img)
+        return estimate_sensor_noise_sigma(img)
     
     def _compute_sharpness_tenengrad(self, gray: np.ndarray) -> float:
         """

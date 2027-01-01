@@ -257,4 +257,5 @@ class RunStep(ControlBase):
     ended_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     duration_ms: Mapped[Optional[int]] = mapped_column(Integer)
     error: Mapped[Optional[str]] = mapped_column(Text)
+    peak_rss_mb: Mapped[Optional[int]] = mapped_column(Integer)    # SIGHTING-168: the step's peak process RSS
     checkpoint_key: Mapped[Optional[str]] = mapped_column(String(512))   # where the state after this step is saved (spec-121)
