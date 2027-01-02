@@ -1,6 +1,6 @@
 # spec-127 — Picks fix round 1: eyes, sharpest region, one frame per moment
 
-**Status:** In Progress 2027-01-02 · **Created:** 2027-01-02 · **Roadmap:** Stage A, Gate 1 loop ([spec-125](../125-gate1-three-trips/spec.md), owner decisions 31-33) · **Evidence:** [failure finder](../../reports/2027-01-02_slovakia_failure_finder/report.html) · **Touches:** SIGHTING-161, 162, 170
+**Status:** Implemented 2027-01-02 (REVIEW.md: 0 High; B and C ship, A ships off) · **Created:** 2027-01-02 · **Roadmap:** Stage A, Gate 1 loop ([spec-125](../125-gate1-three-trips/spec.md), owner decisions 31-33) · **Evidence:** [failure finder](../../reports/2027-01-02_slovakia_failure_finder/report.html) · **Touches:** SIGHTING-161, 162, 170
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -22,9 +22,9 @@ across face groups. A fix counts only if the owner-label score rises and drops o
 | R6 | ● | **Relative blur cut:** `filter_quality` removes a photo only below `min_sharpness_floor` 0.1 (region); one between 0.1 and 0.2 passes as *soft*; `select_best` drops a soft photo only when a sharper frame of the same moment exists (similarity >= 0.85, <= 10 min) | `tests/quality_assessment/test_quality_filter_soft.py` (4); `tests/album/test_moment_dedup.py::ut_SoftFrames` |
 | R7 | ● | **One frame per moment:** after selection, picks that are the same moment (similarity >= 0.85, <= 10 min) across face sub-groups, scenes and no-scene photos keep one frame; the removed pick is `near_dup` of the kept one in the album | `tests/album/test_moment_dedup.py` (12); `tests/album/test_normalizer.py::ut_MomentTwin` |
 | R8 | ● | **Within-moment chooser:** `MomentChooser` (person penalty, then IQA) picks the owner's frame in 29 of the 42 split pairs (composite 25); it is "confident" on 17, right on 15 (composite: the same 15). Removing every twin drops Best 10 (chooser 8 of 9, composite 9 of 10), so the dedup ships **confident only** | `tests/album/test_moment_dedup.py::ut_MomentDedup`; real: 42-pair table, updates.md |
-| R9 | ● | **Offline measure:** each fix alone and together replayed through the real `BestPicker` on run a212e2bb's stored scores (`scripts/picks_replay.py`); baseline reproduces 373 picks, 10/10, 24/26, 214/288 exactly | `tests/scripts/test_picks_replay.py`; real: `reports/2027-01-02_picks_fix_round1/` |
-| R10 | ○ | **Cloud measure:** branch worker deployed; one Slovakia re-run (owner API, `modal_gpu`, probe account) scored with `scripts.score_review --db neon`; Germany and Budapest re-run if the $5/day cap allows (counts + agent-flag proxy) | real: run ids + scores in updates.md; cost from Modal |
-| R11 | ○ | **Gates:** review gate v2 0 FAIL on changed modules; Budapest e2e 11 green; affected test dirs green | real: `scripts.review_gate --base origin/main`; `pytest -m budapest tests/face_clustering/e2e_budapest/` |
+| R9 | ● | **Offline measure:** each fix alone and together replayed through the real `BestPicker` on run a212e2bb's stored scores (`scripts/picks_replay.py`); baseline reproduces 373 picks, 10/10, 24/26, 214/288 exactly | `tests/scripts/test_picks_replay.py`; real: replay table in `updates.md` |
+| R10 | ● | **Cloud measure:** branch worker deployed; one Slovakia re-run (owner API, `modal_gpu`, probe account) scored with `scripts.score_review --db neon`; Germany and Budapest re-run if the $5/day cap allows (counts + agent-flag proxy) | real: run ids + scores in updates.md; cost from Modal |
+| R11 | ● | **Gates:** review gate v2 0 FAIL on changed modules; Budapest e2e 11 green; affected test dirs green | real: `scripts.review_gate --base origin/main`; `pytest -m budapest tests/face_clustering/e2e_budapest/` |
 
 **Definition of done:** R1-R11 ●, the "rises, drops on none" verdict stated per fix, REVIEW.md with the gate v2 scorecard and no High open.
 
@@ -41,15 +41,14 @@ flowchart TD
   S4 --> C4{{"check R7 R8"}}
   C4 --> S5["<b>● W5 Offline replay</b><br/><i>scripts/picks_replay.py (new)</i>"]
   S5 --> C5{{"check R9"}}
-  C5 --> S6["<b>○ W6 Deploy branch worker; Slovakia (+Germany, Budapest) on L4</b>"]
+  C5 --> S6["<b>● W6 Deploy branch worker; Slovakia (+Germany, Budapest) on L4</b>"]
   S6 --> C6{{"check R10"}}
-  C6 --> S7["<b>○ W7 Gates + REVIEW.md</b>"]
+  C6 --> S7["<b>● W7 Gates + REVIEW.md</b>"]
   S7 --> C7{{"check R11"}}
   classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
-  class S1,S2,S3,S4,S5 done
-  class S6,S7 todo
+  class S1,S2,S3,S4,S5,S6,S7 done
   class C1,C2,C3,C4,C5,C6,C7 check
 ```
 

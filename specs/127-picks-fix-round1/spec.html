@@ -285,10 +285,11 @@ id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
 <h1
 id="spec-127--picks-fix-round-1-eyes-sharpest-region-one-frame-per-moment">spec-127
 — Picks fix round 1: eyes, sharpest region, one frame per moment</h1>
-<p><strong>Status:</strong> In Progress 2027-01-02 ·
-<strong>Created:</strong> 2027-01-02 · <strong>Roadmap:</strong> Stage
-A, Gate 1 loop (<a href="../125-gate1-three-trips/spec.md">spec-125</a>,
-owner decisions 31-33) · <strong>Evidence:</strong> <a
+<p><strong>Status:</strong> Implemented 2027-01-02 (REVIEW.md: 0 High; B
+and C ship, A ships off) · <strong>Created:</strong> 2027-01-02 ·
+<strong>Roadmap:</strong> Stage A, Gate 1 loop (<a
+href="../125-gate1-three-trips/spec.md">spec-125</a>, owner decisions
+31-33) · <strong>Evidence:</strong> <a
 href="../../reports/2027-01-02_slovakia_failure_finder/report.html">failure
 finder</a> · <strong>Touches:</strong> SIGHTING-161, 162, 170</p>
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
@@ -405,12 +406,12 @@ only</strong></td>
 replayed through the real <code>BestPicker</code> on run a212e2bb's
 stored scores (<code>scripts/picks_replay.py</code>); baseline
 reproduces 373 picks, 10/10, 24/26, 214/288 exactly</td>
-<td><code>tests/scripts/test_picks_replay.py</code>; real:
-<code>reports/2027-01-02_picks_fix_round1/</code></td>
+<td><code>tests/scripts/test_picks_replay.py</code>; real: replay table
+in <code>updates.md</code></td>
 </tr>
 <tr>
 <td>R10</td>
-<td>○</td>
+<td>●</td>
 <td><strong>Cloud measure:</strong> branch worker deployed; one Slovakia
 re-run (owner API, <code>modal_gpu</code>, probe account) scored with
 <code>scripts.score_review --db neon</code>; Germany and Budapest re-run
@@ -419,7 +420,7 @@ if the $5/day cap allows (counts + agent-flag proxy)</td>
 </tr>
 <tr>
 <td>R11</td>
-<td>○</td>
+<td>●</td>
 <td><strong>Gates:</strong> review gate v2 0 FAIL on changed modules;
 Budapest e2e 11 green; affected test dirs green</td>
 <td>real: <code>scripts.review_gate --base origin/main</code>;
@@ -441,15 +442,14 @@ no High open.</p>
   S4 --&gt; C4{{&quot;check R7 R8&quot;}}
   C4 --&gt; S5[&quot;&lt;b&gt;● W5 Offline replay&lt;/b&gt;&lt;br/&gt;&lt;i&gt;scripts/picks_replay.py (new)&lt;/i&gt;&quot;]
   S5 --&gt; C5{{&quot;check R9&quot;}}
-  C5 --&gt; S6[&quot;&lt;b&gt;○ W6 Deploy branch worker; Slovakia (+Germany, Budapest) on L4&lt;/b&gt;&quot;]
+  C5 --&gt; S6[&quot;&lt;b&gt;● W6 Deploy branch worker; Slovakia (+Germany, Budapest) on L4&lt;/b&gt;&quot;]
   S6 --&gt; C6{{&quot;check R10&quot;}}
-  C6 --&gt; S7[&quot;&lt;b&gt;○ W7 Gates + REVIEW.md&lt;/b&gt;&quot;]
+  C6 --&gt; S7[&quot;&lt;b&gt;● W7 Gates + REVIEW.md&lt;/b&gt;&quot;]
   S7 --&gt; C7{{&quot;check R11&quot;}}
   classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
-  class S1,S2,S3,S4,S5 done
-  class S6,S7 todo
+  class S1,S2,S3,S4,S5,S6,S7 done
   class C1,C2,C3,C4,C5,C6,C7 check</code></pre>
 <p>How a photo flows after this spec (new parts in bold):</p>
 <pre class="mermaid"><code>flowchart LR

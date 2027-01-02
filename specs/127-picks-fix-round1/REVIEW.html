@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>REVIEW</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="REVIEW.md">REVIEW.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-127--code-review-2027-01-02"
+id="toc-spec-127--code-review-2027-01-02">spec-127 — Code review
+(2027-01-02)</a>
+<ul>
+<li><a href="#part-1--how-it-works" id="toc-part-1--how-it-works">Part 1
+· How it works</a></li>
+<li><a href="#part-2--findings-per-checklist-section"
+id="toc-part-2--findings-per-checklist-section">Part 2 · Findings per
+checklist section</a></li>
+<li><a href="#part-3--verdict-and-follow-ups"
+id="toc-part-3--verdict-and-follow-ups">Part 3 · Verdict and
+follow-ups</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-127--code-review-2027-01-02">spec-127 — Code review
+(2027-01-02)</h1>
+<p><strong>Spec:</strong> <a href="spec.html">spec.md</a> ·
+<strong>Scope:</strong> <code>git diff origin/main...HEAD</code> on
+<code>lane/127-picks-fix-round1</code> · <strong>Checklist:</strong>
+<code>docs/guides/CODE_REVIEW_CHECKLIST.md</code> sections 1-9 ·
+<strong>Scorecard:</strong> <a href="scorecard.md">scorecard.md</a> ·
+<strong>Verdict:</strong> <strong>Accept, 0 High</strong>, 3 follow-ups
+(TODO lines below)</p>
+<h2 id="part-1--how-it-works">Part 1 · How it works</h2>
+<pre><code>staging (FolderStager / UploadStager)  768 px input  [+ 1536 px &lt;stem&gt;.detail.jpg when serving.yaml detail_copies]
+  |
+score_iqa ----- PhotoQualityScorer -&gt; RuleBasedQuality: + sharpness_region (region_laplacian_var, max of 4x4 tiles)
+  |               split_scores -&gt; context.sharpness_region_scores                          (cache rule_based_v4)
+filter_quality - QualityFilter(min_iqa, min_sharpness 0.2, floor 0.1) on the region value
+  |               &lt; 0.1 removed; 0.1-0.2 passed as soft -&gt; context.soft_images
+insightface_score_eyes - EyeScorer: small face -&gt; detail crop if staged; unread -&gt; None   (cache insightface_v2)
+  |
+select_best --- BestPicker.calc
+                  1 SoftFrames      soft photo with a sharper same-moment frame -&gt; left out (decision &quot;Soft ...&quot;)
+                  2 groups          unchanged per-face-group / no-scene selection
+                  3 MomentDedup     picks of one moment (SameMoment: cos &gt;= 0.85, &lt;= 10 min) keep one frame,
+                                    MomentChooser (penalty, IQA), confident_only -&gt; context.moment_twin_of
+                  4 NearDuplicates  unchanged labels -&gt; context.near_dup_of
+normalizer.classify: moment_twin_of -&gt; near_dup beaten by the kept frame (any scene); near_dup_of rules unchanged</code></pre>
+<p>Dependency direction: steps -&gt; helpers (<code>album/*</code>,
+<code>quality_assessment/*</code>,
+<code>portrait_analysis/eye_scorer.py</code>); <code>soft_frames</code>
+-&gt; <code>moment_dedup</code> -&gt; <code>moment_chooser</code>;
+<code>eye_scorer</code> -&gt;
+<code>serving.staging.detail_copy_of</code> (a pure path helper, no I/O
+beyond <code>is_file</code>). No helper imports a step or the context.
+New: 5 modules (eye_scorer 75 SLOC, soft_frames 37, moment_dedup 64,
+moment_chooser 24, scripts/picks_replay 213).</p>
+<h2 id="part-2--findings-per-checklist-section">Part 2 · Findings per
+checklist section</h2>
+<h3 id="1-structure--pass">§1 Structure — pass</h3>
+<ul>
+<li><code>best_picker.py</code> 291 SLOC (388 lines) carries a
+<code>Size note:</code> (the whole selection order in one place; each
+stage's logic is its own module). Step files all under 80 (eyes 47,
+score_iqa 43, filter_quality 40, select_best 45);
+<code>insightface_score_eyes.py</code> went 246 -&gt; 66 lines by moving
+the scorer to <code>EyeScorer</code>.</li>
+<li>Parameters: <code>EyeScorer.__init__</code> 7 and
+<code>classify</code> 7 (one added, keyword <code>moment_twin_of</code>)
+are WARNs; <code>EyeScorer</code> has <code>from_config</code>, which
+the step uses. The other 20 WARNs are pre-existing in touched serving
+modules.</li>
+<li>Dead code: none added. <code>PickInputs.sharpness</code> falls back
+to frame sharpness for old cache rows (used).</li>
+</ul>
+<h3 id="2-code-quality--pass">§2 Code quality — pass</h3>
+<ul>
+<li>No new try/except. Max nesting 3 (<code>quality_filter.judge</code>,
+existing). Max complexity 10.</li>
+<li>Silent defaults: <code>getattr(context, "soft_images", {})</code> in
+<code>select_best</code> tolerates a namespace context from older
+callers (tests, notebooks); a real <code>PipelineContext</code> always
+has the field. <code>split_scores</code> falls back to the frame
+sharpness for a v3 cache row, documented.</li>
+</ul>
+<h3 id="3-naming-and-package-structure--pass">§3 Naming and package
+structure — pass</h3>
+<ul>
+<li><code>album/soft_frames.py</code>, <code>moment_dedup.py</code>,
+<code>moment_chooser.py</code> sit beside
+<code>near_duplicates.py</code> (same concern); each declares
+<code>__all__</code>. <code>portrait_analysis/eye_scorer.py</code>
+beside <code>eye_state.py</code>.</li>
+</ul>
+<h3 id="4-layering-and-coupling--pass">§4 Layering and coupling —
+pass</h3>
+<ul>
+<li>Same-moment test lives once (<code>SameMoment</code>), used by
+<code>SoftFrames</code> and <code>MomentDedup</code>;
+<code>NearDuplicates</code> keeps its own cosine/time check (unchanged
+code; merging them is follow-up F2).</li>
+<li>Single writer: <code>moment_twin_of</code> written only by
+<code>select_best</code>; <code>soft_images</code> only by
+<code>filter_quality</code>; <code>sharpness_region_scores</code> only
+by <code>score_iqa</code>.</li>
+</ul>
+<h3 id="5-testability--pass">§5 Testability — pass</h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Count</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (pure helpers, real PIL / numpy)</td>
+<td>33</td>
+<td><code>tests/serving/test_detail_copy.py</code> 7,
+<code>tests/pipeline/test_eye_scorer.py</code> 5,
+<code>test_person_penalty_unknown.py</code> 4,
+<code>tests/serving/test_run_output_none_eyes.py</code> 2,
+<code>tests/quality_assessment/test_region_sharpness.py</code> 5,
+<code>test_quality_filter_soft.py</code> 4,
+<code>tests/album/test_normalizer.py::ut_MomentTwin</code> 1,
+<code>tests/scripts/test_picks_replay.py</code> 1, plus 4 step-level
+tests inside those files</td>
+</tr>
+<tr>
+<td>Integration (real <code>BestPicker</code>, real steps)</td>
+<td>12</td>
+<td><code>tests/album/test_moment_dedup.py</code> (SameMoment,
+MomentDedup, SoftFrames, BestPicker with production config)</td>
+</tr>
+<tr>
+<td>Real data, offline</td>
+<td>1 replay, 11 variants</td>
+<td><code>-m scripts.picks_replay</code> on a212e2bb (baseline
+exact)</td>
+</tr>
+<tr>
+<td>Real E2E (cloud)</td>
+<td>3 runs</td>
+<td>Slovakia e817c3b5 scored on owner labels; Germany 15197493, Budapest
+52582db6 on agent flags</td>
+</tr>
+<tr>
+<td>E2E gate</td>
+<td>11</td>
+<td><code>pytest -m budapest tests/face_clustering/e2e_budapest/</code>
+11 passed (9 min 38 s)</td>
+</tr>
+</tbody>
+</table>
+<p>Suites: <code>tests/serving</code> 251 passed;
+<code>tests/pipeline tests/api tests/scripts tests/album tests/quality_assessment</code>
+592 passed; <code>tests/architecture</code> 140 passed (after adding
+spec-034 rows for the three new context fields). Mocks:
+<code>FakeMesh</code> stands in for MediaPipe in
+<code>test_eye_scorer.py</code> (the test is about which pixels are
+cropped and the None rule, not the landmark model);
+<code>detect_eye_state</code> patched to a fixed EAR for the same
+reason. Failure-mode walk-through:</p>
+<ul>
+<li>a blur cut calibrated on the whole frame removing a sharp subject
+-&gt;
+<code>test_region_sharpness.py::test_sharp_subject_on_blurred_background</code>,
+<code>test_quality_filter_soft.py::test_step_uses_region_and_writes_soft</code>;</li>
+<li>an unread face posing as 0.5 / a <code>None</code> shifting later
+faces' scores -&gt;
+<code>test_eye_scorer.py::test_unread_face_is_none</code>,
+<code>test_run_output_none_eyes.py::test_none_stays_in_face_order</code>;</li>
+<li>burst frames split over face groups all picked (the failure finder's
+40) -&gt;
+<code>test_moment_dedup.py::test_one_frame_per_moment_across_face_groups</code>;</li>
+<li>a removed twin shown as "not among the top picks" instead of its
+kept frame -&gt;
+<code>test_normalizer.py::test_moment_twin_is_near_dup</code>;</li>
+<li>the 768 px input changing bytes when the detail copy is made (cache
+invalidation) -&gt;
+<code>test_detail_copy.py::test_one_decode_gives_the_same_input_and_a_1536_copy</code>.</li>
+</ul>
+<h3 id="6-boundary-contracts--pass">§6 Boundary contracts — pass</h3>
+<ul>
+<li>Config: <code>FilterQualityConfig</code> (pydantic,
+<code>extra="forbid"</code>) gains <code>min_sharpness_floor</code>,
+<code>sharpness_measure</code>; <code>InsightFaceScoreEyesConfig</code>
+gains <code>detail_below</code>;
+<code>ServingConfig.detail_copies</code> is in the loader's known keys.
+Tests read <code>configs/pipeline.yaml</code> and assert code defaults =
+production.</li>
+<li>API schema: <code>ImageMetrics.face_*_scores</code> now
+<code>list[Optional[float]]</code>; DB columns were already
+nullable.</li>
+<li>Config knob -&gt; producer: <code>soft</code> needs
+<code>filter_quality</code> (same default pipeline);
+<code>sharpness_region</code> falls back to the frame value when
+<code>score_iqa</code> served an old row; <code>detail_below</code> does
+nothing without staged detail copies (documented).</li>
+</ul>
+<h3 id="7-documentation--pass">§7 Documentation — pass</h3>
+<ul>
+<li>spec.md / tasks.md / updates.md / REVIEW.md / scorecard.md present
+and rendered; <code>prd_lint</code> 0 errors.</li>
+<li><code>docs/architecture/classes.html</code> (context fields,
+SoftFrames/MomentDedup/MomentChooser, EyeScorer) and
+<code>data_flow.html</code> (select_best order) updated;
+<code>specs/034-pipeline-context-contract/spec.md</code> rows
+added.</li>
+<li>No DB column change (db_schemas.html unchanged). CHANGES_LOG /
+ROADMAP: text handed to the owner lane (this lane does not edit them).
+No <code>brief.html</code> (the layered brief): follow-up F3.</li>
+</ul>
+<h3 id="8-risk-register--pass-with-follow-up">§8 Risk register —
+pass-with-follow-up</h3>
+<ul>
+<li>Cache bumps: <code>rule_based_v4</code> re-scores every photo once
+(~CPU seconds per 100 photos); <code>insightface_v2</code> re-reads eyes
+once. Both seen in Neon after the Slovakia run.</li>
+<li>Backwards compat: a v3 IQA row has no region value -&gt; frame value
+used; old album contexts without <code>moment_twin_of</code> classify as
+before.</li>
+<li>Chooser risk: picked from ~15 candidate rules on the same 42 pairs;
+confident-only limits it to the 17 clear pairs (15 right). Germany's
+agent proxy shows 4 right / 4 wrong-way twin removals: F1.</li>
+<li>Production: the branch worker is deployed; every Modal run uses this
+branch until merge (or a redeploy of main).</li>
+</ul>
+<h3 id="9-gate-v2-scorecard--pass">§9 Gate v2 scorecard — pass</h3>
+<p><code>-m scripts.review_gate --base origin/main</code>: 31 modules,
+<strong>0 FAIL</strong>, 22 WARN (only 2 new: the parameter counts
+above), 0 INFO in changed modules. Full card: <a
+href="scorecard.md">scorecard.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>S</th>
+<th>O</th>
+<th>L</th>
+<th>I</th>
+<th>D</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/album/moment_dedup.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one job (one frame per moment); chooser injected;
+<code>SameMoment</code> reusable; plain data in</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/moment_chooser.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>ranking + confidence only; <code>rank</code> switch for the
+comparison; maps in, no context type</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/soft_frames.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one rule; reuses <code>SameMoment</code>; plain data in</td>
+</tr>
+<tr>
+<td><code>sim_bench/portrait_analysis/eye_scorer.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>crop + read + None rule in one class (crop source could be its own
+strategy); Mesh injectable</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/best_picker.py</code></td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>orchestrates 4 stages plus scoring and decisions (Size note); stages
+delegated to helpers</td>
+</tr>
+<tr>
+<td><code>sim_bench/quality_assessment/quality_filter.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>judge + soft band; floor None keeps the old behaviour</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/{score_iqa,filter_quality,insightface_score_eyes,select_best}.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>thin translators over <code>calc()</code> helpers (spec-053)</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/{staging,input_store,job_files,upload_stager,runners}.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>detail copy added beside the existing copies behind one switch</td>
+</tr>
+<tr>
+<td><code>scripts/picks_replay.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>data load, stub scorers, replay, render: one purpose (replay)</td>
+</tr>
+</tbody>
+</table>
+<p><code>best_picker.py</code> S=3 -&gt; TODO F4 (split decision records
+out of <code>BestPicker</code>).</p>
+<h2 id="part-3--verdict-and-follow-ups">Part 3 · Verdict and
+follow-ups</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B sharpest region + relative cut</td>
+<td><strong>Accept</strong> (passes "rises, drops on none": offline
+214/288 -&gt; 220/294, Best 10/30 unchanged)</td>
+</tr>
+<tr>
+<td>C moment dedup, confident only</td>
+<td><strong>Accept</strong> (offline 208/271, cloud with B 213/274 =
+77.7%, Best 10 10/10, Best 30 24/26)</td>
+</tr>
+<tr>
+<td>A eyes detail crop / unknown</td>
+<td><strong>Accept as code, shipped off</strong> (no calibration passed;
+production behaviour = today's)</td>
+</tr>
+<tr>
+<td>Detail-copy staging</td>
+<td><strong>Accept, off</strong>
+(<code>detail_copies: false</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Follow-ups (TODO.md lines for the owner lane to add; this lane does
+not edit TODO.md):</p>
+<ul>
+<li><strong>F1</strong> Chooser on Germany/Budapest owner labels once
+labelled (agent proxy: 4 right, 4 wrong-way of 20 twins); re-check
+"confident".</li>
+<li><strong>F2</strong> Let <code>NearDuplicates</code> use
+<code>SameMoment</code> (one same-moment rule).</li>
+<li><strong>F3</strong> <code>brief.html</code> (layered brief) for
+spec-127.</li>
+<li><strong>F4</strong> <code>BestPicker</code> S=3: move
+decision-record building to a small <code>PickDecisions</code>
+helper.</li>
+</ul>
+</div>
+</body>
+</html>
