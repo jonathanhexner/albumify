@@ -2,6 +2,16 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-02 [FEATURE] spec-127 picks fix round 1 (Gate 1 loop)
+**Files**: `sim_bench/album/{soft_frames,moment_dedup,moment_chooser}.py` (new), `sim_bench/portrait_analysis/eye_scorer.py` (new), `scripts/picks_replay.py` (new),
+`sim_bench/album/best_picker.py`, `normalizer.py`, `sim_bench/quality_assessment/{noise_robust,rule_based,photo_scoring,quality_filter}.py`,
+`sim_bench/pipeline/steps/{score_iqa,filter_quality,insightface_score_eyes,select_best}.py`, `sim_bench/serving/{staging,input_store,job_files,upload_stager,runners,serving_config}.py`,
+`configs/{pipeline,serving}.yaml`, spec-034 rows, `docs/architecture/{classes,data_flow}.html`
+**Change**: blur judged on the sharpest 4x4 tile (removed only under 0.1; 0.1-0.2 dropped only if a sharper frame of the moment exists); one frame
+per moment over all picks when the chooser is confident; eye reads on larger crops with unknown = None built but OFF (failed calibration).
+Slovakia owner labels (cloud run e817c3b5): Best 10 10/10, Best 30 24/26 unchanged, all picks 74.3% -> 77.7%. Budapest gate 11/11. Merged from lane/127-picks-fix-round1.
+**Reason**: Gate 1 loop round 1 (spec-125; decisions 31-33).
+
 ### 2027-01-02 [FEATURE] spec-122 W3-W5: upload, progress, albums with Deleted, delete/restore, account
 **Files**: `web/**`, `scripts/export_web_contract.py`, `tests/public_api/test_web_contract.py`, `docs/architecture/classes.html`, `specs/122-public-website/*`
 **Change**: upload (limits first, refusal reasons, cost line, parallel send with retry and re-sign, resume after reload, wake lock; the tester build
