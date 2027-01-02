@@ -32,6 +32,15 @@ export function keys(): string[] {
   return [...table.keys()];
 }
 
+/** The words under `key` as they are in the file (a document's sections, a list of steps), for pages that render
+ * structured text; fails loudly like `t` when there are none. */
+export function tree<T = unknown>(key: string): T {
+  let node: unknown = words;
+  for (const part of key.split(".")) node = (node as Record<string, unknown> | undefined)?.[part];
+  if (node === undefined) throw new Error(`no words for ${key}`);
+  return node as T;
+}
+
 export function t(key: string, vars: Vars = {}): string {
   const entry = table.get(key);
   if (entry === undefined) throw new Error(`no words for ${key}`);

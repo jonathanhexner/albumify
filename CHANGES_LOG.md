@@ -2,6 +2,14 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-02 [FEATURE] spec-122 W2: public pages, consent screen, sealed examples, legal drafts (await owner approval)
+**Files**: `web/**` (landing, /how, /privacy, /terms, /showcase/[slug], footer, /welcome consent, Account withdraw), `specs/122-public-website/legal/`
+(privacy.md, terms_beta.md, consent_faces.md, facts.md F1-F35, choices.md C1-C8, review.html), spec-122 tasks/updates/REVIEW, SIGHTINGS (173)
+**Change**: public pages signed out with the privacy link on every page; drafts shown word for word under a "Draft, not approved" banner; consent
+recorded via POST /v1/me/consent; examples from a sealed feed (placeholder in public builds). vitest 156, Playwright 105; gate v2 0 FAIL.
+Found SIGHTING-173 (face fingerprints kept in the feature cache after delete). Merged from lane/122-w2-public-pages.
+**Reason**: spec-122 R2 R3 R13 R14; owner decision 38 (Claude drafts legal text, owner approves).
+
 ### 2027-01-02 [FEATURE] spec-122 W0: album-service support for the website
 **Files**: `sim_bench/public_api/{errors,upload_links}.py` (new), `sim_bench/public_api/app.py`, `deleter.py` and related, `web/contract/{openapi,errors,limits}.json`,
 `web/lib/{api,errors}.ts`, `web/wording/en.json`, tests (84 new), spec-122 tasks/updates/REVIEW

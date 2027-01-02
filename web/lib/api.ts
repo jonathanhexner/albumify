@@ -54,6 +54,16 @@ export class ApiClient implements Feed {
     return out.url;
   }
 
+  // --- R3: consent ---
+
+  agree(): Promise<Me> {
+    return this.call({ method: "POST", path: "/v1/me/consent" });
+  }
+
+  withdrawFaces(): Promise<Me> {
+    return this.call({ method: "DELETE", path: "/v1/me/consent" });
+  }
+
   // --- R6, R11: deleted albums ---
 
   deletedAlbums(): Promise<Album[]> {

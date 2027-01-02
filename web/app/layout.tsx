@@ -3,6 +3,7 @@ import { Fraunces, Instrument_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { SignIn } from "@/components/SignIn";
+import { SiteFooter } from "@/components/SiteFooter";
 import { t } from "@/lib/copy";
 
 import "./globals.css";
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
-        <SignIn>{children}</SignIn>
+        <SignIn>{children}<SiteFooter /></SignIn>
       </body>
     </html>
   );

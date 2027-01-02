@@ -4,7 +4,13 @@
     "tester": "Tester build",
     "skip": "Skip to photos",
     "account": "Account",
-    "testerReset": "Start over"
+    "testerReset": "Start over",
+    "footer": "Site links",
+    "home": "Home",
+    "privacy": "Privacy",
+    "terms": "Beta terms",
+    "how": "How it works",
+    "openApp": "Open Albumify"
   },
   "albums": {
     "title": "Your albums",
@@ -274,9 +280,396 @@
     "developerOff": "Off",
     "faces": "Face grouping",
     "facesOn": "On since {date}. Faces are grouped on our servers, only for your albums.",
-    "facesOff": "Off. Albums are made without people.",
+    "facesOff": "Off. You can't make a new album until you agree again.",
     "signOut": "Sign out",
     "signOutSoon": "Sign-in comes with the public site; the tester build has no account to leave.",
-    "email": "Signed in as {email}"
+    "email": "Signed in as {email}",
+    "terms": "Beta terms agreed on {date}.",
+    "withdraw": "Withdraw face grouping",
+    "withdrawNote": "Today, withdrawing stops new albums until you agree again. Albums you already have keep their people groups; deleting an album removes them.",
+    "withdrawn": "Face grouping is off.",
+    "agreeAgain": "Agree to face grouping again"
+  },
+  "landing": {
+    "eyebrow": "Invite-only beta",
+    "title": "The best photos of your trip, picked for you.",
+    "lede": "Upload the photos of one trip. Albumify picks the best, groups them by moment, and shows who was there. You choose how many: Best 5 to 50.",
+    "how": "See how it works",
+    "stepsTitle": "Three steps",
+    "steps": [
+      {
+        "title": "Upload a trip",
+        "body": "Pick up to 1,000 photos from your phone or computer. You can close the page once they are sent."
+      },
+      {
+        "title": "Albumify chooses",
+        "body": "It checks each photo for sharpness and how it looks, drops near-copies, and spreads the picks across the moments of your trip."
+      },
+      {
+        "title": "Get your album",
+        "body": "Best 5 to 50 with a reason under each photo, the people in it, and what was left out and why. Save the photos you want."
+      }
+    ],
+    "examplesTitle": "Example albums",
+    "examplesIntro": "Real trips, made by Albumify. Open one to see what you get.",
+    "examplesSoon": "Example albums come soon. We are asking the people in them first.",
+    "exampleOpen": "Open the example album {name}",
+    "examplePicked": {
+      "one": "{n} photo picked from {total}",
+      "other": "{n} photos picked from {total}"
+    },
+    "privacy": "Your albums are private. Read what we keep and for how long."
+  },
+  "how": {
+    "title": "How it works",
+    "lede": "What happens to your photos, step by step. Nothing here is a promise the service doesn't keep.",
+    "sections": [
+      {
+        "heading": "1. You upload",
+        "blocks": [
+          {
+            "p": "Choose the photos of one trip on your phone or computer: up to 1,000 photos, 25 MB each, JPEG, HEIC, PNG or WebP. Each file is checked first, and any we can't use is listed with the reason."
+          },
+          {
+            "p": "The photos go straight from your device to our storage. Nothing counts toward your month until every photo is sent, and you can cancel until then. If the connection drops, choose the same photos again and only the missing ones are sent."
+          }
+        ]
+      },
+      {
+        "heading": "2. We prepare the photos",
+        "blocks": [
+          {
+            "p": "We make a smaller working copy of each photo to choose from, and a screen copy and a full-size copy for your album, both with the location removed. Your originals are deleted 7 days after the upload."
+          }
+        ]
+      },
+      {
+        "heading": "3. We choose",
+        "blocks": [
+          {
+            "p": "Each photo is scored for sharpness and how it looks. Near-copies are compared and the better one is kept. Photos are grouped into moments by when and where they were taken, and the picks are spread across the moments: Best N takes at most 2 photos of one moment while other moments are left."
+          },
+          {
+            "p": "Software makes these choices, so it can get one wrong. Every photo left out is still in the album, under Left out, with its reason."
+          }
+        ]
+      },
+      {
+        "heading": "4. We find the faces",
+        "blocks": [
+          {
+            "p": "Only if you agreed to face grouping: faces are found and the same person's faces are put together. Small groups are listed too, never hidden. You can name each person. Only you see them."
+          }
+        ]
+      },
+      {
+        "heading": "5. You get your album",
+        "blocks": [
+          {
+            "p": "Usually within 5 to 20 minutes of the last photo arriving, depending on how many there are. You can close the page; the album is made on our servers and appears in Albums."
+          },
+          {
+            "p": "Switch between Best 5, 10, 20, 30, 50 or All. Open a photo to see why it was picked, save one photo or the whole Best N, and see the people in the album."
+          }
+        ]
+      },
+      {
+        "heading": "What it doesn't do yet",
+        "blocks": [
+          {
+            "ul": [
+              "Sharing an album with a link comes later in the beta.",
+              "You can't yet move a photo into or out of the picks yourself.",
+              "Each person can make 3 albums a month during the beta."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "legal": {
+    "banner": "Draft, not approved",
+    "bannerBody": "This text is a draft. It has not been approved yet and may change before the beta opens to more people.",
+    "approved": "Approved {date}",
+    "privacy": {
+      "title": "Privacy",
+      "status": "draft",
+      "intro": [
+        {
+          "p": "Albumify is an invite-only beta. This page says what we keep, where, for how long, and what you can do about it. Every claim here is checked against how the service works today."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Who we are",
+          "blocks": [
+            {
+              "p": "Albumify is run by [owner's name], [country]. Write to [contact address] about anything on this page. We answer within 30 days."
+            }
+          ]
+        },
+        {
+          "heading": "What we keep and for how long",
+          "blocks": [
+            {
+              "ul": [
+                "Your original photos: deleted 7 days after your upload finishes. They are kept a little longer only if an album you asked for has not started yet.",
+                "Smaller working copies we make to choose your photos: deleted once no album has used them for 7 days.",
+                "Your album: a screen copy and a full-size copy of each photo, with the location removed, the face pictures and names you gave, and why each photo was picked or left out. Kept until you delete the album.",
+                "The date and place each photo was taken, as numbers in our database, to order and group your album. They are never shown to anyone or put in a photo you save. They go when the album goes.",
+                "Your account: your email, your sign-in id, when you joined, and the dates you agreed to face grouping and to the beta terms.",
+                "Each upload: the file names, sizes and types, the trip name, and when it was sent.",
+                "A report you send about a photo: what you wrote and, if you gave one, how to reach you. It goes when the album or account goes."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Deleting",
+          "blocks": [
+            {
+              "ul": [
+                "Delete an album and it is hidden at once. You can restore it for 30 days; then it is removed with its copies, face pictures and reports. It still counts toward this month's albums.",
+                "\"Delete for good now\" removes it at once. We keep only a count, with no file names or trip name, until the month ends, so the monthly limit still works.",
+                "Delete your account and every album is hidden at once. You can restore it for 30 days; then everything is removed. Until the button is on the Account page, write to [contact address] and we will do it.",
+                "Not yet removed on delete: the face fingerprints and photo scores we keep to avoid recomputing the same photo. We are fixing this before the beta opens wider. [OWNER: remove this line once fixed, see choice C1.]"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Faces",
+          "blocks": [
+            {
+              "p": "Face grouping finds the faces in your photos and puts the same person's faces together, so your album can show who was there. For each face we keep a small picture, where it sits in the photo, and a face fingerprint: a list of numbers describing the face, used only to group faces within your albums. Face data is special: we use it only because you agreed to it, only for your albums, and never to recognise anyone across accounts or for anything else."
+            }
+          ]
+        },
+        {
+          "heading": "Where your photos and faces are processed",
+          "blocks": [
+            {
+              "ul": [
+                "Sign-in: Clerk, with Google or an email link. We never see or keep your password.",
+                "Preparing photos, finding and grouping faces: rented computers at Modal.",
+                "Storing photos, copies and face pictures: Cloudflare R2.",
+                "Our database: Neon, in the United States (US East).",
+                "The website: Vercel. Photo links are sent straight from storage, never through Vercel's image service."
+              ]
+            },
+            {
+              "p": "These companies are based in the United States, so your photos and data may be processed there. They handle it only to run Albumify for us."
+            }
+          ]
+        },
+        {
+          "heading": "Friends, family and children in your photos",
+          "blocks": [
+            {
+              "p": "Your photos will show other people, children too. Face grouping runs on every face in the photos you upload; there is no age check. Only you see your albums and the people in them. Upload photos of others only when you may share them with a service like this, and ask before you give anyone a name. If someone asks you to, delete the album or change the name you gave them."
+            }
+          ]
+        },
+        {
+          "heading": "Sharing",
+          "blocks": [
+            {
+              "p": "Albums are private: only you can open them. Sharing is coming. When it does, a shared link will show the photos to anyone who has the link, signed in or not, until you turn the link off. Share a link only with people you would show the photos to."
+            }
+          ]
+        },
+        {
+          "heading": "What we don't do",
+          "blocks": [
+            {
+              "p": "No advertising. No analytics or tracking scripts. We don't sell or rent your data, and we don't use your photos to train anything. The only cookies are the ones that keep you signed in, and one that remembers the developer view switch."
+            }
+          ]
+        },
+        {
+          "heading": "Records we keep to run the service",
+          "blocks": [
+            {
+              "p": "Our service records each request by its type, time and result; they never hold your sign-in token, what you sent, or a photo's contents. When a photo can't be read, the processing record may name the file so we can fix the problem."
+            }
+          ]
+        },
+        {
+          "heading": "Limits",
+          "blocks": [
+            {
+              "p": "Each person can make 3 albums and send 3,000 photos a month. An upload holds up to 1,000 photos, 25 MB each. An album that fails on our side doesn't count; a deleted one does. All accounts together stop for the month at a fixed computing budget; you'll see a message if that happens."
+            }
+          ]
+        },
+        {
+          "heading": "Your choices and rights",
+          "blocks": [
+            {
+              "ul": [
+                "You agreed to face grouping on your first visit, and we recorded the date. You can withdraw it on the Account page.",
+                "You can ask us for a copy of what we hold about you, to correct it, or to delete it, and you can object to how we use it. Write to [contact address].",
+                "If you think we got something wrong, you can also complain to the data protection authority where you live."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Changes",
+          "blocks": [
+            {
+              "p": "This is a beta; this page may change. If a change affects what we keep or where, we'll tell you when you next sign in, and ask again where the law needs your agreement."
+            }
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Beta terms",
+      "status": "draft",
+      "intro": [
+        {
+          "p": "Albumify is in an invite-only beta. It is free, it is still being built, and these terms are short on purpose. By agreeing you accept them."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "The beta",
+          "blocks": [
+            {
+              "ul": [
+                "Albumify chooses the best photos of a trip, groups them by moment and shows who was there. It is free during the beta.",
+                "It may change, slow down or stop working. We may end the beta. If we do, we'll tell you first and give you time to save your photos.",
+                "Each person can make 3 albums and send 3,000 photos a month. All accounts together stop for the month at a fixed computing budget.",
+                "Keep your own copies. Albumify deletes your originals 7 days after an upload, as the privacy page says. It is not a backup."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Who may use it",
+          "blocks": [
+            {
+              "ul": [
+                "You were invited, and you are 18 or over.",
+                "One account per person. Keep your sign-in to yourself."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Your photos",
+          "blocks": [
+            {
+              "ul": [
+                "Your photos stay yours. You let us store and process them only to make and show your albums, as the privacy page says.",
+                "Upload only photos you took or may share with a service like this. Other people in them, children too, should be fine with it.",
+                "Nothing illegal, nothing that harms or harasses anyone. We may remove an album or close an account that breaks this, and tell you why."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Reports",
+          "blocks": [
+            {
+              "p": "If you see a photo that should not be here, use \"Report this photo\" or write to [contact address]. We look at every report."
+            }
+          ]
+        },
+        {
+          "heading": "No promises",
+          "blocks": [
+            {
+              "p": "The beta is given as it is. Picks, reasons and face groups are made by software and can be wrong. As far as the law allows, we are not liable for lost photos or for what the software picks. Nothing here takes away rights the law of your country gives you."
+            }
+          ]
+        },
+        {
+          "heading": "Ending",
+          "blocks": [
+            {
+              "p": "You can stop at any time and delete your albums or your account. We may end your access if you break these terms."
+            }
+          ]
+        },
+        {
+          "heading": "Changes",
+          "blocks": [
+            {
+              "p": "We'll tell you of a change to these terms when you next sign in, and ask you to agree again."
+            }
+          ]
+        },
+        {
+          "heading": "Contact",
+          "blocks": [
+            {
+              "p": "[owner's name], [country]. [contact address]."
+            }
+          ]
+        }
+      ]
+    },
+    "faces": {
+      "title": "Before your first album",
+      "status": "draft",
+      "intro": [
+        {
+          "p": "Two things to agree to, once. We record the date of each."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Face grouping",
+          "blocks": [
+            {
+              "p": "Albumify finds the faces in your photos and puts the same person's faces together, so your album can show who was there and you can name them. For each face we keep a small picture and a face fingerprint, a list of numbers describing the face. Only you see them, and we use them only for your albums. They are processed by our computing provider and stored with the album until you delete it. The privacy page has the details, including what isn't removed yet."
+            }
+          ]
+        },
+        {
+          "heading": "People in your photos",
+          "blocks": [
+            {
+              "p": "Face grouping runs on everyone in your photos, friends, family and children too. Upload photos of others only when they would be fine with it."
+            }
+          ]
+        },
+        {
+          "heading": "If you change your mind",
+          "blocks": [
+            {
+              "p": "You can withdraw face grouping on the Account page."
+            }
+          ]
+        },
+        {
+          "heading": "You agree",
+          "blocks": [
+            {
+              "ul": [
+                "I agree to face grouping of the photos I upload, as described above and on the privacy page.",
+                "I have read and accept the beta terms."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "welcome": {
+    "agree": "Agree and continue",
+    "notNow": "Not now",
+    "needBoth": "Tick both boxes to continue.",
+    "readPrivacy": "Read the privacy page",
+    "readTerms": "Read the beta terms",
+    "failed": "That didn't go through. Try again in a moment."
+  },
+  "showcase": {
+    "eyebrow": "Example album",
+    "readOnly": "An example, read-only. In your own album you also see the people in it and what was left out, with the reasons.",
+    "summary": "{shown} of {total} photos",
+    "tester": "Tester build: this example is one of the recorded trips, shown only here. Real examples need the owner's pick and the agreement of the people in them."
   }
 }
