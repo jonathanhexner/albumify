@@ -392,7 +392,7 @@ dialog.sheet .actions { margin: 6px 0 8px; }
 @media (min-width: 700px) { .itinerary .label { font-size: 14px; } }
 .facts p { margin: 0 0 8px; }
 .facts [data-testid="received"] { font-size: 20px; font-family: var(--font-display), Georgia, serif; }
-.close-note { margin-top: 18px; padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+.close-note { margin-top: 18px; padding: 14px 16px; background: var(--accent-soft); border: 1px solid var(--line); border-radius: 12px; }
 .ready-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 18px; }
 
 /* ---------- account ---------- */
