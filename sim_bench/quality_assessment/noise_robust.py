@@ -69,6 +69,28 @@ def noise_robust_laplacian_var(gray: np.ndarray, sigma: float = None) -> float:
     return max(lap_var - K_SIGMA * sigma * sigma, 0.0)
 
 
+REGION_GRID = 4      # spec-127: the frame is cut into 4 x 4 tiles for the sharpest-region measure
+
+
+def region_laplacian_var(gray: np.ndarray, sigma: float, grid: int = REGION_GRID) -> float:
+    """Sharpness of the sharpest region (spec-127 R5): the frame cut into ``grid`` x ``grid`` tiles, each tile's
+    Laplacian variance after the same 3x3 median and ``K_SIGMA * sigma^2`` correction as
+    :func:`noise_robust_laplacian_var` (one image-wide sigma), and the largest kept. A portrait with a blurred
+    background, or a subject on smooth water or sky, reads sharp when its subject is; a shaken photo stays soft
+    everywhere.
+
+    Returns: the corrected variance of the sharpest tile (raw, unnormalized, >= 0).
+    """
+    if gray.dtype not in (np.uint8, np.uint16, np.float32):
+        gray = gray.astype(np.float32)
+    lap = cv2.Laplacian(cv2.medianBlur(gray, 3), cv2.CV_64F)
+    h, w = lap.shape[:2]
+    tiles = [lap[i * h // grid:(i + 1) * h // grid, j * w // grid:(j + 1) * w // grid]
+             for i in range(grid) for j in range(grid)]
+    best = max((float(tile.var()) for tile in tiles if tile.size), default=0.0)
+    return max(best - K_SIGMA * sigma * sigma, 0.0)
+
+
 def estimate_noise_sigma(img: np.ndarray) -> float:
     """
     Wavelet-based noise standard deviation estimate.

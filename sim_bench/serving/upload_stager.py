@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Callable, Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple, TypeVar
 
 from sim_bench.serving.input_store import InputStore
-from sim_bench.serving.staging import ANALYSIS_EDGE, downsample_image, draft_for, open_photo
+from sim_bench.serving.staging import ANALYSIS_EDGE, DETAIL_EDGE, downsample_image, draft_for, open_photo
 from sim_bench.storage.object_store import (MAX_QUEUED_UPLOADS, READ_WORKERS, UPLOAD_WORKERS, VIEW_DIR, ObjectStore,
                                             job_key)
 from sim_bench.utils.boundary_log import log_boundary
@@ -129,6 +129,7 @@ class _Read:
     staged: Optional[bytes] = None
     view: Optional[bytes] = None
     why: Optional[str] = None
+    detail: Optional[bytes] = None           # spec-127 R1: the 1536 px detail copy if not staged yet
 
 
 @dataclass(frozen=True, slots=True)
@@ -139,18 +140,19 @@ class _Staged:
     size: List[int]
     staged: Optional[bytes]
     view: Optional[bytes]
+    detail: Optional[bytes] = None
 
 
 class UploadStager:
     def __init__(self, uploads: ObjectStore, inputs: InputStore, *, view_edge: int,
                  views: Optional[ObjectStore] = None, max_queued: int = MAX_QUEUED_UPLOADS,
-                 read_workers: int = READ_WORKERS):
+                 read_workers: int = READ_WORKERS, detail: bool = False):
         """``uploads``: the R2 store under ``uploads/``; ``inputs``: the shared input store (Modal Volume);
         ``view_edge``: the view copies' longest edge (``Limits.view_edge``, ``configs/public.yaml``); ``views``: the
         job store (R2 under ``jobs/``) for the view copies, None = none written (owner runs, older callers);
         ``max_queued``: view copies waiting for their upload at most (memory bound); ``read_workers``: originals
-        read and decoded at once (SIGHTING-172)."""
-        self.uploads, self.inputs, self.views = uploads, inputs, views
+        read and decoded at once (SIGHTING-172); ``detail``: also stage the 1536 px detail copy (spec-127 R1)."""
+        self.uploads, self.inputs, self.views, self.detail = uploads, inputs, views, detail
         self.view_edge, self.max_queued, self.read_workers = view_edge, max_queued, read_workers
 
     def calc(self, inputs: StageInputs) -> StageResult:
@@ -178,6 +180,8 @@ class UploadStager:
     def _accept(self, f: Dict, one: "_Staged", batch: _Batch) -> None:
         """One accepted file: its 768 px copy into the input store if new, its view copy queued for upload."""
         batch.used.add(one.stem)
+        if one.detail is not None:           # before the input: a staged input always has its detail copy
+            self.inputs.put_bytes(self.inputs.detail_key(one.key), one.detail)
         if one.staged is not None:
             self.inputs.put_bytes(one.key, one.staged)
             batch.n_new += 1
@@ -201,25 +205,30 @@ class UploadStager:
         stem = photo_stem(f["name"])
         key = self.inputs.key_for_bytes(data, stem)
         try:
-            size, staged, view = self._copies(data, need_input=not self.inputs.has(key))
+            need_input = not self.inputs.has(key)
+            need_detail = self.detail and not self.inputs.has(self.inputs.detail_key(key))
+            size, staged, view, detail = self._copies(data, need_input=need_input, need_detail=need_detail)
         except Exception as e:           # not a photo PIL can read: skipped by _take, never sinks the job
             return _Read(f, data, stem, key, why=f"not a readable photo ({type(e).__name__})")
-        return _Read(f, data, stem, key, size=size, staged=staged, view=view)
+        return _Read(f, data, stem, key, size=size, staged=staged, view=view, detail=detail)
 
-    def _copies(self, data: bytes, need_input: bool) -> Tuple[List[int], Optional[bytes], Optional[bytes]]:
-        """(stored size, the 768 px input or None, the view copy or None). With the input to make, both sizes come
-        from one full decode, as before; without it, the view copy comes from a reduced decode (SIGHTING-172)."""
+    def _copies(self, data: bytes, need_input: bool, need_detail: bool = False) -> Tuple[
+            List[int], Optional[bytes], Optional[bytes], Optional[bytes]]:
+        """(stored size, the 768 px input or None, the view copy or None, the detail copy or None). With the input
+        or the detail copy to make, every size comes from one full decode, as before; with neither, the view copy
+        comes from a reduced decode (SIGHTING-172)."""
         with open_photo(data) as img:
             size = [int(img.size[0]), int(img.size[1])]
-            if need_input:
-                staged = downsample_image(img, ANALYSIS_EDGE)
+            if need_input or need_detail:
+                staged = downsample_image(img, ANALYSIS_EDGE) if need_input else None
+                detail = downsample_image(img, DETAIL_EDGE) if need_detail else None
                 view = downsample_image(img, self.view_edge, drop_gps=True) if self.views is not None else None
-                return size, staged, view
+                return size, staged, view, detail
             if self.views is None:
                 img.load()               # still check it is a readable photo, as the full decode did
-                return size, None, None
+                return size, None, None, None
             full = draft_for(img, self.view_edge)
-            return size, None, downsample_image(img, self.view_edge, drop_gps=True, full_size=full)
+            return size, None, downsample_image(img, self.view_edge, drop_gps=True, full_size=full), None
 
     def _take(self, read: _Read, batch: _Batch) -> Optional[_Staged]:
         """Accept a read file in upload order: None (and a ``skipped`` entry) if it is missing, a second copy of a
@@ -235,15 +244,25 @@ class UploadStager:
             batch.skipped.append((name, read.why))
             return None
         stem = unused_stem(read.stem, batch.used)
-        key, staged = read.key, read.staged
+        key, staged, detail = read.key, read.staged, read.detail
         if stem != read.stem:            # an earlier file took the name: the key (its folder hash) has the new one
             key = self.inputs.key_for_bytes(read.data, stem)
-            if self.inputs.has(key):
-                staged = None
-            elif staged is None:
-                with open_photo(read.data) as img:
-                    staged = downsample_image(img, ANALYSIS_EDGE)
-        return _Staged(key=key, stem=stem, size=read.size, staged=staged, view=read.view)
+            staged, detail = self._renamed_copies(read, key)
+        return _Staged(key=key, stem=stem, size=read.size, staged=staged, view=read.view, detail=detail)
+
+    def _renamed_copies(self, read: _Read, key: str) -> Tuple[Optional[bytes], Optional[bytes]]:
+        """The input and detail copy for the renamed key, whichever is not staged yet."""
+        staged = self._copy_for(read.staged, read, ANALYSIS_EDGE) if not self.inputs.has(key) else None
+        need_detail = self.detail and not self.inputs.has(self.inputs.detail_key(key))
+        return staged, (self._copy_for(read.detail, read, DETAIL_EDGE) if need_detail else None)
+
+    @staticmethod
+    def _copy_for(made: Optional[bytes], read: _Read, edge: int) -> bytes:
+        """A copy already made for the file, else made now from its bytes."""
+        if made is not None:
+            return made
+        with open_photo(read.data) as img:
+            return downsample_image(img, edge)
 
 
 _T, _R = TypeVar("_T"), TypeVar("_R")

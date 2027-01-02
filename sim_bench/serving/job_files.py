@@ -13,7 +13,7 @@ from typing import Optional
 
 from sim_bench.control.jobs import JobRepo
 from sim_bench.serving.job_store import JobStore
-from sim_bench.serving.staging import downsample, select_images
+from sim_bench.serving.staging import select_images, staged_copies
 from sim_bench.storage.object_store import DISPLAY_DIR, FACES_DIR, VIEW_DIR
 
 logger = logging.getLogger(__name__)
@@ -32,8 +32,9 @@ def pixel_size(photo: Path) -> list:
 class FolderStager:
     """A folder's photos into the shared input store (``store.inputs``), the job's manifest, a job-log line."""
 
-    def __init__(self, store: JobStore, repo: JobRepo):
-        self.store, self.repo = store, repo
+    def __init__(self, store: JobStore, repo: JobRepo, detail: bool = False):
+        """``detail``: also stage the 1536 px detail copy (spec-127 R1, ``serving.yaml`` ``detail_copies``)."""
+        self.store, self.repo, self.detail = store, repo, detail
 
     def stage(self, job_id: str, source: Path, start: int, n: Optional[int]) -> None:
         """Put the folder's photos in the shared input store (only new ones are resized); point the job at them."""
@@ -42,9 +43,7 @@ class FolderStager:
         for photo in select_images(source, start, n):
             try:
                 key = store.inputs.key_for(photo)
-                if not store.inputs.has(key):
-                    store.inputs.put_bytes(key, downsample(photo))
-                    fresh += 1
+                fresh += self._put(key, photo)
                 keys.append(key)
                 originals[key] = str(photo)
                 sizes[key] = pixel_size(photo)
@@ -54,6 +53,22 @@ class FolderStager:
             raise ValueError(f"no readable images in {source}")
         store.write_input_manifest(job_id, keys, originals, sizes)
         self.repo.log(job_id, f"staged {len(keys)} photos ({fresh} new, {len(keys) - fresh} already staged)")
+
+
+    def _put(self, key: str, photo: Path) -> int:
+        """Stage the 768 px input and (spec-127 R1) its 1536 px detail copy, whichever is missing, from one
+        decode; 1 if the input was new."""
+        inputs = self.store.inputs
+        need_input = not inputs.has(key)
+        need_detail = self.detail and not inputs.has(inputs.detail_key(key))
+        if not (need_input or need_detail):
+            return 0
+        staged, detail = staged_copies(photo, need_input=need_input, need_detail=need_detail)
+        if detail is not None:
+            inputs.put_bytes(inputs.detail_key(key), detail)
+        if staged is not None:
+            inputs.put_bytes(key, staged)
+        return int(need_input)
 
 
 def discard_partial_results(store: JobStore, job_id: str) -> None:

@@ -157,7 +157,9 @@ straighten_images:
 # Quality Filtering (filter_quality)
 filter_quality:
   min_iqa_score: 0.3           # Minimum technical quality (0-1)
-  min_sharpness: 0.2           # Minimum sharpness (0-1)
+  min_sharpness: 0.2           # Below this a photo is soft (spec-127: dropped only when a sharper twin exists)
+  min_sharpness_floor: 0.1     # spec-127: only under this is a photo removed as blurry
+  sharpness_measure: region    # spec-127: sharpest 4x4 tile (portraits, water, sky read sharp when the subject is)
 
 # Scene Embedding (extract_scene_embedding)
 extract_scene_embedding:
@@ -262,6 +264,14 @@ select_best:
   min_score_threshold: 0.4     # Minimum composite score to keep image
   dissimilarity_threshold: 0.85 # Embedding similarity threshold for dissimilar selection
   near_dup_minutes: 10         # spec-118 R14: a near-duplicate is >= dissimilarity_threshold similar to a pick AND this close in time
+  # spec-127 R7 R8: after selection, picks of one moment (similar AND close in time) across face groups, scenes and
+  # no-scene photos keep one frame, chosen by person penalty then IQA (MomentChooser)
+  moment_dedup:
+    enabled: true
+    similarity: 0.85
+    minutes: 10
+    confident_only: true       # remove a twin only when the chooser is clearly sure (removing every twin cost
+                               # Best 10 on Slovakia: 10 -> 8 of 9 judged; confident only kept 10/10, all 74 -> 77%)
 
   # Image quality scoring strategy
   quality_strategy: siamese_refinement  # Options: weighted_average, siamese_refinement, siamese_tournament
@@ -287,13 +297,13 @@ select_best:
     face_occlusion: -0.3       # Person present but no face detected
     body_not_facing: -0.1      # Body not facing camera
     eyes_closed: -0.15         # Eyes closed
-    not_smiling: -0.05         # Not smiling
+    not_smiling: -0.05         # Not smiling (spec-127: turning it off cost Best 10 on Slovakia: kept)
     face_turned: -0.1          # Face turned away
     frontal_penalty_weight: 0.3 # Weight for non-frontal face penalty
     max_penalty: -0.7          # Cap total penalty at this value
     # Thresholds for applying penalties
     body_facing_threshold: 0.5 # Below this = body not facing
-    eyes_threshold: 0.5        # Below this = eyes closed
+    eyes_threshold: 0.5        # Below this = eyes closed (spec-127: 0.15 on detail reads tried, not shipped)
     smile_threshold: 0.5       # Below this = not smiling
     pose_threshold: 0.5        # Below this = face turned
     frontal_threshold: 0.6     # Below this = non-frontal penalty
@@ -359,7 +369,9 @@ insightface_score_expression:
 
 # InsightFace Eye Scoring (uses MediaPipe on cropped faces)
 insightface_score_eyes:
-  min_face_size: 50
+  min_face_size: 50   # faces under this (768 px copy) are not read: eyes None (unknown), no penalty
+  detail_below: 50    # spec-127: faces under this are cropped from the 1536 px detail copy when one was staged
+                      # (30 + detail copies + eyes_threshold 0.15 was tried: Best 10 10 -> 9 on Slovakia, not shipped)
   min_confidence: 0.5
   crop_margin: 0.3  # Face crop margin (0.2-0.4)
   target_size: 256  # Resize crop to NxN pixels

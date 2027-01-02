@@ -35,3 +35,7 @@ gpu_dollars_per_hour:
 gpu_slowdown:
   L4: 1.0
   A10G: 1.7
+
+# spec-127 R1: also stage a 1536 px detail copy of each photo (face close-ups for the eyes step). Off: the eyes fix
+# did not pass the "rises, drops on none" rule on Slovakia (2027-01-02), so runs do not pay for the uploads.
+detail_copies: false

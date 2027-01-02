@@ -51,14 +51,15 @@ def build_reason_by_path(step_decisions) -> dict:
 _FACE_SCORES = ("face_pose_scores", "face_eyes_scores", "face_smile_scores")
 
 
-def _face_scores(context, cache_keys) -> List[List[float]]:
-    """[pose, eyes, smile] values found for the ``<path>:face_<index>`` keys, in key order; missing ones skipped."""
-    found: List[List[float]] = [[], [], []]
+def _face_scores(context, cache_keys) -> List[List[Optional[float]]]:
+    """[pose, eyes, smile] values found for the ``<path>:face_<index>`` keys, in key order; missing keys skipped.
+    A key scored None (spec-127: eyes not read) stays as None, so later faces keep their positions."""
+    found: List[List[Optional[float]]] = [[], [], []]
     for key in cache_keys:
         for values, name in zip(found, _FACE_SCORES):
-            value = getattr(context, name).get(key)
-            if value is not None:
-                values.append(value)
+            scores = getattr(context, name)
+            if key in scores:
+                values.append(scores[key])
     return found
 
 

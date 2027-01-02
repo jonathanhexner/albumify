@@ -128,7 +128,8 @@ class FacePenaltyStrategy:
         face_key = f"{image_path}:face_{face.get('face_index', 0)}" if face else None
         
         # Eyes penalty (using standard attribute name)
-        eyes_score = context.face_eyes_scores.get(face_key, 0.5)
+        eyes_score = context.face_eyes_scores.get(face_key)
+        eyes_score = 0.5 if eyes_score is None else eyes_score          # spec-127: None = unknown eyes
         penalties += penalty_computer.compute_eyes_penalty(eyes_score)
         
         # Smile penalty (using standard attribute name)

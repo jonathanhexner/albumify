@@ -26,6 +26,7 @@ def classify(
     set_aside: Dict[str, dict],
     scores: Dict[str, float],
     near_dup_of: Optional[Mapping[str, str]] = None,
+    moment_twin_of: Optional[Mapping[str, str]] = None,
 ) -> Dict[str, Tuple[str, str, List[str]]]:
     """Per-photo status derivation. Pure — plain data in, {id: (status, detail, beaten_by)} out.
 
@@ -37,15 +38,21 @@ def classify(
     scene with a pick is no longer enough. No map (``None``, e.g. a context from before spec-118) means no
     near-duplicates: every unpicked survivor is ``not_selected``. The winner must be a pick of the same scene;
     anything else is ignored (defensive: the map and the labels come from the same run).
+
+    spec-127 R7: ``moment_twin_of`` (a pick select_best removed -> the pick kept for that moment, similar AND close
+    in time, in any scene or in none) also makes a ``near_dup``, beaten by that kept pick.
     """
     selected_set = set(selected)
     near_dup_of = near_dup_of or {}
+    moment_twin_of = moment_twin_of or {}
     out: Dict[str, Tuple[str, str, List[str]]] = {}
     for sid in all_ids:
         if sid in selected_set:
             out[sid] = (PICK, "", [])
         elif sid in set_aside:
             out[sid] = (SET_ASIDE, set_aside[sid].get("reason", "set aside in triage"), [])
+        elif moment_twin_of.get(sid) in selected_set:
+            out[sid] = (NEAR_DUP, "a stronger shot of this moment was kept", [moment_twin_of[sid]])
         elif _is_near_dup(sid, near_dup_of.get(sid), selected_set, labels):
             out[sid] = (NEAR_DUP, "a stronger shot of this moment was kept", [near_dup_of[sid]])
         else:
@@ -127,6 +134,11 @@ _FACTS = (("scores", "composite_scores"), ("iqa", "iqa_scores"), ("ava", "ava_sc
           ("occ", "occlusion_scores"), ("tilt", "tilt_angles"), ("captions", "image_captions"))
 
 
+def _winners(context, name: str, stem) -> Dict[str, str]:
+    """A photo -> winning pick map of the context (``near_dup_of``, ``moment_twin_of``), by photo id."""
+    return {stem(p): stem(w) for p, w in _by_stem(context, name, lambda p: p).items()}
+
+
 def _list(context, name: str) -> list:
     return getattr(context, name, []) or []
 
@@ -172,10 +184,10 @@ def normalize(context, job_id: str, created_at: str) -> Album:
     chrono = _chrono_sorter(context, stem)
     labels = _canonical_scene_ids(labels, chrono)
 
-    near_dup_of = {stem(p): stem(w) for p, w in _by_stem(context, "near_dup_of", lambda p: p).items()}
+    near_dup_of, twin_of = _winners(context, "near_dup_of", stem), _winners(context, "moment_twin_of", stem)
 
     all_ids = set(scores) | set(labels) | set(set_aside) | set(selected)
-    status = classify(all_ids, selected, labels, set_aside, scores, near_dup_of)
+    status = classify(all_ids, selected, labels, set_aside, scores, near_dup_of, moment_twin_of=twin_of)
     picks = _pick_rows(selected, status, {**facts, "labels": labels}, chrono)
     dropped = [Dropped(id=sid, reason=st, reason_detail=detail, beaten_by=beaten)
                for sid, (st, detail, beaten) in sorted(status.items())

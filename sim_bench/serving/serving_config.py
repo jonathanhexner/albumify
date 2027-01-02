@@ -37,6 +37,9 @@ class ServingConfig:
     # review M6: how much slower than the L4 each GPU runs; the estimate assumes the slowest in the list
     # (Slovakia26 on an A10G: 16.5 min against 9.7 min estimated at L4 speed, 2026-11-13)
     gpu_slowdown: Dict[str, float] = field(default_factory=lambda: {"L4": 1.0, "A10G": 1.7})
+    # spec-127 R1: stage a 1536 px detail copy beside each input (eyes of small faces); off until the eyes fix
+    # passes Gate 1's "rises, drops on none" rule (it did not on Slovakia, 2027-01-02)
+    detail_copies: bool = False
 
     def __post_init__(self):
         if self.runner not in RUNNERS:
@@ -65,7 +68,8 @@ def load_serving_config(path: Optional[Path] = None) -> ServingConfig:
             raw[key] = os.environ[env]
     if "jobs_root" in raw:
         raw["jobs_root"] = Path(os.path.expanduser(str(raw["jobs_root"])))
-    unknown = set(raw) - set(_ENV) - set(_NUMBERS) - {"gpu", "gpu_dollars_per_hour", "gpu_slowdown"}
+    unknown = set(raw) - set(_ENV) - set(_NUMBERS) - {"gpu", "gpu_dollars_per_hour", "gpu_slowdown",
+                                                      "detail_copies"}
     if unknown:
         raise ValueError(f"unknown keys in {path}: {sorted(unknown)}")
     return ServingConfig(**raw)
