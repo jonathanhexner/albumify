@@ -63,6 +63,8 @@ async function everyRoute(api: ApiClient) {
   await api.createUpload([{ name: "a.jpg", size: 10, content_type: "image/jpeg" }], "Rome");
   await api.resign("up-1", [0]);
   await api.completeUpload("up-1", "Rome 2");
+  await api.agree();
+  await api.withdrawFaces();
 }
 
 function known(route: string): boolean {
@@ -75,7 +77,7 @@ describe("ApiClient matches the album service's OpenAPI", () => {
     const { api, calls } = recorder();
     await everyRoute(api);
     expect(calls.map((c) => c.route).filter((r) => !known(r))).toEqual([]);
-    expect(calls.length).toBe(14);
+    expect(calls.length).toBe(16);
   });
 
   it("every body field it sends is in the request schema", async () => {
@@ -98,7 +100,7 @@ const album: Required<Album> = {
   progress: null, rerun_of: null, rerun_until: null, rerun_styles: [], deleted_at: null, restore_until: null,
 };
 const me: Required<Me> = {
-  id: "", email: "", face_consent: true, face_consent_at: null, created_at: "", usage: null, deleted_at: null,
+  id: "", email: "", face_consent: true, face_consent_at: null, terms_accepted_at: null, created_at: "", usage: null, deleted_at: null,
   restore_until: null, limits: null,
 };
 const usage: Required<Usage> = { albums_used: 0, albums_limit: 0, photos_used: 0, photos_limit: 0, resets_on: "" };

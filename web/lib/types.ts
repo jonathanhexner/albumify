@@ -16,6 +16,8 @@ export interface Me {
   email: string;
   face_consent: boolean;
   face_consent_at: string | null;
+  /** W0 (spec-122 R3): the beta terms, agreed with face grouping on the consent screen; kept if it is withdrawn */
+  terms_accepted_at?: string | null;
   created_at: string;
   usage: Usage | null;
   deleted_at: string | null;

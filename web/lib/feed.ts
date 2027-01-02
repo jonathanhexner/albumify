@@ -32,7 +32,15 @@ export interface UploadDesk {
   completeUpload(uploadId: string, name?: string | null): Promise<UploadComplete>;
 }
 
-export type Feed = AlbumFeed & AlbumShelf & UploadDesk;
+/** R3: face grouping and the beta terms, agreed once on the consent screen; face grouping can be withdrawn. */
+export interface ConsentDesk {
+  /** POST /v1/me/consent: records face grouping and the beta terms (each once; the dates never move). */
+  agree(): Promise<Me>;
+  /** DELETE /v1/me/consent: face grouping withdrawn; the terms stay agreed. */
+  withdrawFaces(): Promise<Me>;
+}
+
+export type Feed = AlbumFeed & AlbumShelf & UploadDesk & ConsentDesk;
 
 export type FeedKind = "live" | "recorded";
 
