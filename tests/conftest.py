@@ -17,7 +17,7 @@ os.environ["ALBUMIFY_NO_DOTENV"] = "1"
 # Temp folders off the small system drive: one public_api run wrote ~9 GB to the user Temp folder and filled C: for
 # every session (2027-01-01). pytest reads PYTEST_DEBUG_TEMPROOT lazily, at the first tmp_path, so setting it here works.
 _repo_drive = Path(__file__).resolve().anchor
-if "PYTEST_DEBUG_TEMPROOT" not in os.environ and not _repo_drive.upper().startswith("C:"):
+if os.name == "nt" and "PYTEST_DEBUG_TEMPROOT" not in os.environ and not _repo_drive.upper().startswith("C:"):
     _tmp_root = Path(_repo_drive) / "pytest-tmp"
     _tmp_root.mkdir(exist_ok=True)
     os.environ["PYTEST_DEBUG_TEMPROOT"] = str(_tmp_root)
