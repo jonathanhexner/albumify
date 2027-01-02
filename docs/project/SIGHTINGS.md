@@ -5,7 +5,7 @@ This file tracks issues that need investigation and resolution.
 ---
 
 ### SIGHTING-173: public uploads' face fingerprints and scores stay in the feature cache after the album or account is deleted
-**Status**: OPEN 2027-01-02 (found drafting the privacy text, spec-122 W2; number may need a bump at merge if another lane filed 173)
+**Status**: RESOLVED 2027-01-02 (branch `fix/173-purge-face-cache`; found drafting the privacy text, spec-122 W2)
 **Severity**: High for launch (a privacy page can't say "deleting removes your face data"); not a beta blocker while the draft discloses it
 **Persona**: Privacy / backend
 
@@ -23,6 +23,29 @@ retention rule for public uploads.
 by its staged keys (and the job folder on the volume) in `purge_album` / `purge_expired`, and expire `staged:` rows
 7 days after last use; a test in `tests/public_api/test_purge.py`. Then remove the "Not yet removed on delete" line
 from `legal/privacy.md`.
+**Root cause**: confirmed on both counts. The cache had no owner: `AlbumDeleter._purge_job` knew the job's staged
+keys (it releases the Modal input claims with them) but never mapped them to cache keys, and `last_accessed` was
+never moved on by a read, so no age rule was possible. The Modal sweep mounted only `albumify-inputs`, so
+`albumify-jobs/<id>/` (results/embeddings.npy, faces/) stayed forever.
+**Fix**: (1) `_purge_job` (both "delete for good now" and the daily purge) deletes the `staged:<sha16>/...` rows of
+every photo folder no OTHER job still has a photo of (`photos.input_key`; a deleted-not-purged album, a re-run, or
+another account's upload of the same photo keeps them until its own purge), in the same transaction as the API
+rows, before the job row (a failure keeps the album to purge again); non-`staged:` keys are never touched
+(`sim_bench/serving/feature_retention.py` `forget`). (2) `purge_expired` ends with `expire_cache`: `staged:` rows
+unused for `retention_days` (7) go; the worker's handler `feature_retention.UsageCacheHandler` (`curate_job`) moves
+a content row's `last_accessed` on when read, at most once a day (one UPDATE per step). (3) The Modal `sweep` mounts `albumify-jobs`: `remove_scratch` deletes each
+purged job's folder, and `JobScratch.remove_orphans` removes `up-...` folders whose job row is gone (albums purged
+from the API, which has no Volume). Privacy draft updated (the "Not yet removed" line replaced by the real rule;
+facts F7, F8; choice C1 marked done).
+**Verified**: `tests/public_api/test_purge_features.py` (11: unshared rows only, shared kept while another job
+claims them, deleted-not-purged album claims, re-run shares, account purge clears every album, failure retried,
+expiry 7 days, NULL last use, expiry never fatal, Volume folder per purge, Volume error never fatal);
+`tests/serving/test_job_scratch.py` (9, owner folders untouched); `tests/serving/test_feature_retention.py` (4). All 24 new tests also pass on a throwaway Neon schema (Postgres `substr`, LIKE,
+rowcount). Neon today (read-only count, 2 Jan): 29,641 `staged:` rows (1,885 face fingerprints) in 1,617 photo
+folders, every folder still claimed by a job; 12,663 rows unused for 7 days go in the first sweep after deploy
+(recomputed if used again). Suites: see the branch's commit message.
+**Prevention**: every store that keeps derived data of a public upload needs a row in `legal/facts.md` naming its
+delete path; `test_purge_features.py` checks the cache and the Volume alongside `rows_naming`.
 
 ---
 

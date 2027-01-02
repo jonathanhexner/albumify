@@ -82,9 +82,9 @@ def run_pipeline(images: List[Path], plan: SpecResult, *, on_step: Optional[Call
     from sqlalchemy.orm import sessionmaker
 
     from sim_bench.api.database.models import UniversalCache
-    from sim_bench.pipeline.cache_handler import UniversalCacheHandler
     from sim_bench.pipeline.context import PipelineContext
     from sim_bench.pipeline.run import execute_spec
+    from sim_bench.serving.feature_retention import UsageCacheHandler
 
     cache = feature_cache_config()
     engine = cache.make_engine(sqlite_timeout_s=60)
@@ -93,7 +93,7 @@ def run_pipeline(images: List[Path], plan: SpecResult, *, on_step: Optional[Call
     logger.info("feature cache: %s", cache.redacted())
     try:
         context = PipelineContext(image_paths=list(images),
-                                  cache_handler=UniversalCacheHandler(
+                                  cache_handler=UsageCacheHandler(     # reads count as use (SIGHTING-173)
                                       session, inputs_root=str(inputs_root) if inputs_root else None))
         context.album_name = album_name   # spec-088: names the export folder
         return context, execute_spec(plan.as_pipeline_spec(), context, fail_fast=fail_fast,

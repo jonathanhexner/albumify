@@ -20,17 +20,15 @@ flowchart LR
   R2o --> M["Modal computers<br/>prepare photos, find + group faces<br/>working copies <b>7 days unused</b>"]
   M -- "screen + full copies (no location), face pictures" --> R2a["Cloudflare R2<br/>album files<br/><b>until you delete + 30 days</b>"]
   M -- "picks, reasons, face boxes, names, date + place numbers" --> N["Neon database (US East)<br/><b>until you delete + 30 days</b>"]
-  M -. "face fingerprints + scores (cache)" .-> C["Neon feature cache<br/><b>no expiry: gap C1</b>"]
+  M -. "face fingerprints + scores (cache)" .-> C["Neon feature cache<br/><b>with the album, 7 days unused</b>"]
   U -- "sign-in" --> K["Clerk<br/>email, sign-in id"]
-  classDef gap fill:#FDECEC,stroke:#B3261E,color:#1B1714
-  class C gap
 ```
 
 ## Your choices
 
 | # | Choice | Options | Our pick | Cost |
 |---|---|---|---|---|
-| C1 | **Face data left behind on delete** (F7, F8): face fingerprints and photo scores stay in the feature cache with no expiry; the worker's folder on Modal may keep each album's results | (a) fix before the beta widens: remove them with the album and give the cache a 7-day limit for uploads; (b) keep and say so (the draft's line "Not yet removed on delete") | **(a)**: a privacy page should not need that line; BIPA-style laws want a destruction deadline | ~1-2 days (a sighting + a small spec); until then the line stays |
+| C1 | **Face data left behind on delete** (F7, F8): face fingerprints and photo scores stayed in the feature cache with no expiry; the worker's folder on Modal kept each album's results | (a) fix before the beta widens: remove them with the album and give the cache a 7-day limit for uploads; (b) keep and say so | **(a), done** (SIGHTING-173, 2 Jan 2027): the draft now states the real retention under "Deleting" | done; live after the next deploy |
 | C2 | **Withdrawing face grouping** (F30, REVIEW F12) | (a) as today: no new album until you agree again, existing albums keep their people; (b) also remove face data from every album; (c) let albums be made without people (the `minimal` style) | **(b) + (c)**: consent then is never a condition of using Albumify, and withdrawing really removes it | ~2-3 days; the Account note and the consent text change with it (both are marked TODO) |
 | C3 | **Regions** (F19-F21) | (a) pin processing to US regions in Modal and set R2's location, then say "in the United States"; (b) as drafted: "these companies are based in the United States, so your data may be processed there" | **(b) for the invite-only beta**, (a) before opening to everyone | (a): a Modal setting (may need a paid plan) + checking R2's bucket location |
 | C4 | **Who we are** | your name, country, and a contact address (a new address such as privacy@&lt;domain&gt; is better than a personal one) | a dedicated address once the domain exists (15 Feb); your own until then | none |
@@ -55,6 +53,7 @@ Albumify is run by [owner's name], [country]. Write to [contact address] about a
 
 - Your original photos: deleted 7 days after your upload finishes. They are kept a little longer only if an album you asked for has not started yet.
 - Smaller working copies we make to choose your photos: deleted once no album has used them for 7 days.
+- Face fingerprints and photo scores worked out from your photos, kept so the same photo isn't worked out twice: deleted once nothing has used them for 7 days.
 - Your album: a screen copy and a full-size copy of each photo, with the location removed, the face pictures and names you gave, and why each photo was picked or left out. Kept until you delete the album.
 - The date and place each photo was taken, as numbers in our database, to order and group your album. They are never shown to anyone or put in a photo you save. They go when the album goes.
 - Your account: your email, your sign-in id, when you joined, and the dates you agreed to face grouping and to the beta terms.
@@ -67,7 +66,7 @@ Albumify is run by [owner's name], [country]. Write to [contact address] about a
 - Delete an album and it is hidden at once. You can restore it for 30 days; then it is removed with its copies, face pictures and reports. It still counts toward this month's albums.
 - "Delete for good now" removes it at once. We keep only a count, with no file names or trip name, until the month ends, so the monthly limit still works.
 - Delete your account and every album is hidden at once. You can restore it for 30 days; then everything is removed. Until the button is on the Account page, write to [contact address] and we will do it.
-- Not yet removed on delete: the face fingerprints and photo scores we keep to avoid recomputing the same photo. We are fixing this before the beta opens wider. [OWNER: remove this line once fixed, see choice C1.]
+- When an album is removed (at once with "Delete for good now", or after the 30 days), the face fingerprints and photo scores worked out from its photos are removed with it, unless another album still holds the very same photo; then they go with the last such album, or 7 days after they were last used. The album's working files on our processing computers go within a day.
 
 
 #### Faces
@@ -135,7 +134,8 @@ invited friends:
    jurisdiction-neutral.
 2. **Face data is biometric data** (GDPR Art. 9; Illinois BIPA; Texas, Washington). Is the consent screen
    "explicit" enough? BIPA also wants a written retention schedule and a destruction deadline: the F7 gap (face
-   fingerprints kept with no expiry) must be fixed before any US user in those states, and arguably before launch.
+   fingerprints kept with no expiry) is fixed (SIGHTING-173): removed with the album, and at most 7 days after
+   their last use. Check that this schedule, written down here, is enough for those states.
 3. **People in photos who are not users** (friends, children). The draft puts the duty on the uploader and keeps
    face groups private to them. A lawyer should say whether that is enough, or whether the "household" exemption
    reasoning needs spelling out.
@@ -272,8 +272,8 @@ Where the code does not settle a point, the row says **not fixed in code** and t
 | F4 | The date and place a photo was taken are kept as numbers in our database to order and group the album; they are never shown or put in a saved copy | `sim_bench/control/models.py` `Photo.taken_at`, `Photo.lat`, `Photo.lon`; not in any answer schema (`sim_bench/public_api/schemas.py` has no `lat` / `lon`); Save uses the view copy (F3; `album_repo.py` `save_key`) |
 | F5 | For each face found: its box in the photo, a small face picture (crop) and which group it belongs to; stored with the album | `models.py` `Face` (`bbox`, `crop_key`, `person_id`), `Person` (`label` = the name you give); crops written by `local_renders.py` to `jobs/<id>/faces/` |
 | F6 | A face fingerprint (a list of numbers describing a face, used to group faces) is computed for each face | `sim_bench/pipeline/steps/extract_face_embeddings.py:191` (`feature_type: face_embedding`); per album also `results/embeddings.npy` (`sim_bench/serving/job_store.py` `write_results`; `worker_persister.py` `RESULT_FILES`) |
-| F7 | **GAP:** the face fingerprints and photo scores are also kept in a shared feature cache, keyed by the photo's content and file name, with no expiry; deleting an album or the account does not remove them | `sim_bench/serving/curate_job.py` `feature_cache_config` (the one database, `DATABASE_URL`); `sim_bench/pipeline/cache_handler.py` key `staged:<sha16>/<name>.jpg`; `sim_bench/api/database/models.py` `UniversalCache` (no expiry column); `sim_bench/public_api/deleter.py` purges uploads, `jobs/<id>/`, rows, reports and input claims, **not** `universal_cache` (grep: only `scripts/clear_face_embedding_cache.py`, a manual tool). The draft says so plainly until it is fixed (owner choice C1) |
-| F8 | **To confirm:** the worker's own working folder on Modal (`albumify-jobs`) holds each album's results bundle and face pictures; no daily job removes them there | `modal_app.py` `jobs_vol`, `_curate_job` (`JobStore(JOBS_DIR)` scratch); `input_retention.purge(legacy_jobs_root=...)` removes only `<job>/input/*.jpg`. The draft does not claim this is removed (owner choice C1) |
+| F7 | Face fingerprints and photo scores are also kept in a shared feature cache, keyed by the photo's content and file name. They are removed when an album is removed ("delete for good now" at once, else the 30-day purge), unless another album (any account) still holds the same photo; then with the last such album. Every such row is also deleted once nothing has used it for 7 days. Rows of the owner's own runs on plain folders are not touched | SIGHTING-173 (fixed 2027-01-02). Cache: `sim_bench/serving/curate_job.py` `feature_cache_config` (the one database); key `staged:<sha16>/<name>.jpg` (`sim_bench/pipeline/cache_handler.py` `CONTENT_PREFIX`). On purge: `sim_bench/public_api/deleter.py` `AlbumDeleter._purge_job` -> `_unshared_folders` (photo folders no other job's `photos.input_key` names) -> `_delete_api_rows` -> `sim_bench/serving/feature_retention.py` `forget`; a failure keeps the album to purge again. Expiry: `AlbumDeleter.expire_cache` (end of `purge_expired`, daily `modal_app.py::sweep`; `configs/public.yaml` `retention_days: 7`) -> `feature_retention.expire` (`last_accessed`, moved on by a read at most once a day: `feature_retention.UsageCacheHandler`, the worker's cache handler in `curate_job.py`). Tests: `tests/public_api/test_purge_features.py`, `tests/serving/test_feature_retention.py` |
+| F8 | The worker's own working folder on Modal (`albumify-jobs`: results bundle with the face fingerprints, face pictures) is removed within a day of the album's removal | SIGHTING-173. `sim_bench/serving/job_scratch.py` `JobScratch.remove` (the daily `modal_app.py::sweep` mounts the Volume and passes it as `AlbumDeleter(remove_scratch=...)`), and `JobScratch.remove_orphans` in the same sweep for albums "delete for good now" removed from the API (no Volume there): `up-...` folders whose job row is gone. Tests: `tests/serving/test_job_scratch.py`, `test_purge_features.py::ut_RemoveScratch` |
 | F9 | Albums are kept until you delete them | `sim_bench/public_api/deleter.py` (no age-based removal of live albums); spec-120 decisions 2026-11-22 "albums until deleted" |
 | F10 | A deleted album is hidden at once, can be restored for 30 days, then the daily sweep removes its copies, face pictures, rows, reports and uploads | `configs/public.yaml` `restore_days: 30`; `deleter.py` `delete_album`, `restore_album`, `purge_expired`; `modal_app.py::sweep` |
 | F11 | "Delete for good now" removes an album at once; a bare count row (no file names, no name) stays until the month is over so the monthly limit still holds | `deleter.py` `purge_album` (docstring: file names and name wiped); `tests/public_api/test_purge.py` |

@@ -327,7 +327,8 @@ def purger(request: Request) -> AlbumDeleter:
     def make() -> AlbumDeleter:
         from sim_bench.storage.object_store import R2ObjectStore
         r2 = R2ObjectStore.from_env()
-        # no Modal inputs claim from the API: purge_inputs drops unused inputs after 7 days (deleter.py)
+        # no Modal inputs claim from the API: purge_inputs drops unused inputs after 7 days (deleter.py); no jobs
+        # Volume either: the next daily sweep removes the album's albumify-jobs folder (JobScratch.remove_orphans)
         return AlbumDeleter(request.app.state.accounts.db, limits=request.app.state.limits,
                             clock=request.app.state.clock, jobs_store=r2, uploads_store=r2.under("uploads/"))
     return _lazy(request, "purger", make)
