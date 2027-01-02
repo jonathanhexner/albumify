@@ -398,15 +398,18 @@ pending W0 list</td>
 </tr>
 <tr>
 <td>Suites</td>
-<td>pytest <code>tests/public_api</code> FULL_PA;
-<code>tests/serving</code> + <code>tests/control</code> SERV_CTRL;
+<td>pytest <code>tests/public_api</code> 486 passed (one full run: 484
+passed, 2 failed in <code>test_auth.py</code>'s route guard, which had
+to list the four new routes and the consent check now met first at
+complete; fixed, <code>test_auth.py</code> re-run 33 passed);
+<code>tests/serving</code> + <code>tests/control</code> 327 passed;
 <code>tests/architecture</code> +
 <code>tests/storage/test_object_store.py</code> 178 passed; vitest 102
 passed (11 files), <code>tsc</code> and ESLint clean</td>
 </tr>
 <tr>
 <td>Gate v2</td>
-<td><code>python -m scripts.review_gate --base origin/main</code>: 20
+<td><code>python -m scripts.review_gate --base origin/main</code>: 21
 modules, 0 FAIL, 9 WARN (8 existing parameter / except warnings; 1 new:
 <code>ReportService.report</code> 5 parameters), PASS</td>
 </tr>

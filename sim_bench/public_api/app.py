@@ -171,8 +171,9 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
     @app.post("/v1/uploads/{upload_id}/resign", response_model=ResignedOut)
     def resign_upload(upload_id: str, body: ResignIn, request: Request, account: Account = Depends(current_account)):
         """W0 (spec-122 R4): new signed links for the files not sent yet, by index; nothing counts until complete."""
+        links = upload_links(request)                         # made outside: a config error is never a 404
         with answers(_words(request)):
-            return ResignedOut.of(upload_links(request).resign(account, upload_id, body.missing))
+            return ResignedOut.of(links.resign(account, upload_id, body.missing))
 
     @app.post("/v1/uploads/{upload_id}/complete", response_model=UploadCompleteOut)
     def complete_upload(upload_id: str, request: Request, body: Optional[CompleteIn] = None,
@@ -270,8 +271,9 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
     def purge_album(job_id: str, request: Request, account: Account = Depends(current_account)):
         """W0 (spec-122 R11): "delete for good now", deleted or not; 409 while being made. The website asks for the
         album's name typed first; it still counts in this month's quota."""
+        deleter = purger(request)                             # made outside: a config error is never a 404
         with deletes(_words(request)):
-            found(purger(request).purge_album(account.id, job_id))
+            found(deleter.purge_album(account.id, job_id))
         return Response(status_code=204)
 
     # --- W7: reports (R15) -----------------------------------------------------------------------------------------

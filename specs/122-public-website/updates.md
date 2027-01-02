@@ -34,8 +34,8 @@ review F7: every route `web/lib/api.ts` calls is now in the service's OpenAPI, w
 | Save photo: view copy (else display) as an attachment with a safe ASCII name; 404 / 409 like the reads; `links_expire_at` on people | `tests/public_api/test_save_link.py` (13) |
 | Report contact kept cleaned, never logged, bounded | `test_reports.py::ut_ReportContact` (5) |
 | Client matches the service: 14 routes, bodies, 11 answer schemas; no pending W0 list | `web/tests/unit/contract.test.ts`; `tests/public_api/test_web_contract.py` (3, freshness) |
-| Suites | pytest `tests/public_api` FULL_PA; `tests/serving` + `tests/control` SERV_CTRL; `tests/architecture` + `tests/storage/test_object_store.py` 178 passed; vitest 102 passed (11 files), `tsc` and ESLint clean |
-| Gate v2 | `python -m scripts.review_gate --base origin/main`: 20 modules, 0 FAIL, 9 WARN (8 existing parameter / except warnings; 1 new: `ReportService.report` 5 parameters), PASS |
+| Suites | pytest `tests/public_api` 486 passed (one full run: 484 passed, 2 failed in `test_auth.py`'s route guard, which had to list the four new routes and the consent check now met first at complete; fixed, `test_auth.py` re-run 33 passed); `tests/serving` + `tests/control` 327 passed; `tests/architecture` + `tests/storage/test_object_store.py` 178 passed; vitest 102 passed (11 files), `tsc` and ESLint clean |
+| Gate v2 | `python -m scripts.review_gate --base origin/main`: 21 modules, 0 FAIL, 9 WARN (8 existing parameter / except warnings; 1 new: `ReportService.report` 5 parameters), PASS |
 
 Not run: the Postgres parity run (`-m needs_neon`) needs the Neon URL from the owner's `.env`; the new queries are
 plain SQLAlchemy (outer join, `NOT EXISTS`, JSON update) that the existing Postgres code already uses. Real R2

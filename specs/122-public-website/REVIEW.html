@@ -1295,9 +1295,12 @@ in that order on the one row (documented in <code>complete</code>).</p>
 </tr>
 <tr>
 <td>Suites</td>
-<td><code>tests/public_api</code> FULL_PA; <code>tests/serving</code> +
-<code>tests/control</code> SERV_CTRL; <code>tests/architecture</code> +
-object store 178 passed</td>
+<td><code>tests/public_api</code> 486 passed (one full run: 484 passed,
+2 failed in <code>test_auth.py</code>'s route guard, which had to list
+the four new routes and the consent check now met first at complete;
+fixed, <code>test_auth.py</code> re-run 33 passed);
+<code>tests/serving</code> + <code>tests/control</code> 327 passed;
+<code>tests/architecture</code> + object store 178 passed</td>
 <td>pytest</td>
 </tr>
 </tbody>
@@ -1361,7 +1364,7 @@ primary key; every other change is off the read path.</li>
 </ul>
 <h3 id="9-gate-v2-scorecard-1">§9 Gate v2 scorecard</h3>
 <p><code>python -m scripts.review_gate --base origin/main</code>:
-<strong>20 modules, 0 FAIL, 9 WARN, PASS</strong>. WARNs: parameter
+<strong>21 modules, 0 FAIL, 9 WARN, PASS</strong>. WARNs: parameter
 counts (<code>create_app</code>, <code>UploadService.__init__</code>,
 <code>AlbumDeleter.__init__</code>,
 <code>PublicAlbumRepo.__init__</code>, <code>rename_person</code>,

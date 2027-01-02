@@ -331,7 +331,7 @@ is given, by `complete`, in that order on the one row (documented in `complete`)
 | Static | gate v2, tsc, ESLint, `scripts.export_web_contract --check` | local |
 | Unit / route (pytest, SQLite, production config and wording) | 84 new | `test_error_codes` 10, `test_upload_resume` 18, `test_consent` 10, `test_quota` 12, `test_purge` 16, `test_save_link` 13, `test_reports::ut_ReportContact` 5 |
 | Unit (vitest) | 102 (copy +2, contract: 14 routes, 11 schemas) | `web/tests/unit/` |
-| Suites | `tests/public_api` FULL_PA; `tests/serving` + `tests/control` SERV_CTRL; `tests/architecture` + object store 178 passed | pytest |
+| Suites | `tests/public_api` 486 passed (one full run: 484 passed, 2 failed in `test_auth.py`'s route guard, which had to list the four new routes and the consent check now met first at complete; fixed, `test_auth.py` re-run 33 passed); `tests/serving` + `tests/control` 327 passed; `tests/architecture` + object store 178 passed | pytest |
 
 - Mocks: storage is the local folder store with fake signed PUTs (as in spec-120); read links are signed by a real
   boto3 client with test credentials (local, nothing sent). One monkeypatch: a failing `delete_prefix` for the
@@ -367,7 +367,7 @@ on `uploads`), `data_flow.html` (the W0 block). CHANGES_LOG and ROADMAP text lef
 
 ### §9 Gate v2 scorecard
 
-`python -m scripts.review_gate --base origin/main`: **20 modules, 0 FAIL, 9 WARN, PASS**. WARNs: parameter counts
+`python -m scripts.review_gate --base origin/main`: **21 modules, 0 FAIL, 9 WARN, PASS**. WARNs: parameter counts
 (`create_app`, `UploadService.__init__`, `AlbumDeleter.__init__`, `PublicAlbumRepo.__init__`, `rename_person`,
 `_add_rerun_upload` existing; `ReportService.report` new) and the two existing sweep excepts in `deleter.py`.
 
