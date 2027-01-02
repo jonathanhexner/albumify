@@ -4,6 +4,18 @@
 
 **Status:** In Progress (approved 2026-12-28; amended 2027-01-01 by owner decisions 30, 34, 39; W1 tester v0 built; W3-W5 screens built 2027-01-02; W0 service support built 2027-01-02)
 
+
+## 2027-01-02 — W0 merged (PR #10) and deployed
+
+| Claim | Evidence |
+|---|---|
+| Merged to main | PR #10, merge commit 8eda533f; CI fast-tests + web-unit green |
+| Postgres parity | `pytest -m needs_neon tests/storage/test_neon_parity.py -k test_public_api_suite_passes_on_postgres`: passed (17.5 min) |
+| Deployed | `modal deploy -m sim_bench.serving.modal_app` and `::cpu_app` from main: albumify-curator, albumify-curator-cpu |
+| Live | `GET /health` -> `{"status":"ok"}`; `/v1/me`, `/v1/albums`, `POST /v1/me/consent` without a token -> 401 |
+
+Open: owner decision on what withdrawing face grouping does to existing albums (desk card, website-122 `withdraw-faces`).
+
 ## 2027-01-02 — W0: album-service support (the routes and fields the website needs)
 
 Branch `lane/122-w0-service-support` (worktree `D:\albumify-lanes\w0`) on `origin/main` 53ecc938. Closes W3-W5

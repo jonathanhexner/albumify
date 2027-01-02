@@ -267,6 +267,9 @@
 id="toc-spec-122--progress--verification-updates">spec-122 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2027-01-02--w0-merged-pr-10-and-deployed"
+id="toc-2027-01-02--w0-merged-pr-10-and-deployed">2027-01-02 — W0 merged
+(PR #10) and deployed</a></li>
 <li><a
 href="#2027-01-02--w0-album-service-support-the-routes-and-fields-the-website-needs"
 id="toc-2027-01-02--w0-album-service-support-the-routes-and-fields-the-website-needs">2027-01-02
@@ -306,6 +309,42 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <p><strong>Status:</strong> In Progress (approved 2026-12-28; amended
 2027-01-01 by owner decisions 30, 34, 39; W1 tester v0 built; W3-W5
 screens built 2027-01-02; W0 service support built 2027-01-02)</p>
+<h2 id="2027-01-02--w0-merged-pr-10-and-deployed">2027-01-02 — W0 merged
+(PR #10) and deployed</h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Merged to main</td>
+<td>PR #10, merge commit 8eda533f; CI fast-tests + web-unit green</td>
+</tr>
+<tr>
+<td>Postgres parity</td>
+<td><code>pytest -m needs_neon tests/storage/test_neon_parity.py -k test_public_api_suite_passes_on_postgres</code>:
+passed (17.5 min)</td>
+</tr>
+<tr>
+<td>Deployed</td>
+<td><code>modal deploy -m sim_bench.serving.modal_app</code> and
+<code>::cpu_app</code> from main: albumify-curator,
+albumify-curator-cpu</td>
+</tr>
+<tr>
+<td>Live</td>
+<td><code>GET /health</code> -&gt; <code>{"status":"ok"}</code>;
+<code>/v1/me</code>, <code>/v1/albums</code>,
+<code>POST /v1/me/consent</code> without a token -&gt; 401</td>
+</tr>
+</tbody>
+</table>
+<p>Open: owner decision on what withdrawing face grouping does to
+existing albums (desk card, website-122
+<code>withdraw-faces</code>).</p>
 <h2
 id="2027-01-02--w0-album-service-support-the-routes-and-fields-the-website-needs">2027-01-02
 — W0: album-service support (the routes and fields the website
