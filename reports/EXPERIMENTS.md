@@ -107,3 +107,6 @@ Entries below predate the convention; their reports live at the linked legacy lo
 
 - **2027-01-02 Re-recorded trip albums (SIGHTING-170 fix)** — Slovakia/Germany/Budapest re-run on the Modal GPU worker (`rule_based_v3`) to bring back sharp photos removed as blurry; tester redeployed.
   Removed as blurry 89->36 / 138->71 / 26->26, picks +37 / +50 / +2; Slovakia Best 10 10/10, Best 30 92% (gate incomplete: 4 unlabelled); ~$0.25. Report: `reports/2027-01-02_rerecorded_albums/report.html`.
+
+- **2027-01-02 Slovakia failure finder (spec-125 loop round 1)** — classify every pick/label disagreement of run a212e2bb (sharpness fix) and find the code behind the biggest kinds.
+  108 disagreements: near-duplicate kept 40 (across face sub-groups and no-scene photos), dull 15, face/people 15 (eyes unread on 64% of faces), sharpness 10, 12 label gaps; dedup across groups simulates Best 30 92->96%, all picks 74->79% (Best 10 10->9). Report: `reports/2027-01-02_slovakia_failure_finder/report.html`.
