@@ -266,6 +266,10 @@
 <li><a href="#spec-123-share-links-updates"
 id="toc-spec-123-share-links-updates">spec-123 Share links: updates</a>
 <ul>
+<li><a
+href="#2027-01-02-built-w1-w6-implemented-on-the-branch-awaiting-merge"
+id="toc-2027-01-02-built-w1-w6-implemented-on-the-branch-awaiting-merge">2027-01-02:
+built W1-W6, Implemented on the branch (awaiting merge)</a></li>
 <li><a href="#2027-01-02-drafted"
 id="toc-2027-01-02-drafted">2027-01-02: drafted</a></li>
 </ul></li>
@@ -274,6 +278,79 @@ id="toc-2027-01-02-drafted">2027-01-02: drafted</a></li>
 <h1 id="spec-123-share-links-updates">spec-123 Share links: updates</h1>
 <p>Roadmap: <a href="../../ROADMAP.html">Stage C, launch</a> (decision
 18) · <a href="spec.html">spec</a> · <a href="tasks.html">tasks</a></p>
+<h2
+id="2027-01-02-built-w1-w6-implemented-on-the-branch-awaiting-merge">2027-01-02:
+built W1-W6, Implemented on the branch (awaiting merge)</h2>
+<p>Everything in the spec is built on <code>lane/123-share-links</code>:
+the <code>share_links</code> table and <code>ShareLinks</code> service,
+the viewer's reads (<code>SharedAlbumReader</code>), five routes with
+limits, no-index headers and <code>log_boundary</code> telemetry, the
+web client, the owner's share page, the signed-out viewer
+<code>/s#token</code>, words, the privacy draft and its facts. Decisions
+taken during the build: the token sits after <code>#</code> (never in a
+logged URL); a change without <code>expires_in_days</code> keeps the
+link's end; the viewer saves through <code>onSave</code> (a POST), not a
+link with the token in it.</p>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Owner routes, isolation, link ends, whitelist, people, limits,
+headers, save, logs (R1-R9)</td>
+<td><code>tests/public_api/test_share_links.py</code>: 38 passed;
+<code>tests/public_api/test_rate_limit.py</code>: 7 passed</td>
+</tr>
+<tr>
+<td>Existing API still right (route matrix, CORS, error codes,
+contract)</td>
+<td><code>test_auth.py</code>, <code>test_cors.py</code>,
+<code>test_error_codes.py</code>, <code>test_web_contract.py</code>,
+<code>test_request_log.py</code>: 71 + 5 passed</td>
+</tr>
+<tr>
+<td>Full API and serving suites</td>
+<td><code>pytest tests/public_api tests/serving</code>: 816 passed in 57
+min (SQLite)</td>
+</tr>
+<tr>
+<td>Web types, lint, unit (sealed viewer, tester links, contract, proxy,
+legal)</td>
+<td><code>tsc --noEmit</code> clean, <code>eslint .</code> clean,
+<code>vitest run</code>: 187 passed</td>
+</tr>
+<tr>
+<td>Owner and viewer on phone and desktop (R10, R11, R7)</td>
+<td><code>npx playwright test</code>: 115 passed, 1 skipped (the
+existing phone drag-and-drop skip); <code>share.spec.ts</code> 8/8</td>
+</tr>
+<tr>
+<td>Taps vs Google (R13)</td>
+<td><code>taps.spec.ts::T13</code>: phone 2, desktop 2 vs Google 3</td>
+</tr>
+<tr>
+<td>Screens look right at 390 and 1400 px</td>
+<td>screenshots <code>D:\pytest-tmp\share_shots\*.png</code> (on disk,
+not in git: they show photos); the viewer grid's spacing fixed after the
+first look</td>
+</tr>
+<tr>
+<td>Review gate v2</td>
+<td><code>python -m scripts.review_gate --base origin/main</code>: 38
+modules, 0 FAIL (one CC 11 fixed), 7 WARN in pre-existing code</td>
+</tr>
+<tr>
+<td>PRD</td>
+<td><code>scripts/prd_lint.py specs/123-share-links/spec.md --render</code>:
+0 errors (page height warning)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="2027-01-02-drafted">2027-01-02: drafted</h2>
 <p>Spec written from the owner's brief (decisions 18, 34, 36-38) and the
 code on <code>origin/main</code> 82712e3b: the public API

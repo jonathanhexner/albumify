@@ -1,5 +1,5 @@
 # spec-123 — Share links
-**Status:** Code Review · **Created:** 2027-01-02 · **Roadmap:** Stage C, launch (roadmap decision 18) · **Needed by:** [spec-122](../122-public-website/spec.html) Definition of done · **Over:** [spec-120](../120-public-api-accounts/spec.html) (the album service)
+**Status:** Implemented 2027-01-02 on `lane/123-share-links` (awaiting merge; REVIEW.md 0 high findings) · **Created:** 2027-01-02 · **Roadmap:** Stage C, launch (roadmap decision 18) · **Needed by:** [spec-122](../122-public-website/spec.html) Definition of done · **Over:** [spec-120](../120-public-api-accounts/spec.html) (the album service)
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 

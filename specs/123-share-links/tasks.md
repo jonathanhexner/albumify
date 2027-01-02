@@ -1,5 +1,5 @@
 # Tasks: Share links (123)
-**Status:** Code Review · [spec](spec.html) · [updates](updates.html) · Roadmap: [Stage C, launch](../../ROADMAP.html)
+**Status:** Implemented 2027-01-02 on `lane/123-share-links` (awaiting merge; REVIEW.md 0 high findings) · [spec](spec.html) · [updates](updates.html) · Roadmap: [Stage C, launch](../../ROADMAP.html)
 
 ## Design Notes
 - **D1 One row per album** (`share_links`, key `job_id`, FK to `jobs` with `ON DELETE CASCADE`): one link per album by construction; a purge removes it with the job.

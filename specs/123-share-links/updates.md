@@ -1,7 +1,7 @@
 # spec-123 Share links: updates
 Roadmap: [Stage C, launch](../../ROADMAP.html) (decision 18) · [spec](spec.html) · [tasks](tasks.html)
 
-## 2027-01-02: built W1-W6, in Code Review
+## 2027-01-02: built W1-W6, Implemented on the branch (awaiting merge)
 Everything in the spec is built on `lane/123-share-links`: the `share_links` table and `ShareLinks` service, the
 viewer's reads (`SharedAlbumReader`), five routes with limits, no-index headers and `log_boundary` telemetry, the
 web client, the owner's share page, the signed-out viewer `/s#token`, words, the privacy draft and its facts.
@@ -13,7 +13,7 @@ Decisions taken during the build: the token sits after `#` (never in a logged UR
 |---|---|
 | Owner routes, isolation, link ends, whitelist, people, limits, headers, save, logs (R1-R9) | `tests/public_api/test_share_links.py`: 38 passed; `tests/public_api/test_rate_limit.py`: 7 passed |
 | Existing API still right (route matrix, CORS, error codes, contract) | `test_auth.py`, `test_cors.py`, `test_error_codes.py`, `test_web_contract.py`, `test_request_log.py`: 71 + 5 passed |
-| Full API and serving suites | `pytest tests/public_api tests/serving`: FULL_SUITE_RESULT |
+| Full API and serving suites | `pytest tests/public_api tests/serving`: 816 passed in 57 min (SQLite) |
 | Web types, lint, unit (sealed viewer, tester links, contract, proxy, legal) | `tsc --noEmit` clean, `eslint .` clean, `vitest run`: 187 passed |
 | Owner and viewer on phone and desktop (R10, R11, R7) | `npx playwright test`: 115 passed, 1 skipped (the existing phone drag-and-drop skip); `share.spec.ts` 8/8 |
 | Taps vs Google (R13) | `taps.spec.ts::T13`: phone 2, desktop 2 vs Google 3 |
