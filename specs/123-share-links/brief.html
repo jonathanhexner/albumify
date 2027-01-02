@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spec-123 Share links: brief</title>
+<style>
+/* One reading column: the CEO layer always visible, then one tab per audience with collapsible drill-downs. */
+:root{--bg:#f6f3ee;--surface:#fff;--sunk:#ece7df;--fg:#1b1714;--muted:#5d554c;--line:#d8d0c4;--accent:#9b3b16;--ok:#2d6e43}
+@media (prefers-color-scheme:dark){:root{--bg:#15120f;--surface:#1e1a16;--sunk:#29231d;--fg:#efe8df;--muted:#b3a899;--line:#3a322a;--accent:#e58a5e;--ok:#79c293}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:34px;margin:0 0 4px}h2{font-size:22px;margin:28px 0 8px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.num{background:var(--sunk);border-radius:12px;padding:12px}.num b{display:block;font-size:26px}
+.num span{color:var(--muted);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:26px 0 0}
+.tabs button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--fg);color:var(--bg)}
+.panel{display:none}.panel.on{display:block}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+summary{font-weight:600;cursor:pointer}
+pre{background:var(--sunk);padding:12px;border-radius:10px;overflow:auto;font-size:13px}
+.pick{color:var(--ok);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Share links</h1>
+<p class="sub">spec-123 · Stage C, launch (roadmap decision 18) · built 2027-01-02 on <code>lane/123-share-links</code> · <a href="spec.html">spec</a> · <a href="REVIEW.html">review</a></p>
+
+<section class="card" aria-label="For the owner">
+<h2 style="margin-top:0">What, why now, what we recommend</h2>
+<p><b>What:</b> on any finished album, <i>Share</i> then <i>Create link and copy</i> puts a link on the clipboard. Family opens it without an account and sees the album's Best N (minus photos you hid). Turn it off and it stops at once.</p>
+<p><b>Why now:</b> launch needs it (your decision 18, 20 Dec; spec-122's Definition of done).</p>
+<p><b>Never shown by a link:</b> the photos left out, your name or email, your other albums, people's names or faces (unless you turn people on, and then only people you named), the developer view.</p>
+<div class="nums">
+  <div class="num"><b>2 taps</b><span>share the Best 30 (Google Photos: 3)</span></div>
+  <div class="num"><b>192 bits</b><span>random secret per link</span></div>
+  <div class="num"><b>0 FAIL</b><span>review gate v2</span></div>
+  <div class="num"><b>45 + 16 + 10</b><span>new API, web unit, e2e tests</span></div>
+</div>
+<h2>Your choices (recommendation in green)</h2>
+<table>
+<tr><th>#</th><th>Choice</th><th>Options</th></tr>
+<tr><td>C1</td><td>Default end of a link</td><td><span class="pick">Never, until turned off (as Google)</span> · 30 days unless renewed</td></tr>
+<tr><td>C2</td><td>Can viewers save photos?</td><td><span class="pick">Yes, one at a time, no location in the file</span> · view only</td></tr>
+<tr><td>C3</td><td>People in shared albums</td><td><span class="pick">Off by default; on = only people you named</span> · never</td></tr>
+<tr><td>C4</td><td>Restoring a deleted album</td><td><span class="pick">The link stays dead</span> · the link comes back</td></tr>
+<tr><td>C5</td><td>File names inside photo addresses</td><td><span class="pick">Fix in hardening: store copies under random names</span> · accept for the beta</td></tr>
+<tr><td>C6</td><td>Hidden photos</td><td><span class="pick">Not replaced (Best 30 with 2 hidden shows 28)</span> · fill from the next best</td></tr>
+</table>
+</section>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-p="eng">Head of engineering</button>
+  <button role="tab" aria-selected="false" data-p="arch">Architect</button>
+  <button role="tab" aria-selected="false" data-p="app">App designer</button>
+  <button role="tab" aria-selected="false" data-p="product">Product designer</button>
+</div>
+
+<section class="panel on" id="eng">
+<h2>Scope, risk, evidence</h2>
+<details open><summary>What was built</summary>
+<p>API: <code>GET/PUT/DELETE /v1/albums/{id}/share</code> (owner), <code>POST /v1/shared/album</code> and <code>/v1/shared/save</code> (no account). Table <code>share_links</code>. Website: the owner's share page and the viewer page <code>/s#token</code>. Privacy draft and its facts updated.</p></details>
+<details><summary>Evidence</summary>
+<p><code>tests/public_api/test_share_links.py</code> (38), <code>test_rate_limit.py</code> (7); <code>web/tests/unit/shared.test.ts</code> (16); <code>web/tests/e2e/share.spec.ts</code> (8) and <code>taps.spec.ts::T13</code> (2), phone and desktop; review gate 0 FAIL.</p></details>
+<details><summary>Risks and follow-ups</summary>
+<p>F1 the guess limit is site-wide behind the proxy; F2 two first clicks at once answer 500 for one; F3 file names in signed photo addresses (C5); F4 run the flow on the live stack after deploy.</p></details>
+</section>
+
+<section class="panel" id="arch">
+<h2>How it fits</h2>
+<pre>owner: SharePanel -> server action -> ApiClient -> share_routes -> ShareLinks -> share_links
+viewer: /s#token (browser) -> POST /s/open -> lib/shared.ts (sealed) -> POST /v1/shared/album {token}
+        -> ShareLinks.resolve -> SharedAlbumReader -> PublicAlbumRepo.photos (same Best N as the owner)</pre>
+<details><summary>Security properties</summary>
+<p>Token only after <code>#</code> and in request bodies: never in a logged URL. Logs name a link by 8 hex of its SHA-256. Ended, unknown and malformed links all answer 404 <code>link_off</code>. Every answer: noindex, no-store, no-referrer. Limits: 120 opens a minute per link, 20 misses a minute per caller. The viewer code imports no feed, client or session (unit test walks imports).</p></details>
+</section>
+
+<section class="panel" id="app">
+<h2>Screens</h2>
+<details open><summary>Owner share page</summary><p>Lede (what the link shows and keeps private) · Create link and copy · then the link, Copy, Send (phone share sheet) · size 5-50, end (never / 7 / 30 / 90 days), "Show the people I named" · tap photos to hide · Turn off link (asks once).</p></details>
+<details><summary>Viewer</summary><p>"Shared with you", album name, count, one note, the grid by day and moment, the photo view (swipe, arrows, Esc, Save). An ended link: one line, "Ask the person who sent it for a new one."</p></details>
+</section>
+
+<section class="panel" id="product">
+<h2>Against Google Photos (decision 34)</h2>
+<p>T13 "share the Best 30 with a link": Albumify 2 taps (Share, Create link and copy) on phone and desktop; Google 3 (Share, Create link, Copy). Google shows who joined a shared album and allows comments; we do neither (non-goal).</p>
+</section>
+</main>
+<script>
+for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => {
+  for (const x of document.querySelectorAll('.tabs button')) x.setAttribute('aria-selected', x === b);
+  for (const p of document.querySelectorAll('.panel')) p.classList.toggle('on', p.id === b.dataset.p);
+});
+</script>
+</body>
+</html>

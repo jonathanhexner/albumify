@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { AlbumFrame } from "@/components/AlbumFrame";
 import { AlbumMenu } from "@/components/AlbumMenu";
 import { AlbumProgress } from "@/components/AlbumProgress";
 import { FaceStrip } from "@/components/FaceStrip";
+import { Icon } from "@/components/Icon";
 import { MomentGrid } from "@/components/MomentGrid";
 import { SaveAll } from "@/components/SaveAll";
 import { t } from "@/lib/copy";
@@ -56,8 +58,16 @@ export default async function AlbumPage({ params, searchParams }: Props) {
     <SaveAll albumId={id} photoIds={page.photos.map((p) => p.photo_id)} label={label}
       progress={t("album.saving", { done: "{done}", n: "{n}" })} />
   );
+  // spec-123: Share opens the share page for the size on screen (Create link and copy is the second tap)
+  const share = (
+    <Link className="tap" href={`/albums/${id}/share?best=${best === "all" ? 30 : best}`} aria-label={t("share.actionLong")}
+      data-testid="share">
+      <Icon name="share" />
+      <span className="save-label-long">{t("share.action")}</span>
+    </Link>
+  );
   return (
-    <AlbumFrame album={album} section="photos" best={best} actions={<>{save}{menu(album)}</>}>
+    <AlbumFrame album={album} section="photos" best={best} actions={<>{share}{save}{menu(album)}</>}>
       <p className="summary">
         {t("album.summary", { shown, total: page.n_photos })}
       </p>

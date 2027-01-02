@@ -13,6 +13,7 @@
  "empty_file": "400: a file of 0 bytes",
  "file_too_large": "413: one file is over max_file_mb",
  "forbidden": "403: not allowed",
+ "link_off": "404: the share link is turned off, expired or unknown, or its album is gone (all look the same)",
  "merge_none": "422: a merge with no other group",
  "merge_self": "422: a group merged with itself",
  "merge_too_many": "422: more groups than max_merge in one merge",

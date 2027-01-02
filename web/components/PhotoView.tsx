@@ -1,7 +1,8 @@
 "use client";
 /** The photo view (spec-122 R8, mock v7 gaps G1, G4, G18): full screen, the 2048 px copy; swipe or arrow keys for
  * the next photo, swipe down / Esc / Close / the browser's Back to close; why it is here and when it was taken are
- * on screen from the first tap; Save photo (and Shift+D) downloads the copy without location. */
+ * on screen from the first tap; Save photo (and Shift+D) downloads the copy without location. A share link's viewer
+ * (spec-123) saves through `onSave` instead of the owner's save route. */
 import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/Icon";
@@ -31,11 +32,13 @@ interface Props {
   words: PhotoViewWords;
   onIndex: (i: number) => void;
   onClose: () => void;
+  /** spec-123: save this way (the share viewer) instead of the owner's `/albums/<id>/save/<photo>` link */
+  onSave?: (photo: Photo) => void;
 }
 
-export function PhotoView({ albumId, photos, index, words, onIndex, onClose }: Props) {
+export function PhotoView({ albumId, photos, index, words, onIndex, onClose, onSave }: Props) {
   const photo = photos[index];
-  const save = useRef<HTMLAnchorElement>(null);
+  const save = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const [chrome, setChrome] = useState(true);
   const [details, setDetails] = useState(true);
@@ -63,11 +66,18 @@ export function PhotoView({ albumId, photos, index, words, onIndex, onClose }: P
           aria-pressed={details}>
           <Icon name="info" />
         </button>
-        <a ref={save} className="tap solid" href={`/albums/${albumId}/save/${encodeURIComponent(photo.photo_id)}`}
-          download={`${photo.photo_id}.jpg`} aria-label={words.save}>
-          <Icon name="save" />
-          <span className="save-long">{words.save}</span>
-        </a>
+        {onSave ? (
+          <button ref={save} type="button" className="tap solid" onClick={() => onSave(photo)} aria-label={words.save}>
+            <Icon name="save" />
+            <span className="save-long">{words.save}</span>
+          </button>
+        ) : (
+          <a ref={save} className="tap solid" href={`/albums/${albumId}/save/${encodeURIComponent(photo.photo_id)}`}
+            download={`${photo.photo_id}.jpg`} aria-label={words.save}>
+            <Icon name="save" />
+            <span className="save-long">{words.save}</span>
+          </a>
+        )}
       </div>
       <div className="stage" {...handlers}>
         <img

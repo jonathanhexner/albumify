@@ -20,7 +20,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 __all__ = ["ControlBase", "Job", "JobEvent", "Photo", "Face", "Person", "Scene", "UserEdit",
-           "Account", "Invite", "ContentReport", "Upload", "RunStep"]
+           "Account", "Invite", "ContentReport", "Upload", "RunStep", "ShareLink"]
 
 
 class ControlBase(DeclarativeBase):
@@ -263,3 +263,19 @@ class RunStep(ControlBase):
     error: Mapped[Optional[str]] = mapped_column(Text)
     peak_rss_mb: Mapped[Optional[int]] = mapped_column(Integer)    # SIGHTING-168: the step's peak process RSS
     checkpoint_key: Mapped[Optional[str]] = mapped_column(String(512))   # where the state after this step is saved (spec-121)
+
+
+class ShareLink(ControlBase):
+    """An album's one share link (spec-123 R1): anyone with ``token`` sees the album's Best ``best`` picks minus
+    ``hidden``, without an account. Turning the link off deletes the row (a new link gets a new token); deleting the
+    album or the account deletes it too, and a purge removes it with the job (``ON DELETE CASCADE``)."""
+
+    __tablename__ = "share_links"
+
+    job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), primary_key=True)
+    token: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)   # 192 random bits, URL-safe
+    best: Mapped[int] = mapped_column(Integer, nullable=False)                   # one of Limits.best_sizes
+    hidden: Mapped[list] = mapped_column(JSON, nullable=False, default=list)     # photo ids the owner left out
+    people: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)  # named people shown (off)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))  # NULL = until turned off

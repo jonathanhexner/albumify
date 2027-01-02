@@ -28,13 +28,14 @@ from sim_bench.public_api.album_views import CHANGED, AlbumNotReady, BadBestSize
 from sim_bench.public_api.deleter import ACCOUNT_DELETED, DeleteRefused
 from sim_bench.public_api.limits import QuotaExceeded, SpendCapReached
 from sim_bench.public_api.reports import BAD_REASON, TOO_MANY, ReportRefused
+from sim_bench.public_api.shares import ShareRefused
 from sim_bench.public_api.uploads import UploadIncomplete, UploadRefused
 from sim_bench.public_api.wording import Wording
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["CODES", "BY_STATUS", "Refusal", "code_for_status", "install_error_codes", "found", "album_answers",
-           "answers", "deletes", "report_answers"]
+           "answers", "deletes", "report_answers", "share_answers"]
 
 T = TypeVar("T")
 
@@ -86,6 +87,8 @@ CODES: Mapping[str, str] = MappingProxyType({
     # reports (R15)
     "bad_reason": "422: a report with no reason or one too long",
     "too_many_reports": "429: more than reports_per_day reports in 24 h",
+    # share links (spec-123)
+    "link_off": "404: the share link is turned off, expired or unknown, or its album is gone (all look the same)",
 })
 
 # the code of an HTTP error that names none
@@ -192,3 +195,12 @@ def report_answers() -> Iterator[None]:
         yield
     except ReportRefused as e:
         raise Refusal(e.status, _REPORT[e.key], {"message": str(e), "status": e.key})
+
+
+@contextmanager
+def share_answers() -> Iterator[None]:
+    """A share link that cannot be made or changed now (spec-123): 409 being made / failed, 422 a setting."""
+    try:
+        yield
+    except ShareRefused as e:
+        raise Refusal(e.status, e.code, str(e))

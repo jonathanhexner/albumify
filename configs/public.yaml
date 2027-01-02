@@ -79,3 +79,13 @@ max_album_name: 80
 # most this many reports per account in 24 hours (bounds what one user can write).
 max_report: 1000
 reports_per_day: 20
+
+# Share links (spec-123, roadmap decision 18): one link per album, opened without an account. A viewer's photo links
+# last share_link_minutes; a link may expire after one of share_expiry_days (or never, until turned off). Per
+# share_window_s seconds: at most share_reads_per_window opens of one link, and share_misses_per_window unknown
+# links asked for by one caller (429 after; real links keep working).
+share_link_minutes: 30
+share_expiry_days: [7, 30, 90]
+share_window_s: 60
+share_reads_per_window: 120
+share_misses_per_window: 20

@@ -59,9 +59,10 @@ class ut_Cors:
                                                               DEV_SITE).headers
 
     @pytest.mark.parametrize("method,allowed", [("GET", True), ("POST", True), ("PATCH", True), ("DELETE", True),
-                                                ("PUT", False)])
+                                                ("PUT", True), ("HEAD", False)])
     def test_only_the_methods_routes_use_today(self, signer, control_db_url, limits, method, allowed):
-        """PATCH came with the people rename (W6b), DELETE with deleting albums and the account (W6c)."""
+        """PATCH came with the people rename (W6b), DELETE with deleting albums and the account (W6c), PUT with
+        share links (spec-123)."""
         r = preflight(client(signer, control_db_url, limits), DEV_SITE, method)
         assert (r.status_code == 200) is allowed
 

@@ -160,7 +160,8 @@
     "upload_incomplete": "Some photos haven't been sent yet. Keep this page open to finish.",
     "upload_done": "These photos were already sent. Your album is being made.",
     "bad_reason": "Say what's wrong with this photo, in fewer words.",
-    "too_many_reports": "You've sent many reports today. Try again tomorrow."
+    "too_many_reports": "You've sent many reports today. Try again tomorrow.",
+    "link_off": "This link is turned off or has ended. Ask the person who sent it for a new one."
   },
   "usage": {
     "line": "This month: {albums} of {albumsLimit} albums, {photos} of {photosLimit} photos. Resets {date}.",
@@ -318,7 +319,7 @@
       "one": "{n} photo picked from {total}",
       "other": "{n} photos picked from {total}"
     },
-    "privacy": "Your albums are private. Read what we keep and for how long."
+    "privacy": "Your albums are private unless you share a link. Read what we keep and for how long."
   },
   "how": {
     "title": "How it works",
@@ -369,7 +370,7 @@
             "p": "Usually within 5 to 20 minutes of the last photo arriving, depending on how many there are. You can close the page; the album is made on our servers and appears in Albums."
           },
           {
-            "p": "Switch between Best 5, 10, 20, 30, 50 or All. Open a photo to see why it was picked, save one photo or the whole Best N, and see the people in the album."
+            "p": "Switch between Best 5, 10, 20, 30, 50 or All. Open a photo to see why it was picked, save one photo or the whole Best N, and see the people in the album. Share the Best N with a link family can open without an account; you can turn it off at any time."
           }
         ]
       },
@@ -378,7 +379,6 @@
         "blocks": [
           {
             "ul": [
-              "Sharing an album with a link comes later in the beta.",
               "You can't yet move a photo into or out of the picks yourself.",
               "Each person can make 3 albums a month during the beta."
             ]
@@ -475,7 +475,15 @@
           "heading": "Sharing",
           "blocks": [
             {
-              "p": "Albums are private: only you can open them. Sharing is coming. When it does, a shared link will show the photos to anyone who has the link, signed in or not, until you turn the link off. Share a link only with people you would show the photos to."
+              "p": "Albums are private: only you can open them, until you share one. A shared link shows the photos to anyone who has the link, signed in or not, and they can pass it on or save those photos. Share a link only with people you would show the photos to."
+            },
+            {
+              "ul": [
+                "A link shows the album's name and the photos you chose (Best 5 to 50, without any photo you hid from it), with why each was picked and when it was taken. Never the photos left out, your name or email, your other albums, or the details for developers.",
+                "Faces and names are off in a shared link. If you turn them on, it shows only the people you gave a name to, in the shared photos.",
+                "Each album has one link. It stops working at once when you turn it off, when the end you chose passes, or when you delete the album or your account; restoring the album does not bring it back.",
+                "The link's secret part is never sent to our servers in an address, and our records name a link only by a short code made from it. Shared pages tell search engines not to list them."
+              ]
             }
           ]
         },
@@ -672,5 +680,66 @@
     "readOnly": "An example, read-only. In your own album you also see the people in it and what was left out, with the reasons.",
     "summary": "{shown} of {total} photos",
     "tester": "Tester build: this example is one of the recorded trips, shown only here. Real examples need the owner's pick and the agreement of the people in them."
+  },
+  "share": {
+    "action": "Share",
+    "actionLong": "Share this album",
+    "title": "Share {name}",
+    "back": "Back to the album",
+    "lede": "Anyone with the link sees these {n} photos, without signing in. The photos left out, people's names and your account stay private.",
+    "ledeOn": "Anyone with the link sees these {n} photos, without signing in, until you turn it off.",
+    "create": "Create link and copy",
+    "copy": "Copy link",
+    "copied": "Link copied. Paste it in a message to family.",
+    "copyFailed": "Couldn't copy. Select the link and copy it yourself.",
+    "send": "Send",
+    "linkLabel": "Share link",
+    "on": "Link on",
+    "shows": "Shows Best {n}",
+    "hiddenCount": {
+      "one": "{n} photo hidden",
+      "other": "{n} photos hidden"
+    },
+    "never": "Never ends",
+    "endsOn": "Ends on {date}",
+    "settings": "What the link shows",
+    "size": "Photos",
+    "expiry": "Link ends",
+    "expiryNever": "Never (until I turn it off)",
+    "expiryDays": {
+      "one": "After {n} day",
+      "other": "After {n} days"
+    },
+    "people": "Show the people I named",
+    "peopleHint": "Off: no faces or names. On: only people you gave a name, in these photos.",
+    "hideTitle": "Hide photos from the link",
+    "hideHint": "Tap a photo to hide it. Hidden photos are not replaced.",
+    "hide": "Hide photo {n} from the link",
+    "hidden": "Hidden",
+    "stop": "Turn off link",
+    "stopTitle": "Turn off this link?",
+    "stopBody": "It stops working now. Anyone who opens it sees that it is turned off. Sharing again makes a new link.",
+    "stopConfirm": "Turn off",
+    "stopCancel": "Keep it on",
+    "stopped": "Link turned off.",
+    "notReady": "You can share this album once it's ready.",
+    "saving": "Saving...",
+    "viewer": {
+      "eyebrow": "Shared with you",
+      "summary": {
+        "one": "{n} photo",
+        "other": "{n} photos"
+      },
+      "note": "Someone shared these photos with you by link. Only these photos are shown.",
+      "people": "Who's here",
+      "loading": "Opening the album...",
+      "off": "This link is turned off or has ended.",
+      "offHint": "Ask the person who sent it for a new one.",
+      "busy": "This album was opened a lot just now. Try again in a minute.",
+      "failed": "The album didn't open. Try again in a moment.",
+      "retry": "Try again",
+      "about": "What is Albumify?",
+      "title": "A shared album"
+    }
   }
 }

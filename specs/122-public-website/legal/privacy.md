@@ -37,7 +37,11 @@ These companies are based in the United States, so your photos and data may be p
 Your photos will show other people, children too. Face grouping runs on every face in the photos you upload; there is no age check. Only you see your albums and the people in them. Upload photos of others only when you may share them with a service like this, and ask before you give anyone a name. If someone asks you to, delete the album or change the name you gave them.
 
 ## Sharing
-Albums are private: only you can open them. Sharing is coming. When it does, a shared link will show the photos to anyone who has the link, signed in or not, until you turn the link off. Share a link only with people you would show the photos to.
+Albums are private: only you can open them, until you share one. A shared link shows the photos to anyone who has the link, signed in or not, and they can pass it on or save those photos. Share a link only with people you would show the photos to.
+- A link shows the album's name and the photos you chose (Best 5 to 50, without any photo you hid from it), with why each was picked and when it was taken. Never the photos left out, your name or email, your other albums, or the details for developers.
+- Faces and names are off in a shared link. If you turn them on, it shows only the people you gave a name to, in the shared photos.
+- Each album has one link. It stops working at once when you turn it off, when the end you chose passes, or when you delete the album or your account; restoring the album does not bring it back.
+- The link's secret part is never sent to our servers in an address, and our records name a link only by a short code made from it. Shared pages tell search engines not to list them.
 
 ## What we don't do
 No advertising. No analytics or tracking scripts. We don't sell or rent your data, and we don't use your photos to train anything. The only cookies are the ones that keep you signed in, and one that remembers the developer view switch.
@@ -59,7 +63,7 @@ This is a beta; this page may change. If a change affects what we keep or where,
 
 ## Notes for the owner and a lawyer (not shown on the site)
 
-Facts: every claim maps to a row in `facts.md` (F1-F32). Points a lawyer should check before the beta opens beyond
+Facts: every claim maps to a row in `facts.md` (F1-F39). Points a lawyer should check before the beta opens beyond
 invited friends:
 
 1. **Controller identity and country.** The law that applies (GDPR, UK GDPR, a US state law, Israel's Privacy
@@ -82,4 +86,6 @@ invited friends:
 8. **Response time** "within 30 days" matches GDPR's one month; check for the owner's country.
 9. **Logs.** The processing log can name a photo file (F26). Is a file name personal data here (often holds a date
    or a person's name)? If yes, add a log retention period (Modal's log retention applies today).
-10. **Sharing (spec-123).** The sharing paragraph is a promise about a feature not built; re-check it when it is.
+10. **Sharing (spec-123, built 2027-01-02).** The sharing section now describes what the code does (facts F31,
+    F36-F39). Check: is "anyone with the link" with no expiry by default acceptable for photos of children, or should
+    links end after 30 days unless renewed (owner choice in spec-123)? Viewers can save the shared photos.

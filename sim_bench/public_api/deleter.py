@@ -1,7 +1,8 @@
 """Delete with a 30-day restorable copy, restore, purge (spec-120 R13, owner 2026-12-19).
 
     delete_album(account, job)    the album is hidden at once (``jobs.deleted_at``): every public read, edit and
-                                  re-run skips it (404); 409 while it is being made; asked again, the same answer
+                                  re-run skips it (404); 409 while it is being made; asked again, the same answer;
+                                  its share link is removed (spec-123 R4: restoring never revives it)
     restore_album(account, job)   within ``restore_days`` (30) it is back as it was; later 410
     purge_album(account, job)     "delete for good now" (spec-122 R11): deleted or not, removed at once like the
                                   daily purge; 409 while it, or a re-run reading its originals, is being made. Its
@@ -9,7 +10,8 @@
                                   wiped), and a later month's ``purge_expired`` removes it
     delete_account(account)       the account (``accounts.deleted_at``) and every album not yet deleted, with the
                                   same time; one still being made goes on and finishes hidden (spec-122 T0.5), one
-                                  still queued is never started (``JobDispatcher`` skips deleted jobs)
+                                  still queued is never started (``JobDispatcher`` skips deleted jobs); every share
+                                  link of the account is removed (spec-123 R4)
     restore_account(account)      within ``restore_days``: the account and the albums hidden with it (the ones
                                   the user deleted before stay deleted)
     purge_expired(now)            the daily sweep: albums deleted over ``restore_days`` ago, and accounts, are removed
@@ -48,7 +50,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import FAILED, LIVE, TERMINAL
-from sim_bench.control.models import Account, ContentReport, Job, Photo, Upload
+from sim_bench.control.models import Account, ContentReport, Job, Photo, ShareLink, Upload
 from sim_bench.public_api.limits import Limits, load_limits, month_start
 from sim_bench.serving import feature_retention
 from sim_bench.serving.job_store import INPUTS_PREFIX   # photos.input_key of a staged input: inputs/<sha16>/<photo>
@@ -138,6 +140,7 @@ class AlbumDeleter:
                 raise DeleteRefused(BUSY, 409)
             job.deleted_at = self._clock()
             when = job.deleted_at
+            s.execute(delete(ShareLink).where(ShareLink.job_id == job_id))     # spec-123 R4: a restore never revives it
         logger.info("album %s deleted by its account (restorable %d days)", job_id, self.limits.restore_days)
         return when
 
@@ -205,6 +208,7 @@ class AlbumDeleter:
             account.deleted_at = now
             n = s.execute(update(Job).where(Job.owner_id == account_id, Job.deleted_at.is_(None))
                           .values(deleted_at=now).execution_options(synchronize_session=False)).rowcount
+            s.execute(delete(ShareLink).where(ShareLink.job_id.in_(select(Job.id).where(Job.owner_id == account_id))))
         logger.info("account deleted: %d albums hidden with it (restorable %d days)", n, self.limits.restore_days)
         return now
 

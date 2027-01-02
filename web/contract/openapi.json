@@ -873,6 +873,298 @@
     "title": "SaveLinkOut",
     "type": "object"
    },
+   "ShareIn": {
+    "additionalProperties": false,
+    "description": "``PUT /v1/albums/{id}/share``: the link's settings; makes the link if there is none (a new token).",
+    "properties": {
+     "best": {
+      "default": 30,
+      "title": "Best",
+      "type": "integer"
+     },
+     "expires_in_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires In Days"
+     },
+     "hidden": {
+      "items": {
+       "maxLength": 255,
+       "type": "string"
+      },
+      "maxItems": 1000,
+      "title": "Hidden",
+      "type": "array"
+     },
+     "people": {
+      "default": false,
+      "title": "People",
+      "type": "boolean"
+     }
+    },
+    "title": "ShareIn",
+    "type": "object"
+   },
+   "ShareOut": {
+    "description": "The album's link as its owner sees it; ``active`` false = none (the other fields are the defaults).",
+    "properties": {
+     "active": {
+      "title": "Active",
+      "type": "boolean"
+     },
+     "best": {
+      "title": "Best",
+      "type": "integer"
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created At"
+     },
+     "expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
+     },
+     "hidden": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Hidden",
+      "type": "array"
+     },
+     "people": {
+      "default": false,
+      "title": "People",
+      "type": "boolean"
+     },
+     "token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Token"
+     }
+    },
+    "required": [
+     "active",
+     "best"
+    ],
+    "title": "ShareOut",
+    "type": "object"
+   },
+   "SharedAlbumOut": {
+    "properties": {
+     "best": {
+      "title": "Best",
+      "type": "integer"
+     },
+     "expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
+     },
+     "links_expire_at": {
+      "format": "date-time",
+      "title": "Links Expire At",
+      "type": "string"
+     },
+     "n_shown": {
+      "title": "N Shown",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "people": {
+      "items": {
+       "$ref": "#/components/schemas/SharedPersonOut"
+      },
+      "title": "People",
+      "type": "array"
+     },
+     "photos": {
+      "items": {
+       "$ref": "#/components/schemas/SharedPhotoOut"
+      },
+      "title": "Photos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "name",
+     "best",
+     "n_shown",
+     "links_expire_at",
+     "photos",
+     "people"
+    ],
+    "title": "SharedAlbumOut",
+    "type": "object"
+   },
+   "SharedOpenIn": {
+    "additionalProperties": false,
+    "description": "``POST /v1/shared/album``: the token in the body, so it is never in a URL (or a request log).",
+    "properties": {
+     "token": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "token"
+    ],
+    "title": "SharedOpenIn",
+    "type": "object"
+   },
+   "SharedPersonOut": {
+    "properties": {
+     "crop_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Crop Url"
+     },
+     "n_photos": {
+      "title": "N Photos",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "n_photos"
+    ],
+    "title": "SharedPersonOut",
+    "type": "object"
+   },
+   "SharedPhotoOut": {
+    "properties": {
+     "display_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Url"
+     },
+     "n": {
+      "title": "N",
+      "type": "integer"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "scene": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scene"
+     },
+     "taken_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Taken At"
+     },
+     "view_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "View Url"
+     }
+    },
+    "required": [
+     "n",
+     "reason"
+    ],
+    "title": "SharedPhotoOut",
+    "type": "object"
+   },
+   "SharedSaveIn": {
+    "additionalProperties": false,
+    "properties": {
+     "n": {
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "N",
+      "type": "integer"
+     },
+     "token": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "token",
+     "n"
+    ],
+    "title": "SharedSaveIn",
+    "type": "object"
+   },
    "SignedFileOut": {
     "properties": {
      "content_type": {
@@ -2011,6 +2303,170 @@
     "summary": "Restore Album"
    }
   },
+  "/v1/albums/{job_id}/share": {
+   "delete": {
+    "operationId": "delete_share_v1_albums__job_id__share_delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Share"
+   },
+   "get": {
+    "operationId": "get_share_v1_albums__job_id__share_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShareOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Share"
+   },
+   "put": {
+    "operationId": "put_share_v1_albums__job_id__share_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ShareIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShareOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Share"
+   }
+  },
   "/v1/me": {
    "delete": {
     "description": "Every album hidden at once (one being made finishes, hidden); restorable for ``restore_days``, then the\ndaily sweep removes the account and everything in it.",
@@ -2296,6 +2752,82 @@
      }
     },
     "summary": "Report Photo"
+   }
+  },
+  "/v1/shared/album": {
+   "post": {
+    "operationId": "open_shared_v1_shared_album_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SharedOpenIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SharedAlbumOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Open Shared"
+   }
+  },
+  "/v1/shared/save": {
+   "post": {
+    "operationId": "save_shared_v1_shared_save_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SharedSaveIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaveLinkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Save Shared"
    }
   },
   "/v1/uploads": {

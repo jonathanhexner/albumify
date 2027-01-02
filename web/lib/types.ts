@@ -156,3 +156,54 @@ export function parseBest(raw: string | string[] | undefined): Best {
   const found = BEST_SIZES.find((b) => String(b) === value);
   return found ?? DEFAULT_BEST;
 }
+
+// --- spec-123: share links ---
+
+/** The album's one share link as its owner sees it (GET / PUT /v1/albums/{id}/share); `active` false = none. */
+export interface ShareLink {
+  active: boolean;
+  token: string | null;
+  best: number;
+  people: boolean;
+  hidden: string[];
+  created_at: string | null;
+  expires_at: string | null;
+}
+
+/** What the owner sets (PUT body); `expires_in_days` null = until turned off, left out = keep the link's end. */
+export interface ShareSettings {
+  best: number;
+  expires_in_days?: number | null;
+  people: boolean;
+  hidden: string[];
+}
+
+/** The expiry choices a link offers (configs/public.yaml share_expiry_days). */
+export const SHARE_EXPIRY_DAYS = [7, 30, 90] as const;
+
+/** One photo of a share link: numbered, never named (POST /v1/shared/album). */
+export interface SharedPhoto {
+  n: number;
+  reason: string;
+  scene: number | null;
+  taken_at: string | null;
+  display_url: string | null;
+  view_url: string | null;
+}
+
+export interface SharedPerson {
+  name: string;
+  n_photos: number;
+  crop_url: string | null;
+}
+
+/** What a share link shows: the album's name and its Best N minus hidden photos; people only if turned on. */
+export interface SharedAlbum {
+  name: string;
+  best: number;
+  n_shown: number;
+  expires_at: string | null;
+  links_expire_at: string;
+  photos: SharedPhoto[];
+  people: SharedPerson[];
+}

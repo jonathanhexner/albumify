@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import openapi from "@/contract/openapi.json";
 import { ApiClient, type Fetch } from "@/lib/api";
 import type {
-  Album, Me, PhotosPage, Person, Resigned, SaveLink, UploadComplete, UploadLimits, UploadTicket, Usage,
+  Album, Me, PhotosPage, Person, Resigned, SaveLink, SharedAlbum, SharedPerson, SharedPhoto, ShareLink, UploadComplete,
+  UploadLimits, UploadTicket, Usage,
 } from "@/lib/types";
 
 type Schema = { properties?: Record<string, unknown>; required?: string[]; $ref?: string };
@@ -65,6 +66,9 @@ async function everyRoute(api: ApiClient) {
   await api.completeUpload("up-1", "Rome 2");
   await api.agree();
   await api.withdrawFaces();
+  await api.share("a-1");
+  await api.setShare("a-1", { best: 30, expires_in_days: 7, people: false, hidden: ["p-1"] });
+  await api.stopSharing("a-1");
 }
 
 function known(route: string): boolean {
@@ -73,11 +77,11 @@ function known(route: string): boolean {
 }
 
 describe("ApiClient matches the album service's OpenAPI", () => {
-  it("every route it calls exists with that method (spec-122 W0 added the last four)", async () => {
+  it("every route it calls exists with that method (spec-122 W0 added four, spec-123 the last three)", async () => {
     const { api, calls } = recorder();
     await everyRoute(api);
     expect(calls.map((c) => c.route).filter((r) => !known(r))).toEqual([]);
-    expect(calls.length).toBe(16);
+    expect(calls.length).toBe(19);
   });
 
   it("every body field it sends is in the request schema", async () => {
@@ -114,11 +118,16 @@ const limits: Required<UploadLimits> = {
   max_photos: 0, max_file_mb: 0, max_total_gb: 0, types: [], content_types: {}, restore_days: 0, upload_url_minutes: 0,
 };
 const saveLink: Required<SaveLink> = { url: "", filename: "", expires_at: "" };
+const shareLink: Required<ShareLink> = { active: false, token: null, best: 30, people: false, hidden: [], created_at: null, expires_at: null };
+const shared: Required<SharedAlbum> = { name: "", best: 30, n_shown: 0, expires_at: null, links_expire_at: "", photos: [], people: [] };
+const sharedPhoto: Required<SharedPhoto> = { n: 1, reason: "", scene: null, taken_at: null, display_url: null, view_url: null };
+const sharedPerson: Required<SharedPerson> = { name: "", n_photos: 0, crop_url: null };
 
 const SAMPLES: [string, object][] = [
   ["AlbumOut", album], ["AccountOut", me], ["UsageOut", usage], ["UploadTicketOut", ticket],
   ["UploadCompleteOut", complete], ["PhotosOut", page], ["PersonOut", person], ["ResignedOut", resigned],
   ["IndexedFileOut", resignedFile], ["UploadLimitsOut", limits], ["SaveLinkOut", saveLink],
+  ["ShareOut", shareLink], ["SharedAlbumOut", shared], ["SharedPhotoOut", sharedPhoto], ["SharedPersonOut", sharedPerson],
 ];
 
 describe("the site's types match the answers' schemas", () => {

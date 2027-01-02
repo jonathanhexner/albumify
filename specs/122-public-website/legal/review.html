@@ -484,10 +484,24 @@ when you may share them with a service like this, and ask before you
 give anyone a name. If someone asks you to, delete the album or change
 the name you gave them.</p>
 <h4 id="sharing">Sharing</h4>
-<p>Albums are private: only you can open them. Sharing is coming. When
-it does, a shared link will show the photos to anyone who has the link,
-signed in or not, until you turn the link off. Share a link only with
-people you would show the photos to.</p>
+<p>Albums are private: only you can open them, until you share one. A
+shared link shows the photos to anyone who has the link, signed in or
+not, and they can pass it on or save those photos. Share a link only
+with people you would show the photos to.</p>
+<ul>
+<li>A link shows the album's name and the photos you chose (Best 5 to
+50, without any photo you hid from it), with why each was picked and
+when it was taken. Never the photos left out, your name or email, your
+other albums, or the details for developers.</li>
+<li>Faces and names are off in a shared link. If you turn them on, it
+shows only the people you gave a name to, in the shared photos.</li>
+<li>Each album has one link. It stops working at once when you turn it
+off, when the end you chose passes, or when you delete the album or your
+account; restoring the album does not bring it back.</li>
+<li>The link's secret part is never sent to our servers in an address,
+and our records name a link only by a short code made from it. Shared
+pages tell search engines not to list them.</li>
+</ul>
 <h4 id="what-we-dont-do">What we don't do</h4>
 <p>No advertising. No analytics or tracking scripts. We don't sell or
 rent your data, and we don't use your photos to train anything. The only
@@ -521,7 +535,7 @@ keep or where, we'll tell you when you next sign in, and ask again where
 the law needs your agreement.</p>
 <h4 id="for-you-and-a-lawyer-not-on-the-site">For you and a lawyer (not
 on the site)</h4>
-<p>Facts: every claim maps to a row in <code>facts.md</code> (F1-F32).
+<p>Facts: every claim maps to a row in <code>facts.md</code> (F1-F39).
 Points a lawyer should check before the beta opens beyond invited
 friends:</p>
 <ol type="1">
@@ -558,8 +572,11 @@ month; check for the owner's country.</li>
 (F26). Is a file name personal data here (often holds a date or a
 person's name)? If yes, add a log retention period (Modal's log
 retention applies today).</li>
-<li><strong>Sharing (spec-123).</strong> The sharing paragraph is a
-promise about a feature not built; re-check it when it is.</li>
+<li><strong>Sharing (spec-123, built 2027-01-02).</strong> The sharing
+section now describes what the code does (facts F31, F36-F39). Check: is
+"anyone with the link" with no expiry by default acceptable for photos
+of children, or should links end after 30 days unless renewed (owner
+choice in spec-123)? Viewers can save the shared photos.</li>
 </ol>
 <h2 id="beta-terms-terms-beta-terms">Beta terms (/terms): "Beta
 terms"</h2>
@@ -1011,11 +1028,14 @@ C2)</td>
 </tr>
 <tr>
 <td>F31</td>
-<td>Albums are private to the account; no public link exists yet</td>
+<td>Albums are private to the account until the owner shares one with a
+link (one per album); nothing else is public</td>
 <td>every album read filters by owner (<code>album_repo.py</code>; 404
-for another user: <code>tests/public_api/test_isolation.py</code>,
-<code>test_album_reads.py</code>); share links are spec-123, not
-built</td>
+for another user: <code>tests/public_api/test_isolation.py</code>); the
+only read without an account is a share link
+(<code>sim_bench/public_api/share_routes.py</code>, spec-123), which a
+token opens for its own album only
+(<code>tests/public_api/test_share_links.py::ut_Isolation</code>)</td>
 </tr>
 <tr>
 <td>F32</td>
@@ -1024,6 +1044,70 @@ there is no age check</td>
 <td>the face steps in <code>configs/pipeline.yaml</code>
 <code>default</code> run on every detected face; no age field anywhere
 in <code>models.py</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="share-links-spec-123">Share links (spec-123)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F36</td>
+<td>A link shows the album's name and the chosen Best N without hidden
+photos, with reason and date; never the left-out photos, the owner's
+name or email, other albums or developer data; viewers can save those
+photos</td>
+<td><code>sim_bench/public_api/shared_view.py</code>
+<code>SharedAlbumReader.calc</code> (picks only, hidden removed);
+<code>share_schemas.py</code> <code>SharedAlbumOut</code> (closed field
+list: no ids, owner or scores); <code>POST /v1/shared/save</code>;
+<code>tests/public_api/test_share_links.py::ut_SharedView</code>,
+<code>ut_SharedSave</code></td>
+</tr>
+<tr>
+<td>F37</td>
+<td>Faces and names are off by default; on, only people the owner named
+who are in the shared photos, with a face picture from a shared
+photo</td>
+<td><code>ShareLink.people</code> default False
+(<code>sim_bench/control/models.py</code>); <code>shared_view.py</code>
+<code>_people</code> (<code>label != ""</code>, faces of shown photos
+only); <code>test_share_links.py::ut_SharedPeople</code></td>
+</tr>
+<tr>
+<td>F38</td>
+<td>One link per album; it stops at once when turned off, at its end
+date, or when the album or account is deleted; a restore does not bring
+it back</td>
+<td><code>share_links.job_id</code> primary key; <code>shares.py</code>
+<code>ShareLinks.revoke</code> (row deleted), <code>resolve</code>
+(expiry, deleted album / account); <code>deleter.py</code>
+<code>delete_album</code>, <code>delete_account</code> remove links;
+<code>test_share_links.py::ut_LinkEnds</code></td>
+</tr>
+<tr>
+<td>F39</td>
+<td>The token is never in an address our servers receive; records name a
+link by a short code; shared pages say "noindex"</td>
+<td>the link is <code>/s#&lt;token&gt;</code> (the part after
+<code>#</code> is not sent by browsers:
+<code>web/components/SharedAlbum.tsx</code>), the token travels in
+request bodies (<code>web/lib/shared.ts</code>,
+<code>share_routes.py</code>); logs use <code>shares.token_tag</code> (8
+hex of SHA-256: <code>test_share_links.py::ut_ShareLogs</code>);
+<code>X-Robots-Tag</code> and <code>robots</code> meta
+(<code>share_routes.py</code> <code>SHARE_HEADERS</code>,
+<code>web/next.config.ts</code>, <code>web/app/s/page.tsx</code>;
+<code>web/tests/e2e/share.spec.ts</code>). <strong>Caveat:</strong> the
+short-lived photo addresses name the stored copy (album id and photo
+file name) inside the signed storage link (owner choice C5 in
+spec-123)</td>
 </tr>
 </tbody>
 </table>
