@@ -2,6 +2,15 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-02 [FEATURE] spec-123 share links
+**Files**: `sim_bench/control/models.py` (ShareLink), `sim_bench/public_api/{shares,shared_view,share_routes,share_schemas}.py` (new), `sim_bench/utils/rate_limit.py` (new),
+`sim_bench/public_api/{app,errors,limits,deleter}.py`, `configs/public.yaml`; `web/lib/{shared,share_registry}.ts` (new), `web/app/s/*`, `web/app/albums/[id]/share/*`,
+`web/components/{SharePanel,SharedAlbum}.tsx`, web contract, legal privacy/facts drafts, `docs/architecture/*`, tests
+**Change**: one share link per album (192-bit token) opened without an account at `/s#token`: Best N minus hidden picks, people off by default
+(only named people when on); ends at once on turn-off, expiry, album or account delete; rate limits, noindex / no-store / no-referrer; logs name a link
+by an 8-character hash. API+serving 816 passed, web 187, Playwright 115; gate v2 0 FAIL; share Best 30 in 2 taps (Google 3). Merged from lane/123-share-links.
+**Reason**: owner decision 18 (launch needs sharing); decision 34 floor.
+
 ### 2027-01-02 [BUGFIX] SIGHTING-173: deleting removes face fingerprints and scores; 7-day cache expiry; sweep removes job folders
 **Files**: `sim_bench/public_api/deleter.py`, `sim_bench/serving/{feature_retention,job_scratch}.py` (new), `sim_bench/serving/{curate_job,modal_app}.py`,
 `sim_bench/public_api/app.py`, `specs/122-public-website/legal/{privacy,facts,choices,review}.md`, `web/wording/en.json`, `web/tests/unit/legal.test.ts`,
