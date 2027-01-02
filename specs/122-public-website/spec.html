@@ -370,7 +370,7 @@ grouping</td>
 </tr>
 <tr>
 <td>R4</td>
-<td>○ planned</td>
+<td>◐ partly done</td>
 <td>Upload: pick or drop photos on phone and desktop; limits read from
 the album service and checked first, each refused file says why; the
 cost line ("uses 1 of your 3 albums and 812 of your 3,000 photos this
@@ -388,7 +388,7 @@ over</td>
 </tr>
 <tr>
 <td>R5</td>
-<td>○ planned</td>
+<td>◐ partly done</td>
 <td>Progress: each album-service state shown in plain words (queued →
 "Waiting", staging → "Preparing photos", running → "Choosing", loading →
 "Saving", done → "Ready", failed → the fixed failure text); asks every 5
@@ -404,7 +404,7 @@ the page can be closed (the album is made on our servers)</td>
 </tr>
 <tr>
 <td>R6</td>
-<td>○ planned</td>
+<td>◐ partly done</td>
 <td>Albums list: one card per album with its state; deleted albums under
 "Deleted, restorable until <date>" (from the album's
 <code>deleted_at</code>)</td>
@@ -453,7 +453,7 @@ face picture)</td>
 </tr>
 <tr>
 <td>R11</td>
-<td>○ planned</td>
+<td>◐ partly done</td>
 <td>One delete story everywhere: deleting an album hides it, keeps a
 copy 30 days with Restore, says it still counts this month, offers
 "delete for good now"; the confirm needs the album name typed (case
@@ -466,7 +466,7 @@ phone screen</td>
 </tr>
 <tr>
 <td>R12</td>
-<td>○ planned</td>
+<td>◐ partly done</td>
 <td>Account: this month's usage, one time estimate and a photo's place
 within the chosen Best N, the same numbers on every screen; developer
 view switch, face-grouping card, sign out, delete my account; the
@@ -525,9 +525,9 @@ clean.</p>
   S0[&quot;&lt;b&gt;○ W0: Album-service support&lt;/b&gt;&lt;br/&gt;&lt;i&gt;sim_bench/public_api (spec-120): error codes, re-sign upload, trip name, save download, limits read, deleted list, consent withdraw&lt;/i&gt;&quot;] --&gt; C0{{&quot;check R3 R4 R14&quot;}}
   C0 --&gt; S1[&quot;&lt;b&gt;◐ W1: Skeleton, sign-in, safety, recorded feed, tester app&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/ (new): proxy, lib/api, lib/feed, lib/recorded, lib/copy, stub; tests.yml; public.yaml; r2_cors; Vercel tester project&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R3 R14 (+ v0 screens of R6 R7 R8 R10 R15)&quot;}}
   C1 --&gt; S2[&quot;&lt;b&gt;○ W2: Public pages and examples&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/page, how, privacy, showcase/[slug], lib/showcase&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R2 R13&quot;}}
-  C2 --&gt; S3[&quot;&lt;b&gt;○ W3: Upload and progress&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/upload, lib/uploader, lib/poller, lib/states&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R4 R5&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;◐ W3: Upload and progress&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/upload, lib/uploader, lib/poller, lib/states&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R4 R5&quot;}}
   C3 --&gt; S4[&quot;&lt;b&gt;○ W4: Albums, album mode, photo, left out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/albums, components/*, lib/links&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R6 R7 R8 R9&quot;}}
-  C4 --&gt; S5[&quot;&lt;b&gt;○ W5: People, actions, account&lt;/b&gt;&lt;br/&gt;&lt;i&gt;components/PeopleGrid, ConfirmDialog; app/account&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R10 R11 R12&quot;}}
+  C4 --&gt; S5[&quot;&lt;b&gt;◐ W5: People, actions, account&lt;/b&gt;&lt;br/&gt;&lt;i&gt;components/PeopleGrid, ConfirmDialog; app/account&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R10 R11 R12&quot;}}
   C5 --&gt; S6[&quot;&lt;b&gt;○ W6: Phone, dark, access, friends&#39; trial&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/tests/e2e; production&lt;/i&gt;&quot;] --&gt; C6{{&quot;check R15&quot;}}
   classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
@@ -773,7 +773,7 @@ retry; remember progress in the browser and resume with new links</td>
 <code>resume</code></td>
 <td><code>parallel</code>, <code>retries</code>, <code>uploadId</code>,
 <code>sent</code></td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>web/lib/poller.ts</code>, <code>web/lib/states.ts</code></td>
@@ -783,7 +783,7 @@ state</td>
 <td><code>start</code>, <code>stop</code>, <code>nextDelay</code>,
 <code>label</code></td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>web/lib/links.ts</code></td>
@@ -855,15 +855,99 @@ developer</td>
 <td>choose photos, cost, send, resume, hand over to progress</td>
 <td>—</td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>web/app/account/page.tsx</code></td>
 <td>page</td>
-<td>usage, developer switch, face grouping, delete my account</td>
+<td>usage meters, developer switch, face grouping as recorded, sign out
+(W5 basics); "delete my account" and withdrawing face grouping come with
+their W0 routes (R12 stays ◐)</td>
 <td>—</td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/lib/upload_run.ts</code></td>
+<td><code>UploadRun</code></td>
+<td>one upload from picked files to the album: sending starts once files
+pass the checks (nothing counts until complete), paused / resume /
+cancel, trip name from the photos' dates; framework-free (W3)</td>
+<td><code>choose</code>, <code>rename</code>, <code>retry</code>,
+<code>cancel</code>, <code>startOver</code></td>
+<td><code>state</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/lib/transport.ts</code></td>
+<td><code>HttpTransport</code>, <code>SimulatedTransport</code></td>
+<td>a real PUT with the signed content type (byte progress), or the
+tester build's pretend send (photos stay on the device) (W3)</td>
+<td><code>put</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/lib/simulator.ts</code>,
+<code>web/lib/shelf.ts</code></td>
+<td><code>UploadSimulator</code>, <code>DeletionLedger</code></td>
+<td>the recorded feed's writes in memory: an upload played queued to
+done into an album; delete / restore / delete for good with the
+service's rules (busy, 30 days, too late) (W3, W5)</td>
+<td><code>createUpload</code>, <code>resign</code>,
+<code>completeUpload</code>, <code>album</code>; <code>delete</code>,
+<code>restore</code>, <code>deleteForGood</code>,
+<code>listDeleted</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/lib/numbers.ts</code></td>
+<td>—</td>
+<td>usage line, cost line, dates, sizes, waits: the same numbers on
+every screen (R12)</td>
+<td><code>usageLine</code>, <code>costLine</code>,
+<code>formatDay</code>, <code>size</code>, <code>minutes</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/contract/openapi.json</code>,
+<code>web/contract/limits.json</code>,
+<code>scripts/export_web_contract.py</code></td>
+<td>—</td>
+<td>the album service's OpenAPI and upload limits, generated;
+<code>--check</code> in
+<code>tests/public_api/test_web_contract.py</code>;
+<code>web/tests/unit/contract.test.ts</code> checks the client against
+them (T1.3, part)</td>
+<td><code>main</code>, <code>render</code>, <code>stale</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/components/upload/*</code>,
+<code>AlbumProgress.tsx</code>, <code>AlbumMenu.tsx</code>,
+<code>DeleteDialog.tsx</code>, <code>DeletedShelf.tsx</code>,
+<code>Snackbar.tsx</code>, <code>NewAlbum.tsx</code>,
+<code>DevSwitch.tsx</code></td>
+<td>components</td>
+<td>upload screen (ticket, picker, resume), progress itinerary, album
+menu, the one delete dialog (typed name for "for good"), Deleted shelf,
+Undo line, picker / page-wide drop on Albums, developer switch
+(W3-W5)</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/app/tester/reset/route.ts</code></td>
+<td>route</td>
+<td>tester build only: Start over clears the recorded feed's memory (404
+on the live feed)</td>
+<td><code>POST</code></td>
+<td>—</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>web/components/PhotoGrid.tsx</code>,

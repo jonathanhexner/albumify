@@ -2,7 +2,68 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress (approved 2026-12-28; amended 2027-01-01 by owner decisions 30, 34, 39; W1 tester v0 built)
+**Status:** In Progress (approved 2026-12-28; amended 2027-01-01 by owner decisions 30, 34, 39; W1 tester v0 built; W3-W5 screens built 2027-01-02)
+
+## 2027-01-02 — Upload, progress, albums with Deleted, the delete story, account basics (W3-W5 slice)
+
+Branch `lane/122-web-screens` (worktree `D:\albumify-lanes\web2`), 3 commits on `origin/main` 824a047f. Built:
+R4 upload, R5 progress, R6 albums list, R11 delete / restore / delete for good, R12 account basics, and Google
+Photos tap tests T9-T11. The tester build can't reach the album service, so the recorded feed plays an upload end
+to end: photos stay on the device, the album walks Waiting -> Preparing photos -> Choosing -> Saving -> Ready over
+45 s, then shows the smallest recorded trip (the screen says so). The live code path exists and is tested against
+the service's OpenAPI.
+
+```
+ /albums --New album (picker) or drop--> /upload: checkFiles -> createUpload -> Uploader (4 at a time, retry,
+   re-sign) -> completeUpload --> /albums/<id>: ProgressPoller (5 s / 30 s, hidden = paused, one tab asks)
+   --Ready--> the album itself    album menu -> DeleteDialog -> Deleted shelf (Restore, Undo, for good + typed name)
+```
+
+| Claim | Evidence |
+|---|---|
+| Limits first, a reason per refused file, blockers send nothing | `web/tests/unit/uploader.test.ts` (11), `upload.spec.ts` (refused reasons, monthly limit blocks with the reset day) |
+| Several at a time, retry, new links on expiry (403 or the phone slept past the links' time) | `uploader.test.ts` (parallel 3 of 10, 4 tries then given up, re-sign on 403, renew before sending) |
+| Resume after a reload by name + size + date, only the missing ones | `upload_run.test.ts`; e2e `upload.spec.ts::after a reload...` (12 files on disk, reload mid-send, pick 6 again, then all: "12 photos received") |
+| Cost line before anything counts; Cancel counts nothing | `numbers.test.ts::cost line`; `upload.spec.ts` (cost text exact; cancel: usage stays 0 of 3) |
+| Progress: plain words, schedule, paused when hidden, stuck after 2 h, one tab asks | `web/tests/unit/poller.test.ts` (9, fake clock); `progress.spec.ts` (words in order, never backwards, counts "You chose 7: 1 couldn't be used, 6 were sent", safe to close, the same album opens at Ready with the name typed while sending) |
+| Albums list: state cards, Deleted with "Deleted, restorable until <date>" | `albums.spec.ts` (2), `actions.spec.ts` (5: dialog fits 390 px, Esc, Undo, typed name case ignored, "You can delete it once it's ready") |
+| The delete rules match the service (busy 409, 30 days, too late 410, still counts) | `web/tests/unit/recorded_actions.test.ts` (11) |
+| Account: the same numbers as Albums, developer switch kept, sign out placeholder | `account.spec.ts` (3); `numbers.test.ts` |
+| Live client matches the service | `web/contract/openapi.json` from `scripts/export_web_contract.py`; `tests/public_api/test_web_contract.py` (3, freshness); `web/tests/unit/contract.test.ts` (10: every route + method, body fields, response fields of 7 schemas); pending W0 routes named: `POST /v1/uploads/{id}/resign`, `POST /v1/albums/{id}/purge`, `limits` on `GET /v1/me`, `name` on complete |
+| Never worse than Google Photos | `taps.spec.ts`: T9 1/3 phone, 1/2 desktop; T10 4/7, 4/5; T11 1/4 (+picker), 1/2 (+picker); T11 drag-drop 1/1; T1-T5, T8 unchanged |
+| Whole suite | vitest 97 passed (11 files); Playwright 75 passed + 1 skipped (drop is desktop-only), run twice at 390 and 1400 px; without the recording: 76 skipped; `tsc`, ESLint (complexity 10) clean; pytest `tests/architecture` + web contract + wording: 177 passed |
+| Gate v2 | `python -m scripts.review_gate --base origin/main`: 61 modules, 0 FAIL, 0 WARN, PASS. `--base main` (local ref is behind origin/main, so it also counts W1): 191 modules, 0 FAIL, PASS |
+| Tester app deployed and private | deployment `albumify-tester-iqhpwjbip` Ready; `predeploy.mjs` check: Authentication `all`; data germany, slovakia, budapest; images 0 sent, 3,272 already there; `verify`: 8 of 8 addresses answer 302 to the Vercel login; `/upload`, `/account`, a state route and POST `/tester/reset` also 302. Behind the login (`vercel curl`): Albums lists the 3 trips with signed R2 covers, `/upload` and `/account` render; the bypass secret `vercel curl` made was revoked, `check` says private again |
+
+Bugs found and fixed while building (no sighting: caught before any commit reached users):
+- Next bundles pages, route handlers and server actions in separate module layers, so a module-level singleton
+  existed once per layer: the state route saw a different `RecordedFeed` (no album names) and `instanceof` failed.
+  Fix: one feed per process on `globalThis`, duck-typed reset. LEARNINGS text below.
+- A value exported from a `"use client"` file (`DEV_COOKIE`) is a client reference on the server: the account page
+  never read the cookie. Moved to `web/lib/dev_view.ts`.
+- The Ticket assumed a fresh check after a reload and crashed the resumed upload; it now reads the saved upload.
+- T1 assumed Budapest was the first album (true when only Budapest was recorded); it now reads the first card.
+
+Decisions taken here (minor, reversible):
+- Sending starts once the files pass the checks (mock v7 gap G8). Nothing counts until the last photo is sent
+  (uncompleted uploads cost nothing in spec-120), and the cost line and Cancel are on screen the whole time. This is
+  what keeps T11 at Google's count; a confirm button would make desktop 3 + picker against Google's 2 + picker.
+- The soft delete is a one-step confirm with Undo; typing the album's name guards only "delete for good" (gap G3:
+  "keep typing the name only for Delete for good now"). T10 stays at 4 taps.
+- A trip name changed while the photos go is sent with `complete` (W0 must accept it; today the route ignores it).
+- Tester "Start over" in the ribbon: each tester upload uses one of the month's 3 albums and deletes don't give it
+  back (by rule), so the owner could block himself after 3 tries.
+
+Not done in this slice (open): T1.3 stub service; T5.2 re-run and delete my account; T5.3 developer tab;
+W0 routes (re-sign, purge, limits on `/v1/me`, name at complete); the real-phone check (1,000 photos, locked midway).
+impeccable's critique still needs `PRODUCT.md` from `/impeccable teach` with the owner (F6); its shared laws were
+applied by hand (one side-stripe border removed, no em dashes).
+
+**Intended CHANGES_LOG entry (for the integrator):**
+`2027-01-02 [FEATURE] spec-122 W3-W5 slice: upload screen (limits first, refusal reasons, cost line, parallel send with retry and re-sign, resume after reload, wake lock; tester build plays the send), progress view (plain-word itinerary, 5 s / 30 s poller paused when hidden, one tab asks, stuck after 2 h, opens the album at Ready), albums list with Deleted shelf, one delete story (confirm + Undo, restore, delete for good with typed name), account basics (usage, developer switch, sign out placeholder); AlbumFeed split into AlbumFeed / AlbumShelf / UploadDesk; recorded feed UploadSimulator + DeletionLedger + tester Start over; OpenAPI + limits copy (scripts/export_web_contract.py, web/contract/) with contract tests; taps T9-T11 within Google Photos. Files: web/**, scripts/export_web_contract.py, tests/public_api/test_web_contract.py, docs/architecture/classes.html, specs/122-public-website/*. Reason: spec-122 R4-R6, R11, R12; decision 34.`
+
+**LEARNINGS text (for the integrator):**
+`2027-01-02 Next.js keeps a separate copy of each module per layer (pages, route handlers, server actions): a module-level singleton is not one per process, and instanceof across layers fails. Keep process-wide state on globalThis and check by shape. Related: a constant exported from a "use client" file reaches server code as a client reference, not the value; keep shared constants in plain modules.`
 
 ## 2027-01-01 — W1 amended and built: recorded feed + private tester app v0
 

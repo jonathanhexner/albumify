@@ -341,10 +341,11 @@ policy, no-referrer), image service off for storage; staging address;
 <code>scripts/r2_cors.py</code> for production and staging — R1; test
 <code>web/tests/e2e/headers.spec.ts</code></label></li>
 <li><label><input type="checkbox" />T1.3 <code>web/lib/api.ts</code>
-<code>ApiClient</code> typed from the API's OpenAPI; a stub API for
-tests (<code>web/tests/stub/</code>) with a contract test that it
-matches the OpenAPI — R1; test
-<code>web/tests/unit/api.test.ts</code></label></li>
+<code>ApiClient</code> typed from the API's OpenAPI; ◐ (W3 lane) OpenAPI
+copy in <code>web/contract/</code> + contract test both sides done; the
+stub service is open; a stub API for tests
+(<code>web/tests/stub/</code>) with a contract test that it matches the
+OpenAPI — R1; test <code>web/tests/unit/api.test.ts</code></label></li>
 <li><label><input type="checkbox" />T1.4 Waiting-list screen;
 first-visit consent (face grouping + beta terms);
 <code>configs/public.yaml</code> <code>site_origins</code> — R3; test
@@ -392,6 +393,15 @@ real: curl results in updates.md</label></li>
 &lt;= 10) and the web unit-test job in
 <code>.github/workflows/tests.yml</code>;
 <code>scripts/review_gate.py</code> clean — R1</label></li>
+<li><label><input type="checkbox" checked="" />T1.12 (lane 2027-01-02)
+Taps for Google Photos tasks T9 (save Best 30), T10 (delete, restore,
+how long), T11 (upload, follow to Ready; desktop drag-drop too) in
+<code>web/tests/e2e/taps.spec.ts</code> — R15</label></li>
+<li><label><input type="checkbox" checked="" />T1.13 (lane 2027-01-02)
+Tester build plays an upload end to end (<code>UploadSimulator</code>,
+<code>SimulatedTransport</code>), keeps delete / restore in memory
+(<code>DeletionLedger</code>), and offers Start over — R1 R4
+R11</label></li>
 </ul>
 <h2 id="w2-public-pages-and-examples-25--35--5-days">W2: Public pages
 and examples (2.5 / 3.5 / 5 days)</h2>
@@ -408,23 +418,24 @@ test <code>web/tests/e2e/showcase_sealed.spec.ts</code></label></li>
 <h2 id="w3-upload-and-progress-5--65--8-days">W3: Upload and progress (5
 / 6.5 / 8 days)</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />T3.1
+<li><label><input type="checkbox" checked="" />T3.1
 <code>web/lib/uploader.ts</code> <code>Uploader</code> +
 <code>UploadSession</code>: limits from the service checked first,
 reasons per refused file, parallel sends with retry and the exact file
 type, progress saved in the browser, resume with new links, screen kept
 awake — R4; test
 <code>web/tests/unit/uploader.test.ts</code></label></li>
-<li><label><input type="checkbox" />T3.2 Upload page: phone and desktop
-pickers, drop zone, cost line ("uses 1 of your 3 albums"), trip name
-pre-filled from photo dates — R4; test
+<li><label><input type="checkbox" checked="" />T3.2 Upload page: phone
+and desktop pickers, drop zone, cost line ("uses 1 of your 3 albums"),
+trip name pre-filled from photo dates — R4; test
 <code>web/tests/e2e/upload.spec.ts</code></label></li>
-<li><label><input type="checkbox" />T3.3 <code>web/lib/poller.ts</code>
-<code>ProgressPoller</code> (5 s, 30 s after 3 unchanged, paused when
-hidden, stops at done/failed) + <code>web/lib/states.ts</code> — R5;
-tests <code>web/tests/unit/poller.test.ts</code>,
+<li><label><input type="checkbox" checked="" />T3.3
+<code>web/lib/poller.ts</code> <code>ProgressPoller</code> (5 s, 30 s
+after 3 unchanged, paused when hidden, stops at done/failed) +
+<code>web/lib/states.ts</code> — R5; tests
+<code>web/tests/unit/poller.test.ts</code>,
 <code>web/tests/unit/states.test.ts</code></label></li>
-<li><label><input type="checkbox" />T3.4 Progress view on
+<li><label><input type="checkbox" checked="" />T3.4 Progress view on
 <code>/albums/[id]</code> for every state; opens this upload's album;
 counts that add up — R5; test
 <code>web/tests/e2e/progress.spec.ts</code></label></li>
@@ -432,8 +443,8 @@ counts that add up — R5; test
 <h2 id="w4-albums-album-mode-photo-left-out-5--65--8-days">W4: Albums,
 album mode, photo, left out (5 / 6.5 / 8 days)</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />T4.1 Albums list with state cards
-and "Deleted, restorable until …" — R6; test
+<li><label><input type="checkbox" checked="" />T4.1 Albums list with
+state cards and "Deleted, restorable until …" — R6; test
 <code>web/tests/e2e/albums.spec.ts</code></label></li>
 <li><label><input type="checkbox" />T4.2 Album mode
 (<code>AlbumHeader</code>, side rail / bottom bar):
@@ -458,10 +469,14 @@ labels — R10; test
 <code>web/tests/e2e/people.spec.ts</code></label></li>
 <li><label><input type="checkbox" />T5.2 <code>ConfirmDialog</code> and
 actions: re-run with cost, delete with restore, delete my account — R11;
-test <code>web/tests/e2e/actions.spec.ts</code></label></li>
+test <code>web/tests/e2e/actions.spec.ts</code> · ◐ delete / restore /
+Undo / delete for good (typed name) built as <code>DeleteDialog</code>;
+re-run and delete my account open</label></li>
 <li><label><input type="checkbox" />T5.3 Account page and the developer
 tab — R12; tests <code>web/tests/e2e/account.spec.ts</code>,
-<code>web/tests/unit/numbers.test.ts</code></label></li>
+<code>web/tests/unit/numbers.test.ts</code> · ◐ account basics (usage,
+developer switch, face grouping shown, sign out placeholder) built; the
+developer tab on each album open</label></li>
 </ul>
 <h2 id="w6-phone-dark-access-friends-trial-25--35--45-days">W6: Phone,
 dark, access, friends' trial (2.5 / 3.5 / 4.5 days)</h2>
