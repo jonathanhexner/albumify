@@ -146,3 +146,56 @@ def test_the_worker_cache_follows_database_url(monkeypatch, tmp_path):
     assert feature_cache_config().url == "postgresql://u:p@ep-x.neon.tech/neondb"
     monkeypatch.setenv(FEATURE_CACHE_ENV, str(tmp_path / "isolated.db"))
     assert feature_cache_config().url.endswith("isolated.db")
+
+
+class ut_CacheLastUse:
+    """SIGHTING-173: the daily sweep expires ``staged:`` rows unused for 7 days, so a read must count as a use --
+    at most one UPDATE per step, and at most once a day per row (Neon round trips)."""
+
+    @staticmethod
+    def _age(engine, days):
+        from datetime import datetime, timedelta
+
+        with sessionmaker(bind=engine)() as s:
+            s.query(UniversalCache).update({UniversalCache.last_accessed: datetime.utcnow() - timedelta(days=days)})
+            s.commit()
+
+    @staticmethod
+    def _last_used(engine):
+        with sessionmaker(bind=engine)() as s:
+            return {r.image_path: r.last_accessed for r in s.query(UniversalCache).all()}
+
+    def test_a_read_moves_an_old_content_rows_last_use_in_one_update(self, engine, tmp_path):
+        from datetime import datetime, timedelta
+
+        paths = _staged(tmp_path / "inputs", 40)
+        handler = UniversalCacheHandler(sessionmaker(bind=engine)(), inputs_root=str(tmp_path / "inputs"))
+        handler.store_many([(k, b"d") for k in _keys(paths)], {})
+        self._age(engine, 3)
+        updates = []
+        event.listen(engine, "before_cursor_execute", lambda c, cur, sql, *a: updates.append(sql)
+                     if sql.lstrip().upper().startswith("UPDATE") else None)
+        assert len(handler.load_many(_keys(paths))) == 40
+        assert len(updates) == 1
+        assert all(datetime.utcnow() - t < timedelta(minutes=1) for t in self._last_used(engine).values())
+
+    def test_a_read_within_the_day_writes_nothing(self, engine, tmp_path):
+        paths = _staged(tmp_path / "inputs", 5)
+        handler = UniversalCacheHandler(sessionmaker(bind=engine)(), inputs_root=str(tmp_path / "inputs"))
+        handler.store_many([(k, b"d") for k in _keys(paths)], {})
+        self._age(engine, 0.5)
+        before = self._last_used(engine)
+        updates = []
+        event.listen(engine, "before_cursor_execute", lambda c, cur, sql, *a: updates.append(sql)
+                     if sql.lstrip().upper().startswith("UPDATE") else None)
+        handler.load_many(_keys(paths))
+        assert updates == [] and self._last_used(engine) == before
+
+    def test_path_keyed_rows_are_left_as_they_are(self, engine, tmp_path):
+        paths = _staged(tmp_path / "plain", 3)
+        handler = UniversalCacheHandler(sessionmaker(bind=engine)())       # no input store: plain folder paths
+        handler.store_many([(k, b"d") for k in _keys(paths)], {})
+        self._age(engine, 3)
+        before = self._last_used(engine)
+        assert len(handler.load_many(_keys(paths))) == 3
+        assert self._last_used(engine) == before

@@ -563,10 +563,18 @@ daily sweep -&gt; AlbumDeleter.purge_expired(now)
       uploads/&lt;id&gt;/ objects -&gt; jobs/&lt;id&gt;/ objects -&gt; pipeline_runs + albums rows (run_rows.py) -&gt; uploads row,
       content_reports -&gt; the jobs row LAST (photos, faces, job_people, scenes, user_edits, run_steps, job_events
       cascade) -&gt; release_inputs(job, keys) (Modal input claim; a failure is logged, purge_inputs catches it)
+      SIGHTING-173: with the API rows, universal_cache staged:&lt;sha16&gt;/... rows (face fingerprints, scores) of
+      every photo folder no OTHER job has a photo of (photos.input_key inputs/&lt;sha16&gt;/...; shared photos keep
+      them until their last job goes; non-staged keys never touched) -&gt; remove_scratch(job) = the job's folder
+      on the albumify-jobs Volume (JobScratch, serving/job_scratch.py; a failure is logged)
       any error -&gt; failed, the job row stays, the next sweep finishes it
    accounts deleted &gt; restore_days ago: every job as above, every uploads row + files (never-completed too),
       reports, the account row (the invite stays)
    then: the bare uploads rows "delete for good now" kept for an earlier month's quota (no job left) are removed
+   then: staged: cache rows unused for retention_days (7; last_accessed, moved on by a read at most once a day in
+      UniversalCacheHandler.load_many) are deleted (feature_retention.expire)
+   Modal sweep() then: JobScratch.remove_orphans = albumify-jobs folders named up-... whose job row is gone
+      (the albums purged from the API, which mounts no Volume)
 
 spec-122 W0: what the website needs     every error answer = {"detail": ..., "code": &lt;public_api/errors.py CODES&gt;}
    (the site's words per code: web/wording/en.json errors.*; list exported to web/contract/errors.json)
@@ -586,6 +594,7 @@ POST /v1/albums/{id}/purge    AlbumDeleter.purge_album ("delete for good now", d
    first use): 409 busy while it or a re-run reading its originals (uploads.originals_of) is being made; hidden
    first (jobs.deleted_at), then _purge_job as the sweep; its uploads row kept bare (files [], name NULL,
    originals_deleted_at set) while it counts this month, else removed; no Modal inputs claim from the API
+   (and no Volume: its albumify-jobs folder goes in the next daily sweep); its unshared cache rows go at once
 POST /v1/reports {..., contact?}   content_reports.contact (cleaned; never logged)
 
 spec-122 W2: the website's public pages and consent (web/)

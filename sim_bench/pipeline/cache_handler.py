@@ -4,9 +4,10 @@ import logging
 import os
 import re
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Dict, List, Optional, Tuple, Any
 
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from sim_bench.api.database.models import UniversalCache
@@ -17,6 +18,7 @@ logger = logging.getLogger(__name__)
 CONTENT_PREFIX = "staged:"
 _CONTENT = re.compile(r"^([0-9a-f]{16})/([^/]+\.jpg)(:face_\d+)?$")
 _CHUNK = 5000         # paths per IN query: below SQLite (>= 3.32: 32766) and Postgres (65535) parameter limits
+USE_RESOLUTION = timedelta(days=1)   # a read moves a content row's last use on at most once a day
 
 
 @dataclass(frozen=True)
@@ -168,6 +170,8 @@ class UniversalCacheHandler:
         results: Dict[str, Tuple[bytes, Dict[str, Any]]] = {}
         from_content: set = set()
         to_delete = []
+        used: set = set()          # content rows read now: their last use moves on (SIGHTING-173 expiry)
+        now = datetime.utcnow()
         for entry in self._query(wanted.keys()):
             for key_str, content in wanted.get((entry.image_path, entry.feature_type, entry.model_name), []):
                 if not content:
@@ -190,13 +194,29 @@ class UniversalCacheHandler:
                 })
                 if content:
                     from_content.add(key_str)
+                    if entry.image_path.startswith(CONTENT_PREFIX) and self._stale_use(entry.last_accessed, now):
+                        used.add(entry.id)
 
         for entry in {id(e): e for e in to_delete}.values():
             self._session.delete(entry)
+        self._mark_used(used, now)
         # Always end the transaction: the step computes for minutes after this read, and Postgres (Neon) ends a
         # connection left idle inside a transaction (spec-117 T8.2: triage_content, 8.5 min on the L4, failed).
         self._session.commit()
         return results
+
+    @staticmethod
+    def _stale_use(last: Optional[datetime], now: datetime) -> bool:
+        """Record a read only when the last recorded use is a day old: one write a day per row, not one per step."""
+        return last is None or now - last >= USE_RESOLUTION
+
+    def _mark_used(self, ids: set, now: datetime) -> None:
+        """``last_accessed = now`` for content-keyed rows just read, one UPDATE per chunk (no per-row round trips on
+        Neon). The daily sweep deletes ``staged:`` rows unused for 7 days (``feature_retention.expire``)."""
+        ids_sorted = sorted(ids)
+        for i in range(0, len(ids_sorted), _CHUNK):
+            self._session.execute(update(UniversalCache).where(UniversalCache.id.in_(ids_sorted[i:i + _CHUNK]))
+                                  .values(last_accessed=now).execution_options(synchronize_session=False))
 
     def _query(self, triples) -> List[UniversalCache]:
         """Rows for (image_path, feature_type, model_name) triples: one IN query per (feature, model), chunked

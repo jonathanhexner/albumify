@@ -50,9 +50,15 @@ describe("the privacy page covers what R2 asks for", () => {
     ["friends and children in photos", /children/i],
     ["the consent date", /recorded the date/],
     ["a shared link shows photos to anyone who has it", /anyone who has the link/],
-    ["the known gap is disclosed, not hidden", /Not yet removed on delete/],
+    ["face fingerprints: removed with the album, 7 days after last use (SIGHTING-173)",
+      /fingerprints and photo scores worked out from its photos are removed with it/],
+    ["face fingerprints have a destruction deadline", /fingerprints and photo scores[^.]*deleted once nothing has used them for 7 days/],
   ])("%s", (_, pattern) => {
     expect(privacy).toMatch(pattern);
+  });
+
+  it("no longer says face data stays after a delete (the SIGHTING-173 gap is fixed)", () => {
+    expect(privacy).not.toMatch(/Not yet removed on delete|OWNER:/);
   });
 });
 

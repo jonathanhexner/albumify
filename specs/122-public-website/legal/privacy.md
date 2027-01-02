@@ -9,6 +9,7 @@ Albumify is run by [owner's name], [country]. Write to [contact address] about a
 ## What we keep and for how long
 - Your original photos: deleted 7 days after your upload finishes. They are kept a little longer only if an album you asked for has not started yet.
 - Smaller working copies we make to choose your photos: deleted once no album has used them for 7 days.
+- Face fingerprints and photo scores worked out from your photos, kept so the same photo isn't worked out twice: deleted once nothing has used them for 7 days.
 - Your album: a screen copy and a full-size copy of each photo, with the location removed, the face pictures and names you gave, and why each photo was picked or left out. Kept until you delete the album.
 - The date and place each photo was taken, as numbers in our database, to order and group your album. They are never shown to anyone or put in a photo you save. They go when the album goes.
 - Your account: your email, your sign-in id, when you joined, and the dates you agreed to face grouping and to the beta terms.
@@ -19,7 +20,7 @@ Albumify is run by [owner's name], [country]. Write to [contact address] about a
 - Delete an album and it is hidden at once. You can restore it for 30 days; then it is removed with its copies, face pictures and reports. It still counts toward this month's albums.
 - "Delete for good now" removes it at once. We keep only a count, with no file names or trip name, until the month ends, so the monthly limit still works.
 - Delete your account and every album is hidden at once. You can restore it for 30 days; then everything is removed. Until the button is on the Account page, write to [contact address] and we will do it.
-- Not yet removed on delete: the face fingerprints and photo scores we keep to avoid recomputing the same photo. We are fixing this before the beta opens wider. [OWNER: remove this line once fixed, see choice C1.]
+- When an album is removed (at once with "Delete for good now", or after the 30 days), the face fingerprints and photo scores worked out from its photos are removed with it, unless another album still holds the very same photo; then they go with the last such album, or 7 days after they were last used. The album's working files on our processing computers go within a day.
 
 ## Faces
 Face grouping finds the faces in your photos and puts the same person's faces together, so your album can show who was there. For each face we keep a small picture, where it sits in the photo, and a face fingerprint: a list of numbers describing the face, used only to group faces within your albums. Face data is special: we use it only because you agreed to it, only for your albums, and never to recognise anyone across accounts or for anything else.
@@ -66,7 +67,8 @@ invited friends:
    jurisdiction-neutral.
 2. **Face data is biometric data** (GDPR Art. 9; Illinois BIPA; Texas, Washington). Is the consent screen
    "explicit" enough? BIPA also wants a written retention schedule and a destruction deadline: the F7 gap (face
-   fingerprints kept with no expiry) must be fixed before any US user in those states, and arguably before launch.
+   fingerprints kept with no expiry) is fixed (SIGHTING-173): removed with the album, and at most 7 days after
+   their last use. Check that this schedule, written down here, is enough for those states.
 3. **People in photos who are not users** (friends, children). The draft puts the duty on the uploader and keeps
    face groups private to them. A lawyer should say whether that is enough, or whether the "household" exemption
    reasoning needs spelling out.
