@@ -6,6 +6,14 @@ This file tracks lessons learned from bugs and issues to prevent repeating past 
 
 <!-- Add new entries at the top, newest first -->
 
+
+### 2027-01-02: never remove an agent's worktree while its background commands run
+**What happened**: the integrator ran `git worktree remove --force` on `D:/albumify-lanes/web2` right after the agent reported "done", but
+the agent's full `tests/public_api` run was still going in the background; the run lost its files and ended with 36 failed / 53 errors.
+The merge was unaffected (CI and the branch's own tests were green) but the evidence was wasted.
+**Prevention**: before removing a worktree, check for processes whose command line or cwd is in it (and the agent's note "stopped with
+background work still running"); remove only when none remain. Never use `--force` on a worktree an agent may still use.
+
 ### 2027-01-02: a Next.js module-level singleton was not one per process (spec-122 W3-W5)
 **What happened**: the recorded feed's memory (made albums, names) differed between the progress state route and the
 pages, and the tester reset route's `instanceof RecordedFeed` failed: Next bundles pages, route handlers and server
