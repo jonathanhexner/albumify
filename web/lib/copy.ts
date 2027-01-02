@@ -39,8 +39,14 @@ export function t(key: string, vars: Vars = {}): string {
   return text.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`));
 }
 
+const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const DATED = new Set(["monthly_limit", "spend_cap"]);   // words that name the day the limit resets
+
 /** The site's words for an album-service failure; never the service's own message. */
 export function forError(error: unknown): string {
   const code = error instanceof ApiError ? error.code : "unknown";
-  return has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.unknown");
+  const resets = error instanceof ApiError ? error.resetsOn : null;
+  if (DATED.has(code) && !resets) return has(`errors.${code}_nodate`) ? t(`errors.${code}_nodate`) : t("errors.unknown");
+  if (!has(`errors.${code}`)) return t("errors.unknown");
+  return t(`errors.${code}`, resets ? { date: DAY.format(new Date(`${resets}T00:00:00Z`)) } : {});
 }

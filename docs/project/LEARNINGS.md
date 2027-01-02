@@ -6,6 +6,14 @@ This file tracks lessons learned from bugs and issues to prevent repeating past 
 
 <!-- Add new entries at the top, newest first -->
 
+### 2027-01-02: a Next.js module-level singleton was not one per process (spec-122 W3-W5)
+**What happened**: the recorded feed's memory (made albums, names) differed between the progress state route and the
+pages, and the tester reset route's `instanceof RecordedFeed` failed: Next bundles pages, route handlers and server
+actions in separate module layers, each with its own copy of `lib/server_feed.ts`. Separately, `DEV_COOKIE` exported
+from a `"use client"` file reached the server page as a client reference, so the cookie was never read.
+**Prevention**: process-wide state lives on `globalThis`; cross-layer checks go by shape, not `instanceof`; constants
+shared by server and client live in plain `lib/` modules. An e2e that reads state written by another route catches it.
+
 ### 2027-01-01: a score calibrated on full-size images zeroed sharp photos at the pipeline's 768 px (SIGHTING-170)
 **What happened**: "HEIC photos score 0.00" was not decoding: spec-098's `lap_var - 5 sigma^2` read downsampled grass and
 leaves as noise (sigma 12-24 vs ~2 at full size), floored sharp photos to 0.0 and the filter removed them (29 Germany,

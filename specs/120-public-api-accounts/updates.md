@@ -2,8 +2,24 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and tests done 2026-12-28, deploy and real checks ~31 Dec; W8 gate v2 debt pass done 2027-01-01: gate 0 FAIL; proof run 2027-01-01: checks 1-4, 6-10 pass, check 5 staging target missed (SIGHTING-172, fixed 2027-01-02: 0.13 s a photo, 1,000 ~2.2 min) and R2 CORS waits for the owner's admin token)
+**Status:** Implemented 2027-01-02 (merged to main, PR #7). Was In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done 2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and tests done 2026-12-28, deploy and real checks ~31 Dec; W8 gate v2 debt pass done 2027-01-01: gate 0 FAIL; proof run 2027-01-01: checks 1-4, 6-10 pass, check 5 staging target missed (SIGHTING-172, fixed 2027-01-02: 0.13 s a photo, 1,000 ~2.2 min) and R2 CORS waits for the owner's admin token)
 
+
+
+## 2027-01-02 — Merged to main (PR #7): Implemented
+
+Owner decision 36: merged when every check was green.
+
+| Claim | Evidence |
+|---|---|
+| Full suite | 2459 passed, 0 failed, 71 skipped (1 h 15 min, this PC) |
+| Review gate v2 | `scripts/review_gate.py --base main`: 148 modules, 0 FAIL |
+| Budapest e2e | 11 passed |
+| CI on the PR | fast-tests and web-unit green after two CI fixes (Linux temp path; psutil declared) |
+| Real cloud checks 1-10 | pass (see the Proof run entry); staging 0.13 s/photo (SIGHTING-172) |
+| Merge | PR #7, merge commit 824a047f |
+
+Open, moved: R2 CORS for direct browser uploads goes with the website upload screen (spec-122); needs the owner's R2 admin token.
 
 ## 2027-01-02 — SIGHTING-172 fixed: staging 1.07 -> 0.13 s a photo (check 5 staging now passes)
 

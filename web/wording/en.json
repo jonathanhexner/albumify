@@ -2,15 +2,40 @@
   "site": {
     "name": "Albumify",
     "tester": "Tester build",
-    "skip": "Skip to photos"
+    "skip": "Skip to photos",
+    "account": "Account",
+    "testerReset": "Start over"
   },
   "albums": {
     "title": "Your albums",
     "empty": "No albums yet.",
-    "picked": { "one": "{n} photo picked", "other": "{n} photos picked" },
-    "from": { "one": "from {n} photo", "other": "from {n} photos" },
+    "picked": {
+      "one": "{n} photo picked",
+      "other": "{n} photos picked"
+    },
+    "from": {
+      "one": "from {n} photo",
+      "other": "from {n} photos"
+    },
     "open": "Open {name}",
-    "untitled": "Untitled trip"
+    "untitled": "Untitled trip",
+    "new": "New album",
+    "newHint": "Choose photos, or drop them anywhere on this page.",
+    "dropHere": "Drop the photos to make an album",
+    "making": "Being made",
+    "openProgress": "See how {name} is coming along",
+    "deletedTitle": "Deleted albums",
+    "deletedIntro": "Each one is kept until the date on it, then removed for good. Deleted albums still count toward this month.",
+    "deletedUntil": "Deleted, restorable until {date}",
+    "restore": "Restore",
+    "restoreName": "Restore {name}",
+    "restored": "{name} is back.",
+    "movedToDeleted": "{name} moved to Deleted. It's kept for {days} days, until {date}.",
+    "undo": "Undo",
+    "goneForGood": "{name} was deleted for good.",
+    "deleteForGood": "Delete for good",
+    "deleteForGoodName": "Delete {name} for good",
+    "dismiss": "Close this message"
   },
   "states": {
     "queued": "Waiting",
@@ -45,7 +70,10 @@
   },
   "leftOut": {
     "title": "Left out",
-    "intro": { "one": "{n} photo did not make the album. The reason is under it.", "other": "{n} photos did not make the album. The reason is under each one." },
+    "intro": {
+      "one": "{n} photo did not make the album. The reason is under it.",
+      "other": "{n} photos did not make the album. The reason is under each one."
+    },
     "empty": "Nothing was left out."
   },
   "photo": {
@@ -68,7 +96,10 @@
     "smaller": "Smaller groups",
     "smallerWhy": "Only a few photos each. Check these ones.",
     "unnamed": "Add a name",
-    "photos": { "one": "{n} photo", "other": "{n} photos" },
+    "photos": {
+      "one": "{n} photo",
+      "other": "{n} photos"
+    },
     "empty": "No faces were found in this album.",
     "back": "People",
     "name": "Name",
@@ -84,12 +115,144 @@
     "sign_in_again": "Please sign in again.",
     "forbidden": "You don't have access to this.",
     "not_ready": "This album isn't ready yet.",
-    "monthly_limit": "You've used this month's albums.",
+    "monthly_limit": "You've used this month's albums. You can make more from {date}.",
     "service_down": "Albumify is not answering right now. Try again in a few minutes.",
     "bad_request": "That didn't work. Check and try again.",
     "bad_name": "Use a name of 1 to 60 letters.",
     "too_large": "That's too large.",
     "retry": "Try again",
-    "home": "Back to albums"
+    "home": "Back to albums",
+    "busy": "You can delete it once it's ready.",
+    "too_late": "It's past the date it could be restored.",
+    "bad_type": "One of the files isn't a photo we can read.",
+    "spend_cap": "Albumify has made all the albums it can this month. Try again from {date}.",
+    "monthly_limit_nodate": "You've used this month's albums.",
+    "limits_unavailable": "Uploads aren't open yet. Try again soon.",
+    "name_mismatch": "That isn't the album's name. Type it as it's shown.",
+    "upload_gone": "This upload can't carry on. Start over with the same photos.",
+    "spend_cap_nodate": "Albumify has made all the albums it can this month. Try again next month."
+  },
+  "usage": {
+    "line": "This month: {albums} of {albumsLimit} albums, {photos} of {photosLimit} photos. Resets {date}.",
+    "albums": "Albums this month",
+    "photos": "Photos this month",
+    "of": "{used} of {limit}",
+    "resets": "Counts start again on {date}.",
+    "left": "{albums} albums and {photos} photos left this month"
+  },
+  "upload": {
+    "title": "New album",
+    "intro": "Pick the photos of one trip. We choose the best ones and group them by moment.",
+    "choose": "Choose photos",
+    "chooseMore": "Choose more photos",
+    "dropZone": "Or drop them here",
+    "limits": "Up to {max} photos, {mb} MB each. JPEG, HEIC, PNG or WebP.",
+    "checking": "Checking the photos...",
+    "ready": {
+      "one": "{n} photo ready",
+      "other": "{n} photos ready"
+    },
+    "size": "{size} in all",
+    "cost": "Uses 1 of the {albumsLeft} albums and {n} of the {photosLeft} photos you have left this month.",
+    "costLater": "Nothing counts until every photo is sent. You can cancel until then.",
+    "refusedTitle": {
+      "one": "{n} file can't be used",
+      "other": "{n} files can't be used"
+    },
+    "list": {
+      "one": "Show the photo",
+      "other": "Show all {n} photos"
+    },
+    "tripName": "Trip name",
+    "tripNameHint": "Optional. We filled it in from the photos' dates.",
+    "sending": "Sending {sent} of {total}",
+    "sendingBytes": "{sent} of {total}",
+    "keepOn": "Keep this screen on until the photos are sent. We keep it awake for you.",
+    "cancel": "Cancel",
+    "cancelled": "Cancelled. Nothing was counted.",
+    "paused": {
+      "one": "{n} photo didn't go through.",
+      "other": "{n} photos didn't go through."
+    },
+    "pausedWhy": "Check the connection. We try again by ourselves when it comes back.",
+    "retry": "Try again",
+    "finishing": "All sent. Making the album...",
+    "resumeTitle": "Your upload stopped part way",
+    "resume": "{sent} of {total} photos of {name} were sent. Choose the same photos again and only the other {left} will go.",
+    "resumeUntitled": "this trip",
+    "resumeMissing": {
+      "one": "{n} photo wasn't among the ones you chose. Choose it too to finish.",
+      "other": "{n} photos weren't among the ones you chose. Choose them too to finish."
+    },
+    "startOver": "Start over",
+    "estimate": "Sending takes {upload}, then making the album {making}.",
+    "minutes": {
+      "one": "about {n} minute",
+      "other": "about {n} minutes"
+    },
+    "underMinute": "under a minute",
+    "tester": "Tester build: your photos stay on this device. The album you get shows the sample trip.",
+    "blocked": {
+      "nothing": "None of these can be used, so there is nothing to send.",
+      "too_many": "That's {n} photos. One album takes up to {max}. Choose fewer.",
+      "total_too_big": "These add up to {size}. One album takes up to {max} GB. Choose fewer.",
+      "month_albums": "You've made this month's {limit} albums. You can make more from {date}.",
+      "month_photos": "This month you have {left} photos left. Choose fewer, or wait until {date}."
+    },
+    "refusal": {
+      "type": "Not a photo we can read (JPEG, HEIC, PNG or WebP)",
+      "mismatch": "The name says one kind of file, the contents another",
+      "empty": "The file is empty",
+      "too_big": "Over {mb} MB",
+      "duplicate": "Picked twice; sent once"
+    }
+  },
+  "progress": {
+    "title": "Making {name}",
+    "received": {
+      "one": "{n} photo received",
+      "other": "{n} photos received"
+    },
+    "counts": "You chose {chosen}: {refused} couldn't be used, {sent} were sent.",
+    "countsAll": "You chose {chosen}; all were sent.",
+    "estimate": "This usually takes {minutes}.",
+    "close": "You can close this page. The album is made on our servers and will be in Albums when it's ready.",
+    "slow": "This is taking longer than expected. It carries on without you; we'll keep checking.",
+    "failed": "This album could not be made.",
+    "failedHelp": "Try the upload again. If it fails twice, write to us.",
+    "ready": "Ready. Here is your album.",
+    "open": "Open the album",
+    "back": "Back to albums",
+    "line": "How far along"
+  },
+  "delete": {
+    "menu": "More",
+    "action": "Delete album",
+    "notYet": "You can delete it once it's ready.",
+    "title": "Delete {name}?",
+    "body": "It moves to Deleted and is kept for {days} days, until {date}, so you can restore it. It still counts as one of this month's albums.",
+    "confirm": "Delete",
+    "cancel": "Cancel",
+    "instead": "Delete for good now instead",
+    "foreverTitle": "Delete {name} for good?",
+    "foreverBody": "Every photo, face group and name in it is removed now. This can't be undone.",
+    "typeName": "Type the album's name to confirm",
+    "typeNameHint": "Type {name}",
+    "forever": "Delete for good",
+    "working": "Deleting..."
+  },
+  "account": {
+    "title": "Account",
+    "usage": "This month",
+    "developer": "Developer view",
+    "developerHint": "Shows scores, step times and the decision for each photo on every album.",
+    "developerOn": "On",
+    "developerOff": "Off",
+    "faces": "Face grouping",
+    "facesOn": "On since {date}. Faces are grouped on our servers, only for your albums.",
+    "facesOff": "Off. Albums are made without people.",
+    "signOut": "Sign out",
+    "signOutSoon": "Sign-in comes with the public site; the tester build has no account to leave.",
+    "email": "Signed in as {email}"
   }
 }

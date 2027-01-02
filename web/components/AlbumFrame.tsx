@@ -16,6 +16,8 @@ interface FrameProps {
   section: Section;
   best?: Best;
   actions?: ReactNode;
+  /** false while the album is being made: there are no sections to open yet */
+  sections?: boolean;
   children: ReactNode;
 }
 
@@ -25,20 +27,13 @@ const SECTIONS: { id: Section; icon: IconName; path: string }[] = [
   { id: "leftOut", icon: "leftOut", path: "/left-out" },
 ];
 
-export function AlbumFrame({ album, section, best, actions, children }: FrameProps) {
+export function AlbumFrame({ album, section, best, actions, sections = true, children }: FrameProps) {
   const name = album.name ?? t("albums.untitled");
   return (
     <>
       <TesterRibbon />
-      <div className="frame">
-        <nav className="sections" aria-label={t("album.sections")}>
-          {SECTIONS.map((s) => (
-            <Link key={s.id} href={`/albums/${album.job_id}${s.path}`} aria-current={s.id === section ? "page" : undefined}>
-              <Icon name={s.icon} />
-              {t(`album.${s.id}`)}
-            </Link>
-          ))}
-        </nav>
+      <div className={sections ? "frame" : "frame bare"}>
+        {sections ? <Sections albumId={album.job_id} section={section} /> : null}
         <div className="content">
           <header className="album-header">
             <div className="row">
@@ -57,6 +52,19 @@ export function AlbumFrame({ album, section, best, actions, children }: FramePro
         </div>
       </div>
     </>
+  );
+}
+
+function Sections({ albumId, section }: { albumId: string; section: Section }) {
+  return (
+    <nav className="sections" aria-label={t("album.sections")}>
+      {SECTIONS.map((s) => (
+        <Link key={s.id} href={`/albums/${albumId}${s.path}`} aria-current={s.id === section ? "page" : undefined}>
+          <Icon name={s.icon} />
+          {t(`album.${s.id}`)}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Album Service Merged</title>
+<style>
+:root{--bg:#f5f6f4;--surface:#fff;--sunk:#e9ece8;--fg:#1c2421;--muted:#5d6a65;--line:#d9dfdb;--accent:#1f6f5c;--soft:#e2f0eb;--ok:#2f7d4f;--warn:#a86b00;
+--body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141917;--surface:#1c2320;--sunk:#232b28;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;--accent:#5cc2a4;--soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141917;--surface:#1c2320;--sunk:#232b28;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;--accent:#5cc2a4;--soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding:0 16px 48px}
+main{max-width:860px;margin:0 auto;display:grid;gap:26px}main>*{min-width:0}
+header{padding:26px 0 10px;border-bottom:2px solid var(--fg)}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}
+.meta{color:var(--muted);font-size:13px}a{color:var(--accent)}code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+.answer{background:var(--soft);border-left:4px solid var(--accent);padding:12px 16px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface)}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;color:var(--muted)}.wrap{overflow-x:auto;border:1px solid var(--line)}
+ul{margin:4px 0;padding-left:20px}li{margin:3px 0}.ok{color:var(--ok);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>The album service is on main</h1>
+  <p class="meta">2 Jan 2027 · merged by Claude under your decision 36 · <a href="https://github.com/jonathanhexner/albumify/pull/7">pull request #7</a> · merge commit <code>824a047f</code></p>
+</header>
+
+<section class="answer">
+  <b>What it means:</b> the back end of Albumify is finished and proven on the real cloud. A signed-in person can upload a trip, get a full album (photos, picks with reasons, people), edit people, re-run it, delete it and restore it within 30 days. Albums that used to come back empty now come back full.
+</section>
+
+<section>
+  <h2>Checks it passed</h2>
+  <div class="wrap"><table>
+    <tr><th>Check</th><th>Result</th></tr>
+    <tr><td>Full test suite</td><td class="ok">2,459 passed, 0 failed</td></tr>
+    <tr><td>Code-review gate (SOLID, no domain leaks, complexity, logging, size, duplicates)</td><td class="ok">148 modules, 0 fails</td></tr>
+    <tr><td>Budapest face-clustering check</td><td class="ok">11 of 11</td></tr>
+    <tr><td>GitHub checks on the pull request</td><td class="ok">green (after two small fixes of mine: a Linux temp path and a missing dependency)</td></tr>
+    <tr><td>Real cloud checks (database, storage, GPU worker)</td><td class="ok">all pass: 50- and 200-photo trials full, re-run, 1,000-photo album opens in 0.1 s, delete + 31-day clean-up empties storage, no secrets in logs, 1,000 photos prepared in ~2.2 min</td></tr>
+    <tr><td>Photos in git</td><td class="ok">none</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Also in this merge</h2>
+  <ul>
+    <li>The code-review gate itself (every change gets a scorecard).</li>
+    <li>The photo-pick yardstick and labelling pages (Gate 1 on 3 trips).</li>
+    <li>The website skeleton and your private tester app.</li>
+    <li>The sharpness fix that brings back ~120 wrongly removed photos; memory logging; no photo names in logs.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Still open</h2>
+  <ul>
+    <li><b>Storage rule for browser uploads (CORS)</b>: needed with the website's upload screen; needs a storage admin key only you can create. I'll ask when that screen is built.</li>
+    <li><b>Gate 1</b>: waits for your Budapest and Germany labels.</li>
+    <li><b>Cost so far</b>: about $0.95 of cloud for 1 Jan, under the $5 cap.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Next</h2>
+  <ul>
+    <li>Website screens: upload, progress, delete and restore (spec-122), each deployed to your tester app as it passes.</li>
+    <li>Re-record the 3 albums with the sharpness fix and score them against your labels.</li>
+    <li>First usability round against Google Photos.</li>
+  </ul>
+</section>
+
+<p class="meta">Evidence: <code>D:\sim-bench-117\specs\120-public-api-accounts\updates.md</code> and <code>REVIEW.md</code> · roadmap decisions 30-39 in <code>D:\sim-bench-117\ROADMAP.md</code></p>
+</main>
+</body>
+</html>

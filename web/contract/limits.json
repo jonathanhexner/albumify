@@ -1,0 +1,21 @@
+{
+ "content_types": {
+  ".heic": "image/heic",
+  ".heif": "image/heif",
+  ".jpeg": "image/jpeg",
+  ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp"
+ },
+ "max_file_mb": 25,
+ "max_photos": 1000,
+ "max_total_gb": 6,
+ "restore_days": 30,
+ "types": [
+  "jpeg",
+  "heic",
+  "png",
+  "webp"
+ ],
+ "upload_url_minutes": 180
+}

@@ -267,6 +267,9 @@
 id="toc-spec-120--progress--verification-updates">spec-120 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2027-01-02--merged-to-main-pr-7-implemented"
+id="toc-2027-01-02--merged-to-main-pr-7-implemented">2027-01-02 — Merged
+to main (PR #7): Implemented</a></li>
 <li><a
 href="#2027-01-02--sighting-172-fixed-staging-107---013-s-a-photo-check-5-staging-now-passes"
 id="toc-2027-01-02--sighting-172-fixed-staging-107---013-s-a-photo-check-5-staging-now-passes">2027-01-02
@@ -395,16 +398,59 @@ id="toc-2026-11-22--drafted">2026-11-22 — drafted</a></li>
 <p><strong>Spec:</strong> <a href="spec.html">spec.md</a> · <a
 href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
-<p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
-W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and
-tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done
-2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code
-and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and
-tests done 2026-12-28, deploy and real checks ~31 Dec; W8 gate v2 debt
-pass done 2027-01-01: gate 0 FAIL; proof run 2027-01-01: checks 1-4,
-6-10 pass, check 5 staging target missed (SIGHTING-172, fixed
-2027-01-02: 0.13 s a photo, 1,000 ~2.2 min) and R2 CORS waits for the
-owner's admin token)</p>
+<p><strong>Status:</strong> Implemented 2027-01-02 (merged to main, PR
+#7). Was In Progress 2026-11-22 (owner approved; W1-W4 done; W5 code
+done 2026-11-29, real trial pending; W6a code and tests done 2026-12-20,
+real checks ~31 Dec; W6b code and tests done 2026-12-27, review round
+fixed 2026-12-27, real checks ~31 Dec; W6c code and tests done
+2026-12-28; T6.7a album name done 2026-12-28; W7 code and tests done
+2026-12-28, deploy and real checks ~31 Dec; W8 gate v2 debt pass done
+2027-01-01: gate 0 FAIL; proof run 2027-01-01: checks 1-4, 6-10 pass,
+check 5 staging target missed (SIGHTING-172, fixed 2027-01-02: 0.13 s a
+photo, 1,000 ~2.2 min) and R2 CORS waits for the owner's admin
+token)</p>
+<h2 id="2027-01-02--merged-to-main-pr-7-implemented">2027-01-02 — Merged
+to main (PR #7): Implemented</h2>
+<p>Owner decision 36: merged when every check was green.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full suite</td>
+<td>2459 passed, 0 failed, 71 skipped (1 h 15 min, this PC)</td>
+</tr>
+<tr>
+<td>Review gate v2</td>
+<td><code>scripts/review_gate.py --base main</code>: 148 modules, 0
+FAIL</td>
+</tr>
+<tr>
+<td>Budapest e2e</td>
+<td>11 passed</td>
+</tr>
+<tr>
+<td>CI on the PR</td>
+<td>fast-tests and web-unit green after two CI fixes (Linux temp path;
+psutil declared)</td>
+</tr>
+<tr>
+<td>Real cloud checks 1-10</td>
+<td>pass (see the Proof run entry); staging 0.13 s/photo
+(SIGHTING-172)</td>
+</tr>
+<tr>
+<td>Merge</td>
+<td>PR #7, merge commit 824a047f</td>
+</tr>
+</tbody>
+</table>
+<p>Open, moved: R2 CORS for direct browser uploads goes with the website
+upload screen (spec-122); needs the owner's R2 admin token.</p>
 <h2
 id="2027-01-02--sighting-172-fixed-staging-107---013-s-a-photo-check-5-staging-now-passes">2027-01-02
 — SIGHTING-172 fixed: staging 1.07 -&gt; 0.13 s a photo (check 5 staging

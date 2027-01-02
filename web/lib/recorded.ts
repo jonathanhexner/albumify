@@ -1,43 +1,85 @@
-/** The recorded feed (spec-122 R1, decision 30): the website running on recorded albums. It answers `AlbumFeed`
- * from the exact public-API bodies in a recorded folder (D:\albumify-recorded\README.md):
+/** The recorded feed (spec-122 R1, decision 30): the website running on recorded albums. It answers the feed
+ * interfaces from the exact public-API bodies in a recorded folder (D:\albumify-recorded\README.md):
  *   api/albums.json, api/me.json, api/checks.json, <trip>/api/{album,people,photos_*}.json
  * A trip listed in albums.json whose folder is not there yet is skipped. Image links in the bodies are relative to
- * the trip folder and are resolved by a `LinkSigner`. Renames are held in memory (writes are not recorded). */
+ * the trip folder and are resolved by a `LinkSigner`. Writes are not recorded, so they are kept in memory: renames,
+ * the delete / restore story (`DeletionLedger`) and uploads played through by `UploadSimulator` (their albums show
+ * the recorded trip with the fewest photos). Upload limits are the service's own (web/contract/limits.json). */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { AlbumFeed } from "@/lib/feed";
+import type { Feed } from "@/lib/feed";
 import { ApiError } from "@/lib/errors";
+import { SERVICE_LIMITS } from "@/lib/limits";
+import { DeletionLedger } from "@/lib/shelf";
 import type { LinkSigner } from "@/lib/signer";
-import type { Album, Best, Me, Person, PhotosPage } from "@/lib/types";
+import { UploadSimulator, isSimulated } from "@/lib/simulator";
+import type {
+  Album, Best, FileSpec, Me, Person, PhotosPage, Resigned, UploadComplete, UploadLimits, UploadTicket,
+} from "@/lib/types";
 
 export const MAX_NAME = 60;
+export const LIMITS: UploadLimits = SERVICE_LIMITS;
 
 interface Checks {
   trips?: Record<string, { run_id?: string }>;
 }
 
-export class RecordedFeed implements AlbumFeed {
+export interface RecordedOptions {
+  /** how long a simulated upload takes from queued to done */
+  simSeconds: number;
+  now: () => number;
+}
+
+const DEFAULTS: RecordedOptions = { simSeconds: 45, now: () => Date.now() };
+
+function tag(): string {
+  return Math.random().toString(36).slice(2, 8);
+}
+
+export class RecordedFeed implements Feed {
   private readonly cache = new Map<string, Promise<unknown>>();
   private readonly names = new Map<string, string>();
+  private readonly options: RecordedOptions;
+  simulator: UploadSimulator;
+  shelf: DeletionLedger;
 
   constructor(
     readonly root: string,
     private readonly signer: LinkSigner,
-  ) {}
+    options: Partial<RecordedOptions> = {},
+  ) {
+    this.options = { simSeconds: options.simSeconds ?? DEFAULTS.simSeconds, now: options.now ?? DEFAULTS.now };
+    this.simulator = new UploadSimulator({ seconds: this.options.simSeconds, now: this.options.now, limits: LIMITS, tag });
+    this.shelf = new DeletionLedger(LIMITS.restore_days, this.options.now);
+  }
 
-  me(): Promise<Me> {
-    return this.read<Me>("api/me.json");
+  /** Tester "Start over": forget every made album, delete and rename (the month's usage goes back too). */
+  reset(): void {
+    this.names.clear();
+    this.simulator = new UploadSimulator({ seconds: this.options.simSeconds, now: this.options.now, limits: LIMITS, tag });
+    this.shelf = new DeletionLedger(LIMITS.restore_days, this.options.now);
+    console.info("tester data reset", { root: this.root });
+  }
+
+  async me(): Promise<Me> {
+    const me = await this.read<Me>("api/me.json");
+    const used = this.simulator.used();
+    const usage = me.usage && {
+      ...me.usage,
+      albums_used: me.usage.albums_used + used.albums,
+      photos_used: me.usage.photos_used + used.photos,
+    };
+    return { ...me, usage, limits: LIMITS };
   }
 
   async albums(): Promise<Album[]> {
-    const listed = await this.read<Album[]>("api/albums.json");
-    const trips = await this.trips();
-    return listed.filter((a) => trips.has(a.job_id));
+    return (await this.everyAlbum()).filter((a) => this.shelf.isShown(a.job_id));
   }
 
   async album(id: string): Promise<Album> {
-    return this.body<Album>(await this.trip(id), "album.json");
+    if (!this.shelf.isShown(id)) throw new ApiError(404, "not_found");
+    return this.anyAlbum(id);
   }
 
   async photos(id: string, best: Best): Promise<PhotosPage> {
@@ -83,6 +125,46 @@ export class RecordedFeed implements AlbumFeed {
     return this.signer.sign(`${trip}/${rel}`, `${photoId}.jpg`);
   }
 
+  // --- AlbumShelf (R6, R11) ---
+
+  async deletedAlbums(): Promise<Album[]> {
+    return this.shelf.listDeleted(await this.everyAlbum());
+  }
+
+  async deleteAlbum(id: string): Promise<void> {
+    this.shelf.delete(await this.album(id));
+  }
+
+  async restoreAlbum(id: string): Promise<Album> {
+    this.shelf.restore(id);
+    return this.album(id);
+  }
+
+  async deleteForGood(id: string): Promise<void> {
+    if (this.shelf.isGone(id)) throw new ApiError(404, "not_found");
+    this.shelf.deleteForGood(await this.anyAlbum(id));
+  }
+
+  // --- UploadDesk (R4), played through in memory ---
+
+  async limits(): Promise<UploadLimits> {
+    return LIMITS;
+  }
+
+  async createUpload(files: FileSpec[], name: string | null): Promise<UploadTicket> {
+    return this.simulator.createUpload(files, name);
+  }
+
+  async resign(uploadId: string, missing: number[]): Promise<Resigned> {
+    return this.simulator.resign(uploadId, missing);
+  }
+
+  async completeUpload(uploadId: string, name: string | null = null): Promise<UploadComplete> {
+    return this.simulator.completeUpload(uploadId, name);
+  }
+
+  // --- the recorded folder ---
+
   /** album id (the run id) -> trip folder, for every trip whose album.json is present. */
   async trips(): Promise<Map<string, string>> {
     const checks = await this.read<Checks>("api/checks.json").catch(() => ({}) as Checks);
@@ -100,10 +182,41 @@ export class RecordedFeed implements AlbumFeed {
     return this.read<T>(`${trip}/api/${file}`);
   }
 
+  /** Recorded albums whose trip is there, and the albums made here (newest first), deleted ones included. */
+  private async everyAlbum(): Promise<Album[]> {
+    const listed = await this.read<Album[]>("api/albums.json");
+    const trips = await this.trips();
+    const made = await Promise.all(this.simulator.madeIds().map((id) => this.anyAlbum(id)));
+    return [...made, ...listed.filter((a) => trips.has(a.job_id))];
+  }
+
+  /** An album whether deleted or not (for the Deleted list and delete for good). */
+  private async anyAlbum(id: string): Promise<Album> {
+    if (isSimulated(id)) return this.simulator.album(id, await this.body<Album>(await this.sampleTrip(), "album.json"));
+    return this.body<Album>(await this.recordedTrip(id), "album.json");
+  }
+
+  /** The trip folder an album's photos and people come from; a made album shows the sample once it is done. */
   private async trip(id: string): Promise<string> {
+    if (!this.shelf.isShown(id)) throw new ApiError(404, "not_found");
+    if (!isSimulated(id)) return this.recordedTrip(id);
+    if ((await this.anyAlbum(id)).state !== "done") throw new ApiError(409, "not_ready");
+    return this.sampleTrip();
+  }
+
+  private async recordedTrip(id: string): Promise<string> {
     const trip = (await this.trips()).get(id);
     if (!trip) throw new ApiError(404, "not_found");
     return trip;
+  }
+
+  /** The recorded trip with the fewest photos: what a tester's made album shows. */
+  private async sampleTrip(): Promise<string> {
+    const listed = await this.read<Album[]>("api/albums.json");
+    const trips = await this.trips();
+    const smallest = listed.filter((a) => trips.has(a.job_id)).sort((a, b) => a.n_photos - b.n_photos)[0];
+    if (!smallest) throw new ApiError(404, "not_found");
+    return trips.get(smallest.job_id)!;
   }
 
   private async has(trip: string): Promise<boolean> {

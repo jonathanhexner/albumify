@@ -2,6 +2,14 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-02 [FEATURE] spec-122 W3-W5: upload, progress, albums with Deleted, delete/restore, account
+**Files**: `web/**`, `scripts/export_web_contract.py`, `tests/public_api/test_web_contract.py`, `docs/architecture/classes.html`, `specs/122-public-website/*`
+**Change**: upload (limits first, refusal reasons, cost line, parallel send with retry and re-sign, resume after reload, wake lock; the tester build
+plays the send), progress (plain-word states, 5 s / 30 s poller paused when hidden, one tab asks, "taking longer" after 2 h), albums with a Deleted
+shelf, one delete story (confirm + Undo, restore, delete for good with the typed name), account basics; OpenAPI contract tests; taps T9-T11 within
+Google Photos; vitest 97, Playwright 75. Merged from lane/122-web-screens.
+**Reason**: spec-122 R4-R6, R11, R12; decision 34.
+
 ### 2027-01-02 [PERF] SIGHTING-172: public upload staging 1.07 -> 0.13 s a photo on Modal (1,000 photos ~2.2 min, target 15)
 **Files**: `sim_bench/serving/upload_stager.py`, `sim_bench/serving/staging.py`, `sim_bench/storage/object_store.py`, `scripts/public_upload_trial.py` (--start),
 `tests/serving/test_upload_stager.py` (ut_FasterStaging, 8), `docs/architecture/{classes,data_flow}.html`, SIGHTINGS, spec-120 updates
