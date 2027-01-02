@@ -2,6 +2,14 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-02 [FEATURE] spec-122 W0: album-service support for the website
+**Files**: `sim_bench/public_api/{errors,upload_links}.py` (new), `sim_bench/public_api/app.py`, `deleter.py` and related, `web/contract/{openapi,errors,limits}.json`,
+`web/lib/{api,errors}.ts`, `web/wording/en.json`, tests (84 new), spec-122 tasks/updates/REVIEW
+**Change**: machine error codes on every answer (40, exported to the web contract); limits on /v1/me; re-sign upload links; trip name at complete
+(409 lists missing files); beta terms + withdraw face grouping (`accounts.terms_accepted_at`); save-photo download link; delete for good now;
+failed albums free in the quota; report contact. Contract test green. Merged from lane/122-w0-service-support.
+**Reason**: the website's live client (spec-122 R3 R4 R8 R11 R14).
+
 ### 2027-01-02 [FEATURE] spec-127 picks fix round 1 (Gate 1 loop)
 **Files**: `sim_bench/album/{soft_frames,moment_dedup,moment_chooser}.py` (new), `sim_bench/portrait_analysis/eye_scorer.py` (new), `scripts/picks_replay.py` (new),
 `sim_bench/album/best_picker.py`, `normalizer.py`, `sim_bench/quality_assessment/{noise_robust,rule_based,photo_scoring,quality_filter}.py`,
