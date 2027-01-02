@@ -17,7 +17,16 @@
                                   (``jobs/<id>/``: display, view, faces, results), the run and album rows in the API
                                   tables, content reports, the job rows (photos, faces, people, edits, steps go
                                   with it) and its claim on the Modal inputs (``release_inputs``; a failure is
-                                  logged, ``purge_inputs`` removes unused inputs after 7 days anyway)
+                                  logged, ``purge_inputs`` removes unused inputs after 7 days anyway); then the
+                                  feature cache's ``staged:`` rows no one used for ``retention_days`` (7) expire
+
+Every purge of a job (both paths) also removes (SIGHTING-173):
+    the feature cache rows of its photos (``universal_cache`` ``staged:<sha16>/...``: face fingerprints, scores),
+        for each photo folder no other job still has a photo of (``photos.input_key``: the same photo uploaded
+        by another album, a re-run, or another account keeps them until that job's own purge); rows of other
+        keys (the owner's own runs on plain folders) are never touched
+    its working folder on the Modal jobs Volume (``remove_scratch``: the daily sweep only; the API has no Volume,
+        so the next sweep removes the folders of jobs it purged, ``JobScratch.remove_orphans``)
 
 A deleted album still counts against the month's quota (uploads rows are what quota counts), so the purge holds an
 album whose upload counts this month until the month is over, and "delete for good now" keeps a bare upload row
@@ -41,6 +50,7 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import FAILED, LIVE, TERMINAL
 from sim_bench.control.models import Account, ContentReport, Job, Photo, Upload
 from sim_bench.public_api.limits import Limits, load_limits, month_start
+from sim_bench.serving import feature_retention
 from sim_bench.serving.job_store import INPUTS_PREFIX   # photos.input_key of a staged input: inputs/<sha16>/<photo>
 from sim_bench.storage.object_store import ObjectStore
 
@@ -52,6 +62,7 @@ __all__ = ["AlbumDeleter", "DeleteRefused", "PurgeResult", "BUSY", "TOO_LATE", "
 BUSY, TOO_LATE, ACCOUNT_DELETED = "busy", "too_late", "account_deleted"
 
 ReleaseInputs = Callable[[str, List[str]], object]
+RemoveScratch = Callable[[str], object]
 
 
 class DeleteRefused(Exception):
@@ -69,6 +80,7 @@ class PurgeResult:
     accounts: List[str] = field(default_factory=list)    # purged, with every album in them
     held: List[str] = field(default_factory=list)        # due, kept for now: counted this month, or still running
     failed: List[str] = field(default_factory=list)      # an error, logged; the next sweep tries again
+    cache_expired: int = 0                               # staged feature-cache rows unused for retention_days
 
 
 def _now() -> datetime:
@@ -83,14 +95,18 @@ class AlbumDeleter:
     def __init__(self, db: ControlDB, *, limits: Optional[Limits] = None, clock: Callable[[], datetime] = _now,
                  jobs_store: Optional[ObjectStore] = None, uploads_store: Optional[ObjectStore] = None,
                  release_inputs: Optional[ReleaseInputs] = None,
-                 api_sessions: Optional[Callable[[], Session]] = None):
+                 api_sessions: Optional[Callable[[], Session]] = None,
+                 remove_scratch: Optional[RemoveScratch] = None):
         """``jobs_store``: the job objects (R2 under ``jobs/``); ``uploads_store``: the originals (R2 under
         ``uploads/``); ``release_inputs(job_id, keys)``: drop the job's claim on its Modal inputs. The three are
         needed by :meth:`purge_expired` only (the API's delete and restore touch rows alone). ``api_sessions``: the
-        API tables (``pipeline_runs``, ``albums``), by default the same database as ``db`` (spec-117 R2)."""
+        API tables (``pipeline_runs``, ``albums``, the feature cache ``universal_cache``), by default the same
+        database as ``db`` (spec-117 R2). ``remove_scratch(job_id)``: delete the job's folder on the Modal jobs
+        Volume (the daily sweep, which mounts it; a failure is logged, the next sweep's orphan pass retries)."""
         self.db, self._clock = db, clock
         self.limits = limits or load_limits()
         self.jobs_store, self.uploads_store, self._release = jobs_store, uploads_store, release_inputs
+        self._remove_scratch = remove_scratch
         self._api_sessions = api_sessions or sessionmaker(bind=db.engine, expire_on_commit=False)
 
     def restore_until(self, deleted_at: datetime) -> datetime:
@@ -233,9 +249,29 @@ class AlbumDeleter:
         for account_id in accounts:
             self._purge_account(account_id, res)
         self._drop_quota_rows(this_month)
-        logger.info("purge: %d albums, %d accounts removed; %d held, %d failed", len(res.albums),
-                    len(res.accounts), len(res.held), len(res.failed))
+        res.cache_expired = self.expire_cache(now)
+        logger.info("purge: %d albums, %d accounts removed; %d held, %d failed; %d cache rows expired",
+                    len(res.albums), len(res.accounts), len(res.held), len(res.failed), res.cache_expired)
         return res
+
+    def expire_cache(self, now: datetime) -> int:
+        """Delete the feature cache's ``staged:`` rows not used for ``retention_days`` (SIGHTING-173): a missed purge,
+        or a photo whose album outlived its cache, leaves nothing longer. Never fatal (the next sweep tries again)."""
+        naive_utc = _utc(now).astimezone(timezone.utc).replace(tzinfo=None)             # as the cache stores it
+        cutoff = naive_utc - timedelta(days=self.limits.retention_days)
+        session = self._api_sessions()
+        try:
+            n = feature_retention.expire(session, cutoff)
+            session.commit()
+        except Exception:
+            session.rollback()
+            logger.exception("purge: expired feature cache rows not removed; the next sweep tries again")
+            return 0
+        finally:
+            session.close()
+        if n:
+            logger.info("purge: %d feature cache rows unused for %d days removed", n, self.limits.retention_days)
+        return n
 
     def _purge_account(self, account_id: str, res: PurgeResult) -> None:
         with self.db.read_session() as s:
@@ -274,9 +310,10 @@ class AlbumDeleter:
             with self.db.read_session() as s:
                 keys = [k[len(INPUTS_PREFIX):] for k in s.scalars(select(Photo.input_key).where(
                     Photo.job_id == job_id, Photo.input_key.like(f"{INPUTS_PREFIX}%")))]
+                unshared = self._unshared_folders(s, job_id, keys)
             n_up = self.uploads_store.delete_prefix(f"{job_id}/")        # a re-run has none of its own
             n_job = self.jobs_store.delete_prefix(f"{job_id}/")
-            self._delete_api_rows(job_id)
+            self._delete_api_rows(job_id, unshared)
             with self.db.session() as s:
                 if keep_count:
                     s.execute(update(Upload).where(Upload.id == job_id)
@@ -291,15 +328,31 @@ class AlbumDeleter:
             logger.exception("purge: album %s not removed; the next sweep tries again", job_id)
             return False
         self._release_inputs(job_id, keys)
-        logger.info("purge: album %s removed (%d originals, %d job files)", job_id, n_up, n_job)
+        self._remove_job_scratch(job_id)
+        logger.info("purge: album %s removed (%d originals, %d job files; cache rows of %d photo folders, the "
+                    "rest shared)", job_id, n_up, n_job, len(unshared))
         return True
 
-    def _delete_api_rows(self, job_id: str) -> None:
+    @staticmethod
+    def _unshared_folders(s: Session, job_id: str, keys: Sequence[str]) -> List[str]:
+        """The photo folders (sha16) of ``keys`` no other job has a photo of: staged inputs are shared by content
+        between albums, re-runs and accounts, and so is their feature cache."""
+        folders = sorted({feature_retention.folder_of(k) for k in keys})
+        folder = func.substr(Photo.input_key, len(INPUTS_PREFIX) + 1, feature_retention.FOLDER_LEN)
+        claimed = set()
+        for i in range(0, len(folders), 1000):
+            claimed.update(s.scalars(select(folder).distinct().where(
+                Photo.job_id != job_id, Photo.input_key.like(f"{INPUTS_PREFIX}%"),
+                folder.in_(folders[i:i + 1000]))))
+        return [f for f in folders if f not in claimed]
+
+    def _delete_api_rows(self, job_id: str, cache_folders: Sequence[str] = ()) -> None:
         from sim_bench.serving.run_rows import delete_album_if_empty, delete_run_rows
 
         session = self._api_sessions()
         try:
             delete_album_if_empty(session, delete_run_rows(session, job_id))
+            feature_retention.forget(session, cache_folders)       # SIGHTING-173: fingerprints and scores
             session.commit()
         except Exception:
             session.rollback()
@@ -314,3 +367,11 @@ class AlbumDeleter:
             self._release(job_id, list(keys))
         except Exception as e:                  # never fatal: purge_inputs removes unused inputs after 7 days
             logger.warning("purge: album %s inputs claim not released (%s: %s)", job_id, type(e).__name__, e)
+
+    def _remove_job_scratch(self, job_id: str) -> None:
+        if self._remove_scratch is None:
+            return
+        try:
+            self._remove_scratch(job_id)
+        except Exception as e:                  # never fatal: the next sweep's JobScratch.remove_orphans retries
+            logger.warning("purge: album %s working folder not removed (%s: %s)", job_id, type(e).__name__, e)

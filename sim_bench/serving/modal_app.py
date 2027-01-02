@@ -496,7 +496,10 @@ def sweep_queue() -> dict:
 #
 #   sweep()        daily: originals older than 7 days deleted from R2 uploads/ (RetentionSweeper, R14; kept while
 #                  a queued or staging job still reads them), then albums and accounts deleted over 30 days ago
-#                  purged everywhere (AlbumDeleter.purge_expired, R13), their claim on albumify-inputs dropped
+#                  purged everywhere (AlbumDeleter.purge_expired, R13), their claim on albumify-inputs dropped,
+#                  their feature cache rows and albumify-jobs folder removed (SIGHTING-173); then the jobs folders
+#                  of albums "delete for good now" purged from the API (JobScratch.remove_orphans), and staged
+#                  feature cache rows unused for 7 days
 #   public_api()   the website's API (sim_bench/public_api/app.py) at a public HTTPS address; /health needs no
 #                  sign-in. Keys only from the albumify-cloud secret: DATABASE_URL, R2_*, CLERK_ISSUER.
 #
@@ -505,10 +508,12 @@ def sweep_queue() -> dict:
 # tests/serving/test_modal_images.py checks each image installs every package its code imports.
 # ---------------------------------------------------------------------------------------------
 
-@cpu_app.function(image=upload_image, timeout=3600, volumes={INPUTS_DIR: inputs_vol},
+@cpu_app.function(image=upload_image, timeout=3600, volumes={INPUTS_DIR: inputs_vol, JOBS_DIR: jobs_vol},
                   secrets=[modal.Secret.from_name(CLOUD_SECRET)], schedule=modal.Period(days=1), max_containers=1)
 def sweep() -> dict:
-    """Daily (spec-120 R13, R14): delete expired originals, purge expired deleted albums and accounts."""
+    """Daily (spec-120 R13, R14; SIGHTING-173): delete expired originals, purge expired deleted albums and accounts
+    (with their feature cache rows and jobs-Volume folders), the folders of albums purged from the API, and
+    staged feature cache rows unused for 7 days. One Neon wake."""
     import time
     from pathlib import Path
 
@@ -516,6 +521,7 @@ def sweep() -> dict:
     from sim_bench.public_api.deleter import AlbumDeleter
     from sim_bench.public_api.limits import load_limits
     from sim_bench.serving.input_retention import release
+    from sim_bench.serving.job_scratch import JobScratch
     from sim_bench.serving.retention import RetentionSweeper
     from sim_bench.serving.runners import require_shared_db
     from sim_bench.storage.object_store import R2ObjectStore
@@ -524,16 +530,22 @@ def sweep() -> dict:
     with log_boundary("modal sweep", "daily"):
         require_shared_db("modal_cpu")
         inputs_vol.reload()
+        jobs_vol.reload()
         db, limits, r2 = ControlDB(), load_limits(), R2ObjectStore.from_env()
-        uploads = r2.under("uploads/")
-        swept = RetentionSweeper(db, uploads, retention_days=limits.retention_days).calc()
-        purged = AlbumDeleter(db, limits=limits, jobs_store=r2, uploads_store=uploads,
-                              release_inputs=lambda job_id, keys: release(Path(INPUTS_DIR), job_id, keys,
-                                                                          time.time())).purge_expired()
-        inputs_vol.commit()
+        uploads, scratch = r2.under("uploads/"), JobScratch(JOBS_DIR)
+        try:
+            swept = RetentionSweeper(db, uploads, retention_days=limits.retention_days).calc()
+            purged = AlbumDeleter(db, limits=limits, jobs_store=r2, uploads_store=uploads,
+                                  release_inputs=lambda job_id, keys: release(Path(INPUTS_DIR), job_id, keys,
+                                                                              time.time()),
+                                  remove_scratch=scratch.remove).purge_expired()
+            orphans = scratch.remove_orphans(db)
+        finally:
+            inputs_vol.commit()
+            jobs_vol.commit()
     return {"originals_deleted": swept.deleted, "originals_kept": swept.kept, "originals_failed": swept.failed,
             "albums_purged": purged.albums, "accounts_purged": purged.accounts, "held": purged.held,
-            "purge_failed": purged.failed}
+            "purge_failed": purged.failed, "cache_rows_expired": purged.cache_expired, "scratch_removed": orphans}
 
 
 api_image = (

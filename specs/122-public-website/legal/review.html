@@ -308,10 +308,8 @@ the site's words and the drafts ever differ).</p>
   R2o --&gt; M[&quot;Modal computers&lt;br/&gt;prepare photos, find + group faces&lt;br/&gt;working copies &lt;b&gt;7 days unused&lt;/b&gt;&quot;]
   M -- &quot;screen + full copies (no location), face pictures&quot; --&gt; R2a[&quot;Cloudflare R2&lt;br/&gt;album files&lt;br/&gt;&lt;b&gt;until you delete + 30 days&lt;/b&gt;&quot;]
   M -- &quot;picks, reasons, face boxes, names, date + place numbers&quot; --&gt; N[&quot;Neon database (US East)&lt;br/&gt;&lt;b&gt;until you delete + 30 days&lt;/b&gt;&quot;]
-  M -. &quot;face fingerprints + scores (cache)&quot; .-&gt; C[&quot;Neon feature cache&lt;br/&gt;&lt;b&gt;no expiry: gap C1&lt;/b&gt;&quot;]
-  U -- &quot;sign-in&quot; --&gt; K[&quot;Clerk&lt;br/&gt;email, sign-in id&quot;]
-  classDef gap fill:#FDECEC,stroke:#B3261E,color:#1B1714
-  class C gap</code></pre>
+  M -. &quot;face fingerprints + scores (cache)&quot; .-&gt; C[&quot;Neon feature cache&lt;br/&gt;&lt;b&gt;with the album, 7 days unused&lt;/b&gt;&quot;]
+  U -- &quot;sign-in&quot; --&gt; K[&quot;Clerk&lt;br/&gt;email, sign-in id&quot;]</code></pre>
 <h2 id="your-choices">Your choices</h2>
 <table>
 <thead>
@@ -327,15 +325,13 @@ the site's words and the drafts ever differ).</p>
 <tr>
 <td>C1</td>
 <td><strong>Face data left behind on delete</strong> (F7, F8): face
-fingerprints and photo scores stay in the feature cache with no expiry;
-the worker's folder on Modal may keep each album's results</td>
+fingerprints and photo scores stayed in the feature cache with no
+expiry; the worker's folder on Modal kept each album's results</td>
 <td>(a) fix before the beta widens: remove them with the album and give
-the cache a 7-day limit for uploads; (b) keep and say so (the draft's
-line "Not yet removed on delete")</td>
-<td><strong>(a)</strong>: a privacy page should not need that line;
-BIPA-style laws want a destruction deadline</td>
-<td>~1-2 days (a sighting + a small spec); until then the line
-stays</td>
+the cache a 7-day limit for uploads; (b) keep and say so</td>
+<td><strong>(a), done</strong> (SIGHTING-173, 2 Jan 2027): the draft now
+states the real retention under "Deleting"</td>
+<td>done; live after the next deploy</td>
 </tr>
 <tr>
 <td>C2</td>
@@ -422,6 +418,9 @@ They are kept a little longer only if an album you asked for has not
 started yet.</li>
 <li>Smaller working copies we make to choose your photos: deleted once
 no album has used them for 7 days.</li>
+<li>Face fingerprints and photo scores worked out from your photos, kept
+so the same photo isn't worked out twice: deleted once nothing has used
+them for 7 days.</li>
 <li>Your album: a screen copy and a full-size copy of each photo, with
 the location removed, the face pictures and names you gave, and why each
 photo was picked or left out. Kept until you delete the album.</li>
@@ -446,10 +445,12 @@ still works.</li>
 <li>Delete your account and every album is hidden at once. You can
 restore it for 30 days; then everything is removed. Until the button is
 on the Account page, write to [contact address] and we will do it.</li>
-<li>Not yet removed on delete: the face fingerprints and photo scores we
-keep to avoid recomputing the same photo. We are fixing this before the
-beta opens wider. [OWNER: remove this line once fixed, see choice
-C1.]</li>
+<li>When an album is removed (at once with "Delete for good now", or
+after the 30 days), the face fingerprints and photo scores worked out
+from its photos are removed with it, unless another album still holds
+the very same photo; then they go with the last such album, or 7 days
+after they were last used. The album's working files on our processing
+computers go within a day.</li>
 </ul>
 <h4 id="faces">Faces</h4>
 <p>Face grouping finds the faces in your photos and puts the same
@@ -531,8 +532,9 @@ GDPR-aware and jurisdiction-neutral.</li>
 <li><strong>Face data is biometric data</strong> (GDPR Art. 9; Illinois
 BIPA; Texas, Washington). Is the consent screen "explicit" enough? BIPA
 also wants a written retention schedule and a destruction deadline: the
-F7 gap (face fingerprints kept with no expiry) must be fixed before any
-US user in those states, and arguably before launch.</li>
+F7 gap (face fingerprints kept with no expiry) is fixed (SIGHTING-173):
+removed with the album, and at most 7 days after their last use. Check
+that this schedule, written down here, is enough for those states.</li>
 <li><strong>People in photos who are not users</strong> (friends,
 children). The draft puts the duty on the uploader and keeps face groups
 private to them. A lawyer should say whether that is enough, or whether
@@ -751,33 +753,49 @@ group faces) is computed for each face</td>
 </tr>
 <tr>
 <td>F7</td>
-<td><strong>GAP:</strong> the face fingerprints and photo scores are
-also kept in a shared feature cache, keyed by the photo's content and
-file name, with no expiry; deleting an album or the account does not
-remove them</td>
-<td><code>sim_bench/serving/curate_job.py</code>
-<code>feature_cache_config</code> (the one database,
-<code>DATABASE_URL</code>);
-<code>sim_bench/pipeline/cache_handler.py</code> key
-<code>staged:&lt;sha16&gt;/&lt;name&gt;.jpg</code>;
-<code>sim_bench/api/database/models.py</code>
-<code>UniversalCache</code> (no expiry column);
-<code>sim_bench/public_api/deleter.py</code> purges uploads,
-<code>jobs/&lt;id&gt;/</code>, rows, reports and input claims,
-<strong>not</strong> <code>universal_cache</code> (grep: only
-<code>scripts/clear_face_embedding_cache.py</code>, a manual tool). The
-draft says so plainly until it is fixed (owner choice C1)</td>
+<td>Face fingerprints and photo scores are also kept in a shared feature
+cache, keyed by the photo's content and file name. They are removed when
+an album is removed ("delete for good now" at once, else the 30-day
+purge), unless another album (any account) still holds the same photo;
+then with the last such album. Every such row is also deleted once
+nothing has used it for 7 days. Rows of the owner's own runs on plain
+folders are not touched</td>
+<td>SIGHTING-173 (fixed 2027-01-02). Cache:
+<code>sim_bench/serving/curate_job.py</code>
+<code>feature_cache_config</code> (the one database); key
+<code>staged:&lt;sha16&gt;/&lt;name&gt;.jpg</code>
+(<code>sim_bench/pipeline/cache_handler.py</code>
+<code>CONTENT_PREFIX</code>). On purge:
+<code>sim_bench/public_api/deleter.py</code>
+<code>AlbumDeleter._purge_job</code> -&gt;
+<code>_unshared_folders</code> (photo folders no other job's
+<code>photos.input_key</code> names) -&gt; <code>_delete_api_rows</code>
+-&gt; <code>sim_bench/serving/feature_retention.py</code>
+<code>forget</code>; a failure keeps the album to purge again. Expiry:
+<code>AlbumDeleter.expire_cache</code> (end of
+<code>purge_expired</code>, daily <code>modal_app.py::sweep</code>;
+<code>configs/public.yaml</code> <code>retention_days: 7</code>) -&gt;
+<code>feature_retention.expire</code> (<code>last_accessed</code>, moved
+on by a read at most once a day:
+<code>feature_retention.UsageCacheHandler</code>, the worker's cache
+handler in <code>curate_job.py</code>). Tests:
+<code>tests/public_api/test_purge_features.py</code>,
+<code>tests/serving/test_feature_retention.py</code></td>
 </tr>
 <tr>
 <td>F8</td>
-<td><strong>To confirm:</strong> the worker's own working folder on
-Modal (<code>albumify-jobs</code>) holds each album's results bundle and
-face pictures; no daily job removes them there</td>
-<td><code>modal_app.py</code> <code>jobs_vol</code>,
-<code>_curate_job</code> (<code>JobStore(JOBS_DIR)</code> scratch);
-<code>input_retention.purge(legacy_jobs_root=...)</code> removes only
-<code>&lt;job&gt;/input/*.jpg</code>. The draft does not claim this is
-removed (owner choice C1)</td>
+<td>The worker's own working folder on Modal
+(<code>albumify-jobs</code>: results bundle with the face fingerprints,
+face pictures) is removed within a day of the album's removal</td>
+<td>SIGHTING-173. <code>sim_bench/serving/job_scratch.py</code>
+<code>JobScratch.remove</code> (the daily
+<code>modal_app.py::sweep</code> mounts the Volume and passes it as
+<code>AlbumDeleter(remove_scratch=...)</code>), and
+<code>JobScratch.remove_orphans</code> in the same sweep for albums
+"delete for good now" removed from the API (no Volume there):
+<code>up-...</code> folders whose job row is gone. Tests:
+<code>tests/serving/test_job_scratch.py</code>,
+<code>test_purge_features.py::ut_RemoveScratch</code></td>
 </tr>
 <tr>
 <td>F9</td>

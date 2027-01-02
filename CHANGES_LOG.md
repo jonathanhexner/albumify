@@ -2,6 +2,15 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-02 [BUGFIX] SIGHTING-173: deleting removes face fingerprints and scores; 7-day cache expiry; sweep removes job folders
+**Files**: `sim_bench/public_api/deleter.py`, `sim_bench/serving/{feature_retention,job_scratch}.py` (new), `sim_bench/serving/{curate_job,modal_app}.py`,
+`sim_bench/public_api/app.py`, `specs/122-public-website/legal/{privacy,facts,choices,review}.md`, `web/wording/en.json`, `web/tests/unit/legal.test.ts`,
+`docs/architecture/*`, tests (24 new)
+**Change**: purge deletes `staged:` cache rows of photos no other job claims; daily expiry of `staged:` rows unused for 7 days (reads count as use,
+UsageCacheHandler); the Modal sweep removes `albumify-jobs/<id>/`; the privacy draft states the real retention (C1 done; still a draft).
+public_api 501 passed, serving/control/architecture 498, web 158; gate v2 PASS. Merged from fix/173-purge-face-cache.
+**Reason**: "deleting removes your data" (legal choice C1; decision 37).
+
 ### 2027-01-02 [FEATURE] spec-122 W2: public pages, consent screen, sealed examples, legal drafts (await owner approval)
 **Files**: `web/**` (landing, /how, /privacy, /terms, /showcase/[slug], footer, /welcome consent, Account withdraw), `specs/122-public-website/legal/`
 (privacy.md, terms_beta.md, consent_faces.md, facts.md F1-F35, choices.md C1-C8, review.html), spec-122 tasks/updates/REVIEW, SIGHTINGS (173)

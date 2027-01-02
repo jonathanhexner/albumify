@@ -7,6 +7,13 @@ This file tracks lessons learned from bugs and issues to prevent repeating past 
 <!-- Add new entries at the top, newest first -->
 
 
+### 2027-01-02: a shared cache is personal data too; give every derived store a delete path (SIGHTING-173)
+**What happened**: the purge removed uploads, R2 objects, rows and input claims, but the feature cache (face fingerprints
+keyed by photo content, shared across accounts) and the Modal jobs Volume were never in its list, so "delete" left face data.
+**Prevention**: when a store keeps anything derived from a public upload, add its delete rule in the same change and a
+`legal/facts.md` row naming the code; content-addressed data is deleted only when no other job still claims it
+(`AlbumDeleter._unshared_folders`), with an age expiry as the safety net (needs a "last used" that reads actually move).
+
 ### 2027-01-02: never remove an agent's worktree while its background commands run
 **What happened**: the integrator ran `git worktree remove --force` on `D:/albumify-lanes/web2` right after the agent reported "done", but
 the agent's full `tests/public_api` run was still going in the background; the run lost its files and ended with 36 failed / 53 errors.
