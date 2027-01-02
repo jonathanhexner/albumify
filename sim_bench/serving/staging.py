@@ -24,9 +24,12 @@ from sim_bench.serving.job_store import INPUT_SUFFIXES
 logger = logging.getLogger(__name__)
 
 __all__ = ["downsample", "downsample_image", "draft_for", "open_photo", "select_images", "collect_images", "ANALYSIS_EDGE",
-           "GPS_IFD"]
+           "GPS_IFD", "DETAIL_EDGE", "DETAIL_SUFFIX", "detail_path", "detail_copy_of", "staged_copies"]
 
 ANALYSIS_EDGE = 768
+# spec-127 R1: a 1536 px "detail" copy beside each 768 px input, for face close-ups (eyes of faces too small at 768)
+DETAIL_EDGE = 1536
+DETAIL_SUFFIX = ".detail.jpg"
 GPS_IFD = 0x8825          # EXIF pointer to the GPS block: the only tag a user-facing copy drops
 
 
@@ -119,6 +122,29 @@ def _turned(img: Image.Image) -> Image.Image:
         logger.warning("Orientation of %s unreadable (%s): copy left as stored",
                        getattr(img, "filename", "") or "a photo", type(e).__name__)
         return img
+
+
+def detail_path(image_path: Path | str) -> Path:
+    """Where the detail copy of a staged input lives: ``<sha16>/<stem>.detail.jpg`` beside ``<sha16>/<stem>.jpg``."""
+    p = Path(image_path)
+    return p.with_name(p.stem + DETAIL_SUFFIX)
+
+
+def detail_copy_of(image_path: Path | str) -> Optional[Path]:
+    """The detail copy of an analysed image if one was staged (None: an older input or a plain folder photo)."""
+    p = detail_path(image_path)
+    return p if Path(image_path).name != p.name and p.is_file() else None
+
+
+def staged_copies(path: Path, need_input: bool = True, need_detail: bool = True
+                  ) -> Tuple[Optional[bytes], Optional[bytes]]:
+    """(768 px input, 1536 px detail copy) of a photo file from one decode; a copy not needed is None. The input is
+    byte-identical to :func:`downsample`."""
+    _heif()
+    with Image.open(path) as img:
+        staged = _downsample(img, ANALYSIS_EDGE) if need_input else None
+        detail = _downsample(img, DETAIL_EDGE) if need_detail else None
+    return staged, detail
 
 
 def downsample(path: Path, max_edge: int = ANALYSIS_EDGE) -> bytes:

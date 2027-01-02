@@ -52,6 +52,17 @@ class ut_Classify:
         assert out["b"][0] == NOT_SELECTED and out["c"][0] == NOT_SELECTED
 
 
+class ut_MomentTwin:
+    def test_moment_twin_is_near_dup(self):
+        """spec-127 R7: a pick removed as the same moment as another pick is near_dup of it, in any scene or none."""
+        labels = {"a": 0, "b": 3, "n": -1, "m": 0}
+        out = classify({"a", "b", "n", "m"}, ["a"], labels, {}, {}, near_dup_of={},
+                       moment_twin_of={"b": "a", "n": "a", "m": "gone"})
+        assert out["b"] == (NEAR_DUP, "a stronger shot of this moment was kept", ["a"])   # another scene
+        assert out["n"][0] == NEAR_DUP and out["n"][2] == ["a"]                          # no scene
+        assert out["m"][0] == NOT_SELECTED                                              # twin not a pick
+
+
 class ut_Normalize:
     def _ctx(self):
         return SimpleNamespace(

@@ -14,6 +14,7 @@ from sim_bench.quality_assessment.base import QualityAssessor
 from sim_bench.quality_assessment.noise_robust import (
     estimate_sensor_noise_sigma,
     noise_robust_laplacian_var,
+    region_laplacian_var,
     noise_sigma_to_score,
 )
 
@@ -322,9 +323,12 @@ class RuleBasedQuality(QualityAssessor):
         colorfulness = self._compute_colorfulness(img)
         contrast = self._compute_contrast(gray)
 
+        region = region_laplacian_var(gray, noise_sigma)        # spec-127: the sharpest 4x4 tile
         scores = {
             'sharpness_raw': sharpness,
             'sharpness_normalized': self._normalize_sharpness(sharpness),
+            'sharpness_region_raw': region,
+            'sharpness_region': self._normalize_sharpness(region),
             'exposure': exposure,
             'colorfulness_raw': colorfulness,
             'colorfulness_normalized': self._normalize_colorfulness(colorfulness),

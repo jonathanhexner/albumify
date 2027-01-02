@@ -22,9 +22,9 @@ class ImageMetrics(BaseModel):
     sharpness: Optional[float] = None
     cluster_id: Optional[int] = None
     face_count: Optional[int] = None
-    face_pose_scores: Optional[list[float]] = None
-    face_eyes_scores: Optional[list[float]] = None
-    face_smile_scores: Optional[list[float]] = None
+    face_pose_scores: Optional[list[Optional[float]]] = None   # None = not read (spec-127)
+    face_eyes_scores: Optional[list[Optional[float]]] = None   # None = not read (spec-127)
+    face_smile_scores: Optional[list[Optional[float]]] = None   # None = not read (spec-127)
     is_selected: bool = False
     # spec-084 composite breakdown + decision reason.
     quality_score: Optional[float] = None

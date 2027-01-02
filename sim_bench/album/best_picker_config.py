@@ -74,6 +74,17 @@ SELECT_BEST_SCHEMA = {
             "description": "spec-118 R14: an unpicked photo is a near-duplicate of a pick of its scene "
                            "only if at least dissimilarity_threshold similar AND within this many minutes"
         },
+        "moment_dedup": {
+            "type": "object",
+            "properties": {
+                "enabled": {"type": "boolean", "default": True},
+                "similarity": {"type": "number", "default": 0.85},
+                "minutes": {"type": "number", "default": 10},
+                "confident_only": {"type": "boolean", "default": True},
+            },
+            "description": "spec-127: after selection, picks of one moment across face groups and scenes keep one "
+                           "frame (person penalty, then IQA)"
+        },
         "quality_strategy": {
             "type": "string",
             "default": "siamese_refinement",

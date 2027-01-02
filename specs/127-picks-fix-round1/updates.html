@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>updates</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="updates.md">updates.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-127-updates-newest-first"
+id="toc-spec-127-updates-newest-first">spec-127 updates (newest
+first)</a>
+<ul>
+<li><a
+href="#2027-01-02--built-measured-offline-and-on-l4-b-and-c-ship-a-ships-off"
+id="toc-2027-01-02--built-measured-offline-and-on-l4-b-and-c-ship-a-ships-off">2027-01-02
+— built, measured offline and on L4; B and C ship, A ships off</a></li>
+<li><a href="#2027-01-02--drafted-offline-evidence-gathered"
+id="toc-2027-01-02--drafted-offline-evidence-gathered">2027-01-02 —
+drafted, offline evidence gathered</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-127-updates-newest-first">spec-127 updates (newest
+first)</h1>
+<h2
+id="2027-01-02--built-measured-offline-and-on-l4-b-and-c-ship-a-ships-off">2027-01-02
+— built, measured offline and on L4; B and C ship, A ships off</h2>
+<p><strong>Verdict by the "rises, drops on none" rule (owner decision
+33), Slovakia owner labels:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Slovakia</th>
+<th>Picks</th>
+<th>Best 10</th>
+<th>Best 30</th>
+<th>All picks</th>
+<th>Missed</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before (a212e2bb, cloud)</td>
+<td>373</td>
+<td>10/10</td>
+<td>24/26</td>
+<td>214/288 (74.3%)</td>
+<td>34</td>
+<td></td>
+</tr>
+<tr>
+<td>A1 eyes: detail copy, unknown, closed &lt; 0.15 (offline)</td>
+<td>381</td>
+<td>9/10</td>
+<td>25/26</td>
+<td>210/283 (74.2%)</td>
+<td>38</td>
+<td>fails (Best 10, all)</td>
+</tr>
+<tr>
+<td>A2 smile penalty off (offline)</td>
+<td>378</td>
+<td>8/9</td>
+<td>22/24</td>
+<td>215/290 (74.1%)</td>
+<td>33</td>
+<td>fails</td>
+</tr>
+<tr>
+<td>B sharpest region, floor 0.1, relative cut (offline)</td>
+<td>389</td>
+<td>10/10</td>
+<td>24/26</td>
+<td>220/294 (74.8%)</td>
+<td>28</td>
+<td><strong>passes</strong></td>
+</tr>
+<tr>
+<td>C dedup, plain composite chooser (offline)</td>
+<td>298</td>
+<td>9/10</td>
+<td>25/26</td>
+<td>184/234 (78.6%)</td>
+<td>64</td>
+<td>fails (Best 10)</td>
+</tr>
+<tr>
+<td>C dedup, MomentChooser (offline)</td>
+<td>297</td>
+<td>8/9</td>
+<td>23/25</td>
+<td>186/237 (78.5%)</td>
+<td>62</td>
+<td>fails (Best 10)</td>
+</tr>
+<tr>
+<td>C dedup, MomentChooser, confident only (offline)</td>
+<td>351</td>
+<td>10/10</td>
+<td>24/26</td>
+<td>208/271 (76.8%)</td>
+<td>40</td>
+<td><strong>passes</strong></td>
+</tr>
+<tr>
+<td>B + C confident only (offline)</td>
+<td>367</td>
+<td>10/10</td>
+<td>24/26</td>
+<td>214/277 (77.3%)</td>
+<td>34</td>
+<td>passes</td>
+</tr>
+<tr>
+<td><strong>B + C confident only, L4 re-run e817c3b5</strong></td>
+<td>362</td>
+<td>10/10</td>
+<td>24/26</td>
+<td>213/274 (77.7%)</td>
+<td>35</td>
+<td><strong>passes</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Nine eyes calibrations were replayed (minimum face 30/40/50 px,
+threshold 0.10/0.15/0.5, majority of faces, lighter weight, penalty
+off); none raised all picks without dropping Best 10 or Best 30. Turning
+today's eyes penalty off also loses (210/285): today's 768 px rule
+helps. So production keeps today's eyes rule (faces &gt;= 50 px, closed
+below 0.5, smile -0.05) and
+<code>serving.yaml detail_copies: false</code>; the new code (detail
+crops, <code>None</code> for unread faces) is in place for the next
+calibration on three trips.</p>
+<p><strong>Chooser, 42 owner split pairs</strong> (run a212e2bb, pairs
+of picks &gt;= 0.85 similar and &lt;= 10 min apart where the owner kept
+one): <code>MomentChooser</code> (person penalty, then IQA) 29/42, plain
+composite 25/42; it is confident on 17 pairs and right on 15 (the
+composite picks the same 15). Candidate rules tried on the same pairs:
+IQA 25, AVA 17, region sharpness 21 (20 ties), eyes 16, earlier frame
+22; no held-out set, so the 29 is not proven. Shipping "confident only"
+means the 23 twins removed on Slovakia are all clear-penalty or &gt;=
+0.1 composite cases.</p>
+<p><strong>Cloud runs (branch worker deployed 2027-01-02 ~05:45 JST,
+<code>albumify-curator</code> + <code>albumify-curator-cpu</code>; every
+production run uses this branch until merge):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Trip</th>
+<th>Before</th>
+<th>After</th>
+<th>Picks</th>
+<th>Removed by the blur cut</th>
+<th>Soft kept</th>
+<th>Twins removed</th>
+<th>Score (labels)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slovakia</td>
+<td>a212e2bb</td>
+<td>e817c3b5 (A10G, 615 s wall)</td>
+<td>373 -&gt; 362</td>
+<td>36 -&gt; 2</td>
+<td>10</td>
+<td>23 (owner: 11 drop removed / kept frame kept; 2 wrong way; 3 both
+kept; 7 unlabelled)</td>
+<td>owner: 10/10, 24/26, 214/288 -&gt; 213/274</td>
+</tr>
+<tr>
+<td>Germany</td>
+<td>bd5c255c</td>
+<td>15197493 (L4, 440 s)</td>
+<td>437 -&gt; 457</td>
+<td>71 -&gt; 3</td>
+<td>2</td>
+<td>20 (agent: 4 right, 4 wrong way, 7 both kept)</td>
+<td>agent proxy: Best 10 7/9 -&gt; 8/9, Best 30 22/29 -&gt; 20/27 (same
+7 drops, 2 more unjudged), all 297/371 -&gt; 285/352 (80.1 -&gt;
+81.0%)</td>
+</tr>
+<tr>
+<td>Budapest</td>
+<td>290c899d</td>
+<td>52582db6 (L4, 82 s)</td>
+<td>48 -&gt; 57</td>
+<td>26 -&gt; 0</td>
+<td>0</td>
+<td>0</td>
+<td>agent proxy: Best 10 8/10 -&gt; 8/10, Best 30 22/29 -&gt; 22/28, all
+33/46 -&gt; 35/46</td>
+</tr>
+</tbody>
+</table>
+<p>Cost: estimates $0.30 + $0.32 + $0.12 (cap check); day total well
+under the <span
+class="math inline">5<em>c</em><em>a</em><em>p</em>( </span>0.5 before
+this lane).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The replay is faithful</td>
+<td><code>-m scripts.picks_replay</code> baseline = 373 picks, 10/10,
+24/26, 214/288 (the stored run exactly);
+<code>tests/scripts/test_picks_replay.py</code></td>
+</tr>
+<tr>
+<td>B and C ran in the worker</td>
+<td>e817c3b5 step decisions: 10 "Soft (...)" filter passes, 2 removals
+(was 36), 23 "Same moment as another pick"; Neon cache rows
+<code>rule_based_v4</code> 659, <code>insightface_v2</code> 1194</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>new: 7 detail copy, 5 eye scorer, 4 person penalty, 2 run output, 5
+region sharpness, 4 soft filter, 12 moment dedup/chooser/soft frames, 1
+normalizer, 1 replay;
+<code>tests/pipeline tests/api tests/scripts tests/album tests/quality_assessment</code>
+592 passed; <code>tests/architecture</code> 140 passed (spec-034 rows
+added for the 3 new context fields); <code>tests/serving</code> see
+REVIEW.md</td>
+</tr>
+<tr>
+<td>Budapest gate</td>
+<td><code>pytest -m budapest tests/face_clustering/e2e_budapest/</code>
+11 passed (9 min 38 s, this PC)</td>
+</tr>
+<tr>
+<td>Review gate v2</td>
+<td><code>-m scripts.review_gate --base origin/main</code>: 31 modules,
+0 FAIL, 22 WARN (20 pre-existing) -&gt; <code>scorecard.md</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2027-01-02--drafted-offline-evidence-gathered">2027-01-02 —
+drafted, offline evidence gathered</h2>
+<p>Spec and tasks written from the Slovakia failure finder (run
+a212e2bb). Offline data pulled from Neon (results, photos, faces, scene
+embeddings; 36 filtered photos embedded locally with DINOv2). Baseline
+reproduced:
+<code>-m scripts.score_review --db neon --run a212e2bb</code> = Best 10
+10/10, Best 30 24/26, all 214/288; 42 split pairs, composite picks the
+owner's frame in 25.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>768 px face crops misread small faces</td>
+<td>1,194 Slovakia faces, open/closed agreement with the original: under
+20 px 65/95 (768) vs 152/177 (1536 detail); 20-30 px 87/128 vs 119/138;
+30-40 px 77/102 vs 97/107</td>
+</tr>
+<tr>
+<td>Eyes threshold 0.5 is miscalibrated</td>
+<td>at 0.5 the 1536 reader flags 81 of 171 owner-kept photos with faces;
+0.15 on faces &gt;= 30 px flags 8 kept, 9 dropped, 2 of 5 owner "eyes
+closed"</td>
+</tr>
+<tr>
+<td>Whole-frame sharpness is reproduced offline</td>
+<td>recomputed on the 768 px copies: max difference 0.000 from the
+stored values (715 photos)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>
