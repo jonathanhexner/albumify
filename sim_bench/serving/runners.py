@@ -26,6 +26,7 @@ from typing import List, Optional, Protocol, Sequence, Tuple
 
 from sim_bench.serving.job_store import JobStore
 from sim_bench.serving.run_settings import COMMIT_ENV, current_commit
+from sim_bench.serving.staging import DETAIL_SUFFIX
 
 logger = logging.getLogger(__name__)
 
@@ -197,9 +198,12 @@ class ModalRunner:
                                               "status and results to the database, and cannot reach a file here")
         repo = JobRepo(self._db)
         repo.set_progress(job_id, {"stage": "uploading"})
-        missing = self._volumes.missing(keys)
+        details = self._store.inputs.detail_keys(keys)        # spec-127 R1: the 1536 px face close-up copies
+        missing = self._volumes.missing(keys + details)
         self._volumes.upload(missing, self._store)
-        notes = [f"uploaded {len(missing)} new photos to Modal ({len(keys) - len(missing)} already there)"]
+        new_photos = sum(1 for k in missing if not k.endswith(DETAIL_SUFFIX))
+        notes = [f"uploaded {new_photos} new photos to Modal ({len(keys) - new_photos} already there)"
+                 + (f" and {len(missing) - new_photos} detail copies" if len(missing) > new_photos else "")]
         if self._cancelled.is_set():
             return RunOutcome(ok=False, error=CANCELLED, notes=tuple(notes))
         # "waiting for gpu" until the worker's first write: a queued run never reads "Running" (R9)

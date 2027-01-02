@@ -27,26 +27,13 @@ def _write_back(context: PipelineContext, result: PickResult) -> None:
     context.step_decisions.extend(result.decisions)
     context.selected_images = result.selected
     context.near_dup_of = result.near_dup_of
+    context.moment_twin_of = result.moment_twin_of
 
 
 @register_step
 class SelectBestStep(BaseStep):
-    """
-    Select best images from each cluster using composite scoring.
-
-    Scoring Model:
-        composite_score = image_quality_score + person_penalty + occlusion_penalty + tilt_penalty
-
-        image_quality_score: Technical/aesthetic quality (IQA + AVA + optional Siamese)
-        person_penalty: Portrait-specific penalties (0 to -0.7)
-        occlusion_penalty (spec-097): 0 unless P(occluded) >= gate (0.8); needs score_occlusion upstream.
-
-    Selection Rules (``BestPicker``):
-        1. Compute composite scores for all images
-        2. Filter images below min_threshold
-        3. Sort by composite score
-        4. Select best + dissimilar images (up to max_per_cluster)
-    """
+    """The best photos of each scene by composite score (quality + person / occlusion / tilt penalties); soft
+    frames with a sharper twin left out first, one frame per moment kept last (``BestPicker``, spec-127)."""
 
     def __init__(self):
         self._metadata = StepMetadata(
@@ -76,5 +63,6 @@ class SelectBestStep(BaseStep):
             scores=context, scene_clusters=context.scene_clusters, scene_embeddings=context.scene_embeddings,
             scene_cluster_labels=context.scene_cluster_labels, taken_at=_taken_at(context),
             face_clusters=context.face_clusters, siamese_model=self._siamese.get(config),
-            progress=context.report_progress))
+            progress=context.report_progress, soft=getattr(context, "soft_images", {}),
+            sharpness={**context.sharpness_scores, **getattr(context, "sharpness_region_scores", {})}))
         _write_back(context, result)

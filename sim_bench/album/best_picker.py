@@ -9,6 +9,12 @@ none clears it); the best, then photos not too similar to a pick (``dissimilarit
 up to ``max_images_per_cluster``. Photos in no scene are judged alone (SIGHTING-146). Each photo gets a decision
 record; afterwards each unpicked scene photo is matched to the pick it near-duplicates (spec-118 R14).
 
+spec-127: before the groups, a soft photo with a sharper frame of the same moment is left out (``SoftFrames``);
+after them, picks of one moment across groups and scenes keep one frame (``MomentDedup`` + ``MomentChooser``).
+
+Size note: over 300 lines because it holds the whole selection order (soft frames, groups, one frame per moment,
+near-duplicate labels) in one place; each stage's logic is its own helper module.
+
 The scoring strategies (``sim_bench.pipeline.scoring``) read their inputs from a score source, the pipeline context
 (iqa / ava scores, persons, faces, occlusion, tilt); ``PickInputs.scores`` is that object.
 """
@@ -21,7 +27,10 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
 
+from sim_bench.album.moment_chooser import MomentChooser
+from sim_bench.album.moment_dedup import MomentDedup, MomentInputs
 from sim_bench.album.near_duplicates import NearDupInputs, NearDuplicates
+from sim_bench.album.soft_frames import SoftFrames, SoftInputs
 from sim_bench.model_hub.models_dir import resolve_model
 from sim_bench.pipeline.clustering_labels import is_noise
 from sim_bench.pipeline.context import StepDecision
@@ -119,12 +128,15 @@ class PickInputs:
     face_clusters: Optional[Dict] = None           # scene -> face sub-clusters, used when the config says so
     siamese_model: Optional[object] = None
     progress: Optional[Callable[[str, float, str], None]] = None
+    soft: Dict[str, float] = field(default_factory=dict)        # spec-127: photos filter_quality kept as soft
+    sharpness: Dict[str, float] = field(default_factory=dict)   # photo -> the sharpness filter_quality judged
 
 
 @dataclass
 class PickResult:
     selected: List[str] = field(default_factory=list)
     near_dup_of: Dict[str, str] = field(default_factory=dict)
+    moment_twin_of: Dict[str, str] = field(default_factory=dict)   # spec-127: removed pick -> the kept frame
     composite_scores: Dict[str, float] = field(default_factory=dict)
     quality_scores: Dict[str, float] = field(default_factory=dict)
     person_penalties: Dict[str, float] = field(default_factory=dict)
@@ -204,6 +216,7 @@ class BestPicker:
         self.max_per_cluster = config.get("max_images_per_cluster", 2)
         self.min_threshold = config.get("min_score_threshold", 0.4)
         self.dissimilarity = config.get("dissimilarity_threshold", 0.85)
+        self.minutes = config.get("near_dup_minutes", 10)
 
     def calc(self, inputs: PickInputs) -> PickResult:
         strategy = self.config.get("quality_strategy", "siamese_refinement")
@@ -212,14 +225,17 @@ class BestPicker:
                            f"but model not loaded. Falling back to base quality only.")
         result = PickResult()
         total_clusters = 0
+        left_out = self._soft_frames_out(inputs, result)
         for group in self._groups(inputs):
+            images = [p for p in group.images if p not in left_out]
             if group.noise:
-                result.selected.extend(self.pick_unclustered(inputs, group.images, result))
+                result.selected.extend(self.pick_unclustered(inputs, images, result))
                 continue
             total_clusters += 1
-            result.selected.extend(self.pick_from_cluster(inputs, group.images, result))
+            result.selected.extend(self.pick_from_cluster(inputs, images, result))
             if group.progress is not None:
                 self._progress(inputs, *group.progress)
+        self._one_frame_per_moment(inputs, result)
         result.near_dup_of = self._near_duplicates(inputs, result.selected)
         self._progress(inputs, 1.0, f"Selected {len(result.selected)} images from {total_clusters} clusters")
         return result
@@ -235,6 +251,40 @@ class BestPicker:
     def _progress(inputs: PickInputs, fraction: float, message: str) -> None:
         if inputs.progress is not None:
             inputs.progress(STEP, fraction, message)
+
+    def _soft_frames_out(self, inputs: PickInputs, result: PickResult) -> set:
+        """spec-127 R6: soft photos with a sharper frame of the same moment, left out of selection."""
+        if not inputs.soft:
+            return set()
+        candidates = [p for paths in inputs.scene_clusters.values() for p in paths]
+        removed = SoftFrames(self.dissimilarity, self.minutes).calc(SoftInputs(
+            soft=inputs.soft, sharpness=inputs.sharpness, candidates=candidates,
+            embeddings=inputs.scene_embeddings, taken_at=inputs.taken_at)).removed
+        for photo, twin in removed.items():
+            result.decisions.append(StepDecision(
+                item_id=photo, item_type="image", step=STEP, decision="rejected",
+                reason=f"Soft (sharpness {inputs.soft[photo]:.2f}); a sharper frame of this moment exists",
+                config_used={"near_dup_minutes": self.minutes, "dissimilarity_threshold": self.dissimilarity},
+                metrics={"sharpness": round(inputs.soft[photo], 3), "sharper_frame": twin}))
+        return set(removed)
+
+    def _one_frame_per_moment(self, inputs: PickInputs, result: PickResult) -> None:
+        """spec-127 R7 R8: picks of one moment (any group or scene) keep one frame; the others are removed."""
+        cfg = {"enabled": True, "similarity": self.dissimilarity, "minutes": self.minutes, "confident_only": True,
+               "rank": "penalty_iqa", **(self.config.get("moment_dedup") or {})}
+        if not cfg["enabled"]:
+            return
+        chooser = MomentChooser.from_scores(inputs.scores, result.person_penalties, result.composite_scores,
+                                            rank=cfg["rank"])
+        dedup = MomentDedup(cfg["similarity"], cfg["minutes"], cfg["confident_only"]).calc(MomentInputs(
+            picks=result.selected, embeddings=inputs.scene_embeddings, taken_at=inputs.taken_at, chooser=chooser))
+        result.selected, result.moment_twin_of = dedup.kept, dedup.twin_of
+        for photo, twin in dedup.twin_of.items():
+            result.decisions.append(StepDecision(
+                item_id=photo, item_type="image", step=STEP, decision="rejected",
+                reason=f"Same moment as another pick (similarity {dedup.similarity[photo]:.2f}); that frame was kept",
+                config_used={f"moment_dedup.{k}": v for k, v in cfg.items()},
+                metrics={"composite_score": round(result.composite_scores.get(photo, 0.0), 3), "kept_frame": twin}))
 
     def _near_duplicates(self, inputs: PickInputs, selected: List[str]) -> dict:
         """spec-118 R14 / SIGHTING-162: which pick (one) each unpicked scene photo duplicates."""

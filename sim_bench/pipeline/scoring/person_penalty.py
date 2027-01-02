@@ -179,12 +179,12 @@ class PersonPenaltyComputer:
         path_normalized = image_path.replace('\\', '/')
         face_count = self._get_face_count(image_path, context)
 
-        # Find the worst (lowest) eyes score across all faces
+        # The worst (lowest) eyes score across the faces that were READ: None = unknown (spec-127 R3), neither a
+        # penalty nor a pass
         worst_eyes_score = 1.0
         for i in range(max(face_count, 10)):  # Check up to 10 faces
-            face_key = f"{path_normalized}:face_{i}"
-            if face_key in context.face_eyes_scores:
-                score = context.face_eyes_scores[face_key]
+            score = context.face_eyes_scores.get(f"{path_normalized}:face_{i}")
+            if score is not None:
                 worst_eyes_score = min(worst_eyes_score, score)
 
         eyes_closed = worst_eyes_score < self.config.eyes_threshold
@@ -201,9 +201,8 @@ class PersonPenaltyComputer:
         # Find the worst (lowest) smile score across all faces
         worst_smile_score = 1.0
         for i in range(max(face_count, 10)):  # Check up to 10 faces
-            face_key = f"{path_normalized}:face_{i}"
-            if face_key in context.face_smile_scores:
-                score = context.face_smile_scores[face_key]
+            score = context.face_smile_scores.get(f"{path_normalized}:face_{i}")
+            if score is not None:
                 worst_smile_score = min(worst_smile_score, score)
 
         not_smiling = worst_smile_score < self.config.smile_threshold

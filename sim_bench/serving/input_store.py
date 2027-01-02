@@ -19,7 +19,9 @@ import os
 import re
 from pathlib import Path
 
-from sim_bench.serving.staging import ANALYSIS_EDGE, downsample
+from typing import List, Sequence
+
+from sim_bench.serving.staging import ANALYSIS_EDGE, DETAIL_SUFFIX, downsample
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +60,15 @@ class InputStore:
 
     def has(self, key: str) -> bool:
         return self.path(key).is_file()
+
+    @staticmethod
+    def detail_key(key: str) -> str:
+        """spec-127 R1: the key of an input's 1536 px detail copy (same folder, ``<stem>.detail.jpg``)."""
+        return key[:-len(".jpg")] + DETAIL_SUFFIX
+
+    def detail_keys(self, keys: Sequence[str]) -> List[str]:
+        """The detail-copy keys of ``keys`` that are staged here (older inputs have none)."""
+        return [d for d in (self.detail_key(k) for k in keys) if self.has(d)]
 
     def put(self, original: Path) -> str:
         """Stage ``original`` unless it is already here; return its key."""
