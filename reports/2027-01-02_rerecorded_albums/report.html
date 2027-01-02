@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Re-recorded albums</title>
+<style>
+:root { --bg:#fbfaf7; --fg:#1d1c1a; --muted:#6b6862; --line:#e2dfd8; --accent:#2f6f4f; --warn:#9a5b12; --card:#ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#171614; --fg:#ece9e3; --muted:#a29e96; --line:#34322e; --accent:#7cc39c; --warn:#e0a45a; --card:#201f1c; } }
+:root[data-theme="dark"] { --bg:#171614; --fg:#ece9e3; --muted:#a29e96; --line:#34322e; --accent:#7cc39c; --warn:#e0a45a; --card:#201f1c; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:960px; margin:0 auto; padding:24px 16px 64px; }
+h1 { font-size:1.6rem; margin:0 0 4px; } h2 { font-size:1.15rem; margin:32px 0 8px; }
+p.sub { color:var(--muted); margin:0 0 16px; }
+table { border-collapse:collapse; width:100%; margin:8px 0; font-size:.95rem; }
+th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-weight:600; }
+.wrap { overflow-x:auto; }
+.good { color:var(--accent); font-weight:600; } .warn { color:var(--warn); font-weight:600; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; }
+figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+figure img { width:100%; height:160px; object-fit:cover; display:block; background:var(--line); }
+figcaption { padding:6px 8px; font-size:.85rem; color:var(--muted); }
+code { font-size:.9em; }
+.bar { height:10px; border-radius:5px; background:var(--warn); display:inline-block; vertical-align:middle; }
+.bar.v2 { background:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Re-recorded trip albums (SIGHTING-170 fix)</h1>
+<p class="sub">2027-01-02 &middot; Slovakia, Germany, Budapest on the Modal GPU worker (v10, score cache <code>rule_based_v3</code>) &middot; recording in <code>D:\albumify-recorded-v2\</code>, compared with v1 <code>D:\albumify-recorded\</code></p>
+
+<h2>Goal</h2>
+<p>Record the three trips again with the current main code. The sharpness fix should bring back sharp photos that v1 removed as blurry. Score the new runs against the owner's labels and redeploy the private tester app on them.</p>
+
+<h2>Method</h2>
+<p>I used the owner API's single run path with <code>runner=modal_gpu</code> and v1's scripts with the output root changed (<code>D:\albumify-recorded-v2\tools\</code>). Before the other runs I checked the worker's code version: during <code>score_iqa</code>, the Slovakia run wrote 462 new <code>rule_based_v3</code> rows to the Neon feature cache and no <code>rule_based_v2</code> rows. The public API export uses the same layout and the same sanity checks as v1, and all of them pass. Scoring used <code>-m scripts.score_review --db neon</code> with the Slovakia labels. No owner <code>picks_review.json</code> exists yet for Budapest or Germany.</p>
+
+<h2>Removed as blurry, before and after</h2>
+<div class="wrap"><table>
+<tr><th>Trip</th><th>Picks v1 &rarr; v2</th><th>Removed as blurry v1 &rarr; v2</th><th></th><th>Sharpness 0.00</th><th>Back in album / picked</th></tr>
+<tr><td>Slovakia (715)</td><td>336 &rarr; <b>373</b></td><td>89 &rarr; <span class="good">36</span></td><td><span class="bar" style="width:89px"></span><br><span class="bar v2" style="width:36px"></span></td><td>14 &rarr; 0</td><td>53 / 32</td></tr>
+<tr><td>Germany (788)</td><td>387 &rarr; <b>437</b></td><td>138 &rarr; <span class="good">71</span></td><td><span class="bar" style="width:138px"></span><br><span class="bar v2" style="width:71px"></span></td><td>31 &rarr; 1</td><td>67 / 42</td></tr>
+<tr><td>Budapest (122)</td><td>46 &rarr; 48</td><td>26 &rarr; 26 (same photos)</td><td><span class="bar" style="width:26px"></span><br><span class="bar v2" style="width:26px"></span></td><td>0 &rarr; 0</td><td>0 / 0</td></tr>
+</table></div>
+<p>No photo is newly removed as blurry. Moments: Slovakia 100 &rarr; 111, Germany 96 &rarr; 109, Budapest 13 &rarr; 13. People: 8, 8 and 6, the same as v1.</p>
+
+<h2>Slovakia Gate 1 (Best 10 all kept, Best 30 &ge; 90% kept)</h2>
+<div class="wrap"><table>
+<tr><th>Cut</th><th>v1 <code>a9acd5cf</code></th><th>v2 <code>a212e2bb</code></th></tr>
+<tr><td>Best 10</td><td>6/7 kept (86%), 3 unjudged</td><td class="good">10/10 (100%), 0 unjudged</td></tr>
+<tr><td>Best 30</td><td>21/24 (88%), 6 unjudged</td><td class="good">24/26 (92%), 4 unjudged</td></tr>
+<tr><td>All picks</td><td>214/289 (74%), 47 unjudged</td><td>214/288 (74%), 85 unjudged</td></tr>
+<tr><td>Gate</td><td class="warn">fail</td><td class="warn">incomplete: the owner never judged 4 of the Best 30 photos</td></tr>
+</table></div>
+<p>On the reviewed "removed before scenes" page the owner wanted 20 photos. v1 removed all 20. v2 picks 5, keeps 6 in the album without picking them, and still removes 9 as blurry. Across the album, 214 of the 248 owner-wanted photos were picked in both runs. The labels come from run <code>52776cc5</code> and are matched by file name, so the recovered photos the owner never saw count as unjudged.</p>
+
+<h2>Samples: removed as blurry in v1, picked in v2</h2>
+<p class="sub">Downscaled copies are in <code>samples/</code> and are not tracked in git. The full sets are in <code>D:\albumify-recorded-v2\&lt;trip&gt;\img\</code>; the originals are in <code>D:\Slovakia26</code>, <code>D:\Google_Germany</code> and <code>D:\Budapest2025_Google</code>.</p>
+<div class="grid">
+<figure><img src="samples/slovakia_20260821_142856.jpg" alt="Slovakia 20260821_142856"><figcaption>Slovakia 20260821_142856: sharpness 0.00 &rarr; 0.31</figcaption></figure>
+<figure><img src="samples/slovakia_20260823_121502.jpg" alt="Slovakia 20260823_121502"><figcaption>Slovakia 20260823_121502: 0.19 &rarr; 0.22 (owner: should pick)</figcaption></figure>
+<figure><img src="samples/slovakia_20260823_125004.jpg" alt="Slovakia 20260823_125004"><figcaption>Slovakia 20260823_125004: 0.00 &rarr; 0.30</figcaption></figure>
+<figure><img src="samples/slovakia_20260825_140144.jpg" alt="Slovakia 20260825_140144"><figcaption>Slovakia 20260825_140144: 0.13 &rarr; 0.62</figcaption></figure>
+<figure><img src="samples/germany_20240819_122657.jpg" alt="Germany 20240819_122657"><figcaption>Germany 20240819_122657 (HEIC): 0.00 &rarr; 1.00</figcaption></figure>
+<figure><img src="samples/germany_20240820_133534.jpg" alt="Germany 20240820_133534"><figcaption>Germany 20240820_133534: 0.17 &rarr; 0.77</figcaption></figure>
+<figure><img src="samples/germany_20240820_151100.jpg" alt="Germany 20240820_151100"><figcaption>Germany 20240820_151100: 0.00 &rarr; 0.77</figcaption></figure>
+<figure><img src="samples/germany_20240825_105109.jpg" alt="Germany 20240825_105109"><figcaption>Germany 20240825_105109: 0.00 &rarr; 0.46</figcaption></figure>
+</div>
+
+<h2>Cost and timing</h2>
+<div class="wrap"><table>
+<tr><th>Trip</th><th>Estimate</th><th>Worker time</th><th>GPU</th><th>Wall (incl. staging)</th></tr>
+<tr><td>Slovakia</td><td>16.4 GPU-min, $0.30</td><td>1.8 min</td><td>L4</td><td>2.8 min (v1 6.5)</td></tr>
+<tr><td>Germany</td><td>17.6 GPU-min, $0.32</td><td>5.9 min</td><td>A10G</td><td>6.6 min (v1 36.9)</td></tr>
+<tr><td>Budapest</td><td>6.3 GPU-min, $0.12</td><td>2.8 min</td><td>A10G</td><td>3.1 min (v1: 28.5 on this PC's CPU)</td></tr>
+</table></div>
+<p>Modal billed $0.225 for the 00:00 UTC hour, which covers all but the last 2 minutes of Budapest. The total is about $0.25, against a $5/day cap. The Neon feature cache was still warm from v1 for every step except <code>score_iqa</code>.</p>
+
+<h2>Tester app</h2>
+<p>I redeployed from a copy of <code>D:\sim-bench-117\web</code> with <code>ALBUMIFY_RECORDED_DIR=D:/albumify-recorded-v2</code>. <code>predeploy.mjs</code> already reads that variable, so no code change was needed. Before the deploy, <code>check</code> passed: Vercel Authentication is set to <code>all</code> and there is no bypass secret. After the deploy, <code>verify</code> passed: all 7 addresses answer 302 to the Vercel login. The deployed <code>.tester-data/api/albums.json</code> holds the v2 run ids, and the upload contains no photos and no <code>.env</code> file. R2 images: 0 uploaded and 3,272 already there. Their keys match v1's, and the only differing bytes are JPEG re-encodes of the same pictures.</p>
+</main>
+</body>
+</html>

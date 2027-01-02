@@ -1,0 +1,205 @@
+{
+ "trips": {
+  "slovakia": {
+   "v1": {
+    "run_id": "a9acd5cf-4dfe-4453-9e32-3e0cc8197627",
+    "runner": "modal_gpu",
+    "gpu": "NVIDIA A10",
+    "wall_min": 6.5,
+    "pipeline_min": 2.2,
+    "photos": 715,
+    "picks": 336,
+    "scenes": 100,
+    "better_kept": 183,
+    "not_best": 51,
+    "set_aside": 56,
+    "left_out_before": 89,
+    "blurry_removed": 89,
+    "sharpness_zero": 14,
+    "people": 8,
+    "people_small": 0
+   },
+   "v2": {
+    "run_id": "a212e2bb-c420-42ec-a6f0-4f054d5e98d5",
+    "runner": "modal_gpu",
+    "gpu": "NVIDIA L4",
+    "wall_min": 2.8,
+    "pipeline_min": 1.1,
+    "photos": 715,
+    "picks": 373,
+    "scenes": 111,
+    "better_kept": 196,
+    "not_best": 54,
+    "set_aside": 56,
+    "left_out_before": 36,
+    "blurry_removed": 36,
+    "sharpness_zero": 0,
+    "people": 8,
+    "people_small": 0
+   },
+   "blurry_recovered": 53,
+   "blurry_recovered_picked": 32,
+   "blurry_new": 0
+  },
+  "germany": {
+   "v1": {
+    "run_id": "4ffee023-faf2-490f-abba-f77b0a1e7826",
+    "runner": "modal_gpu",
+    "gpu": "NVIDIA L4",
+    "wall_min": 36.9,
+    "pipeline_min": 27.5,
+    "photos": 788,
+    "picks": 387,
+    "scenes": 96,
+    "better_kept": 157,
+    "not_best": 98,
+    "set_aside": 8,
+    "left_out_before": 138,
+    "blurry_removed": 138,
+    "sharpness_zero": 31,
+    "people": 8,
+    "people_small": 1
+   },
+   "v2": {
+    "run_id": "bd5c255c-129b-429d-80ed-6cc1c4ae039e",
+    "runner": "modal_gpu",
+    "gpu": "NVIDIA A10",
+    "wall_min": 6.6,
+    "pipeline_min": 3.2,
+    "photos": 788,
+    "picks": 437,
+    "scenes": 109,
+    "better_kept": 169,
+    "not_best": 103,
+    "set_aside": 8,
+    "left_out_before": 71,
+    "blurry_removed": 71,
+    "sharpness_zero": 1,
+    "people": 8,
+    "people_small": 1
+   },
+   "blurry_recovered": 67,
+   "blurry_recovered_picked": 42,
+   "blurry_new": 0
+  },
+  "budapest": {
+   "v1": {
+    "run_id": "a680ba08-617f-4ca0-84f7-becb5d915725",
+    "runner": "local",
+    "gpu": null,
+    "wall_min": 28.5,
+    "pipeline_min": 28.0,
+    "photos": 122,
+    "picks": 46,
+    "scenes": 13,
+    "better_kept": 20,
+    "not_best": 28,
+    "set_aside": 2,
+    "left_out_before": 26,
+    "blurry_removed": 26,
+    "sharpness_zero": 0,
+    "people": 6,
+    "people_small": 3
+   },
+   "v2": {
+    "run_id": "290c899d-ed76-4995-8abd-1dcdd1bce429",
+    "runner": "modal_gpu",
+    "gpu": "NVIDIA A10",
+    "wall_min": 3.1,
+    "pipeline_min": 1.0,
+    "photos": 122,
+    "picks": 48,
+    "scenes": 13,
+    "better_kept": 20,
+    "not_best": 26,
+    "set_aside": 2,
+    "left_out_before": 26,
+    "blurry_removed": 26,
+    "sharpness_zero": 0,
+    "people": 6,
+    "people_small": 3
+   },
+   "blurry_recovered": 0,
+   "blurry_recovered_picked": 0,
+   "blurry_new": 0
+  }
+ },
+ "slovakia_owner_removed": {
+  "owner_wanted_on_removed_page": 20,
+  "v1_picked": 0,
+  "v1_blurry_removed": 20,
+  "v2_picked": 5,
+  "v2_blurry_removed": 9
+ },
+ "slovakia_gate1": {
+  "v1": {
+   "gate": "fail",
+   "Best 10": "6/7 (3 unjudged)",
+   "Best 30": "21/24 (6 unjudged)",
+   "All picks": "214/289 (47 unjudged)",
+   "wanted_picked": "214/248"
+  },
+  "v2": {
+   "gate": "incomplete",
+   "Best 10": "10/10 (0 unjudged)",
+   "Best 30": "24/26 (4 unjudged)",
+   "All picks": "214/288 (85 unjudged)",
+   "wanted_picked": "214/248"
+  }
+ },
+ "samples": {
+  "slovakia": [
+   [
+    "slovakia_20260821_142856.jpg",
+    "20260821_142856",
+    0.0,
+    null
+   ],
+   [
+    "slovakia_20260823_121502.jpg",
+    "20260823_121502",
+    0.19325322394275254,
+    null
+   ],
+   [
+    "slovakia_20260823_125004.jpg",
+    "20260823_125004",
+    0.0,
+    null
+   ],
+   [
+    "slovakia_20260825_140144.jpg",
+    "20260825_140144",
+    0.12862431246568162,
+    null
+   ]
+  ],
+  "germany": [
+   [
+    "germany_20240819_122657.jpg",
+    "20240819_122657",
+    0.0,
+    null
+   ],
+   [
+    "germany_20240820_133534.jpg",
+    "20240820_133534",
+    0.16623365756953126,
+    null
+   ],
+   [
+    "germany_20240820_151100.jpg",
+    "20240820_151100",
+    0.0,
+    null
+   ],
+   [
+    "germany_20240825_105109.jpg",
+    "20240825_105109",
+    0.0,
+    null
+   ]
+  ],
+  "budapest": []
+ }
+}

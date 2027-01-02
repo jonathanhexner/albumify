@@ -104,3 +104,6 @@ Entries below predate the convention; their reports live at the linked legacy lo
 
 - **2027-01-02 Recorded albums of the 3 trips (Slovakia, Germany, Budapest)** — one real album per trip, recorded exactly as the public album API (spec-120) returns it, with its images, as the website's recorded feed (owner decision 30).
   All 3 pass (photos + people non-empty, Best 10/30 full, 3,272 images present): Slovakia 336 picks / 715, Germany 387 / 788 (Modal GPU, $0.65), Budapest 46 / 122 (this PC). Local RAM++ crashes at random (SIGHTING-127); the L4 estimate is ~1.7x low with a cold cache. Report: `reports/2027-01-02_recorded_albums/report.html`.
+
+- **2027-01-02 Re-recorded trip albums (SIGHTING-170 fix)** — Slovakia/Germany/Budapest re-run on the Modal GPU worker (`rule_based_v3`) to bring back sharp photos removed as blurry; tester redeployed.
+  Removed as blurry 89->36 / 138->71 / 26->26, picks +37 / +50 / +2; Slovakia Best 10 10/10, Best 30 92% (gate incomplete: 4 unlabelled); ~$0.25. Report: `reports/2027-01-02_rerecorded_albums/report.html`.
