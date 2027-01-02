@@ -1,0 +1,2045 @@
+{
+ "components": {
+  "schemas": {
+   "AccountOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "deleted_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deleted At"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "face_consent": {
+      "title": "Face Consent",
+      "type": "boolean"
+     },
+     "face_consent_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Face Consent At"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "restore_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Restore Until"
+     },
+     "usage": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/UsageOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "email",
+     "face_consent",
+     "created_at"
+    ],
+    "title": "AccountOut",
+    "type": "object"
+   },
+   "AlbumOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "deleted_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deleted At"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "job_id": {
+      "title": "Job Id",
+      "type": "string"
+     },
+     "n_photos": {
+      "title": "N Photos",
+      "type": "integer"
+     },
+     "n_picks": {
+      "title": "N Picks",
+      "type": "integer"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "progress": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ProgressOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "rerun_of": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rerun Of"
+     },
+     "rerun_styles": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Rerun Styles",
+      "type": "array"
+     },
+     "rerun_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rerun Until"
+     },
+     "restore_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Restore Until"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "style": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Style"
+     }
+    },
+    "required": [
+     "job_id",
+     "status",
+     "state",
+     "created_at",
+     "n_photos",
+     "n_picks"
+    ],
+    "title": "AlbumOut",
+    "type": "object"
+   },
+   "DeveloperOut": {
+    "properties": {
+     "photos": {
+      "items": {
+       "$ref": "#/components/schemas/DeveloperPhotoOut"
+      },
+      "title": "Photos",
+      "type": "array"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/StepTimingOut"
+      },
+      "title": "Steps",
+      "type": "array"
+     }
+    },
+    "required": [
+     "photos",
+     "steps"
+    ],
+    "title": "DeveloperOut",
+    "type": "object"
+   },
+   "DeveloperPhotoOut": {
+    "properties": {
+     "beaten_by": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Beaten By",
+      "type": "array"
+     },
+     "decisions": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Decisions",
+      "type": "array"
+     },
+     "in_album": {
+      "title": "In Album",
+      "type": "boolean"
+     },
+     "photo_id": {
+      "title": "Photo Id",
+      "type": "string"
+     },
+     "reason_detail": {
+      "title": "Reason Detail",
+      "type": "string"
+     },
+     "scene": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scene"
+     },
+     "scores": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Scores",
+      "type": "object"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "required": [
+     "photo_id",
+     "in_album",
+     "scores",
+     "decisions",
+     "reason_detail",
+     "beaten_by"
+    ],
+    "title": "DeveloperPhotoOut",
+    "type": "object"
+   },
+   "EstimateOut": {
+    "properties": {
+     "processing_minutes": {
+      "title": "Processing Minutes",
+      "type": "number"
+     },
+     "runner": {
+      "title": "Runner",
+      "type": "string"
+     },
+     "upload_minutes": {
+      "title": "Upload Minutes",
+      "type": "number"
+     }
+    },
+    "required": [
+     "runner",
+     "upload_minutes",
+     "processing_minutes"
+    ],
+    "title": "EstimateOut",
+    "type": "object"
+   },
+   "FileSpec": {
+    "properties": {
+     "content_type": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Content Type"
+     },
+     "name": {
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "size": {
+      "minimum": 0.0,
+      "title": "Size",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name",
+     "size"
+    ],
+    "title": "FileSpec",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "MergeIn": {
+    "additionalProperties": false,
+    "properties": {
+     "into": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Into",
+      "type": "string"
+     },
+     "others": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Others",
+      "type": "array"
+     }
+    },
+    "required": [
+     "into",
+     "others"
+    ],
+    "title": "MergeIn",
+    "type": "object"
+   },
+   "PersonOut": {
+    "properties": {
+     "crop_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Crop Url"
+     },
+     "face_count": {
+      "title": "Face Count",
+      "type": "integer"
+     },
+     "image_count": {
+      "title": "Image Count",
+      "type": "integer"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "person_id": {
+      "title": "Person Id",
+      "type": "string"
+     },
+     "small": {
+      "title": "Small",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "person_id",
+     "face_count",
+     "image_count",
+     "small"
+    ],
+    "title": "PersonOut",
+    "type": "object"
+   },
+   "PhotoOut": {
+    "properties": {
+     "display_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Url"
+     },
+     "photo_id": {
+      "title": "Photo Id",
+      "type": "string"
+     },
+     "picked": {
+      "title": "Picked",
+      "type": "boolean"
+     },
+     "rank": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "scene": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scene"
+     },
+     "taken_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Taken At"
+     },
+     "view_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "View Url"
+     }
+    },
+    "required": [
+     "photo_id",
+     "picked",
+     "reason"
+    ],
+    "title": "PhotoOut",
+    "type": "object"
+   },
+   "PhotosOut": {
+    "properties": {
+     "best": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Best"
+     },
+     "links_expire_at": {
+      "format": "date-time",
+      "title": "Links Expire At",
+      "type": "string"
+     },
+     "n_photos": {
+      "title": "N Photos",
+      "type": "integer"
+     },
+     "n_picks": {
+      "title": "N Picks",
+      "type": "integer"
+     },
+     "n_scenes": {
+      "title": "N Scenes",
+      "type": "integer"
+     },
+     "n_scenes_total": {
+      "title": "N Scenes Total",
+      "type": "integer"
+     },
+     "photos": {
+      "items": {
+       "$ref": "#/components/schemas/PhotoOut"
+      },
+      "title": "Photos",
+      "type": "array"
+     },
+     "short": {
+      "title": "Short",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "best",
+     "n_photos",
+     "n_picks",
+     "n_scenes",
+     "n_scenes_total",
+     "short",
+     "links_expire_at",
+     "photos"
+    ],
+    "title": "PhotosOut",
+    "type": "object"
+   },
+   "ProgressOut": {
+    "properties": {
+     "done": {
+      "title": "Done",
+      "type": "integer"
+     },
+     "fraction": {
+      "title": "Fraction",
+      "type": "number"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/StepOut"
+      },
+      "title": "Steps",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "state",
+     "steps",
+     "done",
+     "total",
+     "fraction"
+    ],
+    "title": "ProgressOut",
+    "type": "object"
+   },
+   "RenameIn": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "maxLength": 320,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "RenameIn",
+    "type": "object"
+   },
+   "ReportIn": {
+    "additionalProperties": false,
+    "description": "W7 (R15): a report about one photo of one of the account's albums.",
+    "properties": {
+     "job_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Job Id",
+      "type": "string"
+     },
+     "photo_id": {
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Photo Id",
+      "type": "string"
+     },
+     "reason": {
+      "maxLength": 4000,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "job_id",
+     "photo_id",
+     "reason"
+    ],
+    "title": "ReportIn",
+    "type": "object"
+   },
+   "ReportOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "created_at"
+    ],
+    "title": "ReportOut",
+    "type": "object"
+   },
+   "RerunIn": {
+    "additionalProperties": false,
+    "properties": {
+     "style": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Style",
+      "type": "string"
+     }
+    },
+    "required": [
+     "style"
+    ],
+    "title": "RerunIn",
+    "type": "object"
+   },
+   "SignedFileOut": {
+    "properties": {
+     "content_type": {
+      "title": "Content Type",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "url",
+     "content_type"
+    ],
+    "title": "SignedFileOut",
+    "type": "object"
+   },
+   "StepOut": {
+    "properties": {
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "step": {
+      "title": "Step",
+      "type": "string"
+     }
+    },
+    "required": [
+     "step",
+     "status"
+    ],
+    "title": "StepOut",
+    "type": "object"
+   },
+   "StepTimingOut": {
+    "properties": {
+     "duration_ms": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Ms"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "position": {
+      "title": "Position",
+      "type": "integer"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "step": {
+      "title": "Step",
+      "type": "string"
+     }
+    },
+    "required": [
+     "position",
+     "step",
+     "status"
+    ],
+    "title": "StepTimingOut",
+    "type": "object"
+   },
+   "UploadCompleteOut": {
+    "properties": {
+     "job_id": {
+      "title": "Job Id",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "job_id",
+     "status"
+    ],
+    "title": "UploadCompleteOut",
+    "type": "object"
+   },
+   "UploadIn": {
+    "properties": {
+     "files": {
+      "items": {
+       "$ref": "#/components/schemas/FileSpec"
+      },
+      "title": "Files",
+      "type": "array"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 320,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "required": [
+     "files"
+    ],
+    "title": "UploadIn",
+    "type": "object"
+   },
+   "UploadTicketOut": {
+    "properties": {
+     "estimate": {
+      "$ref": "#/components/schemas/EstimateOut"
+     },
+     "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+     },
+     "files": {
+      "items": {
+       "$ref": "#/components/schemas/SignedFileOut"
+      },
+      "title": "Files",
+      "type": "array"
+     },
+     "n_photos": {
+      "title": "N Photos",
+      "type": "integer"
+     },
+     "total_bytes": {
+      "title": "Total Bytes",
+      "type": "integer"
+     },
+     "upload_id": {
+      "title": "Upload Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "upload_id",
+     "n_photos",
+     "total_bytes",
+     "estimate",
+     "expires_at",
+     "files"
+    ],
+    "title": "UploadTicketOut",
+    "type": "object"
+   },
+   "UsageOut": {
+    "description": "This calendar month's quota (UTC), counted over completed uploads (R7).",
+    "properties": {
+     "albums_limit": {
+      "title": "Albums Limit",
+      "type": "integer"
+     },
+     "albums_used": {
+      "title": "Albums Used",
+      "type": "integer"
+     },
+     "photos_limit": {
+      "title": "Photos Limit",
+      "type": "integer"
+     },
+     "photos_used": {
+      "title": "Photos Used",
+      "type": "integer"
+     },
+     "resets_on": {
+      "format": "date",
+      "title": "Resets On",
+      "type": "string"
+     }
+    },
+    "required": [
+     "albums_used",
+     "albums_limit",
+     "photos_used",
+     "photos_limit",
+     "resets_on"
+    ],
+    "title": "UsageOut",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "Albumify public API",
+  "version": "1"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/health": {
+   "get": {
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/v1/albums": {
+   "get": {
+    "description": "The account's albums, newest first; ``deleted=true``: the deleted ones that can still be restored.",
+    "operationId": "list_albums_v1_albums_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "deleted",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Deleted",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AlbumOut"
+         },
+         "title": "Response List Albums V1 Albums Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Albums"
+   }
+  },
+  "/v1/albums/{job_id}": {
+   "delete": {
+    "description": "Hidden at once (404 everywhere but restore), restorable for ``restore_days``; 409 while being made.",
+    "operationId": "delete_album_v1_albums__job_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Album"
+   },
+   "get": {
+    "operationId": "get_album_v1_albums__job_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlbumOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Album"
+   }
+  },
+  "/v1/albums/{job_id}/developer": {
+   "get": {
+    "operationId": "get_developer_v1_albums__job_id__developer_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeveloperOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Developer"
+   }
+  },
+  "/v1/albums/{job_id}/people": {
+   "get": {
+    "operationId": "get_people_v1_albums__job_id__people_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PersonOut"
+         },
+         "title": "Response Get People V1 Albums  Job Id  People Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get People"
+   }
+  },
+  "/v1/albums/{job_id}/people/merge": {
+   "post": {
+    "operationId": "merge_people_v1_albums__job_id__people_merge_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MergeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PersonOut"
+         },
+         "title": "Response Merge People V1 Albums  Job Id  People Merge Post",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Merge People"
+   }
+  },
+  "/v1/albums/{job_id}/people/{person_id}": {
+   "patch": {
+    "operationId": "rename_person_v1_albums__job_id__people__person_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "person_id",
+      "required": true,
+      "schema": {
+       "title": "Person Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RenameIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PersonOut"
+         },
+         "title": "Response Rename Person V1 Albums  Job Id  People  Person Id  Patch",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rename Person"
+   }
+  },
+  "/v1/albums/{job_id}/people/{person_id}/not-a-person": {
+   "post": {
+    "operationId": "mark_not_a_person_v1_albums__job_id__people__person_id__not_a_person_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "person_id",
+      "required": true,
+      "schema": {
+       "title": "Person Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PersonOut"
+         },
+         "title": "Response Mark Not A Person V1 Albums  Job Id  People  Person Id  Not A Person Post",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Mark Not A Person"
+   }
+  },
+  "/v1/albums/{job_id}/photos": {
+   "get": {
+    "description": "``best``: one of ``best_sizes`` (default ``best_default``, 30) or ``all``; anything else 422.",
+    "operationId": "get_photos_v1_albums__job_id__photos_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "best",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Best"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PhotosOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Photos"
+   }
+  },
+  "/v1/albums/{job_id}/rerun": {
+   "post": {
+    "description": "The same photos again in another style: a new album, queued; counts against the month's quota.",
+    "operationId": "rerun_album_v1_albums__job_id__rerun_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RerunIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadCompleteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rerun Album"
+   }
+  },
+  "/v1/albums/{job_id}/restore": {
+   "post": {
+    "operationId": "restore_album_v1_albums__job_id__restore_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlbumOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Restore Album"
+   }
+  },
+  "/v1/me": {
+   "delete": {
+    "description": "Every album hidden at once (one being made finishes, hidden); restorable for ``restore_days``, then the\ndaily sweep removes the account and everything in it.",
+    "operationId": "delete_me_v1_me_delete",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Me"
+   },
+   "get": {
+    "description": "The account and this month's usage (one query besides the sign-in lookup).",
+    "operationId": "me_v1_me_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Me"
+   }
+  },
+  "/v1/me/consent": {
+   "post": {
+    "description": "Record agreement to face grouping (R3): no upload is accepted before it.",
+    "operationId": "consent_v1_me_consent_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Consent"
+   }
+  },
+  "/v1/me/restore": {
+   "post": {
+    "operationId": "restore_me_v1_me_restore_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Restore Me"
+   }
+  },
+  "/v1/reports": {
+   "post": {
+    "description": "Report a photo of one of the account's albums: 404 not yours (or deleted), 422 no reason or too long,\n429 too many today, 409 the account is deleted.",
+    "operationId": "report_photo_v1_reports_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReportOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Report Photo"
+   }
+  },
+  "/v1/uploads": {
+   "post": {
+    "description": "Limits checked, then one signed PUT URL per file (R5), the expected wait and where it runs (R6).",
+    "operationId": "create_upload_v1_uploads_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UploadIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadTicketOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Upload"
+   }
+  },
+  "/v1/uploads/{upload_id}/complete": {
+   "post": {
+    "description": "Every file arrived -> the album's job is queued.",
+    "operationId": "complete_upload_v1_uploads__upload_id__complete_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "upload_id",
+      "required": true,
+      "schema": {
+       "title": "Upload Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadCompleteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Complete Upload"
+   }
+  }
+ }
+}

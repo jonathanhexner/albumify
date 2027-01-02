@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ApiClient, type Fetch } from "@/lib/api";
-import { ApiError, codeForStatus } from "@/lib/errors";
+import { ApiError, codeForStatus, toApiError } from "@/lib/errors";
 import { feedKind } from "@/lib/feed";
 import { contentPolicy, securityHeaders } from "@/lib/headers";
 
@@ -86,6 +86,56 @@ describe("ApiClient", () => {
     const { api, calls } = client([reply(200, [])], []);
     await api.albums();
     expect(header(calls[0].init, "Authorization")).toBeUndefined();
+  });
+});
+
+describe("ApiClient: uploads and the delete story (R4, R11)", () => {
+  it("creates an upload with the files and the trip name, then completes it", async () => {
+    const { api, calls } = client([reply(201, { upload_id: "up-1", files: [] }), reply(200, { job_id: "j", status: "queued" })]);
+    await api.createUpload([{ name: "a.jpg", size: 3, content_type: "image/jpeg" }], "Rome");
+    expect((await api.completeUpload("up-1")).job_id).toBe("j");
+    expect(calls[0].url).toBe("https://api.test/v1/uploads");
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ files: [{ name: "a.jpg", size: 3, content_type: "image/jpeg" }], name: "Rome" });
+    expect(calls[1].url).toBe("https://api.test/v1/uploads/up-1/complete");
+    expect(calls[1].init.method).toBe("POST");
+  });
+
+  it("asks for new links for the missing files by index", async () => {
+    const { api, calls } = client([reply(200, { expires_at: "x", files: [] })]);
+    await api.resign("up-1", [2, 5]);
+    expect(calls[0].url).toBe("https://api.test/v1/uploads/up-1/resign");
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ missing: [2, 5] });
+  });
+
+  it("reads the limits from the account, and says so when the service has none yet", async () => {
+    const limits = { max_photos: 1000 };
+    const { api } = client([reply(200, { id: "u", limits }), reply(200, { id: "u" })]);
+    expect(await api.limits()).toEqual(limits);
+    await expect(api.limits()).rejects.toMatchObject({ status: 501, code: "limits_unavailable" });
+  });
+
+  it("lists deleted albums, deletes (204), restores", async () => {
+    const { api, calls } = client([reply(200, []), reply(204), reply(200, { job_id: "a" })]);
+    await api.deletedAlbums();
+    await expect(api.deleteAlbum("a")).resolves.toBeUndefined();
+    expect((await api.restoreAlbum("a")).job_id).toBe("a");
+    expect(calls.map((c) => `${c.init.method} ${c.url}`)).toEqual([
+      "GET https://api.test/v1/albums?deleted=true",
+      "DELETE https://api.test/v1/albums/a",
+      "POST https://api.test/v1/albums/a/restore",
+    ]);
+  });
+
+  it("takes today's wording key from detail.status (deleting an album still being made)", async () => {
+    const { api } = client([reply(409, { detail: { message: "internal", status: "busy" } })]);
+    await expect(api.deleteAlbum("a")).rejects.toMatchObject({ status: 409, code: "busy" });
+  });
+
+  it("carries the reset date of a monthly limit; a 503 with a date is the spend cap", () => {
+    expect(toApiError(429, { detail: { message: "m", resets_on: "2027-02-01" } })).toMatchObject({ code: "monthly_limit", resetsOn: "2027-02-01" });
+    expect(toApiError(503, { detail: { message: "m", resets_on: "2027-02-01" } }).code).toBe("spend_cap");
+    expect(toApiError(503, {}).code).toBe("service_down");
+    expect(toApiError(415, { detail: "a.gif: only JPEG photos" }).code).toBe("bad_type");
   });
 });
 

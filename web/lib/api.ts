@@ -1,8 +1,12 @@
 /** The live album-service client (spec-122 R1, T1.3): one method per route, a fresh sign-in token on every
- * request, one retry with a new token after a 401, errors as `ApiError` (status + machine code). */
-import type { AlbumFeed } from "@/lib/feed";
-import { ApiError, codeForStatus } from "@/lib/errors";
-import type { Album, Best, Me, Person, PhotosPage } from "@/lib/types";
+ * request, one retry with a new token after a 401, errors as `ApiError` (status + machine code). Routes and bodies
+ * are checked against the service's OpenAPI copy in web/contract/ by tests/unit/contract.test.ts; the two routes
+ * W0 still has to add (re-sign an upload, delete for good) are listed there as pending. */
+import type { Feed } from "@/lib/feed";
+import { ApiError, toApiError } from "@/lib/errors";
+import type {
+  Album, Best, FileSpec, Me, Person, PhotosPage, Resigned, UploadComplete, UploadLimits, UploadTicket,
+} from "@/lib/types";
 
 export type TokenSource = (fresh: boolean) => Promise<string | null>;
 export type Fetch = typeof fetch;
@@ -13,7 +17,7 @@ interface RequestSpec {
   body?: unknown;
 }
 
-export class ApiClient implements AlbumFeed {
+export class ApiClient implements Feed {
   constructor(
     private readonly baseUrl: string,
     private readonly token: TokenSource,
@@ -50,13 +54,56 @@ export class ApiClient implements AlbumFeed {
     return out.url;
   }
 
+  // --- R6, R11: deleted albums ---
+
+  deletedAlbums(): Promise<Album[]> {
+    return this.call({ path: "/v1/albums?deleted=true" });
+  }
+
+  deleteAlbum(id: string): Promise<void> {
+    return this.call({ method: "DELETE", path: `/v1/albums/${enc(id)}` });
+  }
+
+  restoreAlbum(id: string): Promise<Album> {
+    return this.call({ method: "POST", path: `/v1/albums/${enc(id)}/restore` });
+  }
+
+  /** Pending W0: the service sweeps deleted albums after restore_days; a "now" route is still to be added. */
+  deleteForGood(id: string): Promise<void> {
+    return this.call({ method: "POST", path: `/v1/albums/${enc(id)}/purge` });
+  }
+
+  // --- R4: uploads ---
+
+  /** The limits come with the account (W0 T0.1); a service without them cannot be checked first, so say so. */
+  async limits(): Promise<UploadLimits> {
+    const me = await this.me();
+    if (!me.limits) throw new ApiError(501, "limits_unavailable");
+    return me.limits;
+  }
+
+  createUpload(files: FileSpec[], name: string | null): Promise<UploadTicket> {
+    return this.call({ method: "POST", path: "/v1/uploads", body: { files, name } });
+  }
+
+  /** Pending W0 (T0.2): new links for the files not sent yet, by index. */
+  resign(uploadId: string, missing: number[]): Promise<Resigned> {
+    return this.call({ method: "POST", path: `/v1/uploads/${enc(uploadId)}/resign`, body: { missing } });
+  }
+
+  /** The name goes along only when it changed (pending W0: today the route reads no body). */
+  completeUpload(uploadId: string, name: string | null = null): Promise<UploadComplete> {
+    const body = name ? { name } : undefined;
+    return this.call({ method: "POST", path: `/v1/uploads/${enc(uploadId)}/complete`, body });
+  }
+
   private async call<T>(spec: RequestSpec): Promise<T> {
     let response = await this.send(spec, false);
     if (response.status === 401) {
       response = await this.send(spec, true);
     }
     if (!response.ok) {
-      throw await toError(response);
+      throw toApiError(response.status, await response.json().catch(() => ({})));
     }
     return (response.status === 204 ? undefined : await response.json()) as T;
   }
@@ -77,10 +124,4 @@ export class ApiClient implements AlbumFeed {
 
 function enc(part: string): string {
   return encodeURIComponent(part);
-}
-
-async function toError(response: Response): Promise<ApiError> {
-  const body = (await response.json().catch(() => ({}))) as { code?: unknown };
-  const code = typeof body.code === "string" ? body.code : codeForStatus(response.status);
-  return new ApiError(response.status, code);
 }

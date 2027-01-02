@@ -136,3 +136,146 @@ W1 rows above are not built).
 | F4 | Low | Save Best N is sequential downloads; the phone share-sheet variant and the desktop ZIP | W4 T4.3 |
 | F5 | Medium | OpenAPI-typed client + stub + contract test; `ApiClient.saveLink` waits for the W0 download route | T1.3, T0.3 |
 | F6 | Low | impeccable critique needs `PRODUCT.md` (its setup gate); run `/impeccable teach` with the owner | TODO.md |
+
+## W3-W5 slice (2027-01-02): upload, progress, albums with Deleted, delete story, account basics
+
+Reviewed 2027-01-02 on `lane/122-web-screens` against `origin/main` 824a047f (3 commits, 74 files).
+Scope: `web/lib/{uploader,upload_run,transport,poller,states,simulator,shelf,numbers,limits,dev_view}.ts` (new),
+`web/lib/{api,errors,feed,recorded,server_feed,copy,types}.ts` (changed), new screens and routes under
+`web/app/{upload,account,tester/reset,albums/actions.ts,albums/[id]/state}` and `web/components/**`,
+`scripts/export_web_contract.py` + `web/contract/*.json` (generated), tests, `docs/architecture/classes.html`.
+
+### Part 1: how it works
+
+```
+ browser (client)                                      server (Next)                    album service / storage
+ NewAlbum --files--> handoff --> UploadFlow
+   useUploadRun -> UploadRun(checkFiles, UploadSession[localStorage], Uploader)
+        start/resign/finish ---- server actions (app/upload/actions.ts) --> Feed.createUpload / resign / completeUpload
+        Transport.put(file) ------------------------------------------------------------> R2 signed PUT (live)
+                          (SimulatedTransport in the tester build: nothing leaves the device)
+ AlbumProgress -> ProgressPoller(+browserTabShare) --GET /albums/[id]/state--> Feed.album(id)
+ AlbumMenu / DeletedShelf / Snackbar -> DeleteDialog -- server actions (app/albums/actions.ts) --> AlbumShelf
+ Feed = AlbumFeed & AlbumShelf & UploadDesk  <|-- ApiClient (live, OpenAPI-checked)
+                                              <|-- RecordedFeed (+ UploadSimulator, DeletionLedger; reset)
+ one Feed per process on globalThis (Next module layers); words: lib/copy.ts; numbers: lib/numbers.ts
+```
+
+Dependency direction unchanged: `app/` -> `components/` -> `lib/`; the new `lib/` modules import no React (the
+upload and progress logic is framework-free and unit-tested); only `server_feed.ts` knows both feeds; the reset
+route reaches the recorded feed by shape, never by importing `RecordedFeed`.
+
+### Part 2: findings per checklist section
+
+**§1 Structure: pass.** Largest new module `web/lib/uploader.ts` 256 SLOC (check, session, sender: three parts of
+one job, under the 300 limit); every other new module <= 161. No function over 4 parameters (ESLint `max-params`
+warnings: 0). No dead code: a first `Estimate` stub and a duplicated `Sending` body were rewritten before commit.
+
+**§2 Code quality: pass.** ESLint complexity <= 10 and depth <= 3 clean (two functions split during the build:
+`Ticket.Sending`, `SendBar`). try/catch: 5 new, each at an I/O boundary (server actions, state route), each logs with
+the ids and answers site words or a status; none swallowed. No silent defaults: the live `limits()` refuses with
+`limits_unavailable` instead of guessing numbers, and the upload page says so in words.
+
+**§3 Naming and package structure: pass.** Logic in `lib/`, screens in `components/` (upload pieces under
+`components/upload/`), routes in `app/`. Names follow the spec's class diagram where it names them (`Uploader`,
+`UploadSession`, `ProgressPoller`); `StateWords` became `states.ts` helpers because the words live in `en.json`.
+
+**§4 Layering and coupling: pass.** The feed interface is split by job (`AlbumFeed`, `AlbumShelf`, `UploadDesk`) so a
+page depends on what it uses. One writer per fact: usage numbers come only from `me().usage` through `numbers.ts`;
+the delete rules live in one place per feed (the service / `DeletionLedger`). The recorded feed keeps its writes in
+memory, never in the recording (D:\albumify-recorded stays read-only).
+
+**§5 Testability: pass.**
+
+| Kind | Count | Where |
+|---|---|---|
+| Static | tsc, ESLint, gate v2, photo guard | local + CI `web-unit` |
+| Unit (vitest) | 97 in 11 files (62 new) | `uploader` 11, `upload_run` 7, `poller` 9, `transport` 3, `recorded_actions` 11, `numbers` 4, `contract` 10, `api` +6, `copy` +1 |
+| Python | 3 new (`tests/public_api/test_web_contract.py`); with `tests/architecture` and wording 177 passed | pytest |
+| E2E (Playwright, real recorded data) | 75 passed + 1 skipped across 390 and 1400 px, run twice | `upload`, `progress`, `albums`, `actions`, `account`, `taps` (T9-T11), `screens` (+ /upload, /account) |
+
+- Mocks: storage and the album service are fakes in unit tests (`FakeStorage`, injected `RunDeps`, a fake clock and
+  timers for the poller); the e2e uses no mocks (the recorded feed is the tester build itself).
+- Failure walk-through: resume crash after a reload -> caught by `upload.spec.ts::after a reload` (fixed); one
+  singleton per module layer -> caught by the progress names and the reset route (fixed); a client-module constant
+  on the server -> caught by `account.spec.ts::developer switch` (fixed); client vs service drift ->
+  `contract.test.ts` + `test_web_contract.py`; a poller that never stops -> `poller.test.ts`; deleting an album being
+  made -> `recorded_actions.test.ts::busy` + `actions.spec.ts`.
+- Without the recording (CI): 76 skipped, no server started.
+
+**§6 Boundary contracts: pass-with-follow-up.** The OpenAPI copy (`web/contract/openapi.json`) is generated from
+`sim_bench/public_api` and kept fresh by pytest; the client's routes, methods, request fields and 7 answer schemas
+are checked against it. Four W0 gaps are named in the test rather than hidden: `POST /v1/uploads/{id}/resign`,
+`POST /v1/albums/{id}/purge`, `limits` on `GET /v1/me`, `name` on complete (F7). Inputs: file specs are checked in
+the browser and again by the service; delete for good re-checks the typed name on the server against the album's
+own name (never the client's); the reset route is 404 on the live feed.
+
+**§7 Documentation: pass.** spec.md statuses and file tables (PRD lint 0 errors), tasks.md (T3.1-T3.4, T4.1, T1.12,
+T1.13 done; T1.3, T5.2, T5.3 partly), updates.md entry with Claim -> Evidence, `docs/architecture/classes.html` row
+"Website (spec-122 W3-W5)", LEARNINGS entry. No DB, pipeline or Python API change. CHANGES_LOG and ROADMAP text is
+in updates.md for the integrator (this lane does not edit them).
+
+**§8 Risk register: pass-with-follow-up.**
+- Privacy (decision 39): deployed once, after `check` (Authentication `all`, 0 bypass secrets); `verify` 8 of 8
+  addresses behind the login; the bypass secret that `vercel curl` creates was revoked and `check` re-run (private).
+- Tester memory: made albums, deletes and renames live in one server instance (W1 F3 still applies); a made album's
+  id carries its start time and photo count, so its progress survives a cold start; the list does not.
+- Live upload waits for W0 (re-sign, limits, purge); until then the live upload page says uploads aren't open (F7).
+- Real phone: wake lock and resume after the phone sleeps are coded and unit-tested, not yet tried on an iPhone with
+  1,000 photos (the spec's real check, W6 T6.2; F8).
+
+### §9 Gate v2 scorecard
+
+`python -m scripts.review_gate --base origin/main`: **61 modules, 0 FAIL, 0 WARN, PASS** (source modules below; tests
+omitted). `--base main`: the local `main` ref is behind `origin/main` (it predates the W1 merge), so it also counts
+W1's files: 191 modules, 0 FAIL, PASS.
+
+| Module | SLOC | Max nest | Try (swallowed) | Verdict |
+|---|---|---|---|---|
+| `web/lib/uploader.ts` | 256 | 2 | 1 (0) | pass |
+| `web/lib/recorded.ts` | 201 | 1 | 0 | pass |
+| `web/lib/upload_run.ts` | 161 | 1 | 0 | pass |
+| `web/lib/poller.ts` | 140 | 1 | 0 | pass |
+| `web/lib/simulator.ts` | 123 | 0 | 0 | pass |
+| `web/lib/api.ts` | 102 | 2 | 0 | pass |
+| `web/lib/{types,shelf,errors,numbers,transport,copy,feed,server_feed,states,dev_view,limits}.ts` | 6-132 | <= 1 | 0 | pass |
+| `web/components/upload/{Ticket,UploadFlow,useUploadRun,PickButton,useWakeLock,handoff,UploadScreen}` | 8-131 | <= 1 | 0 | pass |
+| `web/components/{AlbumProgress,DeleteDialog,DeletedShelf,NewAlbum,AlbumMenu,Snackbar,DevSwitch}.tsx` | 26-95 | <= 1 | 0 | pass |
+| `web/app/{upload,account,albums,tester/reset,albums/[id]/state}/**` | 15-96 | <= 1 | 3 (0) | pass |
+| `scripts/export_web_contract.py` | 51 | 2 | 0 | pass (CC 4) |
+
+SOLID (1-5; none below 3, so no tickets are required by the rule):
+
+| Module | S | O | L | I | D | Evidence |
+|---|---|---|---|---|---|---|
+| `lib/feed.ts` (split) | 5 | 5 | 5 | 5 | 5 | three interfaces by job; both feeds implement all; pages take what they use |
+| `lib/uploader.ts` | 3 | 4 | 5 | 4 | 5 | check + session + sender in one file (one job, three parts; split if it grows, F10); `Transport`, `KeyValue`, clock, sleep injected |
+| `lib/upload_run.ts` | 4 | 4 | 5 | 4 | 5 | the upload story only; every side effect through `RunDeps` |
+| `lib/transport.ts` | 5 | 5 | 5 | 5 | 5 | one `put`; real and simulated interchangeable; XHR factory injected |
+| `lib/poller.ts` | 4 | 4 | 5 | 4 | 5 | schedule + tab sharing (the browser share is a separate factory); timers, clock, visibility injected |
+| `lib/states.ts`, `lib/numbers.ts` | 5 | 4 | 5 | 5 | 4 | pure helpers; `numbers` reads words through `t` |
+| `lib/simulator.ts` | 4 | 4 | 5 | 4 | 5 | the tester's upload only; clock and tag injected; album state computed from the id |
+| `lib/shelf.ts` | 5 | 4 | 5 | 5 | 5 | delete rules only; clock injected |
+| `lib/recorded.ts` | 4 | 4 | 5 | 4 | 5 | reads the recording, delegates writes to the two helpers; signer injected |
+| `lib/api.ts` | 5 | 4 | 5 | 4 | 5 | one method per route; fetch and token injected |
+| `scripts/export_web_contract.py` | 5 | 4 | 5 | 5 | 4 | generate / check only; builds the app with placeholders |
+| `components/upload/*` | 4 | 4 | 5 | 4 | 5 | screen pieces; logic in `UploadRun`; `useUploadRun` is the one bridge |
+| `components/{AlbumProgress,DeleteDialog,DeletedShelf,AlbumMenu,Snackbar,NewAlbum,DevSwitch}` | 4 | 4 | 5 | 5 | 4 | one screen job each; server actions imported directly (Next convention) |
+| `app/**` new pages, routes, actions | 5 | 4 | 5 | 5 | 5 | read / write through `serverFeed()` only; boundaries log start, end, error with ids |
+
+Judgement rules: no domain logic in generic blocks (`transport`, `handoff`, `useWakeLock` know nothing of albums);
+telemetry: server actions and routes log start / done / failed with album or upload ids; the client logs a refused
+wake lock and the developer switch.
+
+### Part 3: verdict and follow-ups
+
+**Verdict: accept the W3-W5 slice, 0 High.** Handoff not blocked. The spec stays **In Progress** (W0, W2, W6 and the
+open rows of T1.3, T5.2, T5.3 are not built).
+
+| # | Sev | Follow-up | Where |
+|---|---|---|---|
+| F7 | Medium | W0 routes the live upload and delete need: `POST /v1/uploads/{id}/resign`, `POST /v1/albums/{id}/purge` (delete for good now), `limits` on `GET /v1/me`, optional `name` on complete; named in `contract.test.ts` `PENDING_W0` | TODO.md |
+| F8 | Medium | Real-phone check of R4: 1,000 photos from an iPhone, locked midway, resumed; wake lock on iOS Safari | W6 T6.2 |
+| F9 | Low | Re-run with its cost and the 7-day window; delete my account; developer tab (rest of T5.2, T5.3) | tasks.md |
+| F10 | Low | Split `web/lib/uploader.ts` (check / session / sender) if it grows past ~300 lines | TODO.md |
+| F6 | Low | (carried) impeccable critique needs `PRODUCT.md` from `/impeccable teach` with the owner; its shared laws were applied by hand this round (one side-stripe border removed) | TODO.md |

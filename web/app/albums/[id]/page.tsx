@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 
 import { AlbumFrame } from "@/components/AlbumFrame";
+import { AlbumMenu } from "@/components/AlbumMenu";
+import { AlbumProgress } from "@/components/AlbumProgress";
 import { FaceStrip } from "@/components/FaceStrip";
 import { MomentGrid } from "@/components/MomentGrid";
 import { SaveAll } from "@/components/SaveAll";
 import { t } from "@/lib/copy";
 import { orNotFound } from "@/lib/load";
+import { SERVICE_LIMITS } from "@/lib/limits";
 import { groupMoments } from "@/lib/moments";
+import { restoreDate } from "@/lib/numbers";
 import { serverFeed } from "@/lib/server_feed";
-import { parseBest } from "@/lib/types";
+import { isFinal } from "@/lib/states";
+import { parseBest, type Album } from "@/lib/types";
 import { gridWords } from "@/lib/view_words";
 
 export const dynamic = "force-dynamic";
@@ -24,15 +29,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: album.name ?? t("albums.untitled") };
 }
 
+function menu(album: Album) {
+  return (
+    <AlbumMenu albumId={album.job_id} name={album.name ?? t("albums.untitled")} ready={isFinal(album.state)}
+      days={SERVICE_LIMITS.restore_days} until={restoreDate(SERVICE_LIMITS.restore_days)} />
+  );
+}
+
 export default async function AlbumPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const best = parseBest((await searchParams).best);
   const feed = serverFeed();
-  const [album, page, people] = await Promise.all([
-    orNotFound(feed.album(id)),
-    orNotFound(feed.photos(id, best)),
-    orNotFound(feed.people(id)),
-  ]);
+  const album = await orNotFound(feed.album(id));
+  if (album.state !== "done") {
+    // R5: while it is being made (or if it failed) the album's page is its progress
+    return (
+      <AlbumFrame album={album} section="photos" sections={false} actions={menu(album)}>
+        <AlbumProgress first={album} />
+      </AlbumFrame>
+    );
+  }
+  const best = parseBest((await searchParams).best);
+  const [page, people] = await Promise.all([orNotFound(feed.photos(id, best)), orNotFound(feed.people(id))]);
   const shown = page.photos.length;
   const label = best === "all" ? t("album.saveAll", { n: shown }) : t("album.saveBest", { n: best });
   const save = (
@@ -40,7 +57,7 @@ export default async function AlbumPage({ params, searchParams }: Props) {
       progress={t("album.saving", { done: "{done}", n: "{n}" })} />
   );
   return (
-    <AlbumFrame album={album} section="photos" best={best} actions={save}>
+    <AlbumFrame album={album} section="photos" best={best} actions={<>{save}{menu(album)}</>}>
       <p className="summary">
         {t("album.summary", { shown, total: page.n_photos })}
       </p>

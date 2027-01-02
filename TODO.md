@@ -12,6 +12,8 @@
 - [ ] spec-122 F1: a person's page can't list their photos; the public API needs a per-person photo route (or people on each photo, spec-120 gap G2), then `web/app/albums/[id]/people/[pid]` shows them. | 2027-01-01 | Claude
 - [ ] spec-122 F5: OpenAPI-typed `web/lib/api.ts` + stub service + contract test (T1.3); `ApiClient.saveLink` waits for the W0 download route (T0.3). | 2027-01-01 | Claude
 - [ ] spec-122 F6: `/impeccable teach` with the owner to write `PRODUCT.md`, then run the impeccable critique on the tester screens (its setup gate refused without it). | 2027-01-01 | Claude
+- [ ] spec-122 F7: W0 routes for the live upload and delete: `POST /v1/uploads/{id}/resign`, `POST /v1/albums/{id}/purge`, `limits` on `GET /v1/me`, optional `name` on upload complete; then drop them from `PENDING_W0` in `web/tests/unit/contract.test.ts`. | 2027-01-02 | Claude
+- [ ] spec-122 F10: split `web/lib/uploader.ts` (check / session / sender) if it grows past ~300 lines (SOLID S=3). | 2027-01-02 | Claude
 
 ## spec-125 W1-W3 — REVIEW.md follow-ups (2027-01-01)
 - [ ] spec-125 F1: pass capture time into `TierPick.taken_at` in `score_review._tier_picks` so score ties break like the app (no effect on Slovakia; matters for burst shots with equal scores). | 2027-01-01 | Claude
