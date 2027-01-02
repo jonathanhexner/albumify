@@ -8,6 +8,12 @@
 - `[x]` DONE - Completed
 - `[!]` BLOCKED - Waiting on something
 
+## spec-123 share links — REVIEW.md follow-ups (2027-01-02)
+- [ ] spec-123 F1: the miss limit keys on `request.client.host`, which behind Vercel -> Modal is the site's address, so it acts as one site-wide limit (20 unknown links a minute); forward the viewer's address from the site with a shared secret, or move the limit to the site (`sim_bench/public_api/share_routes.py::_caller`). Real links are never blocked by it. | 2027-01-02 | Claude
+- [ ] spec-123 F2: two first `PUT /v1/albums/{id}/share` at the same moment race on the `share_links` primary key; the loser answers 500. Catch the IntegrityError and answer the winner's link (`shares.py::ShareLinks.put`). | 2027-01-02 | Claude
+- [ ] spec-123 F3 (owner choice C5): signed photo addresses carry the storage key `jobs/<album id>/view/<file name>.jpg`; store display/view copies under random names so a shared link names no file. | 2027-01-02 | Claude
+- [ ] spec-123 F4: after deploy, run the share flow on the live stack (Clerk on, real API, a phone not the owner's): create, open signed out, turn off; `scripts/check_share_live.py` or a Playwright run against staging (spec-122 W6). | 2027-01-02 | Claude
+
 ## spec-122 W1 (tester v0) — REVIEW.md follow-ups (2027-01-01)
 - [ ] spec-122 F1: a person's page can't list their photos; the public API needs a per-person photo route (or people on each photo, spec-120 gap G2), then `web/app/albums/[id]/people/[pid]` shows them. | 2027-01-01 | Claude
 - [ ] spec-122 F5: OpenAPI-typed `web/lib/api.ts` + stub service + contract test (T1.3); `ApiClient.saveLink` waits for the W0 download route (T0.3). | 2027-01-01 | Claude

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PhotoView, type PhotoViewWords } from "@/components/PhotoView";
 import { fill } from "@/lib/fill";
 import { dayLabel, gridOrder, type Day } from "@/lib/moments";
+import type { Photo } from "@/lib/types";
 
 export interface GridWords {
   moment: string;
@@ -21,9 +22,11 @@ interface Props {
   albumId: string;
   days: Day[];
   words: GridWords;
+  /** spec-123: the share viewer saves through its own route (see PhotoView) */
+  onSave?: (photo: Photo) => void;
 }
 
-export function MomentGrid({ albumId, days, words }: Props) {
+export function MomentGrid({ albumId, days, words, onSave }: Props) {
   const order = gridOrder(days);
   const position = new Map(order.map((p, i) => [p.photo_id, i]));
   const { open, show, close, setOpen } = usePhotoLayer(order.map((p) => p.photo_id));
@@ -59,7 +62,8 @@ export function MomentGrid({ albumId, days, words }: Props) {
         </section>
       ))}
       {open !== null ? (
-        <PhotoView albumId={albumId} photos={order} index={open} words={words.view} onIndex={setOpen} onClose={close} />
+        <PhotoView albumId={albumId} photos={order} index={open} words={words.view} onIndex={setOpen} onClose={close}
+          onSave={onSave} />
       ) : null}
     </>
   );

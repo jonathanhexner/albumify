@@ -82,7 +82,10 @@ class ut_PublicAppAuth:
         ("/v1/albums/x/people/p", "patch", 422), ("/v1/albums/x/people/merge", "post", 422),
         ("/v1/albums/x/people/p/not-a-person", "post", 404), ("/v1/albums/x/rerun", "post", 422),
         ("/v1/albums/x", "delete", 404), ("/v1/albums/x/restore", "post", 404), ("/v1/me", "delete", 200),
-        ("/v1/me/restore", "post", 200), ("/v1/reports", "post", 422)]
+        ("/v1/me/restore", "post", 200), ("/v1/reports", "post", 422),
+        ("/v1/albums/x/share", "get", 404), ("/v1/albums/x/share", "put", 422), ("/v1/albums/x/share", "delete", 404)]
+    # spec-123: what a share link shows is read without an account (the token is the key)
+    NO_SIGN_IN = {("/health", "get"), ("/v1/shared/album", "post"), ("/v1/shared/save", "post")}
 
     @pytest.mark.parametrize("path,method,signed_in", ROUTES)
     def test_every_other_route_needs_a_valid_token(self, client, signer, path, method, signed_in):
@@ -103,4 +106,10 @@ class ut_PublicAppAuth:
             return "/".join(parts).replace("/uploads/{job_id}", "/uploads/{upload_id}")
 
         tested = {(template(path), method) for path, method, _ in self.ROUTES}
-        assert routes - {("/health", "get")} == tested
+        assert routes - self.NO_SIGN_IN == tested
+
+    @pytest.mark.parametrize("path,body", [("/v1/shared/album", {}), ("/v1/shared/save", {"n": 1})])
+    def test_share_links_open_without_a_token(self, client, path, body):
+        """spec-123 R2: no sign-in asked; an unknown link is 404 link_off, a missing body 422, never 401."""
+        assert client.post(path, json={"token": "x" * 32, **body}).json()["code"] == "link_off"
+        assert client.post(path).status_code == 422

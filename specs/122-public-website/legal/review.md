@@ -93,7 +93,13 @@ Your photos will show other people, children too. Face grouping runs on every fa
 
 #### Sharing
 
-Albums are private: only you can open them. Sharing is coming. When it does, a shared link will show the photos to anyone who has the link, signed in or not, until you turn the link off. Share a link only with people you would show the photos to.
+Albums are private: only you can open them, until you share one. A shared link shows the photos to anyone who has the link, signed in or not, and they can pass it on or save those photos. Share a link only with people you would show the photos to.
+
+
+- A link shows the album's name and the photos you chose (Best 5 to 50, without any photo you hid from it), with why each was picked and when it was taken. Never the photos left out, your name or email, your other albums, or the details for developers.
+- Faces and names are off in a shared link. If you turn them on, it shows only the people you gave a name to, in the shared photos.
+- Each album has one link. It stops working at once when you turn it off, when the end you chose passes, or when you delete the album or your account; restoring the album does not bring it back.
+- The link's secret part is never sent to our servers in an address, and our records name a link only by a short code made from it. Shared pages tell search engines not to list them.
 
 
 #### What we don't do
@@ -126,7 +132,7 @@ This is a beta; this page may change. If a change affects what we keep or where,
 #### For you and a lawyer (not on the site)
 
 
-Facts: every claim maps to a row in `facts.md` (F1-F32). Points a lawyer should check before the beta opens beyond
+Facts: every claim maps to a row in `facts.md` (F1-F39). Points a lawyer should check before the beta opens beyond
 invited friends:
 
 1. **Controller identity and country.** The law that applies (GDPR, UK GDPR, a US state law, Israel's Privacy
@@ -149,7 +155,9 @@ invited friends:
 8. **Response time** "within 30 days" matches GDPR's one month; check for the owner's country.
 9. **Logs.** The processing log can name a photo file (F26). Is a file name personal data here (often holds a date
    or a person's name)? If yes, add a log retention period (Modal's log retention applies today).
-10. **Sharing (spec-123).** The sharing paragraph is a promise about a feature not built; re-check it when it is.
+10. **Sharing (spec-123, built 2027-01-02).** The sharing section now describes what the code does (facts F31,
+    F36-F39). Check: is "anyone with the link" with no expiry by default acceptable for photos of children, or should
+    links end after 30 days unless renewed (owner choice in spec-123)? Viewers can save the shared photos.
 
 ## Beta terms (/terms): "Beta terms"
 
@@ -306,8 +314,17 @@ Where the code does not settle a point, the row says **not fixed in code** and t
 | F28 | A failed album does not count toward the month; a deleted one does | `limits.py` `QuotaGuard.used_this_month`; `tests/public_api/test_quota.py` |
 | F29 | Agreeing records the date for face grouping and for the beta terms, once; no upload before both | `accounts.py` `record_consent`, `require_consent`; `POST /v1/me/consent` (`app.py`); `tests/public_api/test_consent.py` |
 | F30 | Withdrawing face grouping today: no new upload, re-run or resend until you agree again; albums already made keep their face groups (deleting the album removes them); the terms stay agreed | `accounts.py` `withdraw_consent` docstring; `DELETE /v1/me/consent`; `test_consent.py`. **Owner decision pending** (F12 in REVIEW.md; choice C2) |
-| F31 | Albums are private to the account; no public link exists yet | every album read filters by owner (`album_repo.py`; 404 for another user: `tests/public_api/test_isolation.py`, `test_album_reads.py`); share links are spec-123, not built |
+| F31 | Albums are private to the account until the owner shares one with a link (one per album); nothing else is public | every album read filters by owner (`album_repo.py`; 404 for another user: `tests/public_api/test_isolation.py`); the only read without an account is a share link (`sim_bench/public_api/share_routes.py`, spec-123), which a token opens for its own album only (`tests/public_api/test_share_links.py::ut_Isolation`) |
 | F32 | Face grouping runs on everyone in the photos, children included; there is no age check | the face steps in `configs/pipeline.yaml` `default` run on every detected face; no age field anywhere in `models.py` |
+
+### Share links (spec-123)
+
+| # | Claim | Evidence |
+|---|---|---|
+| F36 | A link shows the album's name and the chosen Best N without hidden photos, with reason and date; never the left-out photos, the owner's name or email, other albums or developer data; viewers can save those photos | `sim_bench/public_api/shared_view.py` `SharedAlbumReader.calc` (picks only, hidden removed); `share_schemas.py` `SharedAlbumOut` (closed field list: no ids, owner or scores); `POST /v1/shared/save`; `tests/public_api/test_share_links.py::ut_SharedView`, `ut_SharedSave` |
+| F37 | Faces and names are off by default; on, only people the owner named who are in the shared photos, with a face picture from a shared photo | `ShareLink.people` default False (`sim_bench/control/models.py`); `shared_view.py` `_people` (`label != ""`, faces of shown photos only); `test_share_links.py::ut_SharedPeople` |
+| F38 | One link per album; it stops at once when turned off, at its end date, or when the album or account is deleted; a restore does not bring it back | `share_links.job_id` primary key; `shares.py` `ShareLinks.revoke` (row deleted), `resolve` (expiry, deleted album / account); `deleter.py` `delete_album`, `delete_account` remove links; `test_share_links.py::ut_LinkEnds` |
+| F39 | The token is never in an address our servers receive; records name a link by a short code; shared pages say "noindex" | the link is `/s#<token>` (the part after `#` is not sent by browsers: `web/components/SharedAlbum.tsx`), the token travels in request bodies (`web/lib/shared.ts`, `share_routes.py`); logs use `shares.token_tag` (8 hex of SHA-256: `test_share_links.py::ut_ShareLogs`); `X-Robots-Tag` and `robots` meta (`share_routes.py` `SHARE_HEADERS`, `web/next.config.ts`, `web/app/s/page.tsx`; `web/tests/e2e/share.spec.ts`). **Caveat:** the short-lived photo addresses name the stored copy (album id and photo file name) inside the signed storage link (owner choice C5 in spec-123) |
 
 ### Promises (no code to check; the owner makes them by approving the text)
 

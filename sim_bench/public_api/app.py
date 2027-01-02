@@ -29,6 +29,8 @@ people edits and re-run; spec-122 W0: what the website needs, marked W0 below).
     POST  /v1/reports                    W7: report a photo of one of your albums (201)
     DELETE /v1/me                        W6c: the account and every album hidden; restorable for 30 days
     POST  /v1/me/restore                 W6c: the account and the albums deleted with it back
+    GET / PUT / DELETE /v1/albums/{id}/share   spec-123: the album's one share link (share_routes.py)
+    POST  /v1/shared/album, /v1/shared/save    spec-123: what a share link shows, without an account
 
 Another account's album is 404 everywhere; photos, people, developer and the people edits answer 409 while the album
 is being made; an edit on a failed album, or on a group another edit just merged away, is 409 too. A re-run of an
@@ -60,6 +62,7 @@ from sim_bench.public_api.errors import (Refusal, album_answers, answers, delete
 from sim_bench.public_api.limits import Limits, QuotaGuard, load_limits, next_month
 from sim_bench.public_api.names import download_name
 from sim_bench.public_api.reports import ReportService
+from sim_bench.public_api.share_routes import install_share_routes
 from sim_bench.public_api.request_log import install_boundary_logging
 from sim_bench.public_api.schemas import (AccountOut, AlbumOut, CompleteIn, DeveloperOut, MergeIn, PersonOut,
                                           PhotoOut, PhotosOut, RenameIn, ReportIn, ReportOut, RerunIn, ResignedOut,
@@ -75,8 +78,8 @@ logger = logging.getLogger(__name__)
 __all__ = ["create_app"]
 
 CORS_HEADERS = ["Authorization", "Content-Type"]
-# Only the methods a route uses (DELETE: W6c albums and the account)
-CORS_METHODS = ["GET", "POST", "PATCH", "DELETE"]
+# Only the methods a route uses (DELETE: W6c albums and the account; PUT: spec-123 share links)
+CORS_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 
 T = TypeVar("T")
 Signer = Callable[[str, Optional[str]], Optional[str]]
@@ -293,6 +296,7 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
         with album_answers():
             return DeveloperOut.of(found(album_repo(request).developer(account.id, job_id)))
 
+    install_share_routes(app, current_account, link_store)          # spec-123: share links
     return app
 
 

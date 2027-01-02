@@ -1,8 +1,10 @@
 /** The interfaces the pages read and change albums through (spec-122 R1, decision 30). Two sources implement all
  * three: the live album-service client (`ApiClient`) and the recorded albums (`RecordedFeed`); `ALBUMIFY_FEED`
- * picks one. Split by job so a page needs only what it uses: reading albums, the delete / restore story (R11), and
- * making a new album from an upload (R4). */
-import type { Album, Best, FileSpec, Me, Person, PhotosPage, Resigned, UploadComplete, UploadLimits, UploadTicket } from "@/lib/types";
+ * picks one. Split by job so a page needs only what it uses: reading albums, the delete / restore story (R11),
+ * making a new album from an upload (R4), and the album's share link (spec-123). */
+import type {
+  Album, Best, FileSpec, Me, Person, PhotosPage, Resigned, ShareLink, ShareSettings, UploadComplete, UploadLimits, UploadTicket,
+} from "@/lib/types";
 
 export interface AlbumFeed {
   me(): Promise<Me>;
@@ -40,7 +42,17 @@ export interface ConsentDesk {
   withdrawFaces(): Promise<Me>;
 }
 
-export type Feed = AlbumFeed & AlbumShelf & UploadDesk & ConsentDesk;
+/** spec-123: the album's one share link, made, changed and turned off by its owner. */
+export interface ShareDesk {
+  /** GET /v1/albums/{id}/share: the link, or `active` false when there is none. */
+  share(id: string): Promise<ShareLink>;
+  /** PUT: makes the link (a new token) or changes its size, expiry, people and hidden photos (the token stays). */
+  setShare(id: string, settings: ShareSettings): Promise<ShareLink>;
+  /** DELETE: the link stops working at once; sharing again makes a new one. */
+  stopSharing(id: string): Promise<void>;
+}
+
+export type Feed = AlbumFeed & AlbumShelf & UploadDesk & ConsentDesk & ShareDesk;
 
 export type FeedKind = "live" | "recorded";
 

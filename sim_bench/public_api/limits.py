@@ -88,12 +88,21 @@ class Limits:
     # W7 (R15): a report about a photo: its reason at most this long; at most this many per account in 24 h
     max_report: int = 1000
     reports_per_day: int = 20
+    # spec-123: share links. Photo links a viewer gets last this long; the expiry choices (days) a link may have;
+    # per share_window_s, at most share_reads_per_window opens of one link and share_misses_per_window unknown links
+    # asked for by one caller (429 after)
+    share_link_minutes: int = 30
+    share_expiry_days: Tuple[int, ...] = (7, 30, 90)
+    share_window_s: float = 60
+    share_reads_per_window: int = 120
+    share_misses_per_window: int = 20
 
     def __post_init__(self):
         object.__setattr__(self, "types", tuple(self.types))
         object.__setattr__(self, "best_sizes", tuple(int(n) for n in self.best_sizes))
         object.__setattr__(self, "site_origins", tuple(self.site_origins))
         object.__setattr__(self, "rerun_styles", tuple(self.rerun_styles))
+        object.__setattr__(self, "share_expiry_days", tuple(int(d) for d in self.share_expiry_days))
         for broken, message in _CHECKS:          # in this order: the first broken rule is the error
             if broken(self):
                 raise ValueError(message(self))
@@ -127,6 +136,10 @@ _CHECKS = (
      lambda lim: f"max_album_name {lim.max_album_name} must be 1..{ALBUM_NAME_COLUMN} (the jobs.name column)"),
     (lambda lim: lim.max_report < 1 or lim.reports_per_day < 1,
      lambda lim: "max_report and reports_per_day must be >= 1"),
+    (lambda lim: min(lim.share_link_minutes, lim.share_reads_per_window, lim.share_misses_per_window) < 1
+     or lim.share_window_s <= 0 or any(d < 1 for d in lim.share_expiry_days),
+     lambda lim: "share_link_minutes, share_reads_per_window, share_misses_per_window, share_window_s and every "
+                 "share_expiry_days must be positive"),
     (lambda lim: lim.restore_days < 1, lambda lim: f"restore_days must be >= 1, got {lim.restore_days}"),
     (lambda lim: lim.max_merge < 1, lambda lim: f"max_merge must be >= 1, got {lim.max_merge}"),
     (lambda lim: lim.best_default not in lim.best_sizes,

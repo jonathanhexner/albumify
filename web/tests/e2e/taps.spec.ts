@@ -1,4 +1,4 @@
-// Google Photos tasks T1-T5 and T8-T11 (docs/project/ux/google_photos_study/tasks.md), counted on phone (390 px,
+// Google Photos tasks T1-T5, T8-T11 and T13 (docs/project/ux/google_photos_study/tasks.md), counted on phone (390 px,
 // touch) and desktop (1400 px). Each test walks the shortest path, proves the task's success state, and fails if
 // it used more taps than Google Photos (decision 34: never worse than Google).
 import { readFileSync } from "node:fs";
@@ -168,4 +168,24 @@ test("T11 by drag and drop on the Albums page (desktop)", async ({ page }, info)
   info.annotations.push({ type: "taps", description: `T11 drop: ${taps.count} (Google ${GOOGLE_T11_DROP})` });
   console.log(`TAPS T11-drop desktop: ${taps.count} vs Google ${GOOGLE_T11_DROP}`);
   expect(taps.count).toBeLessThanOrEqual(GOOGLE_T11_DROP);
+});
+
+// --- T13 (spec-123): share the Best 30 with a link family can open without an account ---
+
+test("T13 share the Best 30 with a link family can open", async ({ page, context, browser }, info) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const taps = new Taps(page, isPhone(info));
+  await page.goto(`/albums/${ALBUM}`);
+  await taps.tap(page.getByTestId("share"));
+  await taps.tap(page.getByTestId("share-create"));
+  await expect(page.getByTestId("share-status")).toContainText("Link copied");
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toMatch(/\/s#[A-Za-z0-9_-]{32}$/);
+  // success: the copied link opens the Best 30 in a browser with no session (checking is not counted)
+  const family = await browser.newContext();
+  const viewer = await family.newPage();
+  await viewer.goto(link);
+  await expect(viewer.locator(".tile")).toHaveCount(30);
+  await family.close();
+  judge("T13", taps, info);
 });

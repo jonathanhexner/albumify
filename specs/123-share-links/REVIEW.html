@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>REVIEW</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="REVIEW.md">REVIEW.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-123--code-review"
+id="toc-spec-123--code-review">spec-123 — Code review</a>
+<ul>
+<li><a href="#part-1--how-it-works" id="toc-part-1--how-it-works">Part 1
+— How it works</a></li>
+<li><a href="#part-2--findings-per-checklist-section"
+id="toc-part-2--findings-per-checklist-section">Part 2 — Findings per
+checklist section</a></li>
+<li><a href="#part-3--verdict-and-follow-ups"
+id="toc-part-3--verdict-and-follow-ups">Part 3 — Verdict and
+follow-ups</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-123--code-review">spec-123 — Code review</h1>
+<p><strong>Spec:</strong> <a href="spec.html">spec.md</a> · <a
+href="tasks.html">tasks.md</a> · <a href="updates.html">updates.md</a> ·
+checklist: <code>docs/guides/CODE_REVIEW_CHECKLIST.md</code> · gate v2
+scorecard: <a href="scorecard.md">scorecard.md</a>. Scope: branch
+<code>lane/123-share-links</code> against <code>origin/main</code>
+(82712e3b), W1-W6. Reviewed 2027-01-02.</p>
+<p><strong>Verdict: accept.</strong> 0 FAIL in §1-§9; 4 follow-ups
+(TODO.md, spec-123 F1-F4), none high severity.</p>
+<h2 id="part-1--how-it-works">Part 1 — How it works</h2>
+<pre><code>OWNER (signed in)                                   VIEWER (no account)
+album header &quot;Share&quot; -&gt; /albums/&lt;id&gt;/share          https://site/s#&lt;token&gt;      (token after &#39;#&#39;: never sent)
+  SharePanel --server action--&gt; serverFeed()          SharedAlbum (browser) reads location.hash
+    ApiClient PUT/GET/DELETE /v1/albums/&lt;id&gt;/share      POST /s/open {token}   POST /s/save {token, n}
+          |                                               app/s/*/route.ts -&gt; lib/shared.ts (sealed: no feed,
+          v                                               no client, no session) -&gt; LiveShared
+  share_routes._owner_router                                  POST /v1/shared/album | /v1/shared/save (body)
+    ShareLinks.get / put / revoke  ---- share_links ----  share_routes._viewer_router
+      (owner in the query; 409 not finished;              _open: ShareLinks.resolve(token) (expired, deleted,
+       422 setting; new token only when none)                     unknown = None -&gt; 404 link_off)
+                                                              RateLimiter: misses per caller, reads per link
+  AlbumDeleter.delete_album / delete_account               SharedAlbumReader.calc -&gt; PublicAlbumRepo.album/photos
+    remove the album&#39;s / account&#39;s links                    (Best N picks - hidden, renumbered; named people)
+  purge: ON DELETE CASCADE                                 SharedAlbumOut (closed whitelist), links 30 min
+Every share answer: X-Robots-Tag noindex, Cache-Control no-store, Referrer-Policy no-referrer (API middleware,
+Next headers). Logs: log_boundary(&quot;share &lt;kind&gt;&quot;, token_tag) -- never the token or a photo name.
+Tester build: RecordedFeed writes ShareRegistry (globalThis); RecordedShared reads it + the recorded files.</code></pre>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>control/models.py</code></td>
+<td>✚ <code>ShareLink</code> (<code>share_links</code>, PK
+<code>job_id</code> FK cascade, unique <code>token</code>)</td>
+</tr>
+<tr>
+<td><code>public_api/shares.py</code> (new)</td>
+<td><code>ShareLinks</code>, <code>ShareSettings</code>,
+<code>ShareState</code>, <code>ShareTarget</code>,
+<code>ShareRefused</code>, <code>token_tag</code>,
+<code>new_token</code></td>
+</tr>
+<tr>
+<td><code>public_api/shared_view.py</code> (new)</td>
+<td><code>SharedAlbumReader.calc</code>, views,
+<code>saved_name</code></td>
+</tr>
+<tr>
+<td><code>public_api/share_routes.py</code>,
+<code>share_schemas.py</code> (new)</td>
+<td>five routes, headers middleware, limiters; closed schemas</td>
+</tr>
+<tr>
+<td><code>utils/rate_limit.py</code> (new)</td>
+<td><code>RateLimiter</code> (generic sliding window)</td>
+</tr>
+<tr>
+<td><code>public_api/app.py</code>, <code>errors.py</code>,
+<code>limits.py</code>, <code>deleter.py</code>,
+<code>configs/public.yaml</code></td>
+<td>router installed, PUT in CORS; <code>link_off</code>,
+<code>share_answers</code>; <code>share_*</code> limits; links removed
+on delete</td>
+</tr>
+<tr>
+<td><code>web/lib/{types,feed,api,recorded}.ts</code>,
+<code>share_registry.ts</code>, <code>shared.ts</code></td>
+<td><code>ShareDesk</code>; tester links; sealed viewer source</td>
+</tr>
+<tr>
+<td><code>web/app/albums/[id]/share/*</code>,
+<code>components/SharePanel.tsx</code></td>
+<td>owner page</td>
+</tr>
+<tr>
+<td><code>web/app/s/*</code>, <code>components/SharedAlbum.tsx</code>;
+<code>PhotoView</code>, <code>MomentGrid</code>
+(<code>onSave</code>)</td>
+<td>viewer</td>
+</tr>
+<tr>
+<td><code>web/proxy.ts</code>, <code>next.config.ts</code>,
+<code>lib/headers.ts</code>, <code>wording/en.json</code>,
+<code>globals.css</code>, <code>Icon.tsx</code></td>
+<td>public route, headers, words, styles</td>
+</tr>
+<tr>
+<td><code>specs/122-public-website/legal/{privacy,facts,review}.md</code></td>
+<td>sharing section, F31 + F36-F39</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-2--findings-per-checklist-section">Part 2 — Findings per
+checklist section</h2>
+<table>
+<thead>
+<tr>
+<th>§</th>
+<th>Verdict</th>
+<th>Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Structure</td>
+<td>pass</td>
+<td>Every new module &lt; 160 SLOC with one responsibility (scorecard).
+Share routes live in their own router module so <code>app.py</code>
+stays at 250 SLOC; <code>current_account</code> and
+<code>link_store</code> are passed in (no circular import). New
+functions ≤ 4 params except <code>SharedAlbumOut.of</code> (4) — within
+limit. No dead code (eslint, tsc clean).</td>
+</tr>
+<tr>
+<td>2 Code quality</td>
+<td>pass</td>
+<td>No bare except; the one web <code>try</code> (<code>copyText</code>)
+logs and shows "Couldn't copy" (user-visible fallback, not
+load-bearing). Nesting ≤ 2. No silent defaults at boundaries:
+<code>ShareIn</code> defaults are the documented product defaults (Best
+30, no expiry, people off). The "expiry left out = keep" rule is
+explicit (<code>model_fields_set</code>) and tested
+(<code>ut_OwnerRoutes::test_leaving_out_the_expiry_keeps_the_end</code>).</td>
+</tr>
+<tr>
+<td>3 Naming / packages</td>
+<td>pass</td>
+<td><code>shares.py</code> (the link), <code>shared_view.py</code> (what
+it shows), <code>share_routes.py</code>, <code>share_schemas.py</code> —
+one family, consistent with <code>schemas.py</code> /
+<code>album_views.py</code>. <code>__all__</code> on every new Python
+module.</td>
+</tr>
+<tr>
+<td>4 Layering / coupling</td>
+<td>pass</td>
+<td><code>utils/rate_limit.py</code> imports nothing domain
+(import-linter clean in gate). Viewer reads reuse
+<code>PublicAlbumRepo.album/photos</code> (same ranking and reasons as
+the owner:
+<code>ut_SharedView::test_the_same_best_n_and_reasons_as_the_owner_sees</code>)
+instead of a second ranking. Single writer: only <code>ShareLinks</code>
+writes <code>share_links</code>, except <code>AlbumDeleter</code>
+deletes rows on delete (documented two-way writer in both docstrings;
+delete-only). Web: the viewer path imports no feed/client/session
+(<code>shared.test.ts</code> walks imports transitively).</td>
+</tr>
+<tr>
+<td>5 Testability</td>
+<td>pass-with-follow-up</td>
+<td>Inventory below. Real E2E: Playwright on the recorded Budapest album
+(real photos, real Next server, tester feed) at 390 and 1400 px. The
+live stack (Clerk + deployed API) is not exercised before deploy:
+<strong>F4</strong>. Failure-mode walk-through below. Mocks: the R2
+signer is a real boto3 client signing locally (no network);
+<code>LiveShared</code> uses a fake <code>fetch</code> to assert what is
+sent (no Authorization, token only in body) — a real API would not show
+the request shape.</td>
+</tr>
+<tr>
+<td>6 Boundary contracts</td>
+<td>pass</td>
+<td><code>ShareIn</code>, <code>SharedOpenIn</code>,
+<code>SharedSaveIn</code> have <code>extra="forbid"</code>, bounded
+fields (token ≤ 64, n 1..max_photos, hidden ≤ max_photos ids of ≤ 255
+chars). Settings checked against <code>Limits</code>
+(<code>ShareRefused</code> 422). Token format checked before the
+database. <code>SharedAlbumOut</code> is a closed whitelist, pinned by
+<code>ut_SharedView::test_only_the_whitelisted_fields</code>; the web
+contract test pins the client to the OpenAPI copy
+(<code>contract.test.ts</code>, 19 routes, 4 new schemas). Config →
+producer: <code>share_link_minutes</code> is used by both signers
+(<code>ut_SharedView::test_links_are_short_lived</code>,
+<code>ut_SharedSave</code>).</td>
+</tr>
+<tr>
+<td>7 Docs</td>
+<td>pass</td>
+<td>spec.md (PRD lint 0 errors; 1 height warning, diagram-heavy),
+tasks.md, updates.md, REVIEW.md; <code>db_schemas.html</code>
+(<code>share_links</code>), <code>classes.html</code> (share row).
+<code>data_flow.html</code>: no pipeline change. CHANGES_LOG and ROADMAP
+text handed to the owner (lane rule: not edited here).</td>
+</tr>
+<tr>
+<td>8 Risk register</td>
+<td>pass-with-follow-up</td>
+<td>See below: miss limit is site-wide behind the proxy
+(<strong>F1</strong>), first-PUT race (<strong>F2</strong>), file names
+inside signed storage addresses (<strong>F3</strong>, owner choice C5).
+Backwards compat: new table only (<code>create_all</code> adds it on
+Neon at API start); no existing column changes. Hot path: an open costs
+4-5 queries (resolve 1, album 2, photos 1, people 0-1) ≈ 0.7 s on Neon —
+acceptable for a page opened a few times per family; not on any existing
+path.</td>
+</tr>
+<tr>
+<td>9 Gate v2</td>
+<td>pass</td>
+<td><code>python -m scripts.review_gate --base origin/main</code>: 38
+modules, <strong>0 FAIL</strong>, 7 WARN, all in pre-existing code
+(<code>create_app</code> / <code>rename_person</code> /
+<code>AlbumDeleter.__init__</code> params; <code>deleter.py</code> try
+count and its three log-and-continue purge helpers, documented as never
+fatal). One FAIL found and fixed during review:
+<code>SharedAlbumReader.calc</code> CC 11 → split
+<code>_shown</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="test-inventory">Test inventory</h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Where</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit / API (Python)</td>
+<td><code>tests/public_api/test_share_links.py</code> (9 classes:
+OwnerRoutes, Isolation, SharedView, SharedPeople, LinkEnds, RateLimit,
+Headers, SharedSave, ShareLogs)</td>
+<td>38</td>
+</tr>
+<tr>
+<td>Unit (Python)</td>
+<td><code>tests/public_api/test_rate_limit.py</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>Changed (Python)</td>
+<td><code>test_auth.py</code> (+3 owner routes in the 401 matrix, 2
+no-sign-in routes), <code>test_cors.py</code> (PUT allowed, HEAD
+not)</td>
+<td>+7</td>
+</tr>
+<tr>
+<td>Unit (web)</td>
+<td><code>web/tests/unit/shared.test.ts</code> (sealed imports ×5,
+LiveShared, tester links, token parsing, names)</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Changed (web)</td>
+<td><code>contract.test.ts</code> (3 routes, 4 schemas),
+<code>proxy.test.ts</code> (+6 cases), <code>legal.test.ts</code> (+3
+privacy claims)</td>
+<td>+14</td>
+</tr>
+<tr>
+<td>E2E (Playwright, recorded album)</td>
+<td><code>web/tests/e2e/share.spec.ts</code> (owner, viewer, named
+people, ended link) × phone + desktop</td>
+<td>8</td>
+</tr>
+<tr>
+<td>E2E taps</td>
+<td><code>web/tests/e2e/taps.spec.ts::T13</code> × phone + desktop:
+<strong>2 taps vs Google 3</strong></td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="failure-mode-walk-through">Failure-mode walk-through</h3>
+<table>
+<thead>
+<tr>
+<th>Bug class</th>
+<th>Test that fails if it recurs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A token reaches another album</td>
+<td><code>ut_Isolation::test_a_token_opens_only_its_own_album</code></td>
+</tr>
+<tr>
+<td>Another account manages my link</td>
+<td><code>ut_Isolation::test_another_account_cannot_read_change_or_turn_off</code></td>
+</tr>
+<tr>
+<td>Turned-off / expired / deleted link still opens</td>
+<td><code>ut_LinkEnds</code> (revoke, expiry to the second, album delete
++ restore, account delete + restore, purge, cascade)</td>
+</tr>
+<tr>
+<td>Left-out photos, ids, owner, scores leak</td>
+<td><code>ut_SharedView::test_only_the_whitelisted_fields</code>,
+<code>test_only_picks_never_left_out</code></td>
+</tr>
+<tr>
+<td>Faces of unnamed people / a face picture from a left-out photo</td>
+<td><code>ut_SharedPeople::test_on_shows_only_named_people_in_shown_photos</code>,
+<code>test_a_named_person_gets_a_picture_from_a_shown_photo</code></td>
+</tr>
+<tr>
+<td>Token in logs</td>
+<td><code>ut_ShareLogs::test_no_token_and_no_photo_name_in_any_log</code></td>
+</tr>
+<tr>
+<td>Token in a URL the browser sends</td>
+<td><code>share.spec.ts::viewer</code> (every request URL checked)</td>
+</tr>
+<tr>
+<td>Pages indexed / cached</td>
+<td><code>ut_Headers</code>, <code>share.spec.ts::viewer</code> (header
++ meta)</td>
+</tr>
+<tr>
+<td>Guessing not slowed</td>
+<td><code>ut_RateLimit::test_guessing_is_slowed_and_real_links_still_open</code></td>
+</tr>
+<tr>
+<td>Viewer page wired to the signed-in client</td>
+<td><code>shared.test.ts</code> "the share viewer is sealed"</td>
+</tr>
+<tr>
+<td>Sharing slower than Google</td>
+<td><code>taps.spec.ts::T13</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="solid-new--changed-modules">SOLID (new / changed modules)</h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>S</th>
+<th>O</th>
+<th>L</th>
+<th>I</th>
+<th>D</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shares.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>4</td>
+<td>the link's life only; db / limits / clock injected</td>
+</tr>
+<tr>
+<td><code>shared_view.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>–</td>
+<td>5</td>
+<td>4</td>
+<td>one <code>calc</code>; reuses the owner repo through its public
+reads</td>
+</tr>
+<tr>
+<td><code>share_routes.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>4</td>
+<td>HTTP translation only; services on <code>app.state</code>; account
+and store getters passed in</td>
+</tr>
+<tr>
+<td><code>share_schemas.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>–</td>
+<td>5</td>
+<td>4</td>
+<td>shapes only</td>
+</tr>
+<tr>
+<td><code>utils/rate_limit.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>–</td>
+<td>5</td>
+<td>5</td>
+<td>generic, clock injected</td>
+</tr>
+<tr>
+<td><code>deleter.py</code> (changed)</td>
+<td>4</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>4</td>
+<td>two delete lines in the existing transactions</td>
+</tr>
+<tr>
+<td><code>web/lib/shared.ts</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td><code>SharedSource</code> with two substitutable
+implementations</td>
+</tr>
+<tr>
+<td><code>web/lib/share_registry.ts</code></td>
+<td>5</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>4</td>
+<td>the tester's links only</td>
+</tr>
+<tr>
+<td><code>web/components/SharePanel.tsx</code></td>
+<td>4</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>4</td>
+<td>panel split into LinkBox / Settings / HideGrid / StopLink</td>
+</tr>
+<tr>
+<td><code>web/components/SharedAlbum.tsx</code></td>
+<td>4</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>4</td>
+<td>loads and shows; grid and photo view reused</td>
+</tr>
+</tbody>
+</table>
+<p>No score below 3; no ticket needed for SOLID.</p>
+<h2 id="part-3--verdict-and-follow-ups">Part 3 — Verdict and
+follow-ups</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API (owner + viewer routes), data, deletion</td>
+<td>accept</td>
+</tr>
+<tr>
+<td>Website (owner page, viewer, sealed source)</td>
+<td>accept</td>
+</tr>
+<tr>
+<td>Privacy draft + facts</td>
+<td>accept (still a draft; owner approval pending, decision 38)</td>
+</tr>
+<tr>
+<td>Live-stack check</td>
+<td>accept with follow-up F4 (after deploy)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Ticket</th>
+<th>Severity</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1 miss limit is site-wide behind the proxy</td>
+<td>low</td>
+<td>TODO.md spec-123 F1</td>
+</tr>
+<tr>
+<td>F2 race on the first PUT answers 500</td>
+<td>low</td>
+<td>TODO.md spec-123 F2</td>
+</tr>
+<tr>
+<td>F3 file names in signed storage addresses (owner choice C5)</td>
+<td>medium</td>
+<td>TODO.md spec-123 F3</td>
+</tr>
+<tr>
+<td>F4 share flow on the live stack after deploy</td>
+<td>medium</td>
+<td>TODO.md spec-123 F4</td>
+</tr>
+</tbody>
+</table>
+<p>No §1-§9 criterion is <code>fail</code>; the spec may flip to
+Implemented once the owner has merged and F4 is scheduled.</p>
+</div>
+</body>
+</html>
