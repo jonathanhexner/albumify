@@ -32,16 +32,15 @@ every photo folder no OTHER job still has a photo of (`photos.input_key`; a dele
 another account's upload of the same photo keeps them until its own purge), in the same transaction as the API
 rows, before the job row (a failure keeps the album to purge again); non-`staged:` keys are never touched
 (`sim_bench/serving/feature_retention.py` `forget`). (2) `purge_expired` ends with `expire_cache`: `staged:` rows
-unused for `retention_days` (7) go; `UniversalCacheHandler.load_many` moves a content row's `last_accessed` on at
-most once a day (one UPDATE per step). (3) The Modal `sweep` mounts `albumify-jobs`: `remove_scratch` deletes each
+unused for `retention_days` (7) go; the worker's handler `feature_retention.UsageCacheHandler` (`curate_job`) moves
+a content row's `last_accessed` on when read, at most once a day (one UPDATE per step). (3) The Modal `sweep` mounts `albumify-jobs`: `remove_scratch` deletes each
 purged job's folder, and `JobScratch.remove_orphans` removes `up-...` folders whose job row is gone (albums purged
 from the API, which has no Volume). Privacy draft updated (the "Not yet removed" line replaced by the real rule;
 facts F7, F8; choice C1 marked done).
 **Verified**: `tests/public_api/test_purge_features.py` (11: unshared rows only, shared kept while another job
 claims them, deleted-not-purged album claims, re-run shares, account purge clears every album, failure retried,
 expiry 7 days, NULL last use, expiry never fatal, Volume folder per purge, Volume error never fatal);
-`tests/serving/test_job_scratch.py` (9, owner folders untouched); `tests/pipeline/test_cache_handler_batch.py::
-ut_CacheLastUse` (3). The 20 new purge/scratch tests also pass on a throwaway Neon schema (Postgres `substr`, LIKE,
+`tests/serving/test_job_scratch.py` (9, owner folders untouched); `tests/serving/test_feature_retention.py` (4). All 24 new tests also pass on a throwaway Neon schema (Postgres `substr`, LIKE,
 rowcount). Neon today (read-only count, 2 Jan): 29,641 `staged:` rows (1,885 face fingerprints) in 1,617 photo
 folders, every folder still claimed by a job; 12,663 rows unused for 7 days go in the first sweep after deploy
 (recomputed if used again). Suites: see the branch's commit message.

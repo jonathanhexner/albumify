@@ -776,9 +776,11 @@ folders are not touched</td>
 <code>purge_expired</code>, daily <code>modal_app.py::sweep</code>;
 <code>configs/public.yaml</code> <code>retention_days: 7</code>) -&gt;
 <code>feature_retention.expire</code> (<code>last_accessed</code>, moved
-on by <code>UniversalCacheHandler.load_many</code> at most once a day).
-Tests: <code>tests/public_api/test_purge_features.py</code>,
-<code>tests/pipeline/test_cache_handler_batch.py::ut_CacheLastUse</code></td>
+on by a read at most once a day:
+<code>feature_retention.UsageCacheHandler</code>, the worker's cache
+handler in <code>curate_job.py</code>). Tests:
+<code>tests/public_api/test_purge_features.py</code>,
+<code>tests/serving/test_feature_retention.py</code></td>
 </tr>
 <tr>
 <td>F8</td>

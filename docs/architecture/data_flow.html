@@ -572,7 +572,7 @@ daily sweep -&gt; AlbumDeleter.purge_expired(now)
       reports, the account row (the invite stays)
    then: the bare uploads rows "delete for good now" kept for an earlier month's quota (no job left) are removed
    then: staged: cache rows unused for retention_days (7; last_accessed, moved on by a read at most once a day in
-      UniversalCacheHandler.load_many) are deleted (feature_retention.expire)
+      feature_retention.UsageCacheHandler, the worker's handler) are deleted (feature_retention.expire)
    Modal sweep() then: JobScratch.remove_orphans = albumify-jobs folders named up-... whose job row is gone
       (the albums purged from the API, which mounts no Volume)
 
