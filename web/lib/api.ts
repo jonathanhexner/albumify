@@ -5,7 +5,8 @@
 import type { Feed } from "@/lib/feed";
 import { ApiError, toApiError } from "@/lib/errors";
 import type {
-  Album, Best, FileSpec, Me, Person, PhotosPage, Resigned, SaveLink, UploadComplete, UploadLimits, UploadTicket,
+  Album, Best, FileSpec, Me, Person, PhotosPage, Resigned, SaveLink, ShareLink, ShareSettings, UploadComplete, UploadLimits,
+  UploadTicket,
 } from "@/lib/types";
 
 export type TokenSource = (fresh: boolean) => Promise<string | null>;
@@ -105,6 +106,20 @@ export class ApiClient implements Feed {
   completeUpload(uploadId: string, name: string | null = null): Promise<UploadComplete> {
     const body = name ? { name } : undefined;
     return this.call({ method: "POST", path: `/v1/uploads/${enc(uploadId)}/complete`, body });
+  }
+
+  // --- spec-123: the album's share link ---
+
+  share(id: string): Promise<ShareLink> {
+    return this.call({ path: `/v1/albums/${enc(id)}/share` });
+  }
+
+  setShare(id: string, settings: ShareSettings): Promise<ShareLink> {
+    return this.call({ method: "PUT", path: `/v1/albums/${enc(id)}/share`, body: settings });
+  }
+
+  stopSharing(id: string): Promise<void> {
+    return this.call({ method: "DELETE", path: `/v1/albums/${enc(id)}/share` });
   }
 
   private async call<T>(spec: RequestSpec): Promise<T> {

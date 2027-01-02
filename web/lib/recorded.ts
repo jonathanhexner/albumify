@@ -6,19 +6,25 @@
  * the delete / restore story (`DeletionLedger`) and uploads played through by `UploadSimulator` (their albums show
  * the recorded trip with the fewest photos). Upload limits are the service's own (web/contract/limits.json).
  * Consent (R3) is kept in memory too: the recorded account agreed to face grouping before the beta terms existed,
- * so its terms date is taken to be its consent date; withdrawing and agreeing again change only this copy. */
+ * so its terms date is taken to be its consent date; withdrawing and agreeing again change only this copy.
+ * Share links (spec-123) live in the `ShareRegistry`, which the viewer's sealed source reads; deleting an album
+ * drops its link, as the service does. */
+import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import type { Feed } from "@/lib/feed";
 import { ApiError } from "@/lib/errors";
 import { SERVICE_LIMITS } from "@/lib/limits";
+import { shareRegistry, type ShareRegistry } from "@/lib/share_registry";
 import { DeletionLedger } from "@/lib/shelf";
 import type { LinkSigner } from "@/lib/signer";
 import { UploadSimulator, isSimulated } from "@/lib/simulator";
 import type {
-  Album, Best, FileSpec, Me, Person, PhotosPage, Resigned, UploadComplete, UploadLimits, UploadTicket,
+  Album, Best, FileSpec, Me, Person, PhotosPage, Resigned, ShareLink, ShareSettings, UploadComplete, UploadLimits,
+  UploadTicket,
 } from "@/lib/types";
+import { BEST_SIZES, SHARE_EXPIRY_DAYS } from "@/lib/types";
 
 export const MAX_NAME = 60;
 export const LIMITS: UploadLimits = SERVICE_LIMITS;
@@ -47,7 +53,8 @@ function tag(): string {
 
 export class RecordedFeed implements Feed {
   private readonly cache = new Map<string, Promise<unknown>>();
-  private readonly names = new Map<string, string>();
+  private readonly shares: ShareRegistry = shareRegistry();
+  private readonly names = this.shares.names;
   private readonly options: RecordedOptions;
   private consent: Consent | undefined;
   simulator: UploadSimulator;
@@ -65,7 +72,7 @@ export class RecordedFeed implements Feed {
 
   /** Tester "Start over": forget every made album, delete and rename (the month's usage goes back too). */
   reset(): void {
-    this.names.clear();
+    this.shares.clear();            // links and the names they show
     this.consent = undefined;
     this.simulator = new UploadSimulator({ seconds: this.options.simSeconds, now: this.options.now, limits: LIMITS, tag });
     this.shelf = new DeletionLedger(LIMITS.restore_days, this.options.now);
@@ -162,6 +169,7 @@ export class RecordedFeed implements Feed {
 
   async deleteAlbum(id: string): Promise<void> {
     this.shelf.delete(await this.album(id));
+    this.shares.drop(id);                                   // restoring never brings a link back
   }
 
   async restoreAlbum(id: string): Promise<Album> {
@@ -172,6 +180,39 @@ export class RecordedFeed implements Feed {
   async deleteForGood(id: string): Promise<void> {
     if (this.shelf.isGone(id)) throw new ApiError(404, "not_found");
     this.shelf.deleteForGood(await this.anyAlbum(id));
+    this.shares.drop(id);
+  }
+
+  // --- ShareDesk (spec-123), in the registry ---
+
+  async share(id: string): Promise<ShareLink> {
+    await this.album(id);
+    const link = this.shares.byAlbum(id);
+    if (!link) return { active: false, token: null, best: 30, people: false, hidden: [], created_at: null, expires_at: null };
+    return { active: true, token: link.token, best: link.best, people: link.people, hidden: [...link.hidden], created_at: link.createdAt, expires_at: link.expiresAt };
+  }
+
+  async setShare(id: string, settings: ShareSettings): Promise<ShareLink> {
+    const album = await this.album(id);
+    if (album.state === "failed") throw new ApiError(409, "album_failed");
+    if (album.state !== "done") throw new ApiError(409, "not_ready");
+    checkShare(settings);
+    const trip = await this.trip(id);
+    const known = new Set((await this.body<PhotosPage>(trip, "photos_all.json")).photos.map((p) => p.photo_id));
+    const now = this.options.now();
+    const old = this.shares.byAlbum(id);
+    this.shares.put({
+      token: old?.token ?? randomBytes(24).toString("base64url"), albumId: id, trip, best: settings.best,
+      hidden: [...new Set(settings.hidden)].filter((h) => known.has(h)), people: settings.people,
+      createdAt: old?.createdAt ?? new Date(now).toISOString(),
+      expiresAt: expiryOf(settings, old?.expiresAt ?? null, now),
+    });
+    return this.share(id);
+  }
+
+  async stopSharing(id: string): Promise<void> {
+    await this.album(id);
+    this.shares.drop(id);
   }
 
   // --- UploadDesk (R4), played through in memory ---
@@ -266,5 +307,20 @@ export class RecordedFeed implements Feed {
       this.cache.set(rel, loading);
     }
     return this.cache.get(rel) as Promise<T>;
+  }
+}
+
+/** The link's end: kept when the settings leave it out, else `expires_in_days` from now (null = never). */
+function expiryOf(settings: ShareSettings, kept: string | null, now: number): string | null {
+  if (settings.expires_in_days === undefined) return kept;
+  return settings.expires_in_days ? new Date(now + settings.expires_in_days * 86_400_000).toISOString() : null;
+}
+
+/** The service's checks on a link's settings (422 bad_request): a Best size and an expiry it offers. */
+function checkShare(settings: ShareSettings): void {
+  const sizes = BEST_SIZES.filter((b): b is Exclude<Best, "all"> => b !== "all") as readonly number[];
+  const days = settings.expires_in_days ?? null;
+  if (!sizes.includes(settings.best) || (days !== null && !(SHARE_EXPIRY_DAYS as readonly number[]).includes(days))) {
+    throw new ApiError(422, "bad_request");
   }
 }

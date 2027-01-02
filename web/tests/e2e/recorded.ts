@@ -141,6 +141,7 @@ export const GOOGLE = {
   T9: { phone: 3, desktop: 2 },     // Albumify target (Google: Android ~33, iOS ~90; desktop 2 with a ZIP)
   T10: { phone: 7, desktop: 5 },
   T11: { phone: 4, desktop: 2 },    // + the system picker, not counted on either side
+  T13: { phone: 3, desktop: 3 },    // share an album by link: Share, Create link, Copy link (spec-123, help pages)
 } as const;
 
 /** Google desktop T11 by drag and drop (tasks.md: "or drag-drop 1"). */

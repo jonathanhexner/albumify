@@ -48,8 +48,17 @@ Where the code does not settle a point, the row says **not fixed in code** and t
 | F28 | A failed album does not count toward the month; a deleted one does | `limits.py` `QuotaGuard.used_this_month`; `tests/public_api/test_quota.py` |
 | F29 | Agreeing records the date for face grouping and for the beta terms, once; no upload before both | `accounts.py` `record_consent`, `require_consent`; `POST /v1/me/consent` (`app.py`); `tests/public_api/test_consent.py` |
 | F30 | Withdrawing face grouping today: no new upload, re-run or resend until you agree again; albums already made keep their face groups (deleting the album removes them); the terms stay agreed | `accounts.py` `withdraw_consent` docstring; `DELETE /v1/me/consent`; `test_consent.py`. **Owner decision pending** (F12 in REVIEW.md; choice C2) |
-| F31 | Albums are private to the account; no public link exists yet | every album read filters by owner (`album_repo.py`; 404 for another user: `tests/public_api/test_isolation.py`, `test_album_reads.py`); share links are spec-123, not built |
+| F31 | Albums are private to the account until the owner shares one with a link (one per album); nothing else is public | every album read filters by owner (`album_repo.py`; 404 for another user: `tests/public_api/test_isolation.py`); the only read without an account is a share link (`sim_bench/public_api/share_routes.py`, spec-123), which a token opens for its own album only (`tests/public_api/test_share_links.py::ut_Isolation`) |
 | F32 | Face grouping runs on everyone in the photos, children included; there is no age check | the face steps in `configs/pipeline.yaml` `default` run on every detected face; no age field anywhere in `models.py` |
+
+## Share links (spec-123)
+
+| # | Claim | Evidence |
+|---|---|---|
+| F36 | A link shows the album's name and the chosen Best N without hidden photos, with reason and date; never the left-out photos, the owner's name or email, other albums or developer data; viewers can save those photos | `sim_bench/public_api/shared_view.py` `SharedAlbumReader.calc` (picks only, hidden removed); `share_schemas.py` `SharedAlbumOut` (closed field list: no ids, owner or scores); `POST /v1/shared/save`; `tests/public_api/test_share_links.py::ut_SharedView`, `ut_SharedSave` |
+| F37 | Faces and names are off by default; on, only people the owner named who are in the shared photos, with a face picture from a shared photo | `ShareLink.people` default False (`sim_bench/control/models.py`); `shared_view.py` `_people` (`label != ""`, faces of shown photos only); `test_share_links.py::ut_SharedPeople` |
+| F38 | One link per album; it stops at once when turned off, at its end date, or when the album or account is deleted; a restore does not bring it back | `share_links.job_id` primary key; `shares.py` `ShareLinks.revoke` (row deleted), `resolve` (expiry, deleted album / account); `deleter.py` `delete_album`, `delete_account` remove links; `test_share_links.py::ut_LinkEnds` |
+| F39 | The token is never in an address our servers receive; records name a link by a short code; shared pages say "noindex" | the link is `/s#<token>` (the part after `#` is not sent by browsers: `web/components/SharedAlbum.tsx`), the token travels in request bodies (`web/lib/shared.ts`, `share_routes.py`); logs use `shares.token_tag` (8 hex of SHA-256: `test_share_links.py::ut_ShareLogs`); `X-Robots-Tag` and `robots` meta (`share_routes.py` `SHARE_HEADERS`, `web/next.config.ts`, `web/app/s/page.tsx`; `web/tests/e2e/share.spec.ts`). **Caveat:** the short-lived photo addresses name the stored copy (album id and photo file name) inside the signed storage link (owner choice C5 in spec-123) |
 
 ## Promises (no code to check; the owner makes them by approving the text)
 

@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-123--share-links"
+id="toc-spec-123--share-links">spec-123 — Share links</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-requirements" id="toc-2-requirements">2.
+Requirements</a></li>
+<li><a href="#3-plan" id="toc-3-plan">3. Plan</a></li>
+<li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
+diagram</a></li>
+<li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
+<li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
+files</a></li>
+<li><a href="#decisions-risks-non-goals"
+id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-123--share-links">spec-123 — Share links</h1>
+<p><strong>Status:</strong> Code Review · <strong>Created:</strong>
+2027-01-02 · <strong>Roadmap:</strong> Stage C, launch (roadmap decision
+18) · <strong>Needed by:</strong> <a
+href="../122-public-website/spec.html">spec-122</a> Definition of done ·
+<strong>Over:</strong> <a
+href="../120-public-api-accounts/spec.html">spec-120</a> (the album
+service)</p>
+<p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
+
+<h2 id="1-objective">1. Objective</h2>
+<p>An album's owner makes one link that family opens without an account:
+the album's Best N (minus photos the owner hid), nothing else; the owner
+can change it or turn it off at once. Launch needs it (decision 18,
+2026-12-20; spec-122's Definition of done). It reverses spec-120's "no
+sharing links" and turns the privacy draft's sharing promise into fact.
+Google Photos is the floor (decision 34): sharing the Best 30 takes 2
+taps from the album, Google's "share album link" 3.</p>
+<h2 id="2-requirements">2. Requirements</h2>
+<p><strong>Words used here:</strong> <em>token</em> = the random secret
+in a link · <em>owner</em> = the signed-in user whose album it is ·
+<em>viewer</em> = anyone who opens the link · <em>album service</em> =
+the public API (spec-120) · <em>tester build</em> = the website on
+recorded albums (spec-122 decision 30).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Status</th>
+<th>Requirement</th>
+<th>How we know it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>● done</td>
+<td>One link per album, made, changed and turned off only by its owner:
+<code>GET / PUT / DELETE /v1/albums/{id}/share</code>; a token of 192
+random bits; Best 5/10/20/30/50, optional expiry (7 / 30 / 90 days),
+people off, hidden photos; only a finished album (409 while being made
+or failed; 409 for a deleted account)</td>
+<td><code>tests/public_api/test_share_links.py::ut_OwnerRoutes</code></td>
+</tr>
+<tr>
+<td>R2</td>
+<td>● done</td>
+<td>Opening needs no account: <code>POST /v1/shared/album {token}</code>
+answers the album name and the Best N picks minus hidden ones (reason,
+moment, date, signed links) and nothing else: no album id, owner, photo
+file names, Left out, counts of the rest, people names (unless on) or
+developer data</td>
+<td><code>test_share_links.py::ut_SharedView</code> (a whitelist of
+every field in the answer)</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>● done</td>
+<td>Isolation: a token reaches only its own album; another account
+cannot read, change or turn off the link (404, as for any album of
+someone else)</td>
+<td><code>test_share_links.py::ut_Isolation</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>● done</td>
+<td>A link ends at once when turned off, when it expires, when the album
+or the account is deleted (restoring does not bring it back) or removed
+for good; every ended, unknown or malformed link gives the same answer
+(404 <code>link_off</code>)</td>
+<td><code>test_share_links.py::ut_LinkEnds</code></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>● done</td>
+<td>People are off by default; when the owner turns them on, only the
+people the owner named who are in the shared photos are shown, each with
+a face picture taken from a shared photo; unnamed groups never</td>
+<td><code>test_share_links.py::ut_SharedPeople</code></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>● done</td>
+<td>Limits: each link at most <code>share_reads_per_window</code> opens
+a minute (429 after); each caller at most
+<code>share_misses_per_window</code> unknown tokens a minute (429, same
+shape whether a token exists or not)</td>
+<td><code>tests/public_api/test_share_links.py::ut_RateLimit</code>,
+<code>tests/public_api/test_rate_limit.py</code></td>
+</tr>
+<tr>
+<td>R7</td>
+<td>● done</td>
+<td>Not indexed, not cached, no referrer: every share answer (album
+service and website) says <code>X-Robots-Tag: noindex, nofollow</code>,
+<code>Cache-Control: no-store</code>,
+<code>Referrer-Policy: no-referrer</code>; the page carries
+<code>robots: noindex</code>; the token sits after <code>#</code> in the
+link, so it never reaches a server's request log</td>
+<td><code>test_share_links.py::ut_Headers</code>,
+<code>web/tests/e2e/share.spec.ts::viewer</code></td>
+</tr>
+<tr>
+<td>R8</td>
+<td>● done</td>
+<td>Photos through short-lived signed links
+(<code>share_link_minutes</code>, 30); a viewer saves a photo as a file
+named by its date, never by its file name</td>
+<td><code>test_share_links.py::ut_SharedSave</code></td>
+</tr>
+<tr>
+<td>R9</td>
+<td>● done</td>
+<td>Telemetry through <code>log_boundary</code>: each share route logs
+start, end, error and an id; a link is named by a token tag (first 8 hex
+of its SHA-256), never the token or a photo's file name</td>
+<td><code>test_share_links.py::ut_ShareLogs</code> (caplog over every
+route)</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>● done</td>
+<td>Owner screen: Share in the album header opens the share page for the
+Best N on screen; "Create link and copy" makes and copies it; size,
+expiry and people change in place; tap a photo to hide it from the link;
+"Turn off link" asks once</td>
+<td><code>web/tests/e2e/share.spec.ts::owner</code> (390 and 1400
+px)</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>● done</td>
+<td>Viewer page <code>/s#&lt;token&gt;</code> opens signed out on phone
+and desktop: album name, photos by day and moment, the photo view
+(swipe, arrows, Esc), Save photo; an ended link says so in one line with
+no detail</td>
+<td><code>web/tests/e2e/share.spec.ts::viewer</code> (390 and 1400
+px)</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>● done</td>
+<td>Sealed like the examples: the share source and the viewer page reach
+no album feed, no signed-in client and no session; <code>/s</code> is a
+public route</td>
+<td><code>web/tests/unit/shared.test.ts</code>,
+<code>web/tests/unit/proxy.test.ts</code></td>
+</tr>
+<tr>
+<td>R13</td>
+<td>● done</td>
+<td>Taps: "share the Best 30" (task T13) 2 on phone and desktop against
+Google's 3</td>
+<td><code>web/tests/e2e/taps.spec.ts::T13</code></td>
+</tr>
+<tr>
+<td>R14</td>
+<td>● done</td>
+<td>Words: every share screen word in <code>web/wording/en.json</code>,
+the new <code>link_off</code> code has site words; the privacy draft and
+its facts say what a link shows, to whom, and how it ends (still a
+draft); How it works and Account no longer say sharing is missing</td>
+<td><code>web/tests/unit/copy.test.ts</code>,
+<code>web/tests/unit/legal.test.ts</code></td>
+</tr>
+<tr>
+<td>R15</td>
+<td>● done</td>
+<td>Contract: the OpenAPI and error-code copies in
+<code>web/contract/</code> regenerated; the web client's share routes
+match them</td>
+<td><code>tests/public_api/test_web_contract.py</code>,
+<code>web/tests/unit/contract.test.ts</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of done:</strong> R1-R15 checked; review gate v2 0
+FAIL; <code>tests/public_api</code> and <code>tests/serving</code>
+green; web <code>npm test</code> and Playwright green; REVIEW.md clean.
+Deploy after merge (owner).</p>
+<h2 id="3-plan">3. Plan</h2>
+<pre class="mermaid"><code>flowchart TD
+  S1[&quot;&lt;b&gt;● W1: Link table and service&lt;/b&gt;&lt;br/&gt;&lt;i&gt;control/models.py ShareLink; public_api/shares.py (new); limits.py + public.yaml; deleter.py&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R3 R4&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;● W2: Shared view, limits, routes&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/shared_view.py, share_routes.py, share_schemas.py (new); utils/rate_limit.py (new); errors.py; app.py&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R2 R5 R6 R7 R8 R9&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;● W3: Contract and web client&lt;/b&gt;&lt;br/&gt;&lt;i&gt;scripts/export_web_contract.py output; web/lib/types, feed, api, recorded, share_registry (new)&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R15&quot;}}
+  C3 --&gt; S4[&quot;&lt;b&gt;● W4: Owner share page&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/albums/[id]/share (new), components/SharePanel (new), album page header&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R10 R13&quot;}}
+  C4 --&gt; S5[&quot;&lt;b&gt;● W5: Viewer page, sealed source&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/lib/shared.ts, app/s (new), components/SharedAlbum (new); PhotoView, MomentGrid; proxy; next.config&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R11 R12&quot;}}
+  C5 --&gt; S6[&quot;&lt;b&gt;● W6: Words, privacy draft, review&lt;/b&gt;&lt;br/&gt;&lt;i&gt;wording/en.json; specs/122 legal privacy.md + facts.md; google_photos_study tasks.md T13; REVIEW.md&lt;/i&gt;&quot;] --&gt; C6{{&quot;check R14&quot;}}
+  classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
+  classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
+  classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
+  class S1,S2,S3,S4,S5,S6 done
+  class C1,C2,C3,C4,C5,C6 check</code></pre>
+<h2 id="4-class-diagram">4. Class diagram</h2>
+<pre class="mermaid"><code>classDiagram
+  direction TB
+  class ShareLink {
+    ✚ job_id: str
+    ✚ token: str
+    ✚ best: int
+    ✚ hidden: list
+    ✚ people: bool
+    ✚ created_at: datetime
+    ✚ expires_at: datetime
+  }
+  class ShareLinks {
+    ✚ get(account_id, job_id) ShareState
+    ✚ put(account, job_id, settings) ShareState
+    ✚ revoke(account_id, job_id) bool
+    ✚ resolve(token) ShareTarget
+  }
+  class SharedAlbumReader {
+    ✚ calc(target) SharedAlbumView
+  }
+  class RateLimiter {
+    ✚ allow(key) bool
+    ✚ limit: int
+    ✚ window_s: float
+  }
+  class PublicAlbumRepo {
+    photos(account_id, job_id, best) PhotosView
+    save_key(account_id, job_id, photo_id) str
+  }
+  class AlbumDeleter {
+    ✎ delete_album(account_id, job_id) datetime
+    ✎ delete_account(account_id) datetime
+  }
+  class Limits {
+    ✚ share_link_minutes: int
+    ✚ share_expiry_days: tuple
+    ✚ share_reads_per_window: int
+    ✚ share_misses_per_window: int
+  }
+  class ShareRoutes {
+    &lt;&lt;API&gt;&gt;
+    GET PUT DELETE /v1/albums/id/share
+    POST /v1/shared/album
+    POST /v1/shared/save
+  }
+  class ShareDesk {
+    &lt;&lt;interface&gt;&gt;
+    ✚ share(id) ShareLink
+    ✚ setShare(id, settings) ShareLink
+    ✚ stopSharing(id) void
+  }
+  class SharedSource {
+    ✚ album(token) SharedAlbum
+    ✚ saveLink(token, n) string
+  }
+  class SharePage {
+    &lt;&lt;page&gt;&gt;
+  }
+  class SharedPage {
+    &lt;&lt;page&gt;&gt;
+  }
+  ShareRoutes --&gt; ShareLinks
+  ShareRoutes --&gt; SharedAlbumReader
+  ShareRoutes --&gt; RateLimiter
+  SharedAlbumReader --&gt; PublicAlbumRepo
+  ShareLinks --&gt; ShareLink
+  AlbumDeleter --&gt; ShareLink
+  ShareLinks --&gt; Limits
+  SharePage --&gt; ShareDesk
+  SharedPage --&gt; SharedSource
+  SharedSource --&gt; ShareRoutes
+  style ShareLink fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ShareLinks fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style SharedAlbumReader fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style RateLimiter fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ShareRoutes fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ShareDesk fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style SharedSource fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style SharePage fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style SharedPage fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AlbumDeleter fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style Limits fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style PublicAlbumRepo fill:#EEEEEE,stroke:#888888</code></pre>
+<h2 id="5-new-files">5. New files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Methods</th>
+<th>Attributes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/public_api/shares.py</code></td>
+<td><code>ShareLinks</code>, <code>ShareSettings</code>,
+<code>ShareState</code>, <code>ShareTarget</code>,
+<code>ShareRefused</code></td>
+<td>the owner's link: make (new token), change, turn off; resolve a
+token to its album (ended, expired, deleted = none);
+<code>token_tag</code> for logs</td>
+<td><code>get</code>, <code>put</code>, <code>revoke</code>,
+<code>resolve</code>, <code>token_tag</code>,
+<code>new_token</code></td>
+<td><code>best</code>, <code>expires_in_days</code>,
+<code>people</code>, <code>hidden</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/shared_view.py</code></td>
+<td><code>SharedAlbumReader</code>, <code>SharedAlbumView</code>,
+<code>SharedPhotoView</code>, <code>SharedPersonView</code></td>
+<td>what a link shows: Best N picks minus hidden, renumbered; named
+people in the shown photos only</td>
+<td><code>calc</code></td>
+<td><code>photos</code>, <code>people</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/share_routes.py</code></td>
+<td>—</td>
+<td>the five share routes, each inside <code>log_boundary</code>; the
+no-index / no-store headers; rate limits</td>
+<td><code>share_router</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/share_schemas.py</code></td>
+<td><code>ShareIn</code>, <code>ShareOut</code>,
+<code>SharedOpenIn</code>, <code>SharedSaveIn</code>,
+<code>SharedPhotoOut</code>, <code>SharedPersonOut</code>,
+<code>SharedAlbumOut</code></td>
+<td>what the share routes take and answer (the viewer's answer is a
+closed whitelist)</td>
+<td><code>of</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/utils/rate_limit.py</code></td>
+<td><code>RateLimiter</code></td>
+<td>a sliding window per key, in memory, domain-free</td>
+<td><code>allow</code></td>
+<td><code>limit</code>, <code>window_s</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/lib/shared.ts</code></td>
+<td><code>SharedSource</code></td>
+<td>the viewer's sealed source: the album service without a sign-in
+token (live), or the tester's registry over the recorded files</td>
+<td><code>album</code>, <code>saveLink</code>,
+<code>sharedFromEnv</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/lib/share_registry.ts</code></td>
+<td><code>ShareRegistry</code></td>
+<td>the tester build's links in memory (token -&gt; trip, size, hidden,
+people), shared by the recorded feed and the sealed source</td>
+<td><code>put</code>, <code>get</code>, <code>byAlbum</code>,
+<code>drop</code>, <code>clear</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/app/albums/[id]/share/page.tsx</code>,
+<code>actions.ts</code></td>
+<td><code>SharePage</code></td>
+<td>the owner's share page and its server actions (make / change / turn
+off)</td>
+<td><code>saveShare</code>, <code>stopShare</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/components/SharePanel.tsx</code></td>
+<td>component</td>
+<td>the link, Create and copy, Send, size / expiry / people, hide
+photos, Turn off (asks once)</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/app/s/page.tsx</code>,
+<code>web/app/s/open/route.ts</code>,
+<code>web/app/s/save/route.ts</code>,
+<code>web/app/s/share_answer.ts</code></td>
+<td><code>SharedPage</code></td>
+<td>the viewer's page (reads the token after <code>#</code>) and its two
+server routes (album, save link), one answer shape (no-store, noindex,
+<code>link_off</code>)</td>
+<td><code>POST</code>, <code>answer</code>, <code>tokenOf</code>,
+<code>shareRead</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/components/SharedAlbum.tsx</code></td>
+<td>component</td>
+<td>the viewer: loads the album for the token, moments grid, photo view,
+ended-link line</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-modified-files">6. Modified files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>Today</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/control/models.py</code></td>
+<td><code>ShareLink</code></td>
+<td>no sharing</td>
+<td>✚ table <code>share_links</code> (job id key, cascade on the job;
+unique token)</td>
+<td>R1 R4</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/deleter.py</code></td>
+<td><code>AlbumDeleter.delete_album</code>,
+<code>delete_account</code></td>
+<td>hide the album / the account's albums</td>
+<td>also remove their links in the same transaction (a restore never
+revives one)</td>
+<td>R4</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/limits.py</code>,
+<code>configs/public.yaml</code></td>
+<td><code>Limits</code></td>
+<td>no share values</td>
+<td>✚ <code>share_link_minutes</code> 30, <code>share_expiry_days</code>
+[7, 30, 90], <code>share_reads_per_window</code> 120,
+<code>share_misses_per_window</code> 20, <code>share_window_s</code>
+60</td>
+<td>R1 R6 R8</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/errors.py</code></td>
+<td><code>CODES</code>, <code>share_answers</code></td>
+<td>no share codes</td>
+<td>✚ <code>link_off</code> (404); share refusals as answers</td>
+<td>R4 R14</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/app.py</code></td>
+<td><code>create_app</code></td>
+<td>24 routes</td>
+<td>+ the share router; <code>PUT</code> allowed from the site</td>
+<td>R1 R2 R3 R5 R9</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/contract/openapi.json</code>,
+<code>web/contract/errors.json</code></td>
+<td>contract</td>
+<td>no share routes</td>
+<td>regenerated by <code>scripts/export_web_contract.py</code></td>
+<td>R15</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/lib/types.ts</code>, <code>web/lib/feed.ts</code>,
+<code>web/lib/api.ts</code>, <code>web/lib/recorded.ts</code></td>
+<td><code>ShareDesk</code>, <code>ApiClient</code>,
+<code>RecordedFeed</code></td>
+<td>no sharing</td>
+<td>✚ <code>ShareDesk</code> in <code>Feed</code>; the client's three
+share calls; the tester's links in <code>ShareRegistry</code> (Start
+over and deleting an album drop them)</td>
+<td>R10 R15</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/components/PhotoView.tsx</code>,
+<code>web/components/MomentGrid.tsx</code></td>
+<td><code>PhotoView</code>, <code>MomentGrid</code></td>
+<td>save link fixed to the owner's album route</td>
+<td>an optional <code>onSave</code> (the viewer saves through
+<code>/s/save</code>); the owner's link unchanged</td>
+<td>R11</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/app/albums/[id]/page.tsx</code></td>
+<td>album page</td>
+<td>Save Best N and the menu in the header</td>
+<td>+ Share (to the share page for the size on screen)</td>
+<td>R10</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/proxy.ts</code>, <code>web/next.config.ts</code>,
+<code>web/lib/headers.ts</code></td>
+<td><code>PUBLIC_ROUTES</code>, <code>shareHeaders</code></td>
+<td>no <code>/s</code></td>
+<td><code>/s</code>, <code>/s/(.*)</code> public; <code>/s</code>
+answers no-index, no-store</td>
+<td>R7 R12</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/wording/en.json</code>,
+<code>web/components/Icon.tsx</code>,
+<code>web/app/globals.css</code></td>
+<td>words, icons, styles</td>
+<td>How it works: "sharing comes later"; landing: "your albums are
+private"</td>
+<td>share words, <code>errors.link_off</code>, How it works and landing
+say what a link does; share / link icons; share page and viewer
+styles</td>
+<td>R14</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>specs/122-public-website/legal/privacy.md</code>,
+<code>facts.md</code>, <code>review.md</code></td>
+<td>draft</td>
+<td>"Sharing is coming"</td>
+<td>what a link shows and ends (F31 rewritten, F36-F39 new); the owner's
+review page regenerated</td>
+<td>R14</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>docs/project/ux/google_photos_study/tasks.md</code></td>
+<td>task list</td>
+<td>T1-T12</td>
+<td>+ T13 "share the Best 30" with Google's baseline</td>
+<td>R13</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>docs/architecture/db_schemas.html</code>,
+<code>docs/architecture/classes.html</code></td>
+<td>docs</td>
+<td>no share table</td>
+<td>the table and the new classes</td>
+<td>R1</td>
+<td>●</td>
+</tr>
+</tbody>
+</table>
+<h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
+<ul>
+<li><strong>Token in the fragment (<code>/s#token</code>):</strong>
+browsers never send what follows <code>#</code>, so no request log
+(Vercel, Modal, ours) holds a token; the page reads it and posts it to
+its own server route, which asks the album service with the token in the
+body. Link previews in chat apps show the site, not the album (no name
+leaks to a preview bot).</li>
+<li><strong>Revoking = deleting the row:</strong> a turned-off link is
+gone; turning sharing on again makes a new token, so the old link stays
+dead. Changing size, expiry, people or hidden keeps the token.</li>
+<li><strong>Hidden photos are not replaced:</strong> Best 30 with 2
+hidden shows 28, so the owner sees exactly what family gets.</li>
+<li><strong>Rate limits are per process</strong> (in memory): Modal may
+run more than one container, so the real ceiling is a small multiple;
+enough for the beta, a shared store only if abuse shows up.</li>
+<li><strong>Risk: file names in image addresses.</strong> The signed R2
+link's path holds the copy's key
+(<code>jobs/&lt;album id&gt;/view/&lt;photo&gt;.jpg</code>): the album's
+random id and the photo's file name; the answer itself names neither.
+Fix = copies under random names (owner choice C5).</li>
+<li><strong>Expiry kept on change:</strong> a PUT without
+<code>expires_in_days</code> keeps the link's end, so changing the size
+or hiding a photo never moves it.</li>
+<li><strong>Non-goals:</strong> more than one link per album, links to
+one photo, viewers adding photos or comments, a list of who opened a
+link, password links, sharing people pages.</li>
+</ul>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

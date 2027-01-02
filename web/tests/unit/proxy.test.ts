@@ -10,11 +10,11 @@ const isPublic = createRouteMatcher(PUBLIC_ROUTES);
 const open = (p: string) => isPublic(new NextRequest(`https://albumify.test${p}`));
 
 describe("public routes", () => {
-  it.each(["/", "/how", "/privacy", "/terms", "/showcase/slovakia", "/sign-in"])("%s opens signed out", (p) => {
+  it.each(["/", "/how", "/privacy", "/terms", "/showcase/slovakia", "/sign-in", "/s", "/s/open", "/s/save"])("%s opens signed out", (p) => {
     expect(open(p)).toBe(true);
   });
 
-  it.each(["/welcome", "/albums", "/albums/a-1", "/upload", "/account", "/tester/reset", "/privacy-export"])("%s needs a session", (p) => {
+  it.each(["/welcome", "/albums", "/albums/a-1", "/upload", "/account", "/tester/reset", "/privacy-export", "/albums/a-1/share", "/settings", "/sx"])("%s needs a session", (p) => {
     expect(open(p)).toBe(false);
   });
 });

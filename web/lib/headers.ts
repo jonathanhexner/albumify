@@ -35,3 +35,11 @@ export function securityHeaders(dev: boolean): Header[] {
     { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   ];
 }
+
+/** spec-123 R7: on a share link's page and routes, on top of the headers above: not indexed, not cached. */
+export function shareHeaders(): Header[] {
+  return [
+    { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    { key: "Cache-Control", value: "no-store, max-age=0" },
+  ];
+}
