@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-128--hardening-before-launch"
+id="toc-spec-128--hardening-before-launch">spec-128 — Hardening before
+launch</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-requirements" id="toc-2-requirements">2.
+Requirements</a></li>
+<li><a href="#3-plan" id="toc-3-plan">3. Plan</a></li>
+<li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
+diagram</a></li>
+<li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
+<li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
+files</a></li>
+<li><a href="#decisions-risks-non-goals"
+id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-128--hardening-before-launch">spec-128 — Hardening before
+launch</h1>
+<p><strong>Status:</strong> In Progress · <strong>Created:</strong>
+2027-01-02 · <strong>Roadmap:</strong> Stage D, harden + ship (SHIP
+GATE) · <strong>Carries:</strong> <a
+href="../123-share-links/spec.html">spec-123</a> F1-F3 (owner choice C5)
+· <strong>Gate:</strong> <a
+href="../106-albumify-web-showcase/spec.html">spec-106</a> AC1-AC10</p>
+<p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
+
+<h2 id="1-objective">1. Objective</h2>
+<p>Prove the album service holds up before strangers use it: odd files,
+a 1,000-photo trip, many readers at once, another user's ids, and the
+clean-up and spend alarm seen working on real cloud data (probe accounts
+only). Fix what the passes find, incl. spec-123 F1-F3 (photo file names
+inside signed storage links). Launch waits for Gate 1 (decision 32);
+this spec makes the engineering half of the SHIP GATE checkable. No
+public URL here (going public needs the owner): AC1-AC10 are checked on
+the private tester app and the live API, and the rest is listed for the
+owner.</p>
+<h2 id="2-requirements">2. Requirements</h2>
+<p><strong>Words used here:</strong> <em>probe account</em> = an account
+whose email ends <code>@albumify.invalid</code>, never a person ·
+<em>live API</em> = <code>albumify-api</code> on Modal · <em>copy</em> =
+the 768 px display or 2048 px view JPEG a signed link points at ·
+<em>sweep</em> = the daily Modal clean-up (<code>sweep</code>).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Status</th>
+<th>Requirement</th>
+<th>How we know it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>○ planned</td>
+<td>Odd files at the door: zero-byte, over 25 MB, over 1,000 files, over
+6 GB, video / live-photo <code>.mov</code> <code>.mp4</code>, a wrong
+content type: each refused before anything is stored, with its machine
+code</td>
+<td><code>tests/public_api/test_odd_uploads.py::ut_RefusedAtCreate</code></td>
+</tr>
+<tr>
+<td>R2</td>
+<td>○ planned</td>
+<td>Odd files at staging: corrupt or truncated JPEG, a PDF or MP4
+renamed <code>.jpg</code>/<code>.heic</code>, real HEIC, PNG/WebP, CMYK,
+the same photo twice, no EXIF date, mixed time zones: each staged or
+skipped with a plain reason, never a failed album while one photo is
+readable</td>
+<td><code>tests/serving/test_odd_uploads_staging.py::ut_OddContent</code></td>
+</tr>
+<tr>
+<td>R3</td>
+<td>○ planned</td>
+<td>A photo over <code>max_megapixels</code> is skipped with "too many
+pixels", and the read workers never decode more than
+<code>staging_megapixels</code> at once, so a set of giant images cannot
+run the 4 GB staging container out of memory (AC5)</td>
+<td><code>tests/serving/test_odd_uploads_staging.py::ut_PixelBudget</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>○ planned</td>
+<td>A crafted odd set runs on the cloud from a probe account: the album
+finishes, every refused or skipped file has its reason</td>
+<td>real: <code>scripts/hardening/odd_set_trial.py</code> on the live
+stack (updates.md)</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>○ planned</td>
+<td>A 1,000-photo trip (Google_Germany + Slovakia26 subsets) runs end to
+end on the cloud from a probe account: wall time, GPU cost, and the
+album read answers in &lt; 1 s warm</td>
+<td>real: <code>scripts/public_upload_trial.py --src ... --n 1000</code>
++ <code>scripts/hardening/load_pass.py --album</code> (updates.md)</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>○ planned</td>
+<td>Load pass: 20-50 concurrent readers of shared albums and health for
+minutes against the live API: 0 errors (5xx or dropped), p95 recorded,
+Neon connections under its limit</td>
+<td>real: <code>scripts/hardening/load_pass.py</code> report
+(updates.md)</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>○ planned</td>
+<td>Every route, asked with another user's ids, answers 404 (403 for the
+waiting list, 401 without a token); a new route without a row in the
+matrix fails the test</td>
+<td><code>tests/public_api/test_authz_matrix.py::ut_EveryRoute</code></td>
+</tr>
+<tr>
+<td>R8</td>
+<td>○ planned</td>
+<td>API answers carry <code>X-Content-Type-Options: nosniff</code>,
+<code>Cache-Control: no-store</code> on <code>/v1/</code>,
+<code>Referrer-Policy: no-referrer</code>; OpenAPI docs off on the live
+API; a signed-in account over <code>account_requests_per_minute</code>
+gets 429</td>
+<td><code>tests/public_api/test_api_hardening.py</code></td>
+</tr>
+<tr>
+<td>R9</td>
+<td>○ planned</td>
+<td>spec-123 F1: the share miss limit keys on the viewer's address the
+site forwards, trusted only with the site key
+(<code>ALBUMIFY_SITE_KEY</code>); without it, the caller's own address
+as today</td>
+<td><code>tests/public_api/test_api_hardening.py::ut_ViewerAddress</code>,
+<code>web/tests/unit/shared.test.ts</code></td>
+</tr>
+<tr>
+<td>R10</td>
+<td>○ planned</td>
+<td>spec-123 F2: two first <code>PUT .../share</code> at once both
+answer the one link (no 500)</td>
+<td><code>tests/public_api/test_api_hardening.py::ut_ShareRace</code></td>
+</tr>
+<tr>
+<td>R11</td>
+<td>○ planned</td>
+<td>spec-123 F3: display and view copies are stored under names made
+from the album and the staged photo's content hash
+(<code>copy_key</code>), never the file name; older copies keep working;
+a migration renames an album's copies (dry run by default)</td>
+<td><code>tests/storage/test_copy_names.py</code>,
+<code>tests/serving/test_upload_stager.py</code>, real:
+<code>scripts/hardening/migrate_copy_names.py</code> on probe
+albums</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>○ planned</td>
+<td>Secrets scan clean; <code>pip-audit</code> (deployed image pins) and
+<code>npm audit</code> (web) report no high/critical left
+unexplained</td>
+<td>real: <code>scripts/secret_scan.py</code>, <code>pip-audit</code>,
+<code>npm audit</code> output (updates.md)</td>
+</tr>
+<tr>
+<td>R13</td>
+<td>○ planned</td>
+<td>The 7-day originals deletion, the 30-day purge and the spend alert
+seen firing on probe rows (their dates moved, nobody else's), through
+the deployed sweep and API; a pre-check stops if any non-probe row would
+be touched</td>
+<td>real: <code>scripts/hardening/fire_cleanup.py</code> evidence
+(updates.md)</td>
+</tr>
+<tr>
+<td>R14</td>
+<td>○ planned</td>
+<td>AC1-AC10 checked on the private tester app + live API; each marked
+pass, fail, or "needs the owner" (public URL, domain, Clerk production
+keys)</td>
+<td><code>specs/128-hardening-before-launch/ac_matrix.md</code></td>
+</tr>
+<tr>
+<td>R15</td>
+<td>○ planned</td>
+<td>Gates: review gate v2 0 FAIL on the branch; affected suites green;
+REVIEW.md with the scorecard</td>
+<td><code>scripts/review_gate.py</code>,
+<code>specs/128-hardening-before-launch/REVIEW.md</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of done:</strong> R1-R15 checked; cloud spend ≤
+$5/day; nothing real deleted or made public; both Modal apps healthy
+after the deploy; REVIEW.md 0 High.</p>
+<h2 id="3-plan">3. Plan</h2>
+<pre class="mermaid"><code>flowchart TD
+  S1[&quot;&lt;b&gt;○ W1: Security fixes&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/app.py, api_hardening.py (new), share_routes.py, shares.py, limits.py, public.yaml; web/lib/shared.ts, app/s/*&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R7 R8 R9 R10&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;○ W2: Odd uploads&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/upload_stager.py, pixel_budget.py (new), modal_app.py; limits.py&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R1 R2 R3&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;○ W3: Copies under random names&lt;/b&gt;&lt;br/&gt;&lt;i&gt;storage/copy_names.py (new); upload_stager.py, local_renders.py, loader.py; scripts/hardening/migrate_copy_names.py (new)&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R11&quot;}}
+  C3 --&gt; S4[&quot;&lt;b&gt;○ W4: Audits&lt;/b&gt;&lt;br/&gt;&lt;i&gt;secret_scan, pip-audit, npm audit; pins if needed&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R12&quot;}}
+  C4 --&gt; S5[&quot;&lt;b&gt;○ W5: Deploy + cloud passes&lt;/b&gt;&lt;br/&gt;&lt;i&gt;both Modal apps from the branch; scripts/hardening/ odd_set_trial, load_pass, fire_cleanup (new); public_upload_trial.py&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R4 R5 R6 R13&quot;}}
+  C5 --&gt; S6[&quot;&lt;b&gt;○ W6: AC matrix + review&lt;/b&gt;&lt;br/&gt;&lt;i&gt;ac_matrix.md, REVIEW.md, scorecard.md&lt;/i&gt;&quot;] --&gt; C6{{&quot;check R14 R15&quot;}}
+  classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
+  classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
+  classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
+  class S1,S2,S3,S4,S5,S6 todo
+  class C1,C2,C3,C4,C5,C6 check</code></pre>
+<h2 id="4-class-diagram">4. Class diagram</h2>
+<pre class="mermaid"><code>classDiagram
+  direction TB
+  class CopyNames {
+    ✚ job_id: str
+    ✚ files: dict
+    ✚ key(folder, photo_id) str
+    ✚ found(folder, listed) dict
+  }
+  class PixelBudget {
+    ✚ max_pixels: int
+    ✚ hold(pixels)
+  }
+  class UploadStager {
+    ✎ calc(inputs) StageResult
+    ✎ _read(originals, f) _Read
+    ✎ _accept(f, one, batch)
+  }
+  class LocalRenders {
+    ✎ calc(inputs) LocalRendersResult
+    ✎ _render_photo(run, photo_id, src, faces)
+  }
+  class ResultsLoader {
+    ✎ _photo_rows(job_id, album, bundle, warnings) list
+    ✖ _listed(job_id, folder) dict
+  }
+  class Limits {
+    ✚ max_megapixels: float
+    ✚ staging_megapixels: float
+    ✚ account_requests_per_minute: int
+  }
+  class ShareLinks {
+    ✎ put(account, job_id, settings) ShareState
+  }
+  class ApiHardening {
+    &lt;&lt;API&gt;&gt;
+    nosniff, no-store, no-referrer headers
+    docs off unless ALBUMIFY_API_DOCS
+    per-account request limit
+  }
+  class ShareRoutes {
+    &lt;&lt;API&gt;&gt;
+    viewer address from the site key
+  }
+  UploadStager --&gt; PixelBudget
+  UploadStager --&gt; CopyNames
+  LocalRenders --&gt; CopyNames
+  ResultsLoader --&gt; CopyNames
+  ApiHardening --&gt; Limits
+  ShareRoutes --&gt; ShareLinks
+  style CopyNames fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style PixelBudget fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ApiHardening fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style UploadStager fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style LocalRenders fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style ResultsLoader fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style Limits fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style ShareLinks fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style ShareRoutes fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px</code></pre>
+<h2 id="5-new-files">5. New files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Methods</th>
+<th>Attributes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/storage/copy_names.py</code></td>
+<td><code>CopyNames</code></td>
+<td>a copy's storage name from the album id and the staged photo's key,
+never the file name; finds an album's copies (new names first, older
+names still read)</td>
+<td><code>key</code>, <code>found</code></td>
+<td><code>job_id</code>, <code>files</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/pixel_budget.py</code></td>
+<td><code>PixelBudget</code></td>
+<td>bounds the pixels being decoded at once across the read workers</td>
+<td><code>hold</code></td>
+<td><code>max_pixels</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/api_hardening.py</code></td>
+<td>(functions)</td>
+<td>security headers on every answer, docs off in production,
+per-account request limit</td>
+<td><code>install_api_hardening</code>, <code>docs_urls</code>,
+<code>AccountThrottle</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/hardening/odd_set_trial.py</code></td>
+<td>(script)</td>
+<td>builds the crafted odd set and runs it through the live upload path
+from a probe account</td>
+<td><code>build_set</code>, <code>main</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/hardening/load_pass.py</code></td>
+<td>(script)</td>
+<td>concurrent reads of shared albums and health against the live API;
+p50/p95/max, errors, Neon connections</td>
+<td><code>main</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/hardening/fire_cleanup.py</code></td>
+<td>(script)</td>
+<td>moves probe rows' dates, pre-checks nothing else is due, runs the
+deployed sweep, records the before/after; fires the spend alert with a
+probe ballast row</td>
+<td><code>main</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/hardening/migrate_copy_names.py</code></td>
+<td>(script)</td>
+<td>renames an album's stem-named copies to <code>copy_key</code> names
+and updates the rows (dry run by default)</td>
+<td><code>main</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-modified-files">6. Modified files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>Today</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/serving/upload_stager.py</code></td>
+<td><code>UploadStager</code></td>
+<td>view copy at <code>view/&lt;file name&gt;.jpg</code>; any decode at
+once</td>
+<td>view copy at <code>CopyNames.key</code>; "too many pixels" skip;
+decodes inside <code>PixelBudget.hold</code></td>
+<td>R2 R3 R11</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/local_renders.py</code></td>
+<td><code>LocalRenders._render_photo</code></td>
+<td>display at <code>display/&lt;file name&gt;.jpg</code></td>
+<td>display at <code>CopyNames.key</code></td>
+<td>R11</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/loader.py</code></td>
+<td><code>ResultsLoader._photo_rows</code></td>
+<td>photo id = listed file stem</td>
+<td><code>CopyNames.found</code>: new names, then older stem names</td>
+<td>R11</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/limits.py</code>,
+<code>configs/public.yaml</code></td>
+<td><code>Limits</code></td>
+<td>no pixel or request limit</td>
+<td><code>max_megapixels</code>, <code>staging_megapixels</code>,
+<code>account_requests_per_minute</code></td>
+<td>R3 R8</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/app.py</code></td>
+<td><code>create_app</code>, <code>current_account</code></td>
+<td>docs on; no headers; no request limit</td>
+<td><code>install_api_hardening</code>; docs per env; throttle after
+sign-in</td>
+<td>R8</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/share_routes.py</code></td>
+<td><code>_caller</code></td>
+<td><code>request.client.host</code></td>
+<td>the site-forwarded viewer address when the site key matches</td>
+<td>R9</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/shares.py</code></td>
+<td><code>ShareLinks.put</code></td>
+<td>a first-PUT race answers 500</td>
+<td>the loser reads the winner's link</td>
+<td>R10</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/modal_app.py</code></td>
+<td><code>stage_upload</code></td>
+<td>stager without pixel limits</td>
+<td>limits from <code>configs/public.yaml</code></td>
+<td>R3</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>web/lib/shared.ts</code>,
+<code>web/app/s/open/route.ts</code>,
+<code>web/app/s/save/route.ts</code></td>
+<td><code>LiveShared</code></td>
+<td>posts the token only</td>
+<td>also the viewer's address and the site key (server side only)</td>
+<td>R9</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/public_upload_trial.py</code></td>
+<td><code>upload</code>, <code>main</code></td>
+<td>one <code>--src</code></td>
+<td>several <code>--src</code>, timing and cost printed</td>
+<td>R5</td>
+<td>○</td>
+</tr>
+</tbody>
+</table>
+<h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
+<ul>
+<li><strong>D1 F3 names (minor, decided here):</strong>
+<code>copy_key</code> =
+<code>&lt;folder&gt;/&lt;sha256(album id | staged key)[:32]&gt;.jpg</code>.
+The staged key holds the photo's content hash, so the name cannot be
+guessed from a file name. The album id stays in the path: purge deletes
+one prefix per album, and the id is random and opens nothing without its
+owner's sign-in. Face crops are already named by number.</li>
+<li><strong>D2 Cut-over:</strong> new albums get new names; the loader
+still reads older names, so existing albums keep working. Only probe
+accounts hold public albums today (checked 2027-01-02), so the migration
+runs on them; the owner's own runs are never shared.</li>
+<li><strong>D3 Probe data only:</strong> every cloud step uses
+<code>@albumify.invalid</code> accounts; the clean-up step refuses to
+run if a non-probe row would be due.</li>
+<li><strong>Risk:</strong> the rate limits live in memory per container;
+several containers multiply them (documented; a shared limit is after
+launch).</li>
+<li><strong>Non-goals:</strong> the public URL, domain, Clerk production
+keys (owner); Gate 1 (spec-125); SIGHTING-173 feature-cache purge beyond
+what the sweep does (spec-122 F15).</li>
+</ul>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

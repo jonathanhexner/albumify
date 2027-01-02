@@ -6,6 +6,8 @@ with display images, crops and result files going to a fake R2 bucket (moto).
 """
 from __future__ import annotations
 
+import re
+
 import json
 from pathlib import Path
 
@@ -130,10 +132,12 @@ class ut_WorkerPersister:
     def test_display_crops_and_result_files_are_in_the_object_store(self, world):
         world.run()
         keys = set(world.objects.list(f"{RUN}/"))
-        assert {f"{RUN}/display/a.jpg", f"{RUN}/faces/0.jpg", f"{RUN}/results/bundle.json",
-                f"{RUN}/results/embeddings.npy", f"{RUN}/run.json"} <= keys
         with world.db.session() as s:
-            assert s.get(Photo, (RUN, "a")).display_key == "display/a.jpg"
+            display = s.get(Photo, (RUN, "a")).display_key
+        assert {f"{RUN}/{display}", f"{RUN}/faces/0.jpg", f"{RUN}/results/bundle.json",
+                f"{RUN}/results/embeddings.npy", f"{RUN}/run.json"} <= keys
+        assert re.fullmatch(r"display/[0-9a-f]{32}\.jpg", display)          # spec-128 R11: no file name
+        with world.db.session() as s:
             assert s.get(Face, (RUN, 0)).crop_key == "faces/0.jpg"
 
     def test_the_pc_reads_an_l4_album_from_the_object_store(self, world, tmp_path):

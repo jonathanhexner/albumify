@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ac_matrix</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="ac_matrix.md">ac_matrix.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#spec-128-r14--ac1-ac10-spec-106-plan-11-before-the-public-url"
+id="toc-spec-128-r14--ac1-ac10-spec-106-plan-11-before-the-public-url">spec-128
+R14 — AC1-AC10 (spec-106 plan §11) before the public URL</a></li>
+</ul>
+</nav>
+<h1
+id="spec-128-r14--ac1-ac10-spec-106-plan-11-before-the-public-url">spec-128
+R14 — AC1-AC10 (spec-106 plan §11) before the public URL</h1>
+<p><strong>Checked:</strong> 2027-01-02 on the private tester app
+(<code>albumify-tester</code>, behind Vercel's login, recorded albums)
+and the live API (<code>albumify-api</code> on Modal) with probe
+accounts. <strong>Going public needs the owner</strong> (roadmap
+decision 21), so every AC that says "on the public URL, from a device
+that is not the owner's" stays open for that last step.</p>
+<p>Verdicts: <strong>pass</strong> = holds today on what exists ·
+<strong>pass (private)</strong> = holds on the tester app / live API, to
+repeat on the public URL · <strong>open (owner)</strong> = needs the
+public URL, a domain or Clerk production keys · <strong>gap</strong> = a
+fix is needed.</p>
+<table>
+<thead>
+<tr>
+<th>AC</th>
+<th>What it asks</th>
+<th>Verdict</th>
+<th>Evidence</th>
+<th>What is left</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC1</td>
+<td>Loads and works first try, cold; example trips render, no console
+errors</td>
+<td>pass (private)</td>
+<td>Tester app: 10 of 10 addresses private
+(<code>node web/scripts/predeploy.mjs verify</code>, 2027-01-02);
+spec-122 Playwright 105 passed over the recorded albums at 390 / 1400
+px; live API <code>/health</code> cold start answers (load pass)</td>
+<td>owner: public URL + domain; real example trips + consent (spec-122
+F17)</td>
+</tr>
+<tr>
+<td>AC2</td>
+<td>A stranger's upload (≤150 photos) returns album, people, why-picked,
+from the live pipeline</td>
+<td>pass (private)</td>
+<td>odd-set trial and the 1,000-photo trial ran the live path (R2 PUT
+-&gt; Modal staging -&gt; L4 -&gt; Neon) from probe accounts and read
+back through <code>PublicAlbumRepo</code> (updates.md)</td>
+<td>owner: Clerk production keys; a second person's device through the
+website</td>
+</tr>
+<tr>
+<td>AC3</td>
+<td>Every job state designed (queued, rejected, timeout, failed,
+expired)</td>
+<td>pass (private)</td>
+<td><code>web/tests/e2e/progress.spec.ts</code>,
+<code>web/lib/states.ts</code>, error codes
+<code>web/contract/errors.json</code> (each with site words,
+<code>tests/public_api/test_error_codes.py</code>); originals-gone
+re-run 410 (<code>test_rerun.py</code>)</td>
+<td>repeat on the public URL</td>
+</tr>
+<tr>
+<td>AC4</td>
+<td>Bounds enforced server-side: clean typed rejections, no 500s, no
+runaway compute</td>
+<td>pass</td>
+<td><code>tests/public_api/test_odd_uploads.py</code> (12 door cases
+with codes), <code>test_authz_matrix.py</code> (no 5xx on any route),
+per-account 429 (<code>test_api_hardening.py</code>), share 429 under a
+50-thread burst with 0 errors (load pass phase B), quota + spend cap
+(<code>test_quota.py</code>, R13 cap seen refusing)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>AC5</td>
+<td>Never OOMs: an adversarial max-N upload completes or fails
+cleanly</td>
+<td>pass (private)</td>
+<td>180 MP cap + 400 MP decode budget
+(<code>test_odd_uploads_staging.py::ut_PixelBudget</code>); odd-set
+trial with three 169 MP images and one 185 MP on the 4 GB staging
+container; the 1,000-photo run</td>
+<td>—</td>
+</tr>
+<tr>
+<td>AC6</td>
+<td>Progress is truthful (real worker step events)</td>
+<td>pass (private)</td>
+<td><code>run_steps</code> rows written by the worker (spec-120 W5),
+read back by the trials (<code>public_upload_trial.py</code> prints
+them); <code>progress.spec.ts</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>AC7</td>
+<td>Data honesty: numbers match the run; vs-VLM carries its N=1 caveat;
+no determinism over-claim</td>
+<td>open</td>
+<td>numbers come from the run rows (<code>test_album_reads.py</code>);
+the vs-VLM panel is not on the site yet (Narrative stage)</td>
+<td>the narrative page with its caveat (roadmap Narrative)</td>
+</tr>
+<tr>
+<td>AC8</td>
+<td>Privacy: uploads and results expire on TTL and are purged</td>
+<td>pass (private), with a known gap</td>
+<td>R13: originals deleted by the deployed sweep after the 7-day rule; a
+deleted album purged everywhere after 30 days (updates.md);
+<code>test_retention.py</code>, <code>test_purge.py</code></td>
+<td>SIGHTING-173 rest (spec-122 F15) and the privacy text (owner,
+C1-C8)</td>
+</tr>
+<tr>
+<td>AC9</td>
+<td>Responsive, both themes, no sideways scroll, album interactive
+quickly</td>
+<td>pass (private)</td>
+<td><code>web/tests/e2e/screens.spec.ts</code> (390 px, both schemes, no
+sideways scroll, 44 px targets); album read &lt; 1 s warm (R5,
+updates.md)</td>
+<td>repeat on the public URL from a phone</td>
+</tr>
+<tr>
+<td>AC10</td>
+<td>Idle-cheap and capped: worker scales to zero; budget alarm + caps
+bound spend</td>
+<td>pass, with a gap</td>
+<td>Modal apps at 0 tasks when idle (<code>modal app list</code>); spend
+alert and cap seen firing (R13); quota and rate limits</td>
+<td><strong>gap:</strong> the alert is a log line only; nobody is told.
+Owner: set Modal's workspace budget alert, or choose an alert channel
+(email) for a follow-up</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Needs the owner to close the SHIP GATE:</strong> the public
+URL (going public), the domain (by 15 Feb), Clerk production keys and
+the Google sign-in settings (spec-124), the legal text (C1-C8), the
+example trips + consent, the <code>ALBUMIFY_SITE_KEY</code> value in the
+Modal secret and on Vercel (R9 turns on then), and a real alert channel
+(AC10). Also before launch by decision 32: Gate 1 on all three trips
+(spec-125).</p>
+</div>
+</body>
+</html>

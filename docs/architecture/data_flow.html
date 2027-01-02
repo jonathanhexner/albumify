@@ -464,19 +464,19 @@ failure in either fails the job and leaves no partial run rows. The face cluster
 <h2>spec-120 W6a &mdash; public album reads, view copies and signed photo links</h2>
 <pre>
 browser --signed PUT--&gt; R2 uploads/&lt;job&gt;/&lt;nnnn&gt;.&lt;ext&gt;  (originals, deleted after 7 days)
-Modal stage_upload -&gt; UploadStager.calc: each original opened ONCE (staging.open_photo), two sizes from that decode
+Modal stage_upload -&gt; UploadStager.calc: each original opened ONCE (staging.open_photo: JPEG/PNG/WebP/HEIF decoders only; over 180 MP skipped; decodes held in a 400 MP PixelBudget, spec-128), two sizes from that decode
    SIGHTING-172: READ_WORKERS (4) threads GET + decode + copy, at most 8 ahead; accepted in upload order. A photo
    already on albumify-inputs: view copy only, from a reduced JPEG decode (staging.draft_for, DCT 1/2-1/8, never
    under 2048 px); the 768 px input always from a full decode
    staging.downsample_image(img, 768)                 -&gt; albumify-inputs &lt;sha16&gt;/&lt;photo&gt;.jpg  (EXIF kept, GPS too:
                                                          scene clustering uses it; bytes unchanged, STAGING_VERSION kept)
-   staging.downsample_image(img, 2048, drop_gps=True) -&gt; R2 jobs/&lt;job&gt;/view/&lt;photo&gt;.jpg  (GPS block 0x8825 removed,
+   staging.downsample_image(img, 2048, drop_gps=True) -&gt; R2 jobs/&lt;job&gt;/view/&lt;CopyNames hash&gt;.jpg (spec-128: no file name; GPS block 0x8825 removed,
                                                          Orientation + capture time kept; parallel PUTs, bounded queue;
                                                          at most MAX_QUEUED_UPLOADS waiting; all finished before
                                                          the GPU run; a failed PUT fails the job)
 GPU run -&gt; WorkerPersister -&gt; ResultsLoader.calc
    LocalRenders: display/&lt;photo&gt;.jpg for EVERY staged photo (owner D4), re-encoded without GPS; faces/&lt;id&gt;.jpg
-   photos rows: display_key from the display/ listing, view_key from the view/ listing (None = no view copy)
+   photos rows: display_key / view_key from the display/ and view/ listings via CopyNames.found (new hash names, then older &lt;photo&gt;.jpg; None = no copy)
 
 GET /v1/albums/{id}/photos?best=30   (sign-in lookup, then ONE query: jobs.status + photos, owner in the join)
    409 while queued / staging / running / loading; failed -&gt; 200, empty
