@@ -670,7 +670,6 @@
     "eyebrow": "Example album",
     "readOnly": "An example, read-only. In your own album you also see the people in it and what was left out, with the reasons.",
     "summary": "{shown} of {total} photos",
-    "tester": "Tester build: this example is one of the recorded trips, shown only here. Real examples need the owner's pick and the agreement of the people in them.",
-    "missing": "This example isn't here."
+    "tester": "Tester build: this example is one of the recorded trips, shown only here. Real examples need the owner's pick and the agreement of the people in them."
   }
 }

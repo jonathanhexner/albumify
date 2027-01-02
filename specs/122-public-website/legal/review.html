@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>review</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="review.md">review.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#legal-drafts-for-your-approval-spec-122-w2"
+id="toc-legal-drafts-for-your-approval-spec-122-w2">Legal drafts for
+your approval (spec-122 W2)</a>
+<ul>
+<li><a href="#your-choices" id="toc-your-choices">Your choices</a></li>
+<li><a href="#privacy-page-privacy-privacy"
+id="toc-privacy-page-privacy-privacy">Privacy page (/privacy):
+"Privacy"</a></li>
+<li><a href="#beta-terms-terms-beta-terms"
+id="toc-beta-terms-terms-beta-terms">Beta terms (/terms): "Beta
+terms"</a></li>
+<li><a href="#consent-screen-welcome-before-your-first-album"
+id="toc-consent-screen-welcome-before-your-first-album">Consent screen
+(/welcome): "Before your first album"</a></li>
+<li><a href="#the-facts-behind-every-claim"
+id="toc-the-facts-behind-every-claim">The facts behind every
+claim</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="legal-drafts-for-your-approval-spec-122-w2">Legal drafts for
+your approval (spec-122 W2)</h1>
+<p><em>Generated by <code>web/scripts/legal_review.mjs</code> from the
+drafts in this folder; edit those, not this file.</em></p>
+<p><strong>What this page is.</strong> The privacy page, the beta terms
+and the consent screen, drafted from what the service really keeps
+(owner decision 38). Each draft is below as the site shows it, then the
+facts behind every claim (F1-F35, each pointing at the code or config).
+Nothing goes live until you approve the final text: until then the site
+shows a yellow <strong>"Draft, not approved"</strong> banner on all
+three (private tester build only).</p>
+<p><strong>How to approve.</strong> Answer the choices below (or say
+"your picks"), fill the three blanks (name, country, contact address),
+and say "approve the legal text". We then change each draft's
+<code>Status: draft</code> line to
+<code>Status: approved &lt;date&gt;</code>; the banner disappears and
+the words are what you approved, word for word
+(<code>web/scripts/legal_words.mjs</code> copies them; a test fails if
+the site's words and the drafts ever differ).</p>
+<p><strong>Where the data goes (today)</strong></p>
+<pre class="mermaid"><code>flowchart LR
+  U[&quot;Your phone / computer&quot;] -- &quot;originals (with location)&quot; --&gt; R2o[&quot;Cloudflare R2&lt;br/&gt;originals&lt;br/&gt;&lt;b&gt;7 days&lt;/b&gt;&quot;]
+  R2o --&gt; M[&quot;Modal computers&lt;br/&gt;prepare photos, find + group faces&lt;br/&gt;working copies &lt;b&gt;7 days unused&lt;/b&gt;&quot;]
+  M -- &quot;screen + full copies (no location), face pictures&quot; --&gt; R2a[&quot;Cloudflare R2&lt;br/&gt;album files&lt;br/&gt;&lt;b&gt;until you delete + 30 days&lt;/b&gt;&quot;]
+  M -- &quot;picks, reasons, face boxes, names, date + place numbers&quot; --&gt; N[&quot;Neon database (US East)&lt;br/&gt;&lt;b&gt;until you delete + 30 days&lt;/b&gt;&quot;]
+  M -. &quot;face fingerprints + scores (cache)&quot; .-&gt; C[&quot;Neon feature cache&lt;br/&gt;&lt;b&gt;no expiry: gap C1&lt;/b&gt;&quot;]
+  U -- &quot;sign-in&quot; --&gt; K[&quot;Clerk&lt;br/&gt;email, sign-in id&quot;]
+  classDef gap fill:#FDECEC,stroke:#B3261E,color:#1B1714
+  class C gap</code></pre>
+<h2 id="your-choices">Your choices</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Choice</th>
+<th>Options</th>
+<th>Our pick</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td><strong>Face data left behind on delete</strong> (F7, F8): face
+fingerprints and photo scores stay in the feature cache with no expiry;
+the worker's folder on Modal may keep each album's results</td>
+<td>(a) fix before the beta widens: remove them with the album and give
+the cache a 7-day limit for uploads; (b) keep and say so (the draft's
+line "Not yet removed on delete")</td>
+<td><strong>(a)</strong>: a privacy page should not need that line;
+BIPA-style laws want a destruction deadline</td>
+<td>~1-2 days (a sighting + a small spec); until then the line
+stays</td>
+</tr>
+<tr>
+<td>C2</td>
+<td><strong>Withdrawing face grouping</strong> (F30, REVIEW F12)</td>
+<td>(a) as today: no new album until you agree again, existing albums
+keep their people; (b) also remove face data from every album; (c) let
+albums be made without people (the <code>minimal</code> style)</td>
+<td><strong>(b) + (c)</strong>: consent then is never a condition of
+using Albumify, and withdrawing really removes it</td>
+<td>~2-3 days; the Account note and the consent text change with it
+(both are marked TODO)</td>
+</tr>
+<tr>
+<td>C3</td>
+<td><strong>Regions</strong> (F19-F21)</td>
+<td>(a) pin processing to US regions in Modal and set R2's location,
+then say "in the United States"; (b) as drafted: "these companies are
+based in the United States, so your data may be processed there"</td>
+<td><strong>(b) for the invite-only beta</strong>, (a) before opening to
+everyone</td>
+<td>(a): a Modal setting (may need a paid plan) + checking R2's bucket
+location</td>
+</tr>
+<tr>
+<td>C4</td>
+<td><strong>Who we are</strong></td>
+<td>your name, country, and a contact address (a new address such as
+privacy@&lt;domain&gt; is better than a personal one)</td>
+<td>a dedicated address once the domain exists (15 Feb); your own until
+then</td>
+<td>none</td>
+</tr>
+<tr>
+<td>C5</td>
+<td><strong>Governing law</strong></td>
+<td>leave out (jurisdiction-neutral, as drafted), or name your country's
+law and courts</td>
+<td>leave out for the beta; add with the lawyer</td>
+<td>none</td>
+</tr>
+<tr>
+<td>C6</td>
+<td><strong>Age and notice</strong></td>
+<td>minimum age 18 (as drafted) or 16; days of notice before the beta
+ends</td>
+<td><strong>18</strong>, <strong>30 days</strong></td>
+<td>none</td>
+</tr>
+<tr>
+<td>C7</td>
+<td><strong>Retention periods</strong></td>
+<td>as today: originals 7 days, deleted albums 30 days, albums until you
+delete them; add: accounts unused for 12 months are removed after a
+warning</td>
+<td>as today, plus the 12-month rule before launch</td>
+<td>the 12-month rule: ~1 day</td>
+</tr>
+<tr>
+<td>C8</td>
+<td><strong>A lawyer</strong> (spec-122 open decision)</td>
+<td>our draft only; a lawyer now; a lawyer before opening to
+everyone</td>
+<td><strong>a lawyer before opening to everyone</strong> (their
+checklist is at the end)</td>
+<td>a lawyer's fee later</td>
+</tr>
+</tbody>
+</table>
+<h2 id="privacy-page-privacy-privacy">Privacy page (/privacy):
+"Privacy"</h2>
+<p><em>Status: draft. Source:
+<code>specs/122-public-website/legal/privacy.md</code>.</em></p>
+<p>Albumify is an invite-only beta. This page says what we keep, where,
+for how long, and what you can do about it. Every claim here is checked
+against how the service works today.</p>
+<h4 id="who-we-are">Who we are</h4>
+<p>Albumify is run by [owner's name], [country]. Write to [contact
+address] about anything on this page. We answer within 30 days.</p>
+<h4 id="what-we-keep-and-for-how-long">What we keep and for how
+long</h4>
+<ul>
+<li>Your original photos: deleted 7 days after your upload finishes.
+They are kept a little longer only if an album you asked for has not
+started yet.</li>
+<li>Smaller working copies we make to choose your photos: deleted once
+no album has used them for 7 days.</li>
+<li>Your album: a screen copy and a full-size copy of each photo, with
+the location removed, the face pictures and names you gave, and why each
+photo was picked or left out. Kept until you delete the album.</li>
+<li>The date and place each photo was taken, as numbers in our database,
+to order and group your album. They are never shown to anyone or put in
+a photo you save. They go when the album goes.</li>
+<li>Your account: your email, your sign-in id, when you joined, and the
+dates you agreed to face grouping and to the beta terms.</li>
+<li>Each upload: the file names, sizes and types, the trip name, and
+when it was sent.</li>
+<li>A report you send about a photo: what you wrote and, if you gave
+one, how to reach you. It goes when the album or account goes.</li>
+</ul>
+<h4 id="deleting">Deleting</h4>
+<ul>
+<li>Delete an album and it is hidden at once. You can restore it for 30
+days; then it is removed with its copies, face pictures and reports. It
+still counts toward this month's albums.</li>
+<li>"Delete for good now" removes it at once. We keep only a count, with
+no file names or trip name, until the month ends, so the monthly limit
+still works.</li>
+<li>Delete your account and every album is hidden at once. You can
+restore it for 30 days; then everything is removed. Until the button is
+on the Account page, write to [contact address] and we will do it.</li>
+<li>Not yet removed on delete: the face fingerprints and photo scores we
+keep to avoid recomputing the same photo. We are fixing this before the
+beta opens wider. [OWNER: remove this line once fixed, see choice
+C1.]</li>
+</ul>
+<h4 id="faces">Faces</h4>
+<p>Face grouping finds the faces in your photos and puts the same
+person's faces together, so your album can show who was there. For each
+face we keep a small picture, where it sits in the photo, and a face
+fingerprint: a list of numbers describing the face, used only to group
+faces within your albums. Face data is special: we use it only because
+you agreed to it, only for your albums, and never to recognise anyone
+across accounts or for anything else.</p>
+<h4 id="where-your-photos-and-faces-are-processed">Where your photos and
+faces are processed</h4>
+<ul>
+<li>Sign-in: Clerk, with Google or an email link. We never see or keep
+your password.</li>
+<li>Preparing photos, finding and grouping faces: rented computers at
+Modal.</li>
+<li>Storing photos, copies and face pictures: Cloudflare R2.</li>
+<li>Our database: Neon, in the United States (US East).</li>
+<li>The website: Vercel. Photo links are sent straight from storage,
+never through Vercel's image service.</li>
+</ul>
+<p>These companies are based in the United States, so your photos and
+data may be processed there. They handle it only to run Albumify for
+us.</p>
+<h4 id="friends-family-and-children-in-your-photos">Friends, family and
+children in your photos</h4>
+<p>Your photos will show other people, children too. Face grouping runs
+on every face in the photos you upload; there is no age check. Only you
+see your albums and the people in them. Upload photos of others only
+when you may share them with a service like this, and ask before you
+give anyone a name. If someone asks you to, delete the album or change
+the name you gave them.</p>
+<h4 id="sharing">Sharing</h4>
+<p>Albums are private: only you can open them. Sharing is coming. When
+it does, a shared link will show the photos to anyone who has the link,
+signed in or not, until you turn the link off. Share a link only with
+people you would show the photos to.</p>
+<h4 id="what-we-dont-do">What we don't do</h4>
+<p>No advertising. No analytics or tracking scripts. We don't sell or
+rent your data, and we don't use your photos to train anything. The only
+cookies are the ones that keep you signed in, and one that remembers the
+developer view switch.</p>
+<h4 id="records-we-keep-to-run-the-service">Records we keep to run the
+service</h4>
+<p>Our service records each request by its type, time and result; they
+never hold your sign-in token, what you sent, or a photo's contents.
+When a photo can't be read, the processing record may name the file so
+we can fix the problem.</p>
+<h4 id="limits">Limits</h4>
+<p>Each person can make 3 albums and send 3,000 photos a month. An
+upload holds up to 1,000 photos, 25 MB each. An album that fails on our
+side doesn't count; a deleted one does. All accounts together stop for
+the month at a fixed computing budget; you'll see a message if that
+happens.</p>
+<h4 id="your-choices-and-rights">Your choices and rights</h4>
+<ul>
+<li>You agreed to face grouping on your first visit, and we recorded the
+date. You can withdraw it on the Account page.</li>
+<li>You can ask us for a copy of what we hold about you, to correct it,
+or to delete it, and you can object to how we use it. Write to [contact
+address].</li>
+<li>If you think we got something wrong, you can also complain to the
+data protection authority where you live.</li>
+</ul>
+<h4 id="changes">Changes</h4>
+<p>This is a beta; this page may change. If a change affects what we
+keep or where, we'll tell you when you next sign in, and ask again where
+the law needs your agreement.</p>
+<h4 id="for-you-and-a-lawyer-not-on-the-site">For you and a lawyer (not
+on the site)</h4>
+<p>Facts: every claim maps to a row in <code>facts.md</code> (F1-F32).
+Points a lawyer should check before the beta opens beyond invited
+friends:</p>
+<ol type="1">
+<li><strong>Controller identity and country.</strong> The law that
+applies (GDPR, UK GDPR, a US state law, Israel's Privacy Protection Law,
+...) depends on where the owner and the users are. The draft is written
+GDPR-aware and jurisdiction-neutral.</li>
+<li><strong>Face data is biometric data</strong> (GDPR Art. 9; Illinois
+BIPA; Texas, Washington). Is the consent screen "explicit" enough? BIPA
+also wants a written retention schedule and a destruction deadline: the
+F7 gap (face fingerprints kept with no expiry) must be fixed before any
+US user in those states, and arguably before launch.</li>
+<li><strong>People in photos who are not users</strong> (friends,
+children). The draft puts the duty on the uploader and keeps face groups
+private to them. A lawyer should say whether that is enough, or whether
+the "household" exemption reasoning needs spelling out.</li>
+<li><strong>International transfers.</strong> All providers are US
+companies. Check that each has a data processing agreement with Standard
+Contractual Clauses / the EU-US Data Privacy Framework: Clerk, Modal,
+Cloudflare, Neon, Vercel.</li>
+<li><strong>Retention periods</strong> (7 days originals, 30 days
+deleted albums, albums until deleted): fine for a beta? Should inactive
+accounts expire?</li>
+<li><strong>Age.</strong> No age check exists. The terms say 18+;
+confirm the age (16 in parts of the EU for consent).</li>
+<li><strong>Legal basis</strong> for the rest (account, uploads, logs):
+contract; for face grouping: consent. Check that withdrawing consent
+(choice C2) is as easy as giving it and has the right effect on data
+already made.</li>
+<li><strong>Response time</strong> "within 30 days" matches GDPR's one
+month; check for the owner's country.</li>
+<li><strong>Logs.</strong> The processing log can name a photo file
+(F26). Is a file name personal data here (often holds a date or a
+person's name)? If yes, add a log retention period (Modal's log
+retention applies today).</li>
+<li><strong>Sharing (spec-123).</strong> The sharing paragraph is a
+promise about a feature not built; re-check it when it is.</li>
+</ol>
+<h2 id="beta-terms-terms-beta-terms">Beta terms (/terms): "Beta
+terms"</h2>
+<p><em>Status: draft. Source:
+<code>specs/122-public-website/legal/terms_beta.md</code>.</em></p>
+<p>Albumify is in an invite-only beta. It is free, it is still being
+built, and these terms are short on purpose. By agreeing you accept
+them.</p>
+<h4 id="the-beta">The beta</h4>
+<ul>
+<li>Albumify chooses the best photos of a trip, groups them by moment
+and shows who was there. It is free during the beta.</li>
+<li>It may change, slow down or stop working. We may end the beta. If we
+do, we'll tell you first and give you time to save your photos.</li>
+<li>Each person can make 3 albums and send 3,000 photos a month. All
+accounts together stop for the month at a fixed computing budget.</li>
+<li>Keep your own copies. Albumify deletes your originals 7 days after
+an upload, as the privacy page says. It is not a backup.</li>
+</ul>
+<h4 id="who-may-use-it">Who may use it</h4>
+<ul>
+<li>You were invited, and you are 18 or over.</li>
+<li>One account per person. Keep your sign-in to yourself.</li>
+</ul>
+<h4 id="your-photos">Your photos</h4>
+<ul>
+<li>Your photos stay yours. You let us store and process them only to
+make and show your albums, as the privacy page says.</li>
+<li>Upload only photos you took or may share with a service like this.
+Other people in them, children too, should be fine with it.</li>
+<li>Nothing illegal, nothing that harms or harasses anyone. We may
+remove an album or close an account that breaks this, and tell you
+why.</li>
+</ul>
+<h4 id="reports">Reports</h4>
+<p>If you see a photo that should not be here, use "Report this photo"
+or write to [contact address]. We look at every report.</p>
+<h4 id="no-promises">No promises</h4>
+<p>The beta is given as it is. Picks, reasons and face groups are made
+by software and can be wrong. As far as the law allows, we are not
+liable for lost photos or for what the software picks. Nothing here
+takes away rights the law of your country gives you.</p>
+<h4 id="ending">Ending</h4>
+<p>You can stop at any time and delete your albums or your account. We
+may end your access if you break these terms.</p>
+<h4 id="changes-1">Changes</h4>
+<p>We'll tell you of a change to these terms when you next sign in, and
+ask you to agree again.</p>
+<h4 id="contact">Contact</h4>
+<p>[owner's name], [country]. [contact address].</p>
+<h4 id="for-you-and-a-lawyer-not-on-the-site-1">For you and a lawyer
+(not on the site)</h4>
+<ol type="1">
+<li><strong>Governing law and courts</strong> are left out on purpose
+(jurisdiction-neutral); add them once the owner's country is fixed
+(choice C5).</li>
+<li><strong>Liability cap</strong> wording ("as far as the law allows")
+is soft; consumer law in the EU / UK / Israel limits what a free service
+can exclude. A lawyer should set the final sentence.</li>
+<li><strong>Age 18</strong> (choice C6): simpler than 16 with parental
+consent; confirm.</li>
+<li><strong>"Tell you first and give you time"</strong> on ending the
+beta: pick a number of days (choice C6, suggest 30).</li>
+<li><strong>Acceptable use</strong> is one line; enough for invited
+friends, not for an open launch.</li>
+<li>The terms and face grouping are agreed on one screen, with two
+separate boxes (F29). Check that bundling them in one submit is
+acceptable; face consent must stay freely given (today an upload needs
+both: choice C2).</li>
+</ol>
+<h2 id="consent-screen-welcome-before-your-first-album">Consent screen
+(/welcome): "Before your first album"</h2>
+<p><em>Status: draft. Source:
+<code>specs/122-public-website/legal/consent_faces.md</code>.</em></p>
+<p>Two things to agree to, once. We record the date of each.</p>
+<h4 id="face-grouping">Face grouping</h4>
+<p>Albumify finds the faces in your photos and puts the same person's
+faces together, so your album can show who was there and you can name
+them. For each face we keep a small picture and a face fingerprint, a
+list of numbers describing the face. Only you see them, and we use them
+only for your albums. They are processed by our computing provider and
+stored with the album until you delete it. The privacy page has the
+details, including what isn't removed yet.</p>
+<h4 id="people-in-your-photos">People in your photos</h4>
+<p>Face grouping runs on everyone in your photos, friends, family and
+children too. Upload photos of others only when they would be fine with
+it.</p>
+<h4 id="if-you-change-your-mind">If you change your mind</h4>
+<p>You can withdraw face grouping on the Account page.</p>
+<h4 id="you-agree">You agree</h4>
+<ul>
+<li>I agree to face grouping of the photos I upload, as described above
+and on the privacy page.</li>
+<li>I have read and accept the beta terms.</li>
+</ul>
+<h4 id="for-you-and-a-lawyer-not-on-the-site-2">For you and a lawyer
+(not on the site)</h4>
+<ol type="1">
+<li>The two boxes in "You agree" are the checkbox labels on the consent
+screen; the button stays off until both are ticked, because the service
+refuses an upload without both today (F29).</li>
+<li>"If you change your mind" deliberately says nothing about what
+happens to existing albums: that is choice C2. Today withdrawing stops
+new uploads and keeps the face groups of albums already made (F30).</li>
+<li>GDPR Art. 9(2)(a) explicit consent: separate box, plain words,
+purpose named, withdrawal possible. A lawyer should confirm "only for
+your albums" is specific enough, and whether consent must not be a
+condition of the service (choice C2 option "albums without
+people").</li>
+</ol>
+<h2 id="the-facts-behind-every-claim">The facts behind every claim</h2>
+<p>Every sentence in <code>privacy.md</code>, <code>terms_beta.md</code>
+and <code>consent_faces.md</code> that says what the service does is
+backed by a row here. Checked against the code on
+<code>lane/122-w2-public-pages</code> (origin/main 4ed33a25), 2 January
+2027. Where the code does not settle a point, the row says <strong>not
+fixed in code</strong> and the draft avoids the claim.</p>
+<h3 id="what-is-kept-and-for-how-long">What is kept and for how
+long</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Claim in the drafts</th>
+<th>Evidence (code / config)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Original photos are deleted 7 days after the upload finishes (kept
+longer only while an album still waiting to start needs them)</td>
+<td><code>configs/public.yaml</code> <code>retention_days: 7</code>;
+<code>sim_bench/serving/retention.py</code>
+<code>RetentionSweeper.due</code> (cutoff = completed or created +
+<code>retention_days</code>; kept while a job is queued or staging); run
+daily by <code>modal_app.py::sweep</code>
+(<code>modal.Period(days=1)</code>)</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>The smaller working copies (768 px, with their photo details) are
+deleted once no album has used them for 7 days</td>
+<td><code>sim_bench/serving/input_retention.py</code>
+<code>RETENTION_DAYS = 7</code>, <code>purge</code>; daily
+<code>modal_app.py::purge_inputs</code></td>
+</tr>
+<tr>
+<td>F3</td>
+<td>An album keeps a screen copy (768 px) and a full-view copy (2048 px)
+of each photo, both <strong>without the location</strong>; these stay
+until the album is deleted</td>
+<td><code>sim_bench/control/local_renders.py:150</code>
+<code>downsample_image(..., drop_gps=True)</code> (display);
+<code>sim_bench/serving/upload_stager.py:225</code> (view,
+<code>drop_gps=True</code>); <code>sim_bench/serving/staging.py</code>
+<code>GPS_IFD</code> (the GPS block is dropped, or all EXIF if it cannot
+be rewritten)</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>The date and place a photo was taken are kept as numbers in our
+database to order and group the album; they are never shown or put in a
+saved copy</td>
+<td><code>sim_bench/control/models.py</code>
+<code>Photo.taken_at</code>, <code>Photo.lat</code>,
+<code>Photo.lon</code>; not in any answer schema
+(<code>sim_bench/public_api/schemas.py</code> has no <code>lat</code> /
+<code>lon</code>); Save uses the view copy (F3;
+<code>album_repo.py</code> <code>save_key</code>)</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>For each face found: its box in the photo, a small face picture
+(crop) and which group it belongs to; stored with the album</td>
+<td><code>models.py</code> <code>Face</code> (<code>bbox</code>,
+<code>crop_key</code>, <code>person_id</code>), <code>Person</code>
+(<code>label</code> = the name you give); crops written by
+<code>local_renders.py</code> to
+<code>jobs/&lt;id&gt;/faces/</code></td>
+</tr>
+<tr>
+<td>F6</td>
+<td>A face fingerprint (a list of numbers describing a face, used to
+group faces) is computed for each face</td>
+<td><code>sim_bench/pipeline/steps/extract_face_embeddings.py:191</code>
+(<code>feature_type: face_embedding</code>); per album also
+<code>results/embeddings.npy</code>
+(<code>sim_bench/serving/job_store.py</code> <code>write_results</code>;
+<code>worker_persister.py</code> <code>RESULT_FILES</code>)</td>
+</tr>
+<tr>
+<td>F7</td>
+<td><strong>GAP:</strong> the face fingerprints and photo scores are
+also kept in a shared feature cache, keyed by the photo's content and
+file name, with no expiry; deleting an album or the account does not
+remove them</td>
+<td><code>sim_bench/serving/curate_job.py</code>
+<code>feature_cache_config</code> (the one database,
+<code>DATABASE_URL</code>);
+<code>sim_bench/pipeline/cache_handler.py</code> key
+<code>staged:&lt;sha16&gt;/&lt;name&gt;.jpg</code>;
+<code>sim_bench/api/database/models.py</code>
+<code>UniversalCache</code> (no expiry column);
+<code>sim_bench/public_api/deleter.py</code> purges uploads,
+<code>jobs/&lt;id&gt;/</code>, rows, reports and input claims,
+<strong>not</strong> <code>universal_cache</code> (grep: only
+<code>scripts/clear_face_embedding_cache.py</code>, a manual tool). The
+draft says so plainly until it is fixed (owner choice C1)</td>
+</tr>
+<tr>
+<td>F8</td>
+<td><strong>To confirm:</strong> the worker's own working folder on
+Modal (<code>albumify-jobs</code>) holds each album's results bundle and
+face pictures; no daily job removes them there</td>
+<td><code>modal_app.py</code> <code>jobs_vol</code>,
+<code>_curate_job</code> (<code>JobStore(JOBS_DIR)</code> scratch);
+<code>input_retention.purge(legacy_jobs_root=...)</code> removes only
+<code>&lt;job&gt;/input/*.jpg</code>. The draft does not claim this is
+removed (owner choice C1)</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Albums are kept until you delete them</td>
+<td><code>sim_bench/public_api/deleter.py</code> (no age-based removal
+of live albums); spec-120 decisions 2026-11-22 "albums until
+deleted"</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>A deleted album is hidden at once, can be restored for 30 days, then
+the daily sweep removes its copies, face pictures, rows, reports and
+uploads</td>
+<td><code>configs/public.yaml</code> <code>restore_days: 30</code>;
+<code>deleter.py</code> <code>delete_album</code>,
+<code>restore_album</code>, <code>purge_expired</code>;
+<code>modal_app.py::sweep</code></td>
+</tr>
+<tr>
+<td>F11</td>
+<td>"Delete for good now" removes an album at once; a bare count row (no
+file names, no name) stays until the month is over so the monthly limit
+still holds</td>
+<td><code>deleter.py</code> <code>purge_album</code> (docstring: file
+names and name wiped); <code>tests/public_api/test_purge.py</code></td>
+</tr>
+<tr>
+<td>F12</td>
+<td>A deleted album still counts toward this month's limit</td>
+<td><code>configs/public.yaml</code> comment on
+<code>restore_days</code>; <code>sim_bench/public_api/limits.py</code>
+<code>QuotaGuard.used_this_month</code></td>
+</tr>
+<tr>
+<td>F13</td>
+<td>Deleting the account hides every album at once; within 30 days it
+can be restored; then everything is removed</td>
+<td><code>deleter.py</code> <code>delete_account</code>,
+<code>restore_account</code>, <code>purge_expired</code> (accounts);
+<code>DELETE /v1/me</code> in <code>sim_bench/public_api/app.py</code>.
+<strong>The website button is not built yet</strong> (spec-122 T5.2), so
+the draft says "write to us" until it is</td>
+</tr>
+<tr>
+<td>F14</td>
+<td>We keep: your email, your sign-in id, when the account was made,
+when you agreed to face grouping and to the beta terms</td>
+<td><code>models.py</code> <code>Account</code> (<code>id</code> = the
+sign-in provider's user id, <code>email</code>, <code>created_at</code>,
+<code>face_consent_at</code>, <code>terms_accepted_at</code>,
+<code>deleted_at</code>)</td>
+</tr>
+<tr>
+<td>F15</td>
+<td>We keep per upload: file names, sizes and types, the trip name, when
+it was made and finished, an estimated cost</td>
+<td><code>models.py</code> <code>Upload</code> (<code>files</code>,
+<code>n_photos</code>, <code>total_bytes</code>, <code>name</code>,
+<code>created_at</code>, <code>completed_at</code>,
+<code>estimated_dollars</code>)</td>
+</tr>
+<tr>
+<td>F16</td>
+<td>A report about a photo keeps the reason, an optional contact, and is
+removed with the album or account</td>
+<td><code>models.py</code> <code>ContentReport</code>
+(<code>reason</code>, <code>contact</code>);
+<code>deleter.py:253</code>, <code>:286</code>;
+<code>configs/public.yaml</code> <code>max_report</code>,
+<code>reports_per_day</code></td>
+</tr>
+<tr>
+<td>F17</td>
+<td>Invite-only: an account is created only for an invited email</td>
+<td><code>models.py</code> <code>Invite</code>;
+<code>sim_bench/public_api/accounts.py</code> docstring ("only for
+invited emails")</td>
+</tr>
+</tbody>
+</table>
+<h3 id="where-it-happens">Where it happens</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F18</td>
+<td>Sign-in is done by Clerk (Google or an email link); we never see or
+keep a password; our service checks Clerk's signed token</td>
+<td><code>sim_bench/public_api/auth.py</code> docstring ("No password or
+session is stored here"); <code>configs/signin.yaml</code>
+<code>clerk_issuer</code>; <code>web/components/SignIn.tsx</code></td>
+</tr>
+<tr>
+<td>F19</td>
+<td>Photos, copies and face pictures are stored with Cloudflare R2</td>
+<td><code>sim_bench/storage/object_store.py</code>
+<code>R2ObjectStore</code> (<code>region_name="auto"</code>); spec-117
+T0.2 (bucket <code>albumify</code>). <strong>Bucket location not fixed
+in code</strong> (owner choice C3)</td>
+</tr>
+<tr>
+<td>F20</td>
+<td>The database is Neon Postgres in AWS US East (N. Virginia)</td>
+<td>spec-117 <code>tasks.md</code> T0.1 (<code>albumify</code>, AWS
+us-east-1); <code>configs/serving.yaml</code> comment
+(<code>DATABASE_URL</code> = Neon)</td>
+</tr>
+<tr>
+<td>F21</td>
+<td>Faces are found and grouped on Modal's rented graphics computers (L4
+or A10G); photos are prepared on Modal's ordinary computers</td>
+<td><code>sim_bench/serving/modal_app.py</code> (<code>curate_job</code>
+with <code>gpu=GPU_TYPES</code>; <code>stage_job</code>,
+<code>launch_upload_job</code> on <code>cpu_app</code>);
+<code>configs/serving.yaml</code> <code>gpu: [L4, A10G]</code>.
+<strong>Region not pinned in code</strong> (no <code>region=</code> /
+<code>cloud=</code> on any function; owner decision 2026-11-22 said "US
+region"; owner choice C3)</td>
+</tr>
+<tr>
+<td>F22</td>
+<td>The website is run by Vercel; photo links are never passed through
+Vercel's image service and are sent without a referrer</td>
+<td><code>web/next.config.ts</code> (<code>images.unoptimized</code>);
+<code>web/lib/headers.ts</code> + <code>web/app/layout.tsx</code>
+(<code>referrer: "no-referrer"</code>)</td>
+</tr>
+<tr>
+<td>F23</td>
+<td>No advertising, no analytics or tracking scripts</td>
+<td><code>web/package.json</code> dependencies: Clerk, aws4fetch, Next,
+React only</td>
+</tr>
+<tr>
+<td>F24</td>
+<td>Cookies: Clerk's sign-in cookies, and one cookie remembering the
+developer view switch</td>
+<td><code>web/lib/dev_view.ts</code> <code>DEV_COOKIE</code>; Clerk
+(<code>@clerk/nextjs</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="logs-limits-consent">Logs, limits, consent</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F25</td>
+<td>Our request records name the route, a request id, the result and the
+time taken; never the sign-in token, what you sent, or a photo's file
+name</td>
+<td><code>sim_bench/public_api/request_log.py</code> docstring +
+<code>install_boundary_logging</code>; re-sign and report never log
+names or contact (<code>test_upload_resume.py</code>,
+<code>test_reports.py::ut_ReportContact</code>)</td>
+</tr>
+<tr>
+<td>F26</td>
+<td><strong>Caveat:</strong> the processing logs can name a photo file
+when it cannot be read</td>
+<td><code>sim_bench/control/local_renders.py:154</code>
+(<code>cannot read %s</code>), <code>job_store.py</code>
+(<code>display source missing: %s</code>). The draft says "service
+records" carefully (owner choice C4)</td>
+</tr>
+<tr>
+<td>F27</td>
+<td>Limits: 3 albums and 3,000 photos a month per person; 1,000 photos,
+25 MB each, 6 GB per upload; all accounts together at most $50 of
+computing a month</td>
+<td><code>configs/public.yaml</code> <code>albums_per_month</code>,
+<code>photos_per_month</code>, <code>max_photos</code>,
+<code>max_file_mb</code>, <code>max_total_gb</code>,
+<code>spend_cap_dollars</code>; <code>limits.py</code></td>
+</tr>
+<tr>
+<td>F28</td>
+<td>A failed album does not count toward the month; a deleted one
+does</td>
+<td><code>limits.py</code> <code>QuotaGuard.used_this_month</code>;
+<code>tests/public_api/test_quota.py</code></td>
+</tr>
+<tr>
+<td>F29</td>
+<td>Agreeing records the date for face grouping and for the beta terms,
+once; no upload before both</td>
+<td><code>accounts.py</code> <code>record_consent</code>,
+<code>require_consent</code>; <code>POST /v1/me/consent</code>
+(<code>app.py</code>);
+<code>tests/public_api/test_consent.py</code></td>
+</tr>
+<tr>
+<td>F30</td>
+<td>Withdrawing face grouping today: no new upload, re-run or resend
+until you agree again; albums already made keep their face groups
+(deleting the album removes them); the terms stay agreed</td>
+<td><code>accounts.py</code> <code>withdraw_consent</code> docstring;
+<code>DELETE /v1/me/consent</code>; <code>test_consent.py</code>.
+<strong>Owner decision pending</strong> (F12 in REVIEW.md; choice
+C2)</td>
+</tr>
+<tr>
+<td>F31</td>
+<td>Albums are private to the account; no public link exists yet</td>
+<td>every album read filters by owner (<code>album_repo.py</code>; 404
+for another user: <code>tests/public_api/test_isolation.py</code>,
+<code>test_album_reads.py</code>); share links are spec-123, not
+built</td>
+</tr>
+<tr>
+<td>F32</td>
+<td>Face grouping runs on everyone in the photos, children included;
+there is no age check</td>
+<td>the face steps in <code>configs/pipeline.yaml</code>
+<code>default</code> run on every detected face; no age field anywhere
+in <code>models.py</code></td>
+</tr>
+</tbody>
+</table>
+<h3
+id="promises-no-code-to-check-the-owner-makes-them-by-approving-the-text">Promises
+(no code to check; the owner makes them by approving the text)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Promise in the drafts</th>
+<th>Why it is a promise, not a fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F33</td>
+<td>No selling or renting data; photos not used to train anything; face
+data only for your own albums</td>
+<td>no code path sells, exports or trains on public uploads today
+(<code>sim_bench/public_api</code> has no export route; training code
+under <code>sim_bench/training</code> reads local datasets only), but
+the future is the owner's commitment</td>
+</tr>
+<tr>
+<td>F34</td>
+<td>We answer within 30 days; we tell you of a change at your next
+sign-in</td>
+<td>no code; a process the owner runs (a change notice on sign-in is not
+built)</td>
+</tr>
+<tr>
+<td>F35</td>
+<td>Users must be 18 or over; upload only photos you may share</td>
+<td>the service cannot check it (no age field, F32); it is a rule in the
+terms</td>
+</tr>
+</tbody>
+</table>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

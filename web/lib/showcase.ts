@@ -51,7 +51,10 @@ export class ShowcaseSource {
 
   /** Every example whose files are there; one that is missing or broken is left out (and logged). */
   async list(): Promise<ShowcaseAlbum[]> {
-    const found = await Promise.all(this.slugs.map((slug) => this.album(slug).catch(() => null)));
+    const found = await Promise.all(this.slugs.map((slug) => this.album(slug).catch((error: unknown) => {
+      console.warn("showcase: example left out", { slug, error: String(error) });
+      return null;
+    })));
     return found.filter((a): a is ShowcaseAlbum => a !== null);
   }
 
@@ -70,11 +73,7 @@ export class ShowcaseSource {
   }
 
   private async read<T>(slug: string, file: string): Promise<T> {
-    const text = await readFile(path.join(this.root!, slug, "api", file), "utf-8").catch((error: unknown) => {
-      console.warn("showcase: example file missing", { slug, file });
-      throw error;
-    });
-    return JSON.parse(text) as T;
+    return JSON.parse(await readFile(path.join(this.root!, slug, "api", file), "utf-8")) as T;
   }
 }
 

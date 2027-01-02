@@ -70,3 +70,11 @@ describe("the consent screen's words", () => {
     expect(faces).not.toMatch(/keep their|are removed|is removed/);
   });
 });
+
+describe("the owner's review page", () => {
+  it("review.md is made from the drafts as they are (else: node scripts/legal_review.mjs, then md2html)", async () => {
+    const { REVIEW, reviewMd } = await import("@/scripts/legal_review.mjs");
+    expect(readFileSync(REVIEW, "utf-8").replace(/\r\n/g, "\n")).toBe(reviewMd());
+    expect(reviewMd()).toMatch(/\| C1 \|[\s\S]*\| C8 \|/);
+  });
+});

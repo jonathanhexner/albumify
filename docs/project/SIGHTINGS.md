@@ -4,6 +4,28 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-173: public uploads' face fingerprints and scores stay in the feature cache after the album or account is deleted
+**Status**: OPEN 2027-01-02 (found drafting the privacy text, spec-122 W2; number may need a bump at merge if another lane filed 173)
+**Severity**: High for launch (a privacy page can't say "deleting removes your face data"); not a beta blocker while the draft discloses it
+**Persona**: Privacy / backend
+
+**Problem**: the worker's feature cache (`universal_cache` on Neon, `sim_bench/serving/curate_job.py`
+`feature_cache_config`) stores face embeddings (`feature_type face_embedding`) and photo scores for every public
+upload, keyed `staged:<sha16>/<file name>.jpg` (`pipeline/cache_handler.py`), with no expiry. `AlbumDeleter`
+(`purge_expired`, `purge_album`) removes uploads, `jobs/<id>/`, rows, reports and input claims, never cache rows.
+Also to confirm: the `albumify-jobs` Modal volume keeps each job's `results/` (embeddings.npy) and `faces/`;
+`purge_inputs` removes only `<job>/input/*.jpg`.
+**Reproduce**: run a public upload, "delete for good now", then
+`SELECT count(*) FROM universal_cache WHERE image_path LIKE 'staged:%'` (unchanged); list `/jobs/<id>/` on the volume.
+**Suspicion**: spec-117 R12 moved the cache into the one database for sharing between the PC and the L4, without a
+retention rule for public uploads.
+**Proposed fix** (owner choice C1 in `specs/122-public-website/legal/review.html`): delete a purged job's cache rows
+by its staged keys (and the job folder on the volume) in `purge_album` / `purge_expired`, and expire `staged:` rows
+7 days after last use; a test in `tests/public_api/test_purge.py`. Then remove the "Not yet removed on delete" line
+from `legal/privacy.md`.
+
+---
+
 ### SIGHTING-172: staging a public upload takes 1.12 s a photo on large originals: 1,000 photos would take ~19 min (target 15)
 **Status**: RESOLVED 2027-01-02 (branch `fix/172-staging-speed`): 1.07 -> 0.13 s a photo on Modal, 1,000 photos ~2.2 min
 **Severity**: Medium (R10 target missed for big trips; the album still arrives, later)

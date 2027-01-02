@@ -587,6 +587,16 @@ POST /v1/albums/{id}/purge    AlbumDeleter.purge_album ("delete for good now", d
    first (jobs.deleted_at), then _purge_job as the sweep; its uploads row kept bare (files [], name NULL,
    originals_deleted_at set) while it counts this month, else removed; no Modal inputs claim from the API
 POST /v1/reports {..., contact?}   content_reports.contact (cleaned; never logged)
+
+spec-122 W2: the website's public pages and consent (web/)
+/ /how /privacy /terms   open signed out (proxy PUBLIC_ROUTES); words from web/wording/en.json; the legal texts are
+   copied from specs/122-public-website/legal/*.md by web/scripts/legal_words.mjs ("Draft, not approved" until the
+   draft's Status line says approved); SiteFooter on every page links /privacy
+/showcase/[slug]   ShowcaseSource (web/lib/showcase.ts): &lt;root&gt;/&lt;slug&gt;/api/{album,photos_best_20}.json, picks only,
+   never an album feed; public build: none yet; tester build: one recorded trip
+/albums/**, /upload   requireConsent: feed.me() without face_consent or terms_accepted_at -&gt; /welcome?next=&lt;path&gt;
+/welcome   two boxes -&gt; server action agree(): both checked again -&gt; feed.agree() (POST /v1/me/consent) -&gt; next
+/account   withdrawFaces() -&gt; feed.withdrawFaces() (DELETE /v1/me/consent); the note says what the service does today
 </pre>
 
 <h2>Related documents</h2>

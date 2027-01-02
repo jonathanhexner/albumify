@@ -15,6 +15,10 @@
 - [x] spec-122 F7: W0 routes for the live upload and delete: `POST /v1/uploads/{id}/resign`, `POST /v1/albums/{id}/purge`, `limits` on `GET /v1/me`, optional `name` on upload complete; then drop them from `PENDING_W0` in `web/tests/unit/contract.test.ts`. | 2027-01-02 | Claude (done 2027-01-02, W0 lane: all five routes, `PENDING_W0` removed)
 - [ ] spec-122 F11: run the Postgres parity (`-m needs_neon`) over the W0 tests and check a real R2 save link downloads as a file (Content-Disposition) after the deploy. | 2027-01-02 | Claude
 - [ ] spec-122 F12: owner decision: on withdrawing face grouping, keep existing albums' face data (built), remove it, or let new albums be made without people (the account card already says "Albums are made without people"). | 2027-01-02 | Owner
+- [ ] spec-122 F14 (W2): owner answers the legal choices C1-C8 and approves the drafts (`specs/122-public-website/legal/review.html`); then flip each draft's `Status:` line, fill name / country / contact, rerun `node web/scripts/legal_words.mjs` + `legal_review.mjs` + md2html (T2.5). F12 is choice C2; the Account card now says what happens today ("stops new albums"). | 2027-01-02 | Owner
+- [ ] spec-122 F15 (W2): SIGHTING-173: remove a purged album's feature-cache rows (face fingerprints) and its Modal job folder; expire `staged:` cache rows (choice C1). | 2027-01-02 | Claude
+- [ ] spec-122 F16 (W2): waiting-list screen (403 `waiting_list` from `GET /v1/me`) and `configs/public.yaml` `site_origins` (T1.4 rest). | 2027-01-02 | Claude
+- [ ] spec-122 F17 (W2): the real example albums after the owner's pick and consent: fixed files in a public storage folder (`ALBUMIFY_SHOWCASE_DIR` / `_TRIPS`), `scripts/check_no_photos.py` over `web/` (T2.2 rest). | 2027-01-02 | Owner + Claude
 - [ ] spec-122 F10: split `web/lib/uploader.ts` (check / session / sender) if it grows past ~300 lines (SOLID S=3). | 2027-01-02 | Claude
 
 ## spec-125 W1-W3 — REVIEW.md follow-ups (2027-01-01)

@@ -14,30 +14,28 @@ const EVERY = [...PUBLIC, "/welcome", "/albums", `/albums/${ALBUM}`, `/albums/${
 /** What an automated check would flag first, done by hand (no extra package): landmarks, one h1, heading order,
  * image alternatives, link and button names, the page language. */
 async function a11yProblems(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const out: string[] = [];
-    if (!document.documentElement.lang) out.push("no lang on <html>");
-    if (document.querySelectorAll("main").length !== 1) out.push(`${document.querySelectorAll("main").length} <main>`);
-    if (!document.querySelector("footer nav[aria-label]")) out.push("no labelled footer nav");
-    const h1 = document.querySelectorAll("h1").length;
-    if (h1 !== 1) out.push(`${h1} h1`);
-    let last = 1;
-    for (const h of document.querySelectorAll("main h1, main h2, main h3, main h4")) {
-      const level = Number(h.tagName[1]);
-      if (level > last + 1) out.push(`heading jumps to ${h.tagName}: ${h.textContent?.slice(0, 30)}`);
-      last = level;
-    }
-    for (const img of document.querySelectorAll("img")) if (!img.hasAttribute("alt")) out.push(`img without alt ${img.src.slice(-30)}`);
-    for (const el of document.querySelectorAll<HTMLElement>("a, button")) {
-      const name = (el.getAttribute("aria-label") ?? el.textContent ?? "").trim();
-      if (!name && el.offsetParent !== null) out.push(`${el.tagName} without a name`);
-    }
-    for (const input of document.querySelectorAll<HTMLInputElement>("input:not([type=hidden])")) {
-      if (input.offsetParent === null) continue;
-      if (!input.closest("label") && !input.getAttribute("aria-label") && !document.querySelector(`label[for="${input.id}"]`)) out.push(`input ${input.name} without a label`);
-    }
-    return out;
+  const structure = await page.evaluate(() => {
+    const count = (sel: string) => document.querySelectorAll(sel).length;
+    return [
+      document.documentElement.lang ? "" : "no lang on <html>",
+      count("main") === 1 ? "" : `${count("main")} <main>`,
+      document.querySelector("footer nav[aria-label]") ? "" : "no labelled footer nav",
+      count("h1") === 1 ? "" : `${count("h1")} h1`,
+    ];
   });
+  const headings = await page.evaluate(() =>
+    [...document.querySelectorAll("main h1, main h2, main h3, main h4")].map((h) => Number(h.tagName[1])));
+  const jumps = headings.flatMap((level, i) => (i > 0 && level > headings[i - 1] + 1 ? [`heading jumps to h${level}`] : []));
+  const names = await page.evaluate(() => [
+    ...[...document.querySelectorAll("img")].filter((img) => !img.hasAttribute("alt")).map((img) => `img without alt ${img.src.slice(-30)}`),
+    ...[...document.querySelectorAll<HTMLElement>("a, button")]
+      .filter((el) => el.offsetParent !== null && !(el.getAttribute("aria-label") ?? el.textContent ?? "").trim())
+      .map((el) => `${el.tagName} without a name`),
+    ...[...document.querySelectorAll<HTMLInputElement>("input:not([type=hidden])")]
+      .filter((input) => input.offsetParent !== null && !input.closest("label") && !input.getAttribute("aria-label"))
+      .map((input) => `input ${input.name} without a label`),
+  ]);
+  return [...structure.filter(Boolean), ...jumps, ...names];
 }
 
 async function layoutProblems(page: Page): Promise<string[]> {
