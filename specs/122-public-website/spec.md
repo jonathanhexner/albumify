@@ -36,7 +36,7 @@ The design input is the clickable mock (v7) and the round-1 review (23 themes, 3
 ## 3. Plan
 ```mermaid
 flowchart TD
-  S0["<b>○ W0: Album-service support</b><br/><i>sim_bench/public_api (spec-120): error codes, re-sign upload, trip name, save download, limits read, deleted list, consent withdraw</i>"] --> C0{{"check R3 R4 R14"}}
+  S0["<b>● W0: Album-service support</b><br/><i>sim_bench/public_api (spec-120): error codes, re-sign upload, trip name, save download, limits read, deleted list, consent withdraw, delete for good</i>"] --> C0{{"check R3 R4 R14"}}
   C0 --> S1["<b>◐ W1: Skeleton, sign-in, safety, recorded feed, tester app</b><br/><i>web/ (new): proxy, lib/api, lib/feed, lib/recorded, lib/copy, stub; tests.yml; public.yaml; r2_cors; Vercel tester project</i>"] --> C1{{"check R1 R3 R14 (+ v0 screens of R6 R7 R8 R10 R15)"}}
   C1 --> S2["<b>○ W2: Public pages and examples</b><br/><i>web/app/page, how, privacy, showcase/[slug], lib/showcase</i>"] --> C2{{"check R2 R13"}}
   C2 --> S3["<b>◐ W3: Upload and progress</b><br/><i>web/app/upload, lib/uploader, lib/poller, lib/states</i>"] --> C3{{"check R4 R5"}}
@@ -46,7 +46,8 @@ flowchart TD
   classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
-  class S0,S1,S2,S3,S4,S5,S6 todo
+  class S0 done
+  class S1,S2,S3,S4,S5,S6 todo
   class C0,C1,C2,C3,C4,C5,C6 check
 ```
 
@@ -212,18 +213,21 @@ classDiagram
 | `web/app/tester/reset/route.ts` | route | tester build only: Start over clears the recorded feed's memory (404 on the live feed) | `POST` | — | ● |
 | `web/components/PhotoGrid.tsx`, `Lightbox.tsx`, `BestSizeSwitch.tsx`, `AlbumHeader.tsx`, `PeopleGrid.tsx`, `ConfirmDialog.tsx` | components | the album's building blocks, phone first | — | — | ○ |
 | `web/tests/stub/` | stub album service | answers every route from fixed data for the Playwright tests | — | — | ○ |
+| `sim_bench/public_api/errors.py` | `Refusal`, `CODES` | (W0) every error answer with a machine code; the closed code list the site's words cover (`web/contract/errors.json`); the services' refusals as HTTP answers in one place | `install_error_codes`, `answers`, `album_answers`, `deletes`, `report_answers`, `found`, `code_for_status` | `code` | ● |
+| `sim_bench/public_api/upload_links.py` | `UploadLinks`, `Resigned` | (W0) new signed links for the files of an upload not sent yet, by index | `resign` | `expires_at`, `files` | ● |
 | `scripts/invite.py` | — | the owner adds or removes an invited email (calls `AccountRepo.invite`) | `main` | — | ○ |
 | `scripts/check_web_secrets.py` | — | fails CI if a secret key or a credentialed address appears in `web/` | `main` | — | ○ |
 
 ## 6. Modified files
 | File | Class / function | Today | After this spec | Req | Status |
 |---|---|---|---|---|---|
-| `sim_bench/public_api/app.py`, `schemas.py` | routes, error bodies | errors are free text; 403 has two meanings; PATCH allowed from browsers, DELETE not yet (spec-120 T6.9 adds it) | a machine `code` on every error; `GET /v1/me` returns the limits; `GET /v1/albums?deleted=1` returns deleted albums with `deleted_at` (the one read that does not skip them, amends T6.8); `DELETE /v1/me/consent` (W0) | R3 R4 R6 R14 | ○ |
-| `sim_bench/public_api/uploads.py` | `UploadService` | links signed once, 180 min; no trip name; missing files listed by name | `POST /v1/uploads/{id}/resign` for the missing files, listed by index; optional `name` (with spec-120 T6.7a) (W0) | R4 | ○ |
-| `sim_bench/public_api/accounts.py`, `sim_bench/control/models.py` | `AccountRepo`, `Account` | consent records face grouping only | ✚ `Account.terms_accepted_at` (added by `_add_missing_columns`, then on Neon), recorded with consent; withdraw face grouping (W0) | R3 | ○ |
-| `sim_bench/public_api/limits.py` | `QuotaGuard.used_this_month` | counts every completed upload | joins the album's job and leaves out failed ones: any failure after the upload counts as ours (W0) | R4 | ○ |
-| `sim_bench/storage/object_store.py` | `presigned_get` | a link that opens in the browser | ✚ an option for a link that downloads as a file, for Save (W0) | R8 | ○ |
-| `sim_bench/public_api/album_repo.py` | `PublicAlbumRepo` | photo links open in the browser; people pictures have no expiry time | a download link for "Save photo"; `links_expire_at` on people too (W0) | R8 R10 | ○ |
+| `sim_bench/public_api/app.py`, `schemas.py` | routes, error bodies | errors are free text; 403 has two meanings; PATCH allowed from browsers, DELETE not yet (spec-120 T6.9 adds it) | a machine `code` on every error; `GET /v1/me` returns the limits; `GET /v1/albums?deleted=1` returns deleted albums with `deleted_at` (the one read that does not skip them, amends T6.8); `DELETE /v1/me/consent`; resign, purge and save routes; `name` at complete (W0) | R3 R4 R6 R14 | ● |
+| `sim_bench/public_api/uploads.py` | `UploadService` | links signed once, 180 min; no trip name; missing files listed by name | resign in `UploadLinks` (new file) for the missing files, listed by index; optional `name` at complete; every refusal carries its code (W0) | R4 | ● |
+| `sim_bench/public_api/accounts.py`, `sim_bench/control/models.py` | `AccountRepo`, `Account`, `ContentReport` | consent records face grouping only | ✚ `Account.terms_accepted_at` (added by `_add_missing_columns`, then on Neon), recorded with consent; withdraw face grouping; ✚ `ContentReport.contact` (W0) | R3 | ● |
+| `sim_bench/public_api/limits.py` | `QuotaGuard.used_this_month`, `upload_limits` | counts every completed upload | joins the album's job and leaves out failed ones: any failure after the upload counts as ours; the upload limits the site checks in one place (W0) | R4 | ● |
+| `sim_bench/storage/object_store.py` | `presigned_get` | a link that opens in the browser | ✚ an option for a link that downloads as a file, for Save (W0) | R8 | ● |
+| `sim_bench/public_api/album_repo.py` | `PublicAlbumRepo` | photo links open in the browser; people pictures have no expiry time | a download link for "Save photo" (`save_key`); `links_expire_at` on people too (W0) | R8 R10 | ● |
+| `sim_bench/public_api/deleter.py` | `AlbumDeleter` | deleted albums are purged 30 days later | ✚ `purge_album`: "delete for good now" (W0, review F7) | R11 | ● |
 | `configs/public.yaml` | `site_origins` | empty: no browser can call the service | the production and staging addresses | R1 | ○ |
 | `scripts/r2_cors.py` | storage rule | the preview pattern is dropped (storage takes no patterns) | production and staging addresses, so uploads work from both | R1 R4 | ○ |
 | `.github/workflows/tests.yml` | CI | Python tests only | + `web/` type check, unit tests, Playwright against the stub, accessibility check, `check_web_secrets.py` | R1 R15 | ○ |

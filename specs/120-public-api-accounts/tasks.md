@@ -115,6 +115,8 @@ their columns); grouping steps into user phases and the time-left text belong to
   404 for a deleted album, like the reads (and a re-run of a deleted album is never made) — `test_delete.py::ut_Routes::test_people_edits_and_rerun_of_a_deleted_album_are_404` (done 2026-12-28)
 - [x] T6.10 Tests `tests/public_api/test_delete.py` (hidden at once; restored on day 29; purged on day 31 with nothing left in any table or the store; running album 409; another user's 404; quota still counts a deleted album); real: R2 listing empty after purging the trial album — R13
   (tests done 2026-12-28: 33; the real R2 listing waits for ~31 Dec)
+- [x] T6.11 (spec-122 W0, counted in spec-122's budget) What the website needs from this API: a machine `code` on every error answer (`public_api/errors.py`, exported to `web/contract/errors.json`); `GET /v1/me` `limits`; `POST /v1/uploads/{id}/resign` (`UploadLinks`); `name` at complete; `accounts.terms_accepted_at` with consent and `DELETE /v1/me/consent`; `GET /v1/albums/{id}/photos/{pid}/save` (`presigned_get(download_as=)`); `PersonOut.links_expire_at`; `content_reports.contact`; `POST /v1/albums/{id}/purge` (`AlbumDeleter.purge_album`); the quota leaves out failed albums (closes the T6.7b note "a free try again for failed albums") — spec-122 R3 R4 R8 R11 R14
+  (done 2027-01-02 on `lane/122-w0-service-support`; tests `tests/public_api/test_{error_codes,upload_resume,consent,quota,purge,save_link}.py`, `test_reports.py::ut_ReportContact`)
 
 ## W7: Retention, reports, deploy
 - [x] T7.1 `RetentionSweeper` in `sim_bench/serving/retention.py`; Modal `sweep` daily. W6b review F4: the 7-day

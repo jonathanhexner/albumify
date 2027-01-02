@@ -116,3 +116,28 @@ class ut_ReportRoute:
     def test_a_bad_body_is_refused_before_any_query(self, client, signer, world, body):
         assert client.post("/v1/reports", json=body, headers=self.auth(signer)).status_code == 422
         assert world.count() == 0
+
+
+class ut_ReportContact:
+    """spec-122 T0.5 (R8): an optional contact, so the owner can answer the reporter; cleaned, bounded, never logged."""
+
+    def test_the_contact_is_kept_cleaned(self, world, caplog):
+        with caplog.at_level("DEBUG"):
+            row = world.reports.report(world.account(), "a1", "p00", "my ID card", contact="  ann@example.com ")
+        with world.db.read_session() as s:
+            assert s.get(ContentReport, row.id).contact == "ann@example.com"
+        assert "ann@example.com" not in caplog.text
+
+    @pytest.mark.parametrize("contact", [None, "", "   "])
+    def test_no_contact_is_none(self, world, contact):
+        row = world.reports.report(world.account(), "a1", "p00", "bad", contact=contact)
+        with world.db.read_session() as s:
+            assert s.get(ContentReport, row.id).contact is None
+
+    def test_over_http_with_a_contact_and_one_too_long(self, signer, world):
+        client = public_app(signer, world.w.accounts, albums=world.w.repo, limits=LIMITS, reports=world.reports)
+        h = {"Authorization": f"Bearer {signer.token(sub=ANN, email=EMAILS[ANN])}"}
+        body = {"job_id": "a1", "photo_id": "p00", "reason": "x", "contact": "+44 20 7946 0000"}
+        assert client.post("/v1/reports", json=body, headers=h).status_code == 201
+        r = client.post("/v1/reports", json={**body, "contact": "x" * 321}, headers=h)
+        assert (r.status_code, r.json()["code"]) == (422, "bad_request") and world.count() == 1

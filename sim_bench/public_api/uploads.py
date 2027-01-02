@@ -51,21 +51,23 @@ __all__ = ["UploadService", "FileIn", "UploadTicket", "SignedFile", "UploadEstim
 
 
 class UploadRefused(Exception):
-    """The upload breaks a limit; ``status`` is the HTTP answer (400 count/total, 413 file size, 415 type; a re-run:
-    409 album not finished, 410 originals gone, 422 style not offered or the album's own)."""
+    """The upload breaks a limit; ``status`` is the HTTP answer (400 count/empty, 413 size, 415 type; a re-run:
+    409 album not finished, 410 originals gone, 422 style not offered or the album's own; re-sign: 409 complete,
+    410 too old); ``code`` the machine code (``public_api.errors.CODES``, spec-122 T0.1)."""
 
-    def __init__(self, message: str, status: int = 400):
+    def __init__(self, message: str, status: int = 400, code: str = "bad_request"):
         super().__init__(message)
-        self.status = status
+        self.status, self.code = status, code
 
 
 class UploadIncomplete(Exception):
-    """``complete`` before every file arrived (-> 409); ``missing`` names the files still to send."""
+    """``complete`` before every file arrived (-> 409); ``missing`` names the files still to send, ``indices`` their
+    places in the upload (what ``POST /v1/uploads/{id}/resign`` takes, spec-122 T0.2)."""
 
-    def __init__(self, missing: List[str]):
+    def __init__(self, missing: List[str], indices: List[int]):
         shown = ", ".join(missing[:5]) + (f" and {len(missing) - 5} more" if len(missing) > 5 else "")
         super().__init__(f"{len(missing)} files have not arrived yet: {shown}")
-        self.missing = missing
+        self.missing, self.indices = missing, indices
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,14 +147,15 @@ class UploadService:
         """The files with their object key and signed content type, or ``UploadRefused``."""
         lim = self.limits
         if not files:
-            raise UploadRefused("no photos in the upload")
+            raise UploadRefused("no photos in the upload", 400, "no_photos")
         if len(files) > lim.max_photos:
-            raise UploadRefused(f"{len(files)} photos is over the limit of {lim.max_photos} per upload")
+            raise UploadRefused(f"{len(files)} photos is over the limit of {lim.max_photos} per upload", 400,
+                                "too_many_photos")
         out = [self._checked_file(i, f) for i, f in enumerate(files)]
         total = sum(f.size for f in files)
         if total > lim.max_total_bytes:
             raise UploadRefused(f"the photos add up to {total / 1024 ** 3:.2f} GB, over the limit of "
-                                f"{lim.max_total_gb:g} GB per upload", 413)
+                                f"{lim.max_total_gb:g} GB per upload", 413, "too_large")
         return out
 
     def _checked_file(self, i: int, f: FileIn) -> Dict:
@@ -160,14 +163,16 @@ class UploadService:
         lim = self.limits
         ctype = lim.content_type(f.name)
         if ctype is None:
-            raise UploadRefused(f"{f.name}: only {', '.join(t.upper() for t in lim.types)} photos are accepted", 415)
+            raise UploadRefused(f"{f.name}: only {', '.join(t.upper() for t in lim.types)} photos are accepted", 415,
+                                "bad_type")
         if f.content_type and f.content_type.lower() not in (ctype, "application/octet-stream"):
-            raise UploadRefused(f"{f.name}: the file says it is {f.content_type}, not a {ctype} photo", 415)
+            raise UploadRefused(f"{f.name}: the file says it is {f.content_type}, not a {ctype} photo", 415,
+                                "bad_type")
         if f.size <= 0:
-            raise UploadRefused(f"{f.name} is empty")
+            raise UploadRefused(f"{f.name} is empty", 400, "empty_file")
         if f.size > lim.max_file_bytes:
             raise UploadRefused(f"{f.name} is {f.size / 1024 ** 2:.1f} MB, over the limit of "
-                                f"{lim.max_file_mb:g} MB per photo", 413)
+                                f"{lim.max_file_mb:g} MB per photo", 413, "file_too_large")
         return {"name": f.name, "key": f"{i:04d}{Path(f.name).suffix.lower()}", "size": int(f.size),
                 "content_type": ctype}
 
@@ -193,7 +198,7 @@ class UploadService:
         (the album is then named by its dates); ``UploadRefused`` 422 past ``max_album_name``."""
         cleaned = clean_text(name or "")
         if len(cleaned) > self.limits.max_album_name:
-            raise UploadRefused(self.wording.album["bad_name"], 422)
+            raise UploadRefused(self.wording.album["bad_name"], 422, "bad_name")
         return cleaned or None
 
     def create(self, account: Account, files: Sequence[FileIn], name: Optional[str] = None) -> UploadTicket:
@@ -221,10 +226,15 @@ class UploadService:
         return UploadTicket(upload_id=upload_id, n_photos=len(checked), total_bytes=total, estimate=est,
                             expires_at=now + timedelta(seconds=expires_s), files=signed)
 
-    def complete(self, account: Account, upload_id: str) -> str:
+    def complete(self, account: Account, upload_id: str, name: Optional[str] = None) -> str:
         """Every file arrived at its declared size -> the job ``upload_id`` is queued; returns its id.
-        Calling it again after success returns the same id. Another account's upload is ``KeyError`` (404)."""
+        Calling it again after success returns the same id. Another account's upload is ``KeyError`` (404).
+        ``name``: the trip name, when it changed while the photos were sent (spec-122 T0.2); given, it replaces the
+        one given at create ("" = named by the dates); ignored on a call after success."""
         AccountRepo.require_active(account)
+        AccountRepo.require_consent(account)                       # R3: consent withdrawn meanwhile (spec-122)
+        renamed = name is not None
+        name = self.album_name(name) if renamed else None          # checked before anything changes
         with self.db.read_session() as s:
             upload = s.get(Upload, upload_id)
         if upload is None or upload.account_id != account.id:
@@ -236,10 +246,13 @@ class UploadService:
         # checked again: another upload may have finished since this one was created
         self.quota.check(account.id, upload.n_photos, exclude=upload.id)
         self.spend.check(upload.estimated_dollars, exclude=upload.id)
+        if renamed:
+            upload.name = name
         if self.jobs.get(upload.id) is None:      # a retry after the run was made but before completed_at
             self._create_run(account, upload)
         with self.db.session() as s:
-            s.get(Upload, upload.id).completed_at = self._clock()
+            row = s.get(Upload, upload.id)
+            row.completed_at, row.name = self._clock(), upload.name
         logger.info("upload %s complete: job queued (%d photos, %s)", upload.id, upload.n_photos, upload.runner)
         self.kick.kick()
         return upload.id
@@ -249,14 +262,14 @@ class UploadService:
         the files and is ``UploadRefused`` (the signed URL fixes the size, so it is never a browser mistake)."""
         upload_id = upload.id
         arrived = self.store.sizes(f"{upload_id}/")
-        missing = [f["name"] for f in upload.files if f"{upload_id}/{f['key']}" not in arrived]
+        missing = [i for i, f in enumerate(upload.files) if f"{upload_id}/{f['key']}" not in arrived]
         if missing:
-            raise UploadIncomplete(missing)
+            raise UploadIncomplete([upload.files[i]["name"] for i in missing], missing)
         wrong = [f["name"] for f in upload.files if arrived[f"{upload_id}/{f['key']}"] != f["size"]]
         if wrong:
             self.store.delete_prefix(f"{upload_id}/")
             raise UploadRefused(f"{len(wrong)} files arrived at another size than declared ({wrong[0]}); "
-                                "start the upload again")
+                                "start the upload again", 400, "size_mismatch")
 
     def _create_run(self, account: Account, upload: Upload) -> None:
         """The upload's run, whole (spec-120 R16): job, fixed run spec, planned steps, album and run rows."""
@@ -334,15 +347,15 @@ class UploadService:
             raise KeyError(job_id)
         job, upload = row[0], row[2]
         if style not in self.limits.rerun_styles:
-            raise UploadRefused(words["unknown_style"], 422)
+            raise UploadRefused(words["unknown_style"], 422, "unknown_style")
         if style == job.pipeline:                                  # owner decision 14: another style only
-            raise UploadRefused(words["same_style"], 422)
+            raise UploadRefused(words["same_style"], 422, "same_style")
         if job.status != SUCCEEDED:
-            raise UploadRefused(words["not_finished"], 409)
+            raise UploadRefused(words["not_finished"], 409, "not_finished")
         if row.running is not None:
             return _RerunSource(first=upload, running=row.running, name=job.name)
         if upload is None or not self._originals_kept(upload):
-            raise UploadRefused(words["originals_gone"], 410)
+            raise UploadRefused(words["originals_gone"], 410, "originals_gone")
         return _RerunSource(first=upload, running=None, name=job.name)
 
     def _add_rerun_upload(self, account: Account, new_id: str, first: Upload, est: UploadEstimate,

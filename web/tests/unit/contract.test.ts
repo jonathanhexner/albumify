@@ -6,24 +6,29 @@ import { describe, expect, it } from "vitest";
 
 import openapi from "@/contract/openapi.json";
 import { ApiClient, type Fetch } from "@/lib/api";
-import type { Album, Me, PhotosPage, Person, UploadComplete, UploadTicket, Usage } from "@/lib/types";
+import type {
+  Album, Me, PhotosPage, Person, Resigned, SaveLink, UploadComplete, UploadLimits, UploadTicket, Usage,
+} from "@/lib/types";
 
 type Schema = { properties?: Record<string, unknown>; required?: string[]; $ref?: string };
 type Operation = { requestBody?: { content: { "application/json": { schema: Schema } } } };
 const doc = openapi as unknown as { paths: Record<string, Record<string, Operation>>; components: { schemas: Record<string, Schema> } };
 
-/** Routes W0 (spec-122 T0.2, and a purge route) still has to add; remove a row once the service has it. */
-const PENDING_W0 = ["POST /v1/uploads/{upload_id}/resign", "POST /v1/albums/{job_id}/purge"];
-const W0_FIELDS: Record<string, string[]> = { AccountOut: ["limits"] };   // T0.1: GET /v1/me returns the limits
-/** Request bodies W0 still has to accept: the trip name at complete (when it changed while the photos were sent). */
-const W0_BODIES: Record<string, string[]> = { "POST /v1/uploads/{upload_id}/complete": ["name"] };
-
 function schema(name: string): Schema {
   return doc.components.schemas[name];
 }
 
+/** The request body's schema; an optional body (complete) is `anyOf: [{$ref}, {type: null}]`. */
+function bodySchema(op: Operation): Schema {
+  const s = op.requestBody?.content["application/json"].schema as (Schema & { anyOf?: Schema[] }) | undefined;
+  const ref = s?.$ref ?? s?.anyOf?.find((x) => x.$ref)?.$ref;
+  return ref ? schema(ref.split("/").pop()!) : {};
+}
+
 // the ids everyRoute() uses -> the OpenAPI path parameter they stand for
-const IDS: Record<string, string> = { "a-1": "{job_id}", "up-1": "{upload_id}", person_1: "{person_id}" };
+const IDS: Record<string, string> = {
+  "a-1": "{job_id}", "up-1": "{upload_id}", person_1: "{person_id}", "p-1": "{photo_id}",
+};
 
 function template(url: string): string {
   return new URL(url).pathname.split("/").map((part) => IDS[part] ?? part).join("/");
@@ -51,6 +56,7 @@ async function everyRoute(api: ApiClient) {
   await api.photos("a-1", 30);
   await api.people("a-1");
   await api.renamePerson("a-1", "person_1", "Anna");
+  await api.saveLink("a-1", "p-1");
   await api.deleteAlbum("a-1");
   await api.restoreAlbum("a-1");
   await api.deleteForGood("a-1");
@@ -65,25 +71,21 @@ function known(route: string): boolean {
 }
 
 describe("ApiClient matches the album service's OpenAPI", () => {
-  it("every route it calls exists with that method (or is a named W0 route)", async () => {
+  it("every route it calls exists with that method (spec-122 W0 added the last four)", async () => {
     const { api, calls } = recorder();
     await everyRoute(api);
-    const unknown = calls.map((c) => c.route).filter((r) => !known(r) && !PENDING_W0.includes(r));
-    expect(unknown).toEqual([]);
-    expect(calls.length).toBe(13);
-  });
-
-  it("the W0 list is honest: a route the service already has is not listed as pending", () => {
-    expect(PENDING_W0.filter(known)).toEqual([]);
+    expect(calls.map((c) => c.route).filter((r) => !known(r))).toEqual([]);
+    expect(calls.length).toBe(14);
   });
 
   it("every body field it sends is in the request schema", async () => {
     const { api, calls } = recorder();
     await everyRoute(api);
-    for (const call of calls.filter((c) => c.body && known(c.route))) {
+    const bodies = calls.filter((c) => c.body);
+    expect(bodies.map((c) => c.route)).toContain("POST /v1/uploads/{upload_id}/complete");
+    for (const call of bodies) {
       const [method, path] = call.route.split(" ");
-      const ref = doc.paths[path][method.toLowerCase()].requestBody?.content["application/json"].schema.$ref;
-      const props = [...Object.keys(ref ? schema(ref.split("/").pop()!).properties ?? {} : {}), ...(W0_BODIES[call.route] ?? [])];
+      const props = Object.keys(bodySchema(doc.paths[path][method.toLowerCase()]).properties ?? {});
       expect(Object.keys(call.body!).filter((k) => !props.includes(k)), call.route).toEqual([]);
     }
   });
@@ -104,10 +106,17 @@ const ticket: Required<UploadTicket> = { upload_id: "", n_photos: 0, total_bytes
 const complete: Required<UploadComplete> = { job_id: "", status: "" };
 const page: Required<PhotosPage> = { best: 30, n_photos: 0, n_picks: 0, n_scenes: 0, n_scenes_total: 0, short: false, links_expire_at: "", photos: [] };
 const person: Required<Person> = { person_id: "", name: null, face_count: 0, image_count: 0, small: false, crop_url: null };
+const resigned: Required<Resigned> = { expires_at: "", files: [] };
+const resignedFile: Required<Resigned["files"][number]> = { index: 0, name: "", url: "", content_type: "" };
+const limits: Required<UploadLimits> = {
+  max_photos: 0, max_file_mb: 0, max_total_gb: 0, types: [], content_types: {}, restore_days: 0, upload_url_minutes: 0,
+};
+const saveLink: Required<SaveLink> = { url: "", filename: "", expires_at: "" };
 
 const SAMPLES: [string, object][] = [
   ["AlbumOut", album], ["AccountOut", me], ["UsageOut", usage], ["UploadTicketOut", ticket],
-  ["UploadCompleteOut", complete], ["PhotosOut", page], ["PersonOut", person],
+  ["UploadCompleteOut", complete], ["PhotosOut", page], ["PersonOut", person], ["ResignedOut", resigned],
+  ["IndexedFileOut", resignedFile], ["UploadLimitsOut", limits], ["SaveLinkOut", saveLink],
 ];
 
 describe("the site's types match the answers' schemas", () => {
@@ -115,7 +124,7 @@ describe("the site's types match the answers' schemas", () => {
     it(`${name}: every field the site reads is there, every required field is read`, () => {
       const s = schema(name);
       const fields = Object.keys(sample);
-      const props = [...Object.keys(s.properties ?? {}), ...(W0_FIELDS[name] ?? [])];
+      const props = Object.keys(s.properties ?? {});
       expect(fields.filter((f) => !props.includes(f))).toEqual([]);
       expect((s.required ?? []).filter((f) => !fields.includes(f))).toEqual([]);
     });

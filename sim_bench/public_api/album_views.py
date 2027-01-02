@@ -38,7 +38,12 @@ class BadBestSize(ValueError):
 
 
 class BadEdit(ValueError):
-    """A people edit that cannot be made as asked (-> 422); the message comes from the wording file."""
+    """A people edit that cannot be made as asked (-> 422); the message comes from the wording file, ``key`` is its
+    key there (section ``people``) and the answer's machine code (spec-122 T0.1)."""
+
+    def __init__(self, message: str, key: str = "bad_name"):
+        super().__init__(message)
+        self.key = key
 
 
 class EditConflict(Exception):

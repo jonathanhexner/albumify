@@ -1,12 +1,14 @@
-"""The album service's contract for the website (spec-122 T1.3, R4): two generated files the web tests read.
+"""The album service's contract for the website (spec-122 T1.3, R4, R14): three generated files the web tests read.
 
-    python -m scripts.export_web_contract          write web/contract/openapi.json and web/contract/limits.json
-    python -m scripts.export_web_contract --check  exit 1 if either file differs from what the service says now
+    python -m scripts.export_web_contract          write web/contract/{openapi,limits,errors}.json
+    python -m scripts.export_web_contract --check  exit 1 if any file differs from what the service says now
 
 ``openapi.json`` is the public API's OpenAPI document (routes and schemas, ``sim_bench/public_api``), made without a
 database, sign-in keys or storage. ``limits.json`` is the part of ``configs/public.yaml`` an upload is checked
-against before anything is sent (what ``GET /v1/me`` returns once spec-122 W0 T0.1 lands); the recorded feed serves
-it to the tester app. Both are generated: never edit them by hand. ``tests/public_api/test_web_contract.py`` runs
+against before anything is sent (what ``GET /v1/me`` returns as ``limits``, ``public_api.limits.upload_limits``);
+the recorded feed serves it to the tester app. ``errors.json`` is every machine ``code`` an error answer can carry
+(``public_api.errors.CODES``): the web copy test checks each has the site's words. All generated: never edit them
+by hand. ``tests/public_api/test_web_contract.py`` runs
 ``--check`` so a service change that the website has not seen fails the suite.
 """
 from __future__ import annotations
@@ -19,14 +21,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Dict, List
 
-from sim_bench.public_api.limits import CONTENT_TYPES, Limits, load_limits
+from sim_bench.public_api.errors import CODES
+from sim_bench.public_api.limits import load_limits, upload_limits
 
 logger = logging.getLogger(__name__)
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "web" / "contract"
 
-__all__ = ["openapi", "upload_limits", "render", "main"]
+__all__ = ["openapi", "upload_limits", "error_codes", "render", "main"]
 
 
 def openapi() -> Dict[str, Any]:
@@ -37,19 +40,14 @@ def openapi() -> Dict[str, Any]:
     return create_app(verifier=object(), accounts=accounts, deleter=object(), reports=object()).openapi()
 
 
-def upload_limits(limits: Limits) -> Dict[str, Any]:
-    """What the upload screen checks first: per-upload bounds, the accepted types and their content types."""
-    content_types: Dict[str, str] = {}
-    for kind in limits.types:
-        content_types.update(CONTENT_TYPES[kind])
-    return {"max_photos": limits.max_photos, "max_file_mb": limits.max_file_mb, "max_total_gb": limits.max_total_gb,
-            "types": list(limits.types), "content_types": content_types, "restore_days": limits.restore_days,
-            "upload_url_minutes": limits.upload_url_minutes}
+def error_codes() -> Dict[str, str]:
+    """Every error code the service sends -> when."""
+    return dict(CODES)
 
 
 def render() -> Dict[str, str]:
     """File name -> its text, stable (sorted keys, one trailing newline)."""
-    docs = {"openapi.json": openapi(), "limits.json": upload_limits(load_limits())}
+    docs = {"openapi.json": openapi(), "limits.json": upload_limits(load_limits()), "errors.json": error_codes()}
     return {name: json.dumps(doc, indent=1, sort_keys=True) + "\n" for name, doc in docs.items()}
 
 

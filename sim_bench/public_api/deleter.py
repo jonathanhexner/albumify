@@ -3,6 +3,10 @@
     delete_album(account, job)    the album is hidden at once (``jobs.deleted_at``): every public read, edit and
                                   re-run skips it (404); 409 while it is being made; asked again, the same answer
     restore_album(account, job)   within ``restore_days`` (30) it is back as it was; later 410
+    purge_album(account, job)     "delete for good now" (spec-122 R11): deleted or not, removed at once like the
+                                  daily purge; 409 while it, or a re-run reading its originals, is being made. Its
+                                  ``uploads`` row stays while it counts in this month's quota (file names and name
+                                  wiped), and a later month's ``purge_expired`` removes it
     delete_account(account)       the account (``accounts.deleted_at``) and every album not yet deleted, with the
                                   same time; one still being made goes on and finishes hidden (spec-122 T0.5), one
                                   still queued is never started (``JobDispatcher`` skips deleted jobs)
@@ -16,7 +20,8 @@
                                   logged, ``purge_inputs`` removes unused inputs after 7 days anyway)
 
 A deleted album still counts against the month's quota (uploads rows are what quota counts), so the purge holds an
-album whose upload counts this month until the month is over: delete-and-retry never gets round the quota. An album
+album whose upload counts this month until the month is over, and "delete for good now" keeps a bare upload row
+until then: delete-and-retry never gets round the quota. An album
 still being made (staging, running, loading) is held too; the next day's sweep tries again.
 
 Light on purpose: no pipeline, torch or wording imports, so the sweep runs on Modal's small image. Refusals carry a
@@ -29,11 +34,11 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Callable, List, Optional, Sequence
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, exists, func, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from sim_bench.control.db import ControlDB
-from sim_bench.control.jobs import LIVE, TERMINAL
+from sim_bench.control.jobs import FAILED, LIVE, TERMINAL
 from sim_bench.control.models import Account, ContentReport, Job, Photo, Upload
 from sim_bench.public_api.limits import Limits, load_limits, month_start
 from sim_bench.serving.job_store import INPUTS_PREFIX   # photos.input_key of a staged input: inputs/<sha16>/<photo>
@@ -136,6 +141,38 @@ class AlbumDeleter:
         logger.info("album %s restored", job_id)
         return job_id
 
+    def purge_album(self, account_id: str, job_id: str) -> Optional[str]:
+        """Remove the account's album ``job_id`` now, deleted or not (spec-122 R11); returns ``job_id``, None if it is
+        not the account's (or already gone). ``DeleteRefused`` 409 while it or a re-run reading its originals is
+        being made, or while the account is deleted. It is hidden first, so a failure part-way leaves it in the
+        deleted list, where "delete for good" can be asked again (``RuntimeError``: answered 500)."""
+        self._need_stores()
+        now = self._clock()
+        with self.db.session() as s:
+            _, job = self._own(s, account_id, job_id)
+            if job is None:
+                return None
+            if job.status not in TERMINAL or self._read_by_a_live_rerun(s, job_id):
+                raise DeleteRefused(BUSY, 409)
+            upload = s.get(Upload, job_id)
+            counts = (upload is not None and upload.completed_at is not None and job.status != FAILED
+                      and _utc(upload.completed_at) >= month_start(now))
+            job.deleted_at = job.deleted_at or now
+        if not self._purge_job(job_id, keep_count=counts):
+            raise RuntimeError(f"album {job_id} not removed for good; it stays deleted and can be asked again")
+        logger.info("album %s deleted for good by its account (upload row kept for the quota: %s)", job_id, counts)
+        return job_id
+
+    @staticmethod
+    def _read_by_a_live_rerun(s: Session, job_id: str) -> bool:
+        """A re-run reading this album's originals (``uploads.originals_of``) is still queued or being made."""
+        return bool(s.scalar(select(func.count()).select_from(Upload).join(Job, Job.id == Upload.id)
+                             .where(Upload.originals_of == job_id, Job.status.not_in(TERMINAL))))
+
+    def _need_stores(self) -> None:
+        if self.jobs_store is None or self.uploads_store is None:
+            raise RuntimeError("purging needs jobs_store and uploads_store")
+
     # --- the account ----------------------------------------------------------------------------------------------
 
     def delete_account(self, account_id: str) -> datetime:
@@ -177,8 +214,7 @@ class AlbumDeleter:
     def purge_expired(self, now: Optional[datetime] = None) -> PurgeResult:
         """Remove everything of albums and accounts deleted more than ``restore_days`` before ``now`` (default: the
         clock). An album is held while its upload still counts in this month's quota, or while it is being made."""
-        if self.jobs_store is None or self.uploads_store is None:
-            raise RuntimeError("purge_expired needs jobs_store and uploads_store")
+        self._need_stores()
         now = now or self._clock()
         cutoff, this_month = now - timedelta(days=self.limits.restore_days), month_start(now)
         res = PurgeResult()
@@ -196,6 +232,7 @@ class AlbumDeleter:
             (res.albums if self._purge_job(job_id) else res.failed).append(job_id)
         for account_id in accounts:
             self._purge_account(account_id, res)
+        self._drop_quota_rows(this_month)
         logger.info("purge: %d albums, %d accounts removed; %d held, %d failed", len(res.albums),
                     len(res.accounts), len(res.held), len(res.failed))
         return res
@@ -221,8 +258,18 @@ class AlbumDeleter:
             ok = False
         (res.accounts if ok else res.failed).append(account_id)
 
-    def _purge_job(self, job_id: str) -> bool:
-        """Everything of one job; the job row goes last, so a failure part-way is finished by the next sweep."""
+    def _drop_quota_rows(self, this_month: datetime) -> None:
+        """The bare ``uploads`` rows "delete for good now" kept for an earlier month's quota (no job left)."""
+        with self.db.session() as s:
+            n = s.execute(delete(Upload).where(Upload.completed_at < this_month,
+                                               Upload.originals_deleted_at.is_not(None),
+                                               ~exists().where(Job.id == Upload.id))).rowcount
+        if n:
+            logger.info("purge: %d upload rows kept for last month's quota removed", n)
+
+    def _purge_job(self, job_id: str, keep_count: bool = False) -> bool:
+        """Everything of one job; the job row goes last, so a failure part-way is finished by the next sweep.
+        ``keep_count``: its ``uploads`` row stays for this month's quota, bare (no file names, no name)."""
         try:
             with self.db.read_session() as s:
                 keys = [k[len(INPUTS_PREFIX):] for k in s.scalars(select(Photo.input_key).where(
@@ -231,7 +278,11 @@ class AlbumDeleter:
             n_job = self.jobs_store.delete_prefix(f"{job_id}/")
             self._delete_api_rows(job_id)
             with self.db.session() as s:
-                s.execute(delete(Upload).where(Upload.id == job_id))
+                if keep_count:
+                    s.execute(update(Upload).where(Upload.id == job_id)
+                              .values(files=[], name=None, originals_deleted_at=self._clock()))
+                else:
+                    s.execute(delete(Upload).where(Upload.id == job_id))
                 s.execute(delete(ContentReport).where(ContentReport.job_id == job_id))
                 job = s.get(Job, job_id)
                 if job is not None:

@@ -522,7 +522,7 @@ decision of 20 Dec) are built too, because launch needs both; REVIEW.md
 clean.</p>
 <h2 id="3-plan">3. Plan</h2>
 <pre class="mermaid"><code>flowchart TD
-  S0[&quot;&lt;b&gt;○ W0: Album-service support&lt;/b&gt;&lt;br/&gt;&lt;i&gt;sim_bench/public_api (spec-120): error codes, re-sign upload, trip name, save download, limits read, deleted list, consent withdraw&lt;/i&gt;&quot;] --&gt; C0{{&quot;check R3 R4 R14&quot;}}
+  S0[&quot;&lt;b&gt;● W0: Album-service support&lt;/b&gt;&lt;br/&gt;&lt;i&gt;sim_bench/public_api (spec-120): error codes, re-sign upload, trip name, save download, limits read, deleted list, consent withdraw, delete for good&lt;/i&gt;&quot;] --&gt; C0{{&quot;check R3 R4 R14&quot;}}
   C0 --&gt; S1[&quot;&lt;b&gt;◐ W1: Skeleton, sign-in, safety, recorded feed, tester app&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/ (new): proxy, lib/api, lib/feed, lib/recorded, lib/copy, stub; tests.yml; public.yaml; r2_cors; Vercel tester project&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R3 R14 (+ v0 screens of R6 R7 R8 R10 R15)&quot;}}
   C1 --&gt; S2[&quot;&lt;b&gt;○ W2: Public pages and examples&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/page, how, privacy, showcase/[slug], lib/showcase&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R2 R13&quot;}}
   C2 --&gt; S3[&quot;&lt;b&gt;◐ W3: Upload and progress&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/upload, lib/uploader, lib/poller, lib/states&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R4 R5&quot;}}
@@ -532,7 +532,8 @@ clean.</p>
   classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
-  class S0,S1,S2,S3,S4,S5,S6 todo
+  class S0 done
+  class S1,S2,S3,S4,S5,S6 todo
   class C0,C1,C2,C3,C4,C5,C6 check</code></pre>
 <h2 id="4-class-diagram">4. Class diagram</h2>
 <pre class="mermaid"><code>classDiagram
@@ -969,6 +970,28 @@ on the live feed)</td>
 <td>○</td>
 </tr>
 <tr>
+<td><code>sim_bench/public_api/errors.py</code></td>
+<td><code>Refusal</code>, <code>CODES</code></td>
+<td>(W0) every error answer with a machine code; the closed code list
+the site's words cover (<code>web/contract/errors.json</code>); the
+services' refusals as HTTP answers in one place</td>
+<td><code>install_error_codes</code>, <code>answers</code>,
+<code>album_answers</code>, <code>deletes</code>,
+<code>report_answers</code>, <code>found</code>,
+<code>code_for_status</code></td>
+<td><code>code</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/upload_links.py</code></td>
+<td><code>UploadLinks</code>, <code>Resigned</code></td>
+<td>(W0) new signed links for the files of an upload not sent yet, by
+index</td>
+<td><code>resign</code></td>
+<td><code>expires_at</code>, <code>files</code></td>
+<td>●</td>
+</tr>
+<tr>
 <td><code>scripts/invite.py</code></td>
 <td>—</td>
 <td>the owner adds or removes an invited email (calls
@@ -1010,40 +1033,44 @@ browsers, DELETE not yet (spec-120 T6.9 adds it)</td>
 <td>a machine <code>code</code> on every error; <code>GET /v1/me</code>
 returns the limits; <code>GET /v1/albums?deleted=1</code> returns
 deleted albums with <code>deleted_at</code> (the one read that does not
-skip them, amends T6.8); <code>DELETE /v1/me/consent</code> (W0)</td>
+skip them, amends T6.8); <code>DELETE /v1/me/consent</code>; resign,
+purge and save routes; <code>name</code> at complete (W0)</td>
 <td>R3 R4 R6 R14</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/public_api/uploads.py</code></td>
 <td><code>UploadService</code></td>
 <td>links signed once, 180 min; no trip name; missing files listed by
 name</td>
-<td><code>POST /v1/uploads/{id}/resign</code> for the missing files,
-listed by index; optional <code>name</code> (with spec-120 T6.7a)
-(W0)</td>
+<td>resign in <code>UploadLinks</code> (new file) for the missing files,
+listed by index; optional <code>name</code> at complete; every refusal
+carries its code (W0)</td>
 <td>R4</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/public_api/accounts.py</code>,
 <code>sim_bench/control/models.py</code></td>
-<td><code>AccountRepo</code>, <code>Account</code></td>
+<td><code>AccountRepo</code>, <code>Account</code>,
+<code>ContentReport</code></td>
 <td>consent records face grouping only</td>
 <td>✚ <code>Account.terms_accepted_at</code> (added by
 <code>_add_missing_columns</code>, then on Neon), recorded with consent;
-withdraw face grouping (W0)</td>
+withdraw face grouping; ✚ <code>ContentReport.contact</code> (W0)</td>
 <td>R3</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/public_api/limits.py</code></td>
-<td><code>QuotaGuard.used_this_month</code></td>
+<td><code>QuotaGuard.used_this_month</code>,
+<code>upload_limits</code></td>
 <td>counts every completed upload</td>
 <td>joins the album's job and leaves out failed ones: any failure after
-the upload counts as ours (W0)</td>
+the upload counts as ours; the upload limits the site checks in one
+place (W0)</td>
 <td>R4</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/storage/object_store.py</code></td>
@@ -1051,17 +1078,26 @@ the upload counts as ours (W0)</td>
 <td>a link that opens in the browser</td>
 <td>✚ an option for a link that downloads as a file, for Save (W0)</td>
 <td>R8</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>sim_bench/public_api/album_repo.py</code></td>
 <td><code>PublicAlbumRepo</code></td>
 <td>photo links open in the browser; people pictures have no expiry
 time</td>
-<td>a download link for "Save photo"; <code>links_expire_at</code> on
-people too (W0)</td>
+<td>a download link for "Save photo" (<code>save_key</code>);
+<code>links_expire_at</code> on people too (W0)</td>
 <td>R8 R10</td>
-<td>○</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/deleter.py</code></td>
+<td><code>AlbumDeleter</code></td>
+<td>deleted albums are purged 30 days later</td>
+<td>✚ <code>purge_album</code>: "delete for good now" (W0, review
+F7)</td>
+<td>R11</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>configs/public.yaml</code></td>

@@ -13,6 +13,7 @@ from sim_bench.public_api.accounts import AccountRepo
 from sim_bench.api.database.models import Base
 from sim_bench.public_api.app import create_app
 from sim_bench.public_api.auth import AuthError, AuthVerifier, bearer_token
+from sim_bench.public_api.deleter import AlbumDeleter
 from sim_bench.public_api.uploads import UploadService
 from sim_bench.storage.object_store import LocalObjectStore
 from tests.public_api.conftest import ISSUER
@@ -63,15 +64,19 @@ class ut_PublicAppAuth:
         Base.metadata.create_all(accounts.db.engine)     # the API tables beside the job tables, as on Neon
         accounts.invite("ann@example.com")
         uploads = UploadService(accounts.db, LocalObjectStore(tmp_path / "uploads"))
-        return TestClient(create_app(verifier=verifier, accounts=accounts, uploads=uploads))
+        deleter = AlbumDeleter(accounts.db, jobs_store=LocalObjectStore(tmp_path / "jobs"),
+                               uploads_store=uploads.store)             # the purge route needs its stores
+        return TestClient(create_app(verifier=verifier, accounts=accounts, uploads=uploads, deleter=deleter))
 
     def test_health_needs_no_token(self, client):
         assert client.get("/health").status_code == 200
 
-    # path, method, the answer with a valid token (past sign-in: 422 = no body sent, 404 = no such upload)
+    # path, method, the answer with a valid token (past sign-in: 422 = no body sent, 404 = no such upload or album;
+    # complete is 403 first: this account never agreed to face grouping, spec-122 W0)
     ROUTES = [
-        ("/v1/me", "get", 200), ("/v1/me/consent", "post", 200),
-        ("/v1/uploads", "post", 422), ("/v1/uploads/x/complete", "post", 404),
+        ("/v1/me", "get", 200), ("/v1/me/consent", "post", 200), ("/v1/me/consent", "delete", 200),
+        ("/v1/uploads", "post", 422), ("/v1/uploads/x/complete", "post", 403), ("/v1/uploads/x/resign", "post", 422),
+        ("/v1/albums/x/photos/ph/save", "get", 404), ("/v1/albums/x/purge", "post", 404),
         ("/v1/albums", "get", 200), ("/v1/albums/x", "get", 404), ("/v1/albums/x/photos", "get", 404),
         ("/v1/albums/x/people", "get", 404), ("/v1/albums/x/developer", "get", 404),
         ("/v1/albums/x/people/p", "patch", 422), ("/v1/albums/x/people/merge", "post", 422),
@@ -91,7 +96,7 @@ class ut_PublicAppAuth:
         """A new route, or a new method on a path, must be added to the 401 test above (or be /health)."""
         routes = {(r.path, m.lower()) for r in client.app.routes if getattr(r, "include_in_schema", False)
                   for m in r.methods}
-        names = {"x": "{job_id}", "p": "{person_id}"}
+        names = {"x": "{job_id}", "p": "{person_id}", "ph": "{photo_id}"}
 
         def template(path: str) -> str:
             parts = [names.get(part, part) for part in path.split("/")]

@@ -220,6 +220,17 @@ class PublicAlbumRepo(PeopleEdits):
             return PhotosView(best=best, n_photos=0, n_picks=0, n_scenes=0, n_scenes_total=0, short=False)
         return self._photos(best, rows)
 
+    def save_key(self, account_id: str, job_id: str, photo_id: str) -> Optional[str]:
+        """The key "Save photo" downloads (spec-122 R8): the photo's 2048 px view copy (made without location at
+        staging), else its display copy. None if the album is not the account's, failed, or has no such photo;
+        ``AlbumNotReady`` while it is being made. One query."""
+        with self._reads() as s:
+            rows = s.execute(self._with_status(account_id, job_id, Photo.view_key, Photo.display_key)
+                             .outerjoin(Photo, and_(Photo.job_id == Job.id, Photo.photo_id == photo_id))).all()
+        if not self._ready(rows):
+            return None
+        return rows[0].view_key or rows[0].display_key
+
     def _check_best(self, best: Union[int, str, None]) -> Union[int, str]:
         if best is None:
             return self.limits.best_default
