@@ -1,6 +1,6 @@
 # spec-106 — Tasks (Direction B — Live Curator)
 
-**Status:** In Progress — build started 2026-10-04. **Design of record: [`architecture.html`](architecture.html)**
+**Status:** Superseded 2026-12-28 by spec-122 (was: In Progress) — build started 2026-10-04. **Design of record: [`architecture.html`](architecture.html)**
 (four planes, warm-up∥upload lifecycle, resolution tiers, show-everything, secrets, job state machine,
 observability/durability). Phase detail: [`plan.html`](plan.html). Host decided: **Modal** (GPU worker
 scaffolded in spec-109).

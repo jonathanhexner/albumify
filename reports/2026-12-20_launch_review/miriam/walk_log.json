@@ -1,0 +1,770 @@
+{
+ "phone_stranger": {
+  "steps": [
+   {
+    "step": "signedout_welcome",
+    "result": {
+     "signin_btn": 2,
+     "privacy_link": 0,
+     "terms_link": 0,
+     "how_link": 0
+    },
+    "ok": true,
+    "shot": "phone_stranger_01_signedout_welcome.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos"
+   },
+   {
+    "step": "signedout_example_album",
+    "result": {
+     "avatar_after_example": 1,
+     "signin_btn_after_example": 0,
+     "crumb": "Albums\n/",
+     "people_tab": 0,
+     "menu_btn": 1
+    },
+    "ok": true,
+    "shot": "phone_stranger_02_signedout_example_album.png",
+    "text": "M\nAlbums\n/\nLisbon in four days\nExample album \u00b7 read only \u00b7 30 of 510 photos\nAll 30 picks\nReasons\nJ\nPhotos\nAlfama\nDay 1 \u00b7 8 of 90 photos\nBest group shot of the day\nBest group shot of the day\nEveryone's eyes open, best of 5\nStrongest view of the scene\nEveryone's eyes open, best of 7\nOnly photo of this place\nBest group shot of the day\nEveryone's eyes open, best of 4\nBel\u00e9m\nDay 2 \u00b7 8 of 80 photos\nSharpest of 6 similar shots\nBest group shot of the day\nSharpest of 2 similar shots\nOnly photo of this place\nStrongest view of the scene\nBest group shot of the day\nClear faces, natural expressions\nGood light and a level horizon\nSintra\nDay 3 \u00b7 8 of 90 photos\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nOnly photo of this place\nOnly photo of this place\nEveryone's eyes open, best of 7\nGood light and a level horizon\nOnly photo of this place\nSunset at the river\nDay 4 \u00b7 6 of 60 photos\nOnly photo of this place\nBest photo of this place\nStrongest view of the scene\nOnly photo of this place\nGood light and a level horizon\nStrongest view of the scene"
+   },
+   {
+    "step": "signedout_example_photo",
+    "result": {
+     "report_btn": 1,
+     "has_2048": false
+    },
+    "ok": true,
+    "shot": "phone_stranger_03_signedout_example_photo.png",
+    "text": "M\n1\n29 of 30\n\u2039\n\u203a\nWhy this photo\nBest group shot of the day.\nRank\n29 of 30\nScene\nAlfama\nTaken\nDay 1\nSAME MOMENT, NOT PICKED\nEyes closed\nBlurry\nNear-duplicate of a pick\nEyes closed\nReport this photo\n?"
+   },
+   {
+    "step": "signedout_report_photo",
+    "result": {
+     "modal": "Report this photo\nI'm in this photo and didn't agree to it\nIt shows something harmful\nSomething else\nCancel\nSend report",
+     "toast": "Report sent. The photo is hidden while we look at it."
+    },
+    "ok": true,
+    "shot": "phone_stranger_04_signedout_report_photo.png",
+    "text": "M\n1\n29 of 30\n\u2039\n\u203a\nWhy this photo\nBest group shot of the day.\nRank\n29 of 30\nScene\nAlfama\nTaken\nDay 1\nSAME MOMENT, NOT PICKED\nEyes closed\nBlurry\nNear-duplicate of a pick\nEyes closed\nReport this photo\n?\nReport sent. The photo is hidden while we look at it."
+   },
+   {
+    "step": "signedout_crumb_leak",
+    "result": {
+     "crumb_went_to_private": true,
+     "avatar": 1
+    },
+    "ok": true,
+    "shot": "phone_stranger_05_signedout_crumb_leak.png",
+    "text": "M\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 7 min\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 Best 30 of 812\nBudapest\n6\u20139 Jun 2025 \u00b7 Best 30 of 340\nWeekend in Brno\n3\u20134 Oct 2026 \u00b7 all 7 picks of 41\nReport sent. The photo is hidden while we look at it."
+   },
+   {
+    "step": "signedout_direct_url_albums",
+    "result": {
+     "private_albums_visible_by_url": true
+    },
+    "ok": true,
+    "shot": "phone_stranger_06_signedout_direct_url_albums.png",
+    "text": "M\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 7 min\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 Best 30 of 812\nBudapest\n6\u20139 Jun 2025 \u00b7 Best 30 of 340\nWeekend in Brno\n3\u20134 Oct 2026 \u00b7 all 7 picks of 41\nReport sent. The photo is hidden while we look at it."
+   }
+  ],
+  "page_errors": []
+ },
+ "phone_miriam": {
+  "steps": [
+   {
+    "step": "welcome",
+    "result": null,
+    "ok": true,
+    "shot": "phone_miriam_01_welcome.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos"
+   },
+   {
+    "step": "signin",
+    "result": {
+     "google": 1,
+     "email_link": 1,
+     "privacy_link": 0
+    },
+    "ok": true,
+    "shot": "phone_miriam_02_signin.png",
+    "text": "M\nAlbumify\nSign in\nSign in\nAlbumify is invite-only for now. Sign in with the email your invite went to.\nContinue with Google\nor\nEmail\nSend me a sign-in link\nSign-in is handled by Clerk. We never see your password. Mock: the toolbar's Account switch decides whether this email is on the invite list."
+   },
+   {
+    "step": "consent",
+    "result": {
+     "continue_disabled": true
+    },
+    "ok": true,
+    "shot": "phone_miriam_03_consent.png",
+    "text": "M\n1\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nBEFORE YOUR FIRST ALBUM\nTwo things to agree to\nGroup people by their faces.\nTo make the People view, Albumify measures faces in your photos and groups the same person together. The face data stays with your album and is deleted with it. It is never used to identify anyone by name.\nThe terms of the beta. ?\nUpload only photos you have the right to use. Originals are deleted 7 days after upload; your album stays until you delete it. Limits: 3 albums and 3,000 photos a month.\nContinue\nYou can't upload until both are ticked."
+   },
+   {
+    "step": "consent_partial",
+    "result": {
+     "disabled_with_only_face": true,
+     "disabled_with_only_terms": true,
+     "separate_face_optional": false
+    },
+    "ok": true,
+    "shot": "phone_miriam_04_consent_partial.png",
+    "text": "M\n1\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nBEFORE YOUR FIRST ALBUM\nTwo things to agree to\nGroup people by their faces.\nTo make the People view, Albumify measures faces in your photos and groups the same person together. The face data stays with your album and is deleted with it. It is never used to identify anyone by name.\nThe terms of the beta. ?\nUpload only photos you have the right to use. Originals are deleted 7 days after upload; your album stays until you delete it. Limits: 3 albums and 3,000 photos a month.\nContinue\nYou can't upload until both are ticked."
+   },
+   {
+    "step": "consent_continue",
+    "result": {
+     "screen_has_upload": true
+    },
+    "ok": true,
+    "shot": "phone_miriam_05_consent_continue.png",
+    "text": "M\n2\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nNEW ALBUM\nUpload a trip\nTrip name ?\nDrop photos here, or choose a folder\nJPEG, HEIC, PNG or WebP \u00b7 up to 1,000 photos \u00b7 25 MB each \u00b7 6 GB in total\nChoose photos\nUse a sample selection (mock)\n\nYour originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. ?"
+   },
+   {
+    "step": "upload_file_checks",
+    "result": {
+     "checks": "6 photos ready\n\u2713\n6 photos pass the checks (0.0 GB)\n!\n1 files are over 25 MB and will be skipped. See which\n\u00d7\n2 files aren't photos (videos or documents) and will be skipped.\n~1 min\nto upload on your connection\n~3 min\nto choose the best photos on a GPU\n3 of 3\nalbums used this month after this one\n\nThis album uses 1 of your 3 albums this month and 6 of your 1,807 photos left.\n\nMake album\nKeep this tab open until the upload finishes. After that you can close it."
+    },
+    "ok": true,
+    "shot": "phone_miriam_06_upload_file_checks.png",
+    "text": "M\n2\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nNEW ALBUM\nUpload a trip\nTrip name ?\nDrop photos here, or choose a folder\nJPEG, HEIC, PNG or WebP \u00b7 up to 1,000 photos \u00b7 25 MB each \u00b7 6 GB in total\nChoose photos\nUse a sample selection (mock)\n6 photos ready\n\u2713\n6 photos pass the checks (0.0 GB)\n!\n1 files are over 25 MB and will be skipped. See which\n\u00d7\n2 files aren't photos (videos or documents) and will be skipped.\n~1 min\nto upload on your connection\n~3 min\nto choose the best photos on a GPU\n3 of 3\nalbums used this month after this one\n\nThis album uses 1 of your 3 albums this month and 6 of your 1,807 photos left.\n\nMake album\nKeep this tab open until the upload finishes. After that you can close it.\n\nYour originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. ?"
+   },
+   {
+    "step": "upload_wait_estimate_scrolled",
+    "result": null,
+    "ok": true,
+    "shot": "phone_miriam_07_upload_wait_estimate_scrolled.png",
+    "text": "M\n2\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nNEW ALBUM\nUpload a trip\nTrip name ?\nDrop photos here, or choose a folder\nJPEG, HEIC, PNG or WebP \u00b7 up to 1,000 photos \u00b7 25 MB each \u00b7 6 GB in total\nChoose photos\nUse a sample selection (mock)\n6 photos ready\n\u2713\n6 photos pass the checks (0.0 GB)\n!\n1 files are over 25 MB and will be skipped. See which\n\u00d7\n2 files aren't photos (videos or documents) and will be skipped.\n~1 min\nto upload on your connection\n~3 min\nto choose the best photos on a GPU\n3 of 3\nalbums used this month after this one\n\nThis album uses 1 of your 3 albums this month and 6 of your 1,807 photos left.\n\nMake album\nKeep this tab open until the upload finishes. After that you can close it.\n\nYour originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. ?"
+   },
+   {
+    "step": "job_progress",
+    "result": {
+     "progress": "6% \u00b7 about 10 min left\nMaking Vienna\n\nYou can close this page. The album appears in Albums when it's ready.\n\nEmail me when it's ready"
+    },
+    "ok": true,
+    "shot": "phone_miriam_08_job_progress.png",
+    "text": "M\nAlbums\n/\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos \u00b7 being made\nJ\nPhotos\nPeople\nLeft out\nPhotos, People and Left out open when the album is ready.\n6% \u00b7 about 10 min left\nMaking Vienna\n\nYou can close this page. The album appears in Albums when it's ready.\n\nEmail me when it's ready\n1\nUpload\nYour photos reach our storage\nnow\n2\nCheck files\nSkip anything that isn't a usable photo\n3\nPrepare copies\nSmaller working copies, dates and places kept\n4\nFind faces\nSo the album can show people\n5\nGroup into scenes\nBy time and place\n6\nScore every photo\nSharpness, light, faces, near-duplicates\n7\nChoose your best 30\nSpread across the trip, each with a reason\n\n245 photos \u00b7 runs on a GPU in the cloud \u00b7 queued behind 0 other albums"
+   },
+   {
+    "step": "albums_list",
+    "result": {
+     "private_note": true
+    },
+    "ok": true,
+    "shot": "phone_miriam_09_albums_list.png",
+    "text": "M\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 10 min\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 Best 30 of 812\nBudapest\n6\u20139 Jun 2025 \u00b7 Best 30 of 340\nWeekend in Brno\n3\u20134 Oct 2026 \u00b7 all 7 picks of 41"
+   },
+   {
+    "step": "album_best_n",
+    "result": {
+     "tier_buttons": [
+      "10",
+      "30",
+      "All 62",
+      "10",
+      "30",
+      "All 62"
+     ]
+    },
+    "ok": true,
+    "shot": "phone_miriam_10_album_best_n.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock."
+   },
+   {
+    "step": "best_10",
+    "result": null,
+    "ok": true,
+    "shot": "phone_miriam_11_best_10.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 10 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 3 of 74 photos\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 2 of 96 photos\nSharpest of 3 similar shots\nClear faces, natural expressions\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 1 of 121 photos\nStrongest view of the scene\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 1 of 29 photos\nEveryone's eyes open, best of 4\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 1 of 77 photos\nClear faces, natural expressions\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 1 of 92 photos\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nShow 52 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock."
+   },
+   {
+    "step": "best_all",
+    "result": null,
+    "ok": true,
+    "shot": "phone_miriam_12_best_all.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 62 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 6 of 74 photos\nSharpest of 2 similar shots\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nGood light and a level horizon\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 3 of 31 photos\nClear faces, natural expressions\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 3 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\nGood light and a level horizon\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 7 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nOnly photo of this place\nBest photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 8 of 121 photos\nSharpest of 3 similar shots\nBest photo of this place\nClear faces, natural expressions\nBest photo of this place\nStrongest view of the scene\nGood light and a level horizon\nClear faces, natural expressions\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 4 of 38 photos\nBest photo of this place\nClear faces, natural expressions\nBest group shot of the day\nSharpest of 2 similar shots\nRysy ridge\nDay 4 \u00b7 17 Aug \u00b7 6 of 88 photos\nEveryone's eyes open, best of 6\nGood light and a level horizon\nEveryone's eyes open, best of 7\nGood light and a level horizon\nEveryone's eyes open, best of 2\nBest photo of this place\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 3 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSharpest of 5 similar shots\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 6 of 77 photos\nClear faces, natural expressions\nGood light and a level horizon\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nOnly photo of this place\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 4 of 45 photos\nOnly photo of this place\nStrongest view of the scene\nClear faces, natural expressions\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 7 of 92 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nGood light and a level horizon\nSharpest of 3 similar shots\nSharpest of 7 similar shots\nStrongest view of the scene\nClear faces, natural expressions\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 3 of 26 photos\nStrongest view of the scene\nSharpest of 4 similar shots\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 2 of 15 photos\nEveryone's eyes open, best of 3\nSharpest of 7 s"
+   },
+   {
+    "step": "reasons_on",
+    "result": {
+     "why_visible": true
+    },
+    "ok": true,
+    "shot": "phone_miriam_13_reasons_on.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock."
+   },
+   {
+    "step": "scenes_tab",
+    "result": {
+     "scenes_tab": 0,
+     "scene_headers": [
+      "Bratislava old town",
+      "Danube evening",
+      "Road to the mountains",
+      "\u0160trbsk\u00e9 Pleso",
+      "Hike to Popradsk\u00e9"
+     ]
+    },
+    "ok": true,
+    "shot": "phone_miriam_14_scenes_tab.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock."
+   },
+   {
+    "step": "full_view",
+    "result": {
+     "2048": false,
+     "report": 0,
+     "remove": 0,
+     "download": false
+    },
+    "ok": true,
+    "shot": "phone_miriam_15_full_view.png",
+    "text": "M\n22 of 62\n\u2039\n\u203a\nWhy this photo\nEveryone's eyes open, best of 2.\nRank\n22 of 62\nScene\nBratislava old town\nTaken\nDay 1 \u00b7 14 Aug\nSAME MOMENT, NOT PICKED\nToo dark\nToo dark\nSame moment, weaker framing\nToo dark"
+   },
+   {
+    "step": "people_list",
+    "result": {
+     "merge": false,
+     "not_a_person": false,
+     "smaller_groups": false,
+     "select": 0
+    },
+    "ok": true,
+    "shot": "phone_miriam_16_people_list.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\nJ\nPhotos\nPeople\n6\nPeople \u00b7 6\nPerson 1\n31 photos\nPerson 2\n33 photos\nPerson 3\n19 photos\nPerson 4\n11 photos\nPerson 5\n16 photos\nPerson 6\n26 photos"
+   },
+   {
+    "step": "rename_person",
+    "result": {
+     "name_now": "Daughter",
+     "merge_here": false,
+     "pmenu": 0
+    },
+    "ok": true,
+    "shot": "phone_miriam_17_rename_person.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\nJ\nPhotos\nPeople\n6\nPeople\n/ Person 1\nDaughter\nSave name\nGood light and a level horizon\nOnly photo of this place\nGood light and a level horizon\nClear faces, natural expressions\nEveryone's eyes open, best of 3\nSharpest of 7 similar shots\nName saved"
+   },
+   {
+    "step": "developer_view",
+    "result": {
+     "dev_tab": 0,
+     "left_out_tab": 0
+    },
+    "ok": true,
+    "shot": "phone_miriam_18_developer_view.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\nJ\nPhotos\nPeople\n6\nPeople\n/ Daughter\nDaughter\nSave name\nGood light and a level horizon\nOnly photo of this place\nGood light and a level horizon\nClear faces, natural expressions\nEveryone's eyes open, best of 3\nSharpest of 7 similar shots\nName saved"
+   },
+   {
+    "step": "album_menu",
+    "result": {
+     "menu": [
+      "Rename",
+      "Choose again on the GPU",
+      "Download album",
+      "Delete album"
+     ]
+    },
+    "ok": true,
+    "shot": "phone_miriam_19_album_menu.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\nJ\nPhotos\nPeople\n6\nPeople\n/ Daughter\nDaughter\nSave name\nGood light and a level horizon\nOnly photo of this place\nGood light and a level horizon\nClear faces, natural expressions\nEveryone's eyes open, best of 3\nSharpest of 7 similar shots\nName saved\nRename\nChoose again on the GPU\nDownload album\nDelete album"
+   },
+   {
+    "step": "rerun_with_style",
+    "result": {
+     "drawer": 0,
+     "text_has_style": false
+    },
+    "ok": true,
+    "shot": "phone_miriam_20_rerun_with_style.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock."
+   },
+   {
+    "step": "delete_album_modal",
+    "result": {
+     "modal": "Delete High Tatras?\n\nEvery photo, face group and name in it is removed for good. Type the album name to confirm.\n\nCancel\nDelete album"
+    },
+    "ok": true,
+    "shot": "phone_miriam_21_delete_album_modal.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nDelete High Tatras?\n\nEvery photo, face group and name in it is removed for good. Type the album name to confirm.\n\nCancel\nDelete album"
+   },
+   {
+    "step": "delete_album_after",
+    "result": {
+     "tatras_still_listed": true,
+     "restore_btn": false,
+     "deleted_section": true
+    },
+    "ok": true,
+    "shot": "phone_miriam_22_delete_album_after.png",
+    "text": "M\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 10 min\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 Best 30 of 812\nBudapest\n6\u20139 Jun 2025 \u00b7 Best 30 of 340\nWeekend in Brno\n3\u20134 Oct 2026 \u00b7 all 7 picks of 41\nAlbum deleted"
+   },
+   {
+    "step": "restore_search",
+    "result": {
+     "restore_anywhere": 0,
+     "trash": 0
+    },
+    "ok": true,
+    "shot": "phone_miriam_23_restore_search.png",
+    "text": "M\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 10 min\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 Best 30 of 812\nBudapest\n6\u20139 Jun 2025 \u00b7 Best 30 of 340\nWeekend in Brno\n3\u20134 Oct 2026 \u00b7 all 7 picks of 41\nAlbum deleted"
+   },
+   {
+    "step": "account_limits",
+    "result": {
+     "limits": "This month\nAlbums\n2 of 3\nPhotos\n1,193 of 3,000\nLimits reset on 1 January. Albums you already have don't count against next month.",
+     "keep": "What we keep, and for how long\nYour original uploads\ndeleted after 7 days\nAlbum copies (smaller, for viewing)\nuntil you delete the album\nFace groups and names\nuntil you delete the album\nYour albums are private. There is no sharing link. ?"
+    },
+    "ok": true,
+    "shot": "phone_miriam_24_account_limits.png",
+    "text": "M\n1\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAccount\nThis month\nAlbums\n2 of 3\nPhotos\n1,193 of 3,000\nLimits reset on 1 January. Albums you already have don't count against next month.\nWhat we keep, and for how long\nYour original uploads\ndeleted after 7 days\nAlbum copies (smaller, for viewing)\nuntil you delete the album\nFace groups and names\nuntil you delete the album\nYour albums are private. There is no sharing link. ?\nDeveloper view\nShow scores, every step's decision, run details and a Developer tab in each album.\nFor testing and tuning. The album itself doesn't change. Anyone can turn it on.\nSigned in as\nyou@example.com \u00b7 Sign out\nDelete your account\nRemoves every album, photo, face group and name. This can't be undone, and a check confirms nothing is left.\nDelete my account\u2026\nAlbum deleted"
+   },
+   {
+    "step": "account_bottom",
+    "result": null,
+    "ok": true,
+    "shot": "phone_miriam_25_account_bottom.png",
+    "text": "M\n1\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAccount\nThis month\nAlbums\n2 of 3\nPhotos\n1,193 of 3,000\nLimits reset on 1 January. Albums you already have don't count against next month.\nWhat we keep, and for how long\nYour original uploads\ndeleted after 7 days\nAlbum copies (smaller, for viewing)\nuntil you delete the album\nFace groups and names\nuntil you delete the album\nYour albums are private. There is no sharing link. ?\nDeveloper view\nShow scores, every step's decision, run details and a Developer tab in each album.\nFor testing and tuning. The album itself doesn't change. Anyone can turn it on.\nSigned in as\nyou@example.com \u00b7 Sign out\nDelete your account\nRemoves every album, photo, face group and name. This can't be undone, and a check confirms nothing is left.\nDelete my account\u2026\nAlbum deleted"
+   },
+   {
+    "step": "delete_everything_modal",
+    "result": {
+     "modal": "Delete your account?\n\nAll 3 albums, 1,193 photos, face groups and names are removed for good. Type DELETE to confirm.\n\nCancel\nDelete account",
+     "lowercase_accepted": false
+    },
+    "ok": true,
+    "shot": "phone_miriam_26_delete_everything_modal.png",
+    "text": "M\n1\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAccount\nThis month\nAlbums\n2 of 3\nPhotos\n1,193 of 3,000\nLimits reset on 1 January. Albums you already have don't count against next month.\nWhat we keep, and for how long\nYour original uploads\ndeleted after 7 days\nAlbum copies (smaller, for viewing)\nuntil you delete the album\nFace groups and names\nuntil you delete the album\nYour albums are private. There is no sharing link. ?\nDeveloper view\nShow scores, every step's decision, run details and a Developer tab in each album.\nFor testing and tuning. The album itself doesn't change. Anyone can turn it on.\nSigned in as\nyou@example.com \u00b7 Sign out\nDelete your account\nRemoves every album, photo, face group and name. This can't be undone, and a check confirms nothing is left.\nDelete my account\u2026\nAlbum deleted\nDelete your account?\n\nAll 3 albums, 1,193 photos, face groups and names are removed for good. Type DELETE to confirm.\n\nCancel\nDelete account"
+   },
+   {
+    "step": "delete_everything_done",
+    "result": {
+     "after": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign i"
+    },
+    "ok": true,
+    "shot": "phone_miriam_27_delete_everything_done.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos\nAccount deleted"
+   },
+   {
+    "step": "how_it_works",
+    "result": {
+     "privacy_block": false
+    },
+    "ok": true,
+    "shot": "phone_miriam_28_how_it_works.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos\nAccount deleted"
+   },
+   {
+    "step": "how_privacy_scrolled",
+    "ok": false,
+    "error": "Locator.scroll_into_view_if_needed: Timeout 30000ms exceeded.",
+    "shot": "phone_miriam_29_how_privacy_scrolled.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos"
+   },
+   {
+    "step": "privacy_page_url",
+    "result": {
+     "landed_on": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload "
+    },
+    "ok": true,
+    "shot": "phone_miriam_30_privacy_page_url.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos"
+   }
+  ],
+  "page_errors": []
+ },
+ "phone_signoff": {
+  "steps": [
+   {
+    "step": "signoff_mocks",
+    "result": {
+     "text": "Design to approve\n\nThe full website design is mock v7 \u2197 (built on the real Slovakia26 run, 15-issue UI review folded in). Below: the four screens your W6 answers add or change. Photo tiles are placeholders.\n\nAlbumify\nSlovakia, Jun 2026\nBest 30 of 715\n5\n10\n20\n30\n50\nAll\nRanked across 29 scenes, at most 2 per scene. Tap a photo for full size.\nBest N buttons (Q2 answer): 5, 10, 20, 30, 50 or All; 30 is the default.\n\u2039 Best 30\n12 / 30\n2048 px\nWHY PICKED\nSharp, eyes open, best of 4 near-duplicates in \"Old town, morning\"\nSat 14 Jun \u00b7 09:12\nFull view (your choice B): tap opens a 2048 px high-quality copy, with its reason.\n\u2039 Album\nPeople\nPeople \u00b7 6\nNoa\n142 photos\nPerson 2\n88 photos \u00b7 Rename\n2 selected\nMERGE\nSmaller groups (3) \u25be\nNot a person\nPeople edits (D3 core): rename, merge two groups, mark \"not a person\"; smaller groups listed, never hidden.\nAlbumify\nMy albums\nMy albums\nBudapest, Mar 2026\nBest 30 ready \u00b7 340 photos\nSlovakia, Jun 2026\nDeleted \u00b7 kept until 19 Jan, then gone for good\nRestore\nTHIS MONTH\n2 of 3 albums used (a deleted one still counts)\nDelete and restore (Q1 answer): a deleted album shows a Restore button for 30 days."
+    },
+    "ok": true,
+    "shot": "phone_signoff_01_signoff_mocks.png",
+    "text": "SIGN-OFF \u00b7 ALBUMIFY \u00b7 2026-12-20\nAlbumify launch sign-off: approve once, then I build to launch\n\nEverything I need from you to take Albumify from here to an invite-only beta on a public URL without stopping: the production architecture, the website design, how I work, and the open decisions. 20 questions, each with my recommendation; skipped ones take the recommendation. Answers save as you tap. When done, write \"answered\" on the message line or in chat.\n\nWhat's left\nHow I run it\nArchitecture\nMocks\n20 questions\nWhat's left to launch, and what I can start on\n\n\"Now\" = I start the moment you sign. The cloud worker is off until Neon's free quota resets (~31 Dec, SIGHTING-164), so anything that needs a real cloud run waits for that date.\n\n#\tFEATURE\tCAN START\tHOW I TEST IT MYSELF\nPUBLIC API (SPEC-120, APPROVED)\n1\tAlbum reads (W6a): display copies for every photo, a 2048 px copy for the full view (your choice B), Best 5/10/20/30/50, signed links\tnow\tTests on SQLite + the Neon parity run; real 50-photo run at the reset\n2\tEdits + re-run (W6b): rename, merge, \"not a person\"; re-run with another style\tnow\tTests; a second user can't touch them\n3\tDelete with a 30-day copy (W6c): hide, restore, purge\tnow\tClock moved to day 29 (restores) and day 31 (nothing left in DB or R2)\n4\tRetention, report button, API on a public URL (W7)\tcode now deploy ~31 Dec\t/health 200 on the URL; secret scan 0\n5\tReal trial: 50 photos upload \u2192 album \u2192 read back (closes SIGHTING-160) and Neon sleeps between jobs (closes 164)\t~31 Dec\tThe trial script passes; Neon compute graph drops to 0\nWEBSITE (SPEC-122, TO WRITE)\n6\tWebsite PRD from mock v7 + your W6 answers, through 3 reviewers\tnow (needs Q5-Q16)\tReviewers: clarity, fit with the plan, reuse + tests\n7\tSkeleton: Next.js on Vercel, Clerk sign-in, typed API client\tafter 6\tSign in on the preview URL, phone + desktop\n8\tUpload + progress: file checks, wait estimate, live progress, failed / finished\tafter 7\tReal upload from the browser at the reset\n9\tAlbum: Best N buttons, reasons, scenes, full view\tafter 7\tPlaywright on a real album\n10\tPeople: rename, merge, not a person, smaller groups\tafter 7\tPlaywright; edits read back\n11\tLeft out, developer view, account: consent, limits, delete + restore, privacy, how it works\tafter 7\tPlaywright; delete leaves nothing\nLAUNCH\n12\tResume crashed runs (spec-121)\tQ17\tKill a run mid-way; same album as an uninterrupted run\n13\tShowcase trips: 3 albums open signed out\tQ15 + worker\tOpens signed out, read-only\n14\tHarden: o"
+   }
+  ],
+  "page_errors": []
+ },
+ "laptop_stranger": {
+  "steps": [
+   {
+    "step": "signedout_welcome",
+    "result": {
+     "signin_btn": 2,
+     "privacy_link": 0,
+     "terms_link": 0,
+     "how_link": 0
+    },
+    "ok": true,
+    "shot": "laptop_stranger_01_signedout_welcome.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos"
+   },
+   {
+    "step": "signedout_example_album",
+    "result": {
+     "avatar_after_example": 1,
+     "signin_btn_after_example": 0,
+     "crumb": "Albums\n/",
+     "people_tab": 0,
+     "menu_btn": 1
+    },
+    "ok": true,
+    "shot": "laptop_stranger_02_signedout_example_album.png",
+    "text": "M\nAlbums\n/\nLisbon in four days\nExample album \u00b7 read only \u00b7 30 of 510 photos\nAll 30 picks\nReasons\nJ\nPhotos\nAlfama\nDay 1 \u00b7 8 of 90 photos\nBest group shot of the day\nBest group shot of the day\nEveryone's eyes open, best of 5\nStrongest view of the scene\nEveryone's eyes open, best of 7\nOnly photo of this place\nBest group shot of the day\nEveryone's eyes open, best of 4\nBel\u00e9m\nDay 2 \u00b7 8 of 80 photos\nSharpest of 6 similar shots\nBest group shot of the day\nSharpest of 2 similar shots\nOnly photo of this place\nStrongest view of the scene\nBest group shot of the day\nClear faces, natural expressions\nGood light and a level horizon\nSintra\nDay 3 \u00b7 8 of 90 photos\nBest group shot of the day\nOnly photo of this place\nEveryone's eyes open, best of 6\nOnly photo of this place\nOnly photo of this place\nEveryone's eyes open, best of 7\nGood light and a level horizon\nOnly photo of this place\nSunset at the river\nDay 4 \u00b7 6 of 60 photos\nOnly photo of this place\nBest photo of this place\nStrongest view of the scene\nOnly photo of this place\nGood light and a level horizon\nStrongest view of the scene"
+   },
+   {
+    "step": "signedout_example_photo",
+    "result": {
+     "report_btn": 1,
+     "has_2048": false
+    },
+    "ok": true,
+    "shot": "laptop_stranger_03_signedout_example_photo.png",
+    "text": "M\n1\n29 of 30\n\u2039\n\u203a\nWhy this photo\nBest group shot of the day.\nRank\n29 of 30\nScene\nAlfama\nTaken\nDay 1\nSAME MOMENT, NOT PICKED\nEyes closed\nBlurry\nNear-duplicate of a pick\nEyes closed\nReport this photo\n?"
+   },
+   {
+    "step": "signedout_report_photo",
+    "result": {
+     "modal": "Report this photo\nI'm in this photo and didn't agree to it\nIt shows something harmful\nSomething else\nCancel\nSend report",
+     "toast": "Report sent. The photo is hidden while we look at it."
+    },
+    "ok": true,
+    "shot": "laptop_stranger_04_signedout_report_photo.png",
+    "text": "M\n1\n29 of 30\n\u2039\n\u203a\nWhy this photo\nBest group shot of the day.\nRank\n29 of 30\nScene\nAlfama\nTaken\nDay 1\nSAME MOMENT, NOT PICKED\nEyes closed\nBlurry\nNear-duplicate of a pick\nEyes closed\nReport this photo\n?\nReport sent. The photo is hidden while we look at it."
+   },
+   {
+    "step": "signedout_crumb_leak",
+    "result": {
+     "crumb_went_to_private": true,
+     "avatar": 1
+    },
+    "ok": true,
+    "shot": "laptop_stranger_05_signedout_crumb_leak.png",
+    "text": "M\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 7 min\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 Best 30 of 812\nBudapest\n6\u20139 Jun 2025 \u00b7 Best 30 of 340\nWeekend in Brno\n3\u20134 Oct 2026 \u00b7 all 7 picks of 41\nReport sent. The photo is hidden while we look at it."
+   },
+   {
+    "step": "signedout_direct_url_albums",
+    "result": {
+     "private_albums_visible_by_url": true
+    },
+    "ok": true,
+    "shot": "laptop_stranger_06_signedout_direct_url_albums.png",
+    "text": "M\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 7 min\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 Best 30 of 812\nBudapest\n6\u20139 Jun 2025 \u00b7 Best 30 of 340\nWeekend in Brno\n3\u20134 Oct 2026 \u00b7 all 7 picks of 41\nReport sent. The photo is hidden while we look at it."
+   }
+  ],
+  "page_errors": []
+ },
+ "laptop_miriam": {
+  "steps": [
+   {
+    "step": "welcome",
+    "result": null,
+    "ok": true,
+    "shot": "laptop_miriam_01_welcome.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos"
+   },
+   {
+    "step": "signin",
+    "result": {
+     "google": 1,
+     "email_link": 1,
+     "privacy_link": 0
+    },
+    "ok": true,
+    "shot": "laptop_miriam_02_signin.png",
+    "text": "M\nAlbumify\nSign in\nSign in\nAlbumify is invite-only for now. Sign in with the email your invite went to.\nContinue with Google\nor\nEmail\nSend me a sign-in link\nSign-in is handled by Clerk. We never see your password. Mock: the toolbar's Account switch decides whether this email is on the invite list."
+   },
+   {
+    "step": "consent",
+    "result": {
+     "continue_disabled": true
+    },
+    "ok": true,
+    "shot": "laptop_miriam_03_consent.png",
+    "text": "M\n1\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nBEFORE YOUR FIRST ALBUM\nTwo things to agree to\nGroup people by their faces.\nTo make the People view, Albumify measures faces in your photos and groups the same person together. The face data stays with your album and is deleted with it. It is never used to identify anyone by name.\nThe terms of the beta. ?\nUpload only photos you have the right to use. Originals are deleted 7 days after upload; your album stays until you delete it. Limits: 3 albums and 3,000 photos a month.\nContinue\nYou can't upload until both are ticked."
+   },
+   {
+    "step": "consent_partial",
+    "result": {
+     "disabled_with_only_face": true,
+     "disabled_with_only_terms": true,
+     "separate_face_optional": false
+    },
+    "ok": true,
+    "shot": "laptop_miriam_04_consent_partial.png",
+    "text": "M\n1\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nBEFORE YOUR FIRST ALBUM\nTwo things to agree to\nGroup people by their faces.\nTo make the People view, Albumify measures faces in your photos and groups the same person together. The face data stays with your album and is deleted with it. It is never used to identify anyone by name.\nThe terms of the beta. ?\nUpload only photos you have the right to use. Originals are deleted 7 days after upload; your album stays until you delete it. Limits: 3 albums and 3,000 photos a month.\nContinue\nYou can't upload until both are ticked."
+   },
+   {
+    "step": "consent_continue",
+    "result": {
+     "screen_has_upload": true
+    },
+    "ok": true,
+    "shot": "laptop_miriam_05_consent_continue.png",
+    "text": "M\n2\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nNEW ALBUM\nUpload a trip\nTrip name ?\nDrop photos here, or choose a folder\nJPEG, HEIC, PNG or WebP \u00b7 up to 1,000 photos \u00b7 25 MB each \u00b7 6 GB in total\nChoose photos\nUse a sample selection (mock)\n\nYour originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. ?"
+   },
+   {
+    "step": "upload_file_checks",
+    "result": {
+     "checks": "6 photos ready\n\u2713\n6 photos pass the checks (0.0 GB)\n!\n1 files are over 25 MB and will be skipped. See which\n\u00d7\n2 files aren't photos (videos or documents) and will be skipped.\n~1 min\nto upload on your connection\n~3 min\nto choose the best photos on a GPU\n3 of 3\nalbums used this month after this one\n\nThis album uses 1 of your 3 albums this month and 6 of your 1,807 photos left.\n\nMake album\nKeep this tab open until the upload finishes. After that you can close it."
+    },
+    "ok": true,
+    "shot": "laptop_miriam_06_upload_file_checks.png",
+    "text": "M\n2\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nNEW ALBUM\nUpload a trip\nTrip name ?\nDrop photos here, or choose a folder\nJPEG, HEIC, PNG or WebP \u00b7 up to 1,000 photos \u00b7 25 MB each \u00b7 6 GB in total\nChoose photos\nUse a sample selection (mock)\n6 photos ready\n\u2713\n6 photos pass the checks (0.0 GB)\n!\n1 files are over 25 MB and will be skipped. See which\n\u00d7\n2 files aren't photos (videos or documents) and will be skipped.\n~1 min\nto upload on your connection\n~3 min\nto choose the best photos on a GPU\n3 of 3\nalbums used this month after this one\n\nThis album uses 1 of your 3 albums this month and 6 of your 1,807 photos left.\n\nMake album\nKeep this tab open until the upload finishes. After that you can close it.\n\nYour originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. ?"
+   },
+   {
+    "step": "upload_wait_estimate_scrolled",
+    "result": null,
+    "ok": true,
+    "shot": "laptop_miriam_07_upload_wait_estimate_scrolled.png",
+    "text": "M\n2\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nNEW ALBUM\nUpload a trip\nTrip name ?\nDrop photos here, or choose a folder\nJPEG, HEIC, PNG or WebP \u00b7 up to 1,000 photos \u00b7 25 MB each \u00b7 6 GB in total\nChoose photos\nUse a sample selection (mock)\n6 photos ready\n\u2713\n6 photos pass the checks (0.0 GB)\n!\n1 files are over 25 MB and will be skipped. See which\n\u00d7\n2 files aren't photos (videos or documents) and will be skipped.\n~1 min\nto upload on your connection\n~3 min\nto choose the best photos on a GPU\n3 of 3\nalbums used this month after this one\n\nThis album uses 1 of your 3 albums this month and 6 of your 1,807 photos left.\n\nMake album\nKeep this tab open until the upload finishes. After that you can close it.\n\nYour originals are deleted 7 days after upload. The album keeps smaller copies until you delete it. ?"
+   },
+   {
+    "step": "job_progress",
+    "result": {
+     "progress": "6% \u00b7 about 10 min left\nMaking Vienna\n\nYou can close this page. The album appears in Albums when it's ready.\n\nEmail me when it's ready"
+    },
+    "ok": true,
+    "shot": "laptop_miriam_08_job_progress.png",
+    "text": "M\nAlbums\n/\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos \u00b7 being made\nJ\nPhotos\nPeople\nLeft out\nPhotos, People and Left out open when the album is ready.\n6% \u00b7 about 10 min left\nMaking Vienna\n\nYou can close this page. The album appears in Albums when it's ready.\n\nEmail me when it's ready\n1\nUpload\nYour photos reach our storage\nnow\n2\nCheck files\nSkip anything that isn't a usable photo\n3\nPrepare copies\nSmaller working copies, dates and places kept\n4\nFind faces\nSo the album can show people\n5\nGroup into scenes\nBy time and place\n6\nScore every photo\nSharpness, light, faces, near-duplicates\n7\nChoose your best 30\nSpread across the trip, each with a reason\n\n245 photos \u00b7 runs on a GPU in the cloud \u00b7 queued behind 0 other albums"
+   },
+   {
+    "step": "albums_list",
+    "result": {
+     "private_note": true
+    },
+    "ok": true,
+    "shot": "laptop_miriam_09_albums_list.png",
+    "text": "M\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 10 min\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 Best 30 of 812\nBudapest\n6\u20139 Jun 2025 \u00b7 Best 30 of 340\nWeekend in Brno\n3\u20134 Oct 2026 \u00b7 all 7 picks of 41"
+   },
+   {
+    "step": "album_best_n",
+    "result": {
+     "tier_buttons": [
+      "10",
+      "30",
+      "All 62",
+      "10",
+      "30",
+      "All 62"
+     ]
+    },
+    "ok": true,
+    "shot": "laptop_miriam_10_album_best_n.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock."
+   },
+   {
+    "step": "best_10",
+    "result": null,
+    "ok": true,
+    "shot": "laptop_miriam_11_best_10.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 10 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 3 of 74 photos\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 2 of 96 photos\nSharpest of 3 similar shots\nClear faces, natural expressions\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 1 of 121 photos\nStrongest view of the scene\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 1 of 29 photos\nEveryone's eyes open, best of 4\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 1 of 77 photos\nClear faces, natural expressions\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 1 of 92 photos\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nShow 52 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock."
+   },
+   {
+    "step": "best_all",
+    "result": null,
+    "ok": true,
+    "shot": "laptop_miriam_12_best_all.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 62 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 6 of 74 photos\nSharpest of 2 similar shots\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nGood light and a level horizon\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 3 of 31 photos\nClear faces, natural expressions\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 3 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\nGood light and a level horizon\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 7 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nOnly photo of this place\nBest photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 8 of 121 photos\nSharpest of 3 similar shots\nBest photo of this place\nClear faces, natural expressions\nBest photo of this place\nStrongest view of the scene\nGood light and a level horizon\nClear faces, natural expressions\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 4 of 38 photos\nBest photo of this place\nClear faces, natural expressions\nBest group shot of the day\nSharpest of 2 similar shots\nRysy ridge\nDay 4 \u00b7 17 Aug \u00b7 6 of 88 photos\nEveryone's eyes open, best of 6\nGood light and a level horizon\nEveryone's eyes open, best of 7\nGood light and a level horizon\nEveryone's eyes open, best of 2\nBest photo of this place\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 3 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSharpest of 5 similar shots\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 6 of 77 photos\nClear faces, natural expressions\nGood light and a level horizon\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nOnly photo of this place\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 4 of 45 photos\nOnly photo of this place\nStrongest view of the scene\nClear faces, natural expressions\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 7 of 92 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nGood light and a level horizon\nSharpest of 3 similar shots\nSharpest of 7 similar shots\nStrongest view of the scene\nClear faces, natural expressions\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 3 of 26 photos\nStrongest view of the scene\nSharpest of 4 similar shots\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 2 of 15 photos\nEveryone's eyes open, best of 3\nSharpest of 7 s"
+   },
+   {
+    "step": "reasons_on",
+    "result": {
+     "why_visible": true
+    },
+    "ok": true,
+    "shot": "laptop_miriam_13_reasons_on.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock."
+   },
+   {
+    "step": "scenes_tab",
+    "result": {
+     "scenes_tab": 0,
+     "scene_headers": [
+      "Bratislava old town",
+      "Danube evening",
+      "Road to the mountains",
+      "\u0160trbsk\u00e9 Pleso",
+      "Hike to Popradsk\u00e9"
+     ]
+    },
+    "ok": true,
+    "shot": "laptop_miriam_14_scenes_tab.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock."
+   },
+   {
+    "step": "full_view",
+    "result": {
+     "2048": false,
+     "report": 0,
+     "remove": 0,
+     "download": false
+    },
+    "ok": true,
+    "shot": "laptop_miriam_15_full_view.png",
+    "text": "M\n22 of 62\n\u2039\n\u203a\nWhy this photo\nEveryone's eyes open, best of 2.\nRank\n22 of 62\nScene\nBratislava old town\nTaken\nDay 1 \u00b7 14 Aug\nSAME MOMENT, NOT PICKED\nToo dark\nToo dark\nSame moment, weaker framing\nToo dark"
+   },
+   {
+    "step": "people_list",
+    "result": {
+     "merge": false,
+     "not_a_person": false,
+     "smaller_groups": false,
+     "select": 0
+    },
+    "ok": true,
+    "shot": "laptop_miriam_16_people_list.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\nJ\nPhotos\nPeople\n6\nPeople \u00b7 6\nPerson 1\n31 photos\nPerson 2\n33 photos\nPerson 3\n19 photos\nPerson 4\n11 photos\nPerson 5\n16 photos\nPerson 6\n26 photos"
+   },
+   {
+    "step": "rename_person",
+    "result": {
+     "name_now": "Daughter",
+     "merge_here": false,
+     "pmenu": 0
+    },
+    "ok": true,
+    "shot": "laptop_miriam_17_rename_person.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\nJ\nPhotos\nPeople\n6\nPeople\n/ Person 1\nDaughter\nSave name\nGood light and a level horizon\nOnly photo of this place\nGood light and a level horizon\nClear faces, natural expressions\nEveryone's eyes open, best of 3\nSharpest of 7 similar shots\nName saved"
+   },
+   {
+    "step": "developer_view",
+    "result": {
+     "dev_tab": 0,
+     "left_out_tab": 0
+    },
+    "ok": true,
+    "shot": "laptop_miriam_18_developer_view.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\nJ\nPhotos\nPeople\n6\nPeople\n/ Daughter\nDaughter\nSave name\nGood light and a level horizon\nOnly photo of this place\nGood light and a level horizon\nClear faces, natural expressions\nEveryone's eyes open, best of 3\nSharpest of 7 similar shots\nName saved"
+   },
+   {
+    "step": "album_menu",
+    "result": {
+     "menu": [
+      "Rename",
+      "Choose again on the GPU",
+      "Download album",
+      "Delete album"
+     ]
+    },
+    "ok": true,
+    "shot": "laptop_miriam_19_album_menu.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\nJ\nPhotos\nPeople\n6\nPeople\n/ Daughter\nDaughter\nSave name\nGood light and a level horizon\nOnly photo of this place\nGood light and a level horizon\nClear faces, natural expressions\nEveryone's eyes open, best of 3\nSharpest of 7 similar shots\nName saved\nRename\nChoose again on the GPU\nDownload album\nDelete album"
+   },
+   {
+    "step": "rerun_with_style",
+    "result": {
+     "drawer": 0,
+     "text_has_style": false
+    },
+    "ok": true,
+    "shot": "laptop_miriam_20_rerun_with_style.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock."
+   },
+   {
+    "step": "delete_album_modal",
+    "result": {
+     "modal": "Delete High Tatras?\n\nEvery photo, face group and name in it is removed for good. Type the album name to confirm.\n\nCancel\nDelete album"
+    },
+    "ok": true,
+    "shot": "laptop_miriam_21_delete_album_modal.png",
+    "text": "M\nAlbums\n/\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 30 of 812 photos\n10\n30\nAll 62\nReasons\nJ\nPhotos\nPeople\n6\nBratislava old town\nDay 1 \u00b7 14 Aug \u00b7 4 of 74 photos\nEveryone's eyes open, best of 2\nBest photo of this place\nClear faces, natural expressions\nSharpest of 7 similar shots\nDanube evening\nDay 1 \u00b7 14 Aug \u00b7 2 of 31 photos\nEveryone's eyes open, best of 7\nBest photo of Person 5\nRoad to the mountains\nDay 2 \u00b7 15 Aug \u00b7 2 of 40 photos\nGood light and a level horizon\nStrongest view of the scene\n\u0160trbsk\u00e9 Pleso\nDay 2 \u00b7 15 Aug \u00b7 5 of 96 photos\nOnly photo of this place\nClear faces, natural expressions\nSharpest of 3 similar shots\nClear faces, natural expressions\nOnly photo of this place\nHike to Popradsk\u00e9\nDay 3 \u00b7 16 Aug \u00b7 3 of 121 photos\nSharpest of 3 similar shots\nStrongest view of the scene\nStrongest view of the scene\nHut lunch\nDay 3 \u00b7 16 Aug \u00b7 2 of 38 photos\nClear faces, natural expressions\nSharpest of 2 similar shots\nRainy afternoon in town\nDay 5 \u00b7 18 Aug \u00b7 2 of 29 photos\nEveryone's eyes open, best of 4\nBest photo of this place\nSpi\u0161 Castle\nDay 6 \u00b7 19 Aug \u00b7 4 of 77 photos\nClear faces, natural expressions\nSharpest of 5 similar shots\nStrongest view of the scene\nBest photo of Person 2\nLevo\u010da square\nDay 6 \u00b7 19 Aug \u00b7 1 of 45 photos\nOnly photo of this place\nSlovak Paradise gorge\nDay 7 \u00b7 20 Aug \u00b7 3 of 92 photos\nSharpest of 5 similar shots\nSharpest of 3 similar shots\nStrongest view of the scene\nLast evening\nDay 7 \u00b7 20 Aug \u00b7 1 of 26 photos\nStrongest view of the scene\nFlight home\nDay 8 \u00b7 21 Aug \u00b7 1 of 15 photos\nSharpest of 7 similar shots\nShow 32 more picks\n\nAdjust, Left out and the developer view are wired to the Slovakia album in this mock.\n\nDelete High Tatras?\n\nEvery photo, face group and name in it is removed for good. Type the album name to confirm.\n\nCancel\nDelete album"
+   },
+   {
+    "step": "delete_album_after",
+    "result": {
+     "tatras_still_listed": true,
+     "restore_btn": false,
+     "deleted_section": true
+    },
+    "ok": true,
+    "shot": "laptop_miriam_22_delete_album_after.png",
+    "text": "M\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 10 min\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 Best 30 of 812\nBudapest\n6\u20139 Jun 2025 \u00b7 Best 30 of 340\nWeekend in Brno\n3\u20134 Oct 2026 \u00b7 all 7 picks of 41\nAlbum deleted"
+   },
+   {
+    "step": "restore_search",
+    "result": {
+     "restore_anywhere": 0,
+     "trash": 0
+    },
+    "ok": true,
+    "shot": "laptop_miriam_23_restore_search.png",
+    "text": "M\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAlbums\nPrivate to you. Nobody else can see them.\nReady in about 10 min\nVienna\n20\u201323 Nov 2026 \u00b7 245 photos\nHigh Tatras\n14\u201321 Aug 2026 \u00b7 Best 30 of 812\nBudapest\n6\u20139 Jun 2025 \u00b7 Best 30 of 340\nWeekend in Brno\n3\u20134 Oct 2026 \u00b7 all 7 picks of 41\nAlbum deleted"
+   },
+   {
+    "step": "account_limits",
+    "result": {
+     "limits": "This month\nAlbums\n2 of 3\nPhotos\n1,193 of 3,000\nLimits reset on 1 January. Albums you already have don't count against next month.",
+     "keep": "What we keep, and for how long\nYour original uploads\ndeleted after 7 days\nAlbum copies (smaller, for viewing)\nuntil you delete the album\nFace groups and names\nuntil you delete the album\nYour albums are private. There is no sharing link. ?"
+    },
+    "ok": true,
+    "shot": "laptop_miriam_24_account_limits.png",
+    "text": "M\n1\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAccount\nThis month\nAlbums\n2 of 3\nPhotos\n1,193 of 3,000\nLimits reset on 1 January. Albums you already have don't count against next month.\nWhat we keep, and for how long\nYour original uploads\ndeleted after 7 days\nAlbum copies (smaller, for viewing)\nuntil you delete the album\nFace groups and names\nuntil you delete the album\nYour albums are private. There is no sharing link. ?\nDeveloper view\nShow scores, every step's decision, run details and a Developer tab in each album.\nFor testing and tuning. The album itself doesn't change. Anyone can turn it on.\nSigned in as\nyou@example.com \u00b7 Sign out\nDelete your account\nRemoves every album, photo, face group and name. This can't be undone, and a check confirms nothing is left.\nDelete my account\u2026\nAlbum deleted"
+   },
+   {
+    "step": "account_bottom",
+    "result": null,
+    "ok": true,
+    "shot": "laptop_miriam_25_account_bottom.png",
+    "text": "M\n1\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAccount\nThis month\nAlbums\n2 of 3\nPhotos\n1,193 of 3,000\nLimits reset on 1 January. Albums you already have don't count against next month.\nWhat we keep, and for how long\nYour original uploads\ndeleted after 7 days\nAlbum copies (smaller, for viewing)\nuntil you delete the album\nFace groups and names\nuntil you delete the album\nYour albums are private. There is no sharing link. ?\nDeveloper view\nShow scores, every step's decision, run details and a Developer tab in each album.\nFor testing and tuning. The album itself doesn't change. Anyone can turn it on.\nSigned in as\nyou@example.com \u00b7 Sign out\nDelete your account\nRemoves every album, photo, face group and name. This can't be undone, and a check confirms nothing is left.\nDelete my account\u2026\nAlbum deleted"
+   },
+   {
+    "step": "delete_everything_modal",
+    "result": {
+     "modal": "Delete your account?\n\nAll 3 albums, 1,193 photos, face groups and names are removed for good. Type DELETE to confirm.\n\nCancel\nDelete account",
+     "lowercase_accepted": false
+    },
+    "ok": true,
+    "shot": "laptop_miriam_26_delete_everything_modal.png",
+    "text": "M\n1\nAlbumify\nJ\nAlbums\nNew album\nAccount\nHow it works\n2 of 3 albums \u00b7 1,193 of 3,000 photos\nResets 1 Jan\nAccount\nThis month\nAlbums\n2 of 3\nPhotos\n1,193 of 3,000\nLimits reset on 1 January. Albums you already have don't count against next month.\nWhat we keep, and for how long\nYour original uploads\ndeleted after 7 days\nAlbum copies (smaller, for viewing)\nuntil you delete the album\nFace groups and names\nuntil you delete the album\nYour albums are private. There is no sharing link. ?\nDeveloper view\nShow scores, every step's decision, run details and a Developer tab in each album.\nFor testing and tuning. The album itself doesn't change. Anyone can turn it on.\nSigned in as\nyou@example.com \u00b7 Sign out\nDelete your account\nRemoves every album, photo, face group and name. This can't be undone, and a check confirms nothing is left.\nDelete my account\u2026\nAlbum deleted\nDelete your account?\n\nAll 3 albums, 1,193 photos, face groups and names are removed for good. Type DELETE to confirm.\n\nCancel\nDelete account"
+   },
+   {
+    "step": "delete_everything_done",
+    "result": {
+     "after": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign i"
+    },
+    "ok": true,
+    "shot": "laptop_miriam_27_delete_everything_done.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos\nAccount deleted"
+   },
+   {
+    "step": "how_it_works",
+    "result": {
+     "privacy_block": false
+    },
+    "ok": true,
+    "shot": "laptop_miriam_28_how_it_works.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos\nAccount deleted"
+   },
+   {
+    "step": "how_privacy_scrolled",
+    "ok": false,
+    "error": "Locator.scroll_into_view_if_needed: Timeout 30000ms exceeded.",
+    "shot": "laptop_miriam_29_how_privacy_scrolled.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos"
+   },
+   {
+    "step": "privacy_page_url",
+    "result": {
+     "landed_on": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload "
+    },
+    "ok": true,
+    "shot": "laptop_miriam_30_privacy_page_url.png",
+    "text": "M\n1\nAlbumify\nSign in\nPRIVATE BETA \u00b7 BY INVITATION\nGive us the whole trip.\nGet back the 30 photos worth keeping.\n\nUpload up to 1,000 photos. Albumify drops the blurry, the duplicates and the closed eyes, groups the trip into scenes, and hands back a private album with a reason for every pick.\n\nSign in with your invite\nSee an example album\n1 \u00b7 Upload\nJPEG, HEIC, PNG or WebP, up to 1,000 photos. You see the wait before you start.\n2 \u00b7 We choose\nAbout 15 minutes on a GPU for 800 photos. You can close the page.\n3 \u00b7 Your album\nBest 30 first, every pick explained, everything else one tap away.\nExample albums\nMade from real trips with permission. ?\nLisbon in four days\nBest 30 of 510 photos\nDolomites, hut to hut\nBest 30 of 730 photos\nIceland ring road\nBest 30 of 960 photos"
+   }
+  ],
+  "page_errors": []
+ },
+ "laptop_signoff": {
+  "steps": [
+   {
+    "step": "signoff_mocks",
+    "result": {
+     "text": "Design to approve\n\nThe full website design is mock v7 \u2197 (built on the real Slovakia26 run, 15-issue UI review folded in). Below: the four screens your W6 answers add or change. Photo tiles are placeholders.\n\nAlbumify\nSlovakia, Jun 2026\nBest 30 of 715\n5\n10\n20\n30\n50\nAll\nRanked across 29 scenes, at most 2 per scene. Tap a photo for full size.\nBest N buttons (Q2 answer): 5, 10, 20, 30, 50 or All; 30 is the default.\n\u2039 Best 30\n12 / 30\n2048 px\nWHY PICKED\nSharp, eyes open, best of 4 near-duplicates in \"Old town, morning\"\nSat 14 Jun \u00b7 09:12\nFull view (your choice B): tap opens a 2048 px high-quality copy, with its reason.\n\u2039 Album\nPeople\nPeople \u00b7 6\nNoa\n142 photos\nPerson 2\n88 photos \u00b7 Rename\n2 selected\nMERGE\nSmaller groups (3) \u25be\nNot a person\nPeople edits (D3 core): rename, merge two groups, mark \"not a person\"; smaller groups listed, never hidden.\nAlbumify\nMy albums\nMy albums\nBudapest, Mar 2026\nBest 30 ready \u00b7 340 photos\nSlovakia, Jun 2026\nDeleted \u00b7 kept until 19 Jan, then gone for good\nRestore\nTHIS MONTH\n2 of 3 albums used (a deleted one still counts)\nDelete and restore (Q1 answer): a deleted album shows a Restore button for 30 days."
+    },
+    "ok": true,
+    "shot": "laptop_signoff_01_signoff_mocks.png",
+    "text": "SIGN-OFF \u00b7 ALBUMIFY \u00b7 2026-12-20\nAlbumify launch sign-off: approve once, then I build to launch\n\nEverything I need from you to take Albumify from here to an invite-only beta on a public URL without stopping: the production architecture, the website design, how I work, and the open decisions. 20 questions, each with my recommendation; skipped ones take the recommendation. Answers save as you tap. When done, write \"answered\" on the message line or in chat.\n\nWhat's left\nHow I run it\nArchitecture\nMocks\n20 questions\nWhat's left to launch, and what I can start on\n\n\"Now\" = I start the moment you sign. The cloud worker is off until Neon's free quota resets (~31 Dec, SIGHTING-164), so anything that needs a real cloud run waits for that date.\n\n#\tFEATURE\tCAN START\tHOW I TEST IT MYSELF\nPUBLIC API (SPEC-120, APPROVED)\n1\tAlbum reads (W6a): display copies for every photo, a 2048 px copy for the full view (your choice B), Best 5/10/20/30/50, signed links\tnow\tTests on SQLite + the Neon parity run; real 50-photo run at the reset\n2\tEdits + re-run (W6b): rename, merge, \"not a person\"; re-run with another style\tnow\tTests; a second user can't touch them\n3\tDelete with a 30-day copy (W6c): hide, restore, purge\tnow\tClock moved to day 29 (restores) and day 31 (nothing left in DB or R2)\n4\tRetention, report button, API on a public URL (W7)\tcode now deploy ~31 Dec\t/health 200 on the URL; secret scan 0\n5\tReal trial: 50 photos upload \u2192 album \u2192 read back (closes SIGHTING-160) and Neon sleeps between jobs (closes 164)\t~31 Dec\tThe trial script passes; Neon compute graph drops to 0\nWEBSITE (SPEC-122, TO WRITE)\n6\tWebsite PRD from mock v7 + your W6 answers, through 3 reviewers\tnow (needs Q5-Q16)\tReviewers: clarity, fit with the plan, reuse + tests\n7\tSkeleton: Next.js on Vercel, Clerk sign-in, typed API client\tafter 6\tSign in on the preview URL, phone + desktop\n8\tUpload + progress: file checks, wait estimate, live progress, failed / finished\tafter 7\tReal upload from the browser at the reset\n9\tAlbum: Best N buttons, reasons, scenes, full view\tafter 7\tPlaywright on a real album\n10\tPeople: rename, merge, not a person, smaller groups\tafter 7\tPlaywright; edits read back\n11\tLeft out, developer view, account: consent, limits, delete + restore, privacy, how it works\tafter 7\tPlaywright; delete leaves nothing\nLAUNCH\n12\tResume crashed runs (spec-121)\tQ17\tKill a run mid-way; same album as an uninterrupted run\n13\tShowcase trips: 3 albums open signed out\tQ15 + worker\tOpens signed out, read-only\n14\tHarden: o"
+   }
+  ],
+  "page_errors": []
+ }
+}

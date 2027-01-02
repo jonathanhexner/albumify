@@ -1,0 +1,294 @@
+<title>Album Wording Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column. Each section = a drawn phone screen next to a key that says when each highlighted text shows.
+   Highlighted text (marker yellow) = a text from the wording file, the thing being approved. */
+:root{
+  --bg:#f4f5f7;--surface:#fff;--sunk:#e9ecf1;--fg:#17202b;--muted:#59667a;--line:#d4dae3;
+  --accent:#2448a8;--on-accent:#fff;--ok:#22744a;--warn:#9a6200;--ask:#fff6e0;--mark:#ffe680;--on-mark:#17202b;
+  --t1:#8fb3d9;--t2:#a9c99a;--t3:#d9b48f;--t4:#b8a9d9;--t5:#d99a9a;
+  --display:"Schibsted Grotesk",system-ui,sans-serif;--body:"Source Sans 3",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--surface:#171e28;--sunk:#1f2834;--fg:#e4e9f0;--muted:#98a4b6;--line:#2d3846;--accent:#8eaaf5;--on-accent:#10151c;--ok:#6cc595;--warn:#e2ad55;--ask:#2b2618;--mark:#e8c94a;--on-mark:#10151c;--t1:#4d74a0;--t2:#5d8250;--t3:#93704a;--t4:#6d5d94;--t5:#945656;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151c;--surface:#171e28;--sunk:#1f2834;--fg:#e4e9f0;--muted:#98a4b6;--line:#2d3846;--accent:#8eaaf5;--on-accent:#10151c;--ok:#6cc595;--warn:#e2ad55;--ask:#2b2618;--mark:#e8c94a;--on-mark:#10151c;--t1:#4d74a0;--t2:#5d8250;--t3:#93704a;--t4:#6d5d94;--t5:#945656;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-inline:16px;padding-block:0 60px}
+main{max-width:900px;margin:0 auto;display:grid;gap:26px}
+header{padding-block:22px 14px;border-bottom:3px solid var(--fg);display:grid;gap:10px}
+h1{font:800 27px/1.15 var(--display);margin:0;text-wrap:balance}
+h2{font:800 20px/1.25 var(--display);margin:0;text-wrap:balance}
+p{margin:0;max-width:68ch}
+.meta{color:var(--muted);font-size:14.5px}
+.mono{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere;color:var(--muted)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+mark{background:var(--mark);color:var(--on-mark);padding:0 3px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14.5px}
+.step{background:var(--surface);border:1px solid var(--line);padding:8px 11px;border-radius:6px}
+.step.hot{border:2px solid var(--warn);background:var(--ask)}
+.step small{color:var(--muted);font-size:12.5px}
+ul,ol{margin:0;padding-left:20px;display:grid;gap:10px}
+.opt{border:1px solid var(--line);background:var(--surface);padding:12px;display:grid;gap:6px;align-content:start}
+.opt.rec{border:2px solid var(--ok)}
+.tag{font:600 12px var(--mono);color:var(--ok)}
+.arrow{color:var(--muted)}
+section.screen{display:grid;gap:14px}
+.pair{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}}
+.phone{width:100%;max-width:320px;background:var(--surface);border:2px solid var(--fg);border-radius:26px;padding:14px 12px 18px;display:grid;gap:10px;justify-self:center}
+.notch{width:70px;height:6px;border-radius:3px;background:var(--line);justify-self:center}
+.appbar{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.appbar b{font:800 16px var(--display)}
+.appbar span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:6px;font-size:12.5px}
+.tabs span{padding:3px 9px;border-radius:12px;border:1px solid var(--line);color:var(--muted)}
+.tabs span.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.moment{font:600 12px var(--body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;border-top:1px solid var(--line);padding-top:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ph{display:grid;gap:4px;font-size:13px;line-height:1.3}
+.tile{aspect-ratio:4/3;max-width:100%;border-radius:6px;position:relative;overflow:hidden}
+.tile::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:42%;background:rgba(255,255,255,.28);clip-path:polygon(0 100%,30% 30%,50% 65%,72% 15%,100% 100%)}
+.tile::before{content:"";position:absolute;top:16%;right:16%;width:16%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.45)}
+.out .tile{filter:grayscale(1) brightness(.85)}
+.c1{background:var(--t1)}.c2{background:var(--t2)}.c3{background:var(--t3)}.c4{background:var(--t4)}.c5{background:var(--t5)}
+.n{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--fg);color:var(--bg);font:600 11px var(--mono);margin-right:4px;vertical-align:1px}
+.banner{border:1px solid var(--warn);background:var(--ask);border-radius:8px;padding:10px;font-size:13.5px}
+.banner>span{display:block}
+.key{display:grid;gap:8px}
+.key table{width:100%;border-collapse:collapse;font-size:14.5px}
+.key th,.key td{text-align:left;vertical-align:top;padding:7px 6px;border-bottom:1px solid var(--line)}
+.key td:first-child{width:1.6em}.key td:nth-child(2){min-width:9.5em}
+.key th{color:var(--muted);font-weight:600;font-size:13px}
+.tw{overflow-x:auto}
+.box{background:var(--surface);border:1px solid var(--line);padding:16px;display:grid;gap:10px}
+.box.ask{background:var(--ask);border-color:var(--warn)}
+.open{display:inline-block;justify-self:start;font-weight:600;background:var(--accent);color:var(--on-accent);text-decoration:none;padding:10px 14px;border-radius:4px;min-height:44px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.mini{background:var(--surface);border:2px solid var(--fg);border-radius:22px;padding:14px 12px;display:grid;gap:8px;align-content:start}
+.err{border-left:4px solid var(--warn);padding:6px 8px;background:var(--sunk);font-size:13.5px}
+.err code{font-family:var(--mono);font-size:12px}
+.err.done{border-left-color:var(--ok)}
+.lbl{font:600 11.5px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+</style>
+
+<main>
+<header>
+ <h1>What the album wording looks like on screen</h1>
+ <p><b>What you're approving:</b> card 1 on your <a href="https://claude.ai/artifact/JeS9JynBCcwGoxu5CVRwqh#d-wording" target="_blank" rel="noopener">documents page</a>
+ asks you to approve 14 short texts that users will read about their album. Below, each one is drawn where a user will see it.
+ Only the <mark>yellow</mark> texts are being approved. Album names, tab names and the coloured tiles (they stand in for photos)
+ are just there to make the drawing readable.</p>
+ <p class="meta">These are drawings, not the real website, which isn't built yet. The texts are real. They live in one wording file,
+ not in the code. Approving means the website will use them as they are. You can still change any text later: one file edit and an update, well under an hour.</p>
+</header>
+
+<section class="screen" aria-labelledby="s0">
+ <h2 id="s0">Where this fits in Albumify</h2>
+ <p class="lbl">What a user does</p>
+ <div class="flow" aria-label="User journey">
+  <span class="step">Sign in</span><span class="arrow">→</span>
+  <span class="step">Upload trip photos</span><span class="arrow">→</span>
+  <span class="step">Albumify picks the best (about 15-20 minutes for a few hundred photos)</span><span class="arrow">→</span>
+  <span class="step hot">Look at the album: Best picks · Left out<br><small>texts 1-10</small></span><span class="arrow">→</span>
+  <span class="step">Save and share (at launch, not built yet)</span>
+ </div>
+ <div class="flow" aria-label="Other places the texts show">
+  <span class="step hot">If making the album fails: one message instead of photos <small>texts 11-13</small></span>
+  <span class="step hot">Behind-the-scenes view, if the user switches it on <small>text 14</small></span>
+ </div>
+ <p class="lbl">Where the build is</p>
+ <div class="flow" aria-label="Build progress">
+  <span class="step">● Choosing the best photos</span><span class="arrow">→</span>
+  <span class="step">● Running on our servers</span><span class="arrow">→</span>
+  <span class="step hot">◐ Accounts, and sending albums to the website <small>(the texts are part of this)</small></span><span class="arrow">→</span>
+  <span class="step">○ Website</span><span class="arrow">→</span>
+  <span class="step">○ Launch</span>
+ </div>
+ <p class="meta">● done · ◐ being built now · ○ not started. This part will send the website each photo with its one-line reason.
+ The website, still to be designed, decides how it looks; the words come from here.</p>
+</section>
+
+<section class="box" aria-labelledby="mean">
+ <h2 id="mean">What "approve" means</h2>
+ <div class="three">
+  <div><p class="lbl">It does</p><ul>
+   <li>Fix these 14 sentences as the default English text.</li>
+   <li>Let the website use these words when it's built.</li></ul></div>
+  <div><p class="lbl">It doesn't</p><ul>
+   <li>Approve any screen design. The drawings are only for context.</li>
+   <li>Lock anything in: a text can be changed later in well under an hour.</li>
+   <li>Cost money or change how photos are picked.</li></ul></div>
+ </div>
+</section>
+
+<section class="screen" aria-labelledby="s1">
+ <h2 id="s1">1 · Why a photo is in your album</h2>
+ <div class="pair">
+  <div class="phone" role="img" aria-label="Drawing of the album's Best picks screen">
+   <div class="notch"></div>
+   <div class="appbar"><b>Budapest, May</b><span>340 photos · Best 30</span></div>
+   <div class="tabs"><span class="on">Best picks</span><span>Left out</span><span>People</span></div>
+   <div class="moment">Moment · Parliament at dusk</div>
+   <div class="grid">
+    <div class="ph"><div class="tile c1"></div><span><span class="n">1</span><mark>Best of this moment</mark></span></div>
+    <div class="ph"><div class="tile c2"></div><span><span class="n">2</span><mark>2nd best of this moment</mark></span></div>
+   </div>
+   <div class="moment">Moment · Lunch at the market</div>
+   <div class="grid">
+    <div class="ph"><div class="tile c3"></div><span><span class="n">3</span><mark>Best of 4 nearly the same</mark></span></div>
+    <div class="ph"><div class="tile c4"></div><span><span class="n">4</span><mark>One of the best of this moment</mark></span></div>
+   </div>
+   <div class="moment">Moment · Night tram</div>
+   <div class="grid">
+    <div class="ph"><div class="tile c5"></div><span><span class="n">5</span><mark>Only photo of this moment</mark></span></div>
+   </div>
+  </div>
+  <div class="key">
+   <p class="meta">Every photo in the album gets one line under it. A <b>moment</b> is a group of photos taken at the same place and time.</p>
+   <div class="tw"><table>
+    <tr><th>#</th><th>Text</th><th>Shown when</th></tr>
+    <tr><td>1</td><td><mark>Best of this moment</mark></td><td>The top pick of its moment.</td></tr>
+    <tr><td>2</td><td><mark>2nd best of this moment</mark></td><td>The second pick of its moment.</td></tr>
+    <tr><td>3</td><td><mark>Best of 4 nearly the same</mark></td><td>The photo was chosen over near-copies (bursts, retakes). The number changes: it counts the photo plus the copies it beat, so "Best of 4" means it beat 3.</td></tr>
+    <tr><td>4</td><td><mark>One of the best of this moment</mark></td><td>The 3rd, 4th or later pick of a moment.</td></tr>
+    <tr><td>5</td><td><mark>Only photo of this moment</mark></td><td>No other photo shares its moment, or it fits no moment.</td></tr>
+   </table></div>
+   <p class="meta">If a photo beat near-copies, line 3 is shown instead of any other line.</p>
+  </div>
+ </div>
+</section>
+
+<section class="screen" aria-labelledby="s2">
+ <h2 id="s2">2 · Why a photo was left out</h2>
+ <div class="pair">
+  <div class="phone out" role="img" aria-label="Drawing of the Left out screen">
+   <div class="notch"></div>
+   <div class="appbar"><b>Budapest, May</b><span>photos not picked</span></div>
+   <div class="tabs"><span>Best picks</span><span class="on">Left out</span><span>People</span></div>
+   <div class="grid">
+    <div class="ph"><div class="tile c1"></div><span><span class="n">6</span><mark>A better one was kept</mark></span></div>
+    <div class="ph"><div class="tile c2"></div><span><span class="n">7</span><mark>Not in the top picks for this moment</mark></span></div>
+    <div class="ph"><div class="tile c3"></div><span><span class="n">8</span><mark>Set aside: looks like a screenshot, document or download</mark></span></div>
+    <div class="ph"><div class="tile c4"></div><span><span class="n">9</span><mark>Left out before choosing</mark></span></div>
+    <div class="ph"><div class="tile c5"></div><span><span class="n">10</span><mark>Left out</mark></span></div>
+   </div>
+  </div>
+  <div class="key">
+   <p class="meta">Left-out photos are not in the album. The user can see all of them under "Left out", each with its reason. They are drawn grey here only to tell the two screens apart.</p>
+   <div class="tw"><table>
+    <tr><th>#</th><th>Text</th><th>Shown when</th></tr>
+    <tr><td>6</td><td><mark>A better one was kept</mark></td><td>A near-copy of a photo that was picked (the other side of line 3).</td></tr>
+    <tr><td>7</td><td><mark>Not in the top picks for this moment</mark></td><td>A fine photo, but its moment already had better ones. <i>Question for you: the tab says "Best picks" and this says "top picks". Keep both, or say "best picks" here too?</i></td></tr>
+    <tr><td>8</td><td><mark>Set aside: looks like a screenshot, document or download</mark></td><td>Not a camera photo: a screenshot, a picture of a receipt or page, a saved image.</td></tr>
+    <tr><td>9</td><td><mark>Left out before choosing</mark></td><td>Removed before choosing started, for example too blurry or too low quality to judge.</td></tr>
+    <tr><td>10</td><td><mark>Left out</mark></td><td>Only if something unexpected happens. With today's app no photo gets it.</td></tr>
+   </table></div>
+  </div>
+ </div>
+</section>
+
+<section class="screen" aria-labelledby="s3">
+ <h2 id="s3">3 · When an album fails</h2>
+ <p class="meta">Instead of the photos, the album shows one message. The real error is kept in our records only, because it can contain private technical details.</p>
+ <div class="three">
+  <div class="mini" role="img" aria-label="Drawing: photos could not be prepared">
+   <div class="appbar"><b>Budapest, May</b></div>
+   <div class="banner"><span><span class="n">11</span><mark>We could not prepare your photos. Please upload them again.</mark></span></div>
+   <p class="meta">Preparing the photos failed, or the work on them could not start. <i>In that second case (our servers couldn't start working on them) uploading again won't help, so you may prefer "Please try again".</i></p>
+  </div>
+  <div class="mini" role="img" aria-label="Drawing: no readable photo">
+   <div class="appbar"><b>Budapest, May</b></div>
+   <div class="banner"><span><span class="n">12</span><mark>None of the uploaded files is a photo we can read.</mark></span></div>
+   <p class="meta">Every file was broken or not a photo.</p>
+  </div>
+  <div class="mini" role="img" aria-label="Drawing: anything else went wrong">
+   <div class="appbar"><b>Budapest, May</b></div>
+   <div class="banner"><span><span class="n">13</span><mark>Something went wrong while making your album. Please try again.</mark></span></div>
+   <p class="meta">Any other failure.</p>
+  </div>
+ </div>
+</section>
+
+<section class="screen" aria-labelledby="s4">
+ <h2 id="s4">4 · The behind-the-scenes view</h2>
+ <div class="pair">
+  <div class="phone" role="img" aria-label="Drawing of the behind-the-scenes steps list">
+   <div class="notch"></div>
+   <div class="appbar"><b>How this album was made</b></div>
+   <div class="err done">Find faces · 12 s</div>
+   <div class="err done">Group into moments · 3 s</div>
+   <div class="err"><span class="n">14</span><mark>This step failed</mark> · Write captions</div>
+  </div>
+  <div class="key"><p>A view listing each step of making the album. You decided earlier that any user may switch it on for their own albums. A step that broke shows line 14, and nothing more.</p></div>
+ </div>
+</section>
+
+<section class="screen" aria-labelledby="ai">
+ <h2 id="ai">Your idea: let AI write the wording</h2>
+ <p>You suggested an AI that writes each photo's line, following a guide of recommended words but free to use others when needed.
+ Albumify already has an AI step, switched off for now, that writes one sentence about each picked photo. Today it writes from the
+ picture alone and runs on the computer's processor, not our servers' GPU, so using it this way needs new work. Three ways to do it:</p>
+ <p><b>Whatever you pick here, the 14 texts above are still needed:</b> B and C build on top of them.</p>
+ <div class="three">
+  <div class="opt"><p class="lbl">A · Fixed texts only (today)</p>
+   <p>"Best of 4 nearly the same"</p>
+   <ul><li>Always true, same every time</li><li>Free and instant; easy to translate</li><li>Reads a bit generic</li><li>AI lines can still be added later</li></ul></div>
+  <div class="opt rec"><p class="lbl">B · Fixed text + an AI line under it</p>
+   <p>"Best of 4 nearly the same<br><small>Sharpest of the four, and everyone's eyes are open.</small>"</p>
+   <ul><li>The AI only gets facts Albumify measured, plus your wording guide</li><li>The fixed text always shows; if the AI fails, the user still sees it</li><li>No fee per album (the AI runs on our own servers), but each album takes longer and uses more server time. The plan would measure both on real albums.</li></ul>
+   <p class="tag">RECOMMENDED, after launch</p></div>
+  <div class="opt"><p class="lbl">C · AI writes everything</p>
+   <p>"A crisp shot of the Parliament as the lights come on"</p>
+   <ul><li>Most personal</li><li>Can state reasons Albumify never measured, so users may be told something untrue</li><li>Different every run; hard to test</li></ul></div>
+ </div>
+ <p><b>My recommendation:</b> approve the fixed texts now, so they're ready for launch. Then I write a plan for B, with
+ sample albums showing the AI lines next to the fixed ones, for you to judge before anything is built.</p>
+</section>
+
+<section class="screen" aria-labelledby="q2">
+ <h2 id="q2">A separate question: the other messages</h2>
+ <p>Some other messages a user can see are still written inside the code. Today they read like notes for a developer
+ (lower case, technical words). Below are three groups of them, word for word, with example numbers filled in. This is not part of card 1.</p>
+ <div class="three">
+  <div class="mini" role="img" aria-label="Drawing: upload refused">
+   <span class="lbl">Uploading photos</span>
+   <div class="err">1200 photos is over the limit of 1000 per upload</div>
+   <div class="err">IMG_2041.jpg is 31.4 MB, over the limit of 25 MB per photo</div>
+   <div class="err">IMG_2050.gif: only JPEG, HEIC, PNG, WEBP photos are accepted</div>
+  </div>
+  <div class="mini" role="img" aria-label="Drawing: monthly limit reached">
+   <span class="lbl">Monthly limit</span>
+   <div class="err">you have made 3 albums this month, the limit is 3; it resets on 2027-01-01</div>
+   <div class="err">Albumify has reached its processing limit for this month; try again on 2027-01-01</div>
+  </div>
+  <div class="mini" role="img" aria-label="Drawing: sign-up messages">
+   <span class="lbl">Signing up</span>
+   <div class="err">on the waiting list: signup is invite-only for now</div>
+   <div class="err">agree to face grouping first (<code>POST /v1/me/consent</code>)</div>
+  </div>
+ </div>
+ <div class="box">
+  <p><b>If you say "yes, move them":</b> I move these into the same wording file, rewrite them in plain words for users
+ (for example "You've made 3 albums this month. You can make more from 1 January."), and show you a page like this one
+ to approve. About half a day, checked by 3 reviewers. It doesn't delay anything else.</p>
+  <p><b>If you say "not now":</b> no one sees them yet, because there is no website. They must be fixed before launch,
+ or users would see text like "POST /v1/me/consent".</p>
+ </div>
+</section>
+
+<section class="box ask" aria-labelledby="ans">
+ <h2 id="ans">Your answers: three questions</h2>
+ <ol>
+  <li><b>The 14 texts.</b> On card 1 of the documents page, tap "Approve", or tap "Change some texts" and write the number and
+  your words, for example "8: Set aside: screenshot or saved image" or "11: Please try again".
+  <br><a class="open" href="https://claude.ai/artifact/JeS9JynBCcwGoxu5CVRwqh#d-wording" target="_blank" rel="noopener">Answer on card 1</a></li>
+  <li><b>AI wording.</b> Write "B", "C" or "no AI" on your message page.</li>
+  <li><b>The other messages.</b> Write "yes, move them", "not now" or "move only …" on your message page.
+  <br><a class="open" href="https://claude.ai/artifact/Q3ykL6iFC9tVxVqQtjrwbD" target="_blank" rel="noopener">Open the message page</a></li>
+ </ol>
+ <p class="meta">You can answer one message for both 2 and 3, for example "B, yes move them".</p>
+</section>
+
+<p class="mono">For the developer, on the PC: D:\sim-bench-117\reports\2026-12-26_wording_mock\wording_mock.html · the wording file: D:\sim-bench-117\configs\wording\en.yaml</p>
+</main>

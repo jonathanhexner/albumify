@@ -33,6 +33,7 @@ from sim_bench.pipeline.run_spec import RunSpec
 from sim_bench.serving.job_store import JobStore
 from sim_bench.serving.run_output import RunOutput
 from sim_bench.serving.run_settings import RunSettings
+from sim_bench.utils.boundary_log import log_boundary
 from sim_bench.serving.pipeline_runner import SpecBuilder, SpecInputs, SpecResult
 
 logger = logging.getLogger(__name__)
@@ -71,6 +72,7 @@ def feature_cache_config():
 
 
 def run_pipeline(images: List[Path], plan: SpecResult, *, on_step: Optional[Callable] = None,
+                 on_step_start: Optional[Callable] = None,
                  on_progress: Optional[Callable[[str, float, str], None]] = None,
                  fail_fast: bool = True, album_name: Optional[str] = None,
                  inputs_root: Optional[Path] = None) -> Tuple[object, object]:
@@ -95,7 +97,8 @@ def run_pipeline(images: List[Path], plan: SpecResult, *, on_step: Optional[Call
                                       session, inputs_root=str(inputs_root) if inputs_root else None))
         context.album_name = album_name   # spec-088: names the export folder
         return context, execute_spec(plan.as_pipeline_spec(), context, fail_fast=fail_fast,
-                                     progress_cb=on_progress, on_step_complete=on_step)
+                                     progress_cb=on_progress, on_step_complete=on_step,
+                                     on_step_start=on_step_start)
     finally:
         session.close()
         engine.dispose()
@@ -151,8 +154,11 @@ class JobCurator:
                  runner: PipelineRunner = run_pipeline,
                  clock: Callable[[], str] = lambda: datetime.now(timezone.utc).isoformat(),
                  output_builder: OutputBuilder = RunOutput.from_context,
-                 db=None, persister=None):
+                 db=None, persister=None, start_guard: Optional[Callable[[], None]] = None):
+        """``start_guard``: called before the pipeline starts; raising fails the job with its message (the local
+        worker passes the free-commit check, SIGHTING-168)."""
         self._store = store
+        self._start_guard = start_guard
         self._db = db                       # ControlDB: live progress + heartbeat in the job row (spec-117 R5)
         self._persister = persister         # WorkerPersister: the worker writes the results (spec-117 R6)
         self._spec_builder = spec_builder or SpecBuilder()
@@ -161,40 +167,61 @@ class JobCurator:
         self._output_builder = output_builder
 
     def calc(self, inputs: CurateJobInputs) -> CurateJobResult:
+        with log_boundary("job curate", inputs.job_id):
+            return self._curate(inputs)
+
+    def _plan(self, inputs: CurateJobInputs):
+        """(the fixed run spec or None, the placed plan): the spec fixed at creation, else the named pipeline."""
+        spec = RunSpec.from_dict(inputs.run_spec) if inputs.run_spec else None
+        if spec:
+            return spec, self._spec_builder.place(spec, inputs.device)
+        return None, self._spec_builder.calc(SpecInputs(pipeline=inputs.pipeline, device=inputs.device))
+
+    def _progress(self, job_id: str, plan, n_sources: int):
+        from sim_bench.serving.db_progress import DbProgressWriter, NullProgress
+
+        return (DbProgressWriter(self._db, job_id, plan.steps, total=n_sources)
+                if self._db is not None else NullProgress())
+
+    def _curate(self, inputs: CurateJobInputs) -> CurateJobResult:
         store, job_id = self._store, inputs.job_id
         sources = store.input_images(job_id)   # validates job_id
         if not sources:
             return CurateJobResult(ok=False, job_id=job_id, device=inputs.device,
                                    error=f"job {job_id!r} has no staged inputs under "
                                          f"{store.paths(job_id).input_dir}")
-
-        spec = RunSpec.from_dict(inputs.run_spec) if inputs.run_spec else None
-        plan = self._spec_builder.place(spec, inputs.device) if spec else \
-            self._spec_builder.calc(SpecInputs(pipeline=inputs.pipeline, device=inputs.device))
+        planned = self._plan(inputs)
+        spec, plan = planned
         logger.info("job %s: %d inputs, pipeline=%s device=%s (%d steps)",
                     job_id, len(sources), inputs.pipeline, inputs.device, len(plan.steps))
-
-        from sim_bench.serving.db_progress import DbProgressWriter, NullProgress
-
-        progress = (DbProgressWriter(self._db, job_id, plan.steps, total=len(sources))
-                    if self._db is not None else NullProgress())
+        progress = self._progress(job_id, plan, len(sources))
         try:
-            with progress:
-                context, result = self._runner(sources, plan, on_step=progress.on_step,
-                                               on_progress=progress.on_fraction,
-                                               inputs_root=store.inputs.root,
-                                               fail_fast=spec.fail_fast if spec else True,
-                                               album_name=spec.album_name if spec else None)
-                out = self._finish(inputs, plan, sources, context, result)
-                if out.ok and self._persister is not None:
-                    progress.set_stage("saving results")
-                    out = self._persist(inputs, out)
+            if self._start_guard is not None:     # SIGHTING-168: a local worker refuses a run the PC cannot hold
+                self._start_guard()
+            out = self._run(inputs, planned, sources, progress)
         except Exception as e:
             if self._persister is not None:
                 self._persister.fail(job_id, f"{type(e).__name__}: {e}")
             raise
         if not out.ok and self._persister is not None:
             self._persister.fail(job_id, out.error, out.failed_step)
+        return out
+
+    def _run(self, inputs: CurateJobInputs, planned: tuple, sources: List[Path], progress) -> CurateJobResult:
+        """The pipeline, the album and result files, then (a worker with a persister) the results saved;
+        ``planned`` is ``_plan``'s (run spec or None, plan)."""
+        spec, plan = planned
+        with progress:
+            context, result = self._runner(sources, plan, on_step=progress.on_step,
+                                           on_step_start=progress.on_start,
+                                           on_progress=progress.on_fraction,
+                                           inputs_root=self._store.inputs.root,
+                                           fail_fast=spec.fail_fast if spec else True,
+                                           album_name=spec.album_name if spec else None)
+            out = self._finish(inputs, plan, sources, context, result)
+            if out.ok and self._persister is not None:
+                progress.set_stage("saving results")
+                out = self._persist(inputs, out)
         return out
 
     def _persist(self, inputs: CurateJobInputs, out: CurateJobResult) -> CurateJobResult:
@@ -258,18 +285,24 @@ class JobCurator:
         if not write_crops:
             return self._store.write_results(job_id, bundle.manifest(), bundle.embeddings,
                                              bundle.embedding_face_ids, {})
-        crops = {fid: data for fid, data in
-                 ((fid, _encode_crop(arr)) for fid, arr in bundle.crops.items()) if data}
-        uncropped = [f for f in bundle.faces if f["face_id"] not in crops]
-        if uncropped:
-            # align_faces skips gate-rejected faces, so those have no crop by design; only a
-            # face that reached a person without a crop is worth a warning
-            in_person = sum(f["person_id"] is not None for f in uncropped)
-            log = logger.warning if in_person else logger.info
-            log("job %s: %d of %d faces have no aligned crop (%d of them assigned to a person)",
-                job_id, len(uncropped), len(bundle.faces), in_person)
+        crops = _encoded_crops(job_id, bundle)
         return self._store.write_results(job_id, bundle.manifest(), bundle.embeddings,
                                          bundle.embedding_face_ids, crops)
+
+
+def _encoded_crops(job_id: str, bundle) -> Dict:
+    """Face id -> JPEG of its aligned crop; faces without one are logged (a warning only if one is in a person)."""
+    crops = {fid: data for fid, data in
+             ((fid, _encode_crop(arr)) for fid, arr in bundle.crops.items()) if data}
+    uncropped = [f for f in bundle.faces if f["face_id"] not in crops]
+    if uncropped:
+        # align_faces skips gate-rejected faces, so those have no crop by design; only a
+        # face that reached a person without a crop is worth a warning
+        in_person = sum(f["person_id"] is not None for f in uncropped)
+        log = logger.warning if in_person else logger.info
+        log("job %s: %d of %d faces have no aligned crop (%d of them assigned to a person)",
+            job_id, len(uncropped), len(bundle.faces), in_person)
+    return crops
 
 
 def _encode_crop(aligned) -> Optional[bytes]:

@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#feature-specification-geo-temporal-album-enrichment"
+id="toc-feature-specification-geo-temporal-album-enrichment">Feature
+Specification: Geo-Temporal Album Enrichment</a>
+<ul>
+<li><a href="#problem-statement" id="toc-problem-statement">Problem
+Statement</a></li>
+<li><a href="#core-concept" id="toc-core-concept">Core Concept</a></li>
+<li><a href="#integration-areas" id="toc-integration-areas">Integration
+Areas</a></li>
+<li><a href="#user-stories" id="toc-user-stories">User Stories</a></li>
+<li><a href="#algorithm" id="toc-algorithm">Algorithm</a></li>
+<li><a href="#edge-cases" id="toc-edge-cases">Edge Cases</a></li>
+<li><a href="#requirements" id="toc-requirements">Requirements</a></li>
+<li><a href="#new-dependencies" id="toc-new-dependencies">New
+Dependencies</a></li>
+<li><a href="#ui-mock" id="toc-ui-mock">UI Mock</a></li>
+<li><a href="#open-questions" id="toc-open-questions">Open
+Questions</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="feature-specification-geo-temporal-album-enrichment">Feature
+Specification: Geo-Temporal Album Enrichment</h1>
+<p><strong>Created</strong>: 2026-05-01 <strong>Status</strong>: Parked
+2026-12-28 (was: In Progress) (Slice 1 done — see PLAN.md / tasks.md)
+<strong>Spec</strong>: 022</p>
+<hr />
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Photos in an album are treated as a flat set. The pipeline clusters
+by visual similarity and face identity, but has zero awareness of
+<strong>when</strong> and <strong>where</strong> photos were taken. A
+1000-photo album from a year of travel is presented without any
+geographic or temporal structure.</p>
+<p><strong>Current state</strong>: <code>DateTimeOriginal</code> is read
+for cache key generation (<code>image_cache.py</code>) and discarded.
+GPS is never extracted. No time or location grouping exists.</p>
+<p><strong>Goal</strong>: Extract geo/time metadata per image, add a
+geo-temporal clustering layer to the pipeline (above the existing
+scene/face clustering), enrich album views with location segments sorted
+by date, and auto-generate positive-sentiment descriptions per
+segment.</p>
+<hr />
+<h2 id="core-concept">Core Concept</h2>
+<p>A new clustering dimension that sits <strong>above</strong> the
+current scene clustering hierarchy:</p>
+<pre><code>Album
+  |-- Geo-temporal segment (&quot;Dubai, May 2022&quot; / &quot;Austrian Alps, June 2022&quot;)
+  |     |-- Scene clusters (existing)
+  |     |     |-- Photos (sorted by date)
+  |     |-- Face clusters (existing)
+  |
+  |-- Unsorted (photos without metadata)</code></pre>
+<h3 id="adaptive-clustering-strategy">Adaptive Clustering Strategy</h3>
+<p>The algorithm picks the best segmentation axis based on the data:</p>
+<table>
+<thead>
+<tr>
+<th>Data shape</th>
+<th>Strategy</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multiple locations, spread over time</td>
+<td><strong>Geo-first</strong>: cluster by location, then sort by date
+within each</td>
+<td>Year of travel photos</td>
+</tr>
+<tr>
+<td>Single location, spread over time</td>
+<td><strong>Time-first</strong>: cluster by time gaps</td>
+<td>All photos from home, over months</td>
+</tr>
+<tr>
+<td>Multiple locations, same time window</td>
+<td><strong>Geo-first</strong>: cluster by location</td>
+<td>Multi-city conference week</td>
+</tr>
+<tr>
+<td>Single location, single time window</td>
+<td><strong>No segmentation</strong>: one segment</td>
+<td>Weekend birthday party</td>
+</tr>
+</tbody>
+</table>
+<p>The strategy is chosen automatically, but the user can override via
+config.</p>
+<h3 id="location-clustering">Location Clustering</h3>
+<p>Neighboring towns should group together — "Tel Aviv" and "Herzliya"
+are one segment, not two. Use hierarchical clustering on GPS coordinates
+with a configurable radius (default: ~30 km). This avoids fragmentation
+from minor location changes within a region.</p>
+<hr />
+<h2 id="integration-areas">Integration Areas</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Area</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Metadata Extraction</strong></td>
+<td>New pipeline step: read EXIF GPS + DateTime per image, persist in
+context</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Geo-Temporal Clustering</strong></td>
+<td>New pipeline step: segment images by location + time, before scene
+clustering</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Location Enrichment</strong></td>
+<td>Reverse-geocode GPS to city/country, match nearby landmarks</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Segment Description</strong></td>
+<td>Auto-generate short positive-sentiment label per segment</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Album View</strong></td>
+<td>Show segments when browsing album photos (Results page, Explore
+page)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Album Card</strong></td>
+<td>Enrich album summary with location/date overview</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="user-stories">User Stories</h2>
+<h3 id="us1--geo-temporally-segmented-album-browsing-p1">US1 —
+Geo-temporally segmented album browsing (P1)</h3>
+<p>When I view an album's results, photos are grouped into segments by
+location and date instead of shown as a flat gallery. Each segment has a
+descriptive label, date range, and photo count.</p>
+<p><strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li>Photos with GPS cluster by geographic proximity (neighboring towns
+grouped)</li>
+<li>Within a geo cluster, photos are sorted by capture date</li>
+<li>If all photos are from one location, segment by time gaps
+instead</li>
+<li>Photos without metadata appear in an "Unsorted" group at the
+end</li>
+<li>Each segment shows: auto-generated description, date range, photo
+count</li>
+</ul>
+<h3 id="us2--segment-detail-with-location-context-p1">US2 — Segment
+detail with location context (P1)</h3>
+<p>Each segment shows location information: city/country name, nearby
+famous landmark (if any), and a small map with photo location pins.</p>
+<p><strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li>Reverse-geocoded city/country name shown per segment</li>
+<li>If a famous landmark is within radius of segment centroid, show its
+name as a badge</li>
+<li>Small map (folium/Leaflet) showing photo pins, auto-zoomed to
+fit</li>
+<li>People detected within that segment's photos are listed</li>
+</ul>
+<h3 id="us3--positive-sentiment-description-per-segment-p1">US3 —
+Positive-sentiment description per segment (P1)</h3>
+<p>Each segment gets a short, warm, auto-generated description based on
+structured signals (location, people, time of day, season) — not an LLM
+call.</p>
+<p><strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li>Description is 1 sentence, ~10-15 words, positive sentiment</li>
+<li>Uses location name, landmark, people count, season/time signals</li>
+<li>Examples:
+<ul>
+<li>"A magical week exploring Dubai's stunning skyline"</li>
+<li>"Beautiful family moments in the Austrian Alps"</li>
+<li>"Lovely evening gathering, July 2022" (no GPS case)</li>
+</ul></li>
+</ul>
+<h3 id="us4--configurable-thresholds-p2">US4 — Configurable thresholds
+(P2)</h3>
+<p><strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li><code>pipeline.yaml</code> exposes: <code>time_gap_hours</code>
+(default: 8), <code>geo_radius_km</code> (default: 30),
+<code>min_segment_size</code> (default: 2)</li>
+<li>UI controls in Configure &amp; Run page</li>
+</ul>
+<h3 id="us5--album-card-enrichment-p2">US5 — Album card enrichment
+(P2)</h3>
+<p>Album cards/summary show a location overview — e.g. "3 locations:
+Dubai, Innsbruck, Paris" and date span.</p>
+<h3 id="us6--manual-segment-editing-p3">US6 — Manual segment editing
+(P3)</h3>
+<p>Rename, merge, or split auto-detected segments.</p>
+<hr />
+<h2 id="algorithm">Algorithm</h2>
+<h3 id="step-1-extract-metadata">Step 1: Extract Metadata</h3>
+<ul>
+<li>Read EXIF per image: <code>DateTimeOriginal</code>,
+<code>GPSInfo</code> (lat/lon), <code>OffsetTimeOriginal</code></li>
+<li>Output: per-image <code>(timestamp, lat, lon)</code> tuples. Missing
+fields → <code>None</code>.</li>
+</ul>
+<h3 id="step-2-geo-temporal-segmentation">Step 2: Geo-Temporal
+Segmentation</h3>
+<pre><code>1. Partition images into: has_geo (GPS+time), has_time_only, has_nothing
+2. For has_geo images:
+   a. Cluster GPS coordinates using hierarchical clustering (geo_radius_km)
+   b. Within each geo cluster, sort by timestamp
+   c. Split on time gaps &gt; time_gap_hours → sub-segments
+3. For has_time_only images:
+   a. Sort by timestamp
+   b. Split on time gaps &gt; time_gap_hours
+4. Merge singletons into nearest adjacent segment
+5. Per segment: compute centroid, reverse-geocode, match landmark, generate description
+6. has_nothing → &quot;Unsorted&quot; group</code></pre>
+<h3 id="reverse-geocoding">Reverse Geocoding</h3>
+<ul>
+<li>Offline via <code>reverse_geocoder</code> (GeoNames dataset,
+KD-tree, no API keys, ~15 MB)</li>
+</ul>
+<h3 id="landmark-matching">Landmark Matching</h3>
+<ul>
+<li>Bundled lightweight dataset (~1000 major world landmarks with
+lat/lon/name)</li>
+<li>Match if segment centroid is within radius (default: 2 km city, 10
+km natural)</li>
+</ul>
+<h3 id="map-display">Map Display</h3>
+<ul>
+<li><code>folium</code> (Leaflet.js wrapper) embedded in Streamlit via
+<code>st.components.v1.html()</code></li>
+<li>OpenStreetMap tiles (free, no API key)</li>
+<li>Auto-zoom to fit segment's photo pins</li>
+</ul>
+<hr />
+<h2 id="edge-cases">Edge Cases</h2>
+<ul>
+<li><strong>No EXIF at all</strong>: "Unsorted" group. Pipeline must not
+fail.</li>
+<li><strong>Timestamps but no GPS</strong>: Time-gap segmentation only.
+No map, no landmark.</li>
+<li><strong>GPS but no timestamps</strong>: Geo clustering only, no date
+sorting within segment.</li>
+<li><strong>Neighboring towns</strong>: Hierarchical clustering with
+geo_radius_km handles this.</li>
+<li><strong>Timezone ambiguity</strong>: Local time is fine — we need
+relative ordering, not absolute.</li>
+<li><strong>HEIC files</strong>: Supported via
+<code>pillow-heif</code>.</li>
+<li><strong>Invalid dates</strong>: Reject &lt; 1990 or &gt; today + 1
+day → "Unsorted".</li>
+<li><strong>10k+ photos</strong>: Offline geocoder is O(log n) per
+query. Batch and cache.</li>
+<li><strong>Privacy</strong>: GPS stays local. Only network call is map
+tile requests at display time.</li>
+</ul>
+<hr />
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-001</td>
+<td>Pipeline step <code>extract_metadata</code>: EXIF GPS + DateTime per
+image</td>
+</tr>
+<tr>
+<td>FR-002</td>
+<td>Pipeline step <code>geo_temporal_cluster</code>: segments images
+before scene clustering</td>
+</tr>
+<tr>
+<td>FR-003</td>
+<td>Hierarchical location clustering with configurable radius</td>
+</tr>
+<tr>
+<td>FR-004</td>
+<td>Adaptive strategy: geo-first vs time-first based on data shape</td>
+</tr>
+<tr>
+<td>FR-005</td>
+<td>Offline reverse geocoding (no API keys)</td>
+</tr>
+<tr>
+<td>FR-006</td>
+<td>Landmark matching against bundled dataset</td>
+</tr>
+<tr>
+<td>FR-007</td>
+<td>Auto-generated positive-sentiment description per segment</td>
+</tr>
+<tr>
+<td>FR-008</td>
+<td>Segments shown in album results view with map + landmark</td>
+</tr>
+<tr>
+<td>FR-009</td>
+<td>Album card enriched with location/date summary</td>
+</tr>
+<tr>
+<td>FR-010</td>
+<td>Configurable thresholds in pipeline.yaml</td>
+</tr>
+<tr>
+<td>FR-011</td>
+<td>Graceful degradation when EXIF data is missing</td>
+</tr>
+<tr>
+<td>NFR-001</td>
+<td>Metadata extraction &lt; 2s for 1000 images</td>
+</tr>
+<tr>
+<td>NFR-002</td>
+<td>No external API calls during pipeline execution</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="new-dependencies">New Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Purpose</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reverse_geocoder</code></td>
+<td>Offline GPS to city/country</td>
+<td>~15 MB</td>
+</tr>
+<tr>
+<td><code>folium</code></td>
+<td>Map widget (Leaflet.js, OpenStreetMap tiles)</td>
+<td>~1 MB</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="ui-mock">UI Mock</h2>
+<p>See <code>specs/022-trip-detection/mock.html</code> — shows album
+results view with geo-temporal segments, landmark badges, map panels,
+and people list per segment.</p>
+<hr />
+<h2 id="open-questions">Open Questions</h2>
+<ol type="1">
+<li><strong>Landmark dataset</strong>: Curate our own or find an
+existing lightweight one?</li>
+<li><strong>Description generation</strong>: Template-only for V1, or
+optionally use LLM?</li>
+<li><strong>Pipeline ordering</strong>: <code>extract_metadata</code>
+runs right after <code>discover_images</code>.
+<code>geo_temporal_cluster</code> runs before
+<code>cluster_scenes</code>. Confirm?</li>
+<li><strong>Album subdivision</strong>: Should we support splitting a
+large album into sub-albums by geo segment? (V2 candidate)</li>
+</ol>
+</div>
+</body>
+</html>

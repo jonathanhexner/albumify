@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec-126 Code review gate v2</title>
+<style>
+/* One reading column: the CEO layer is always visible, then one tab per audience, each with drill-downs. */
+:root{--bg:#f3f5f8;--surface:#fff;--sunk:#e8ecf2;--fg:#16202e;--muted:#566377;--line:#d3dae4;--accent:#2448a8;
+  --ok:#22744a;--bad:#a83232;--warn:#9a6200;--new:#e2f3e7;--chg:#fbf0d9}
+@media (prefers-color-scheme:dark){:root{--bg:#10151d;--surface:#171e29;--sunk:#1e2734;--fg:#e4e9f1;--muted:#97a3b6;
+  --line:#2c3746;--accent:#8eaaf5;--ok:#6cc595;--bad:#ee8a8a;--warn:#e2ad55;--new:#173324;--chg:#3a2f17;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,"Segoe UI",sans-serif;padding:0 16px 64px}
+main{max-width:960px;margin:0 auto;display:grid;gap:28px}
+header{padding:32px 0 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.15}
+h2{margin:0;font-size:20px} h3{margin:0;font-size:16px}
+p{margin:0;max-width:70ch}
+code{font:13px ui-monospace,Consolas,monospace;background:var(--sunk);padding:1px 4px;border-radius:4px}
+.meta{color:var(--muted);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:12px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.num{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.num b{display:block;font-size:28px;line-height:1.1}
+.num span{color:var(--muted);font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-size:14px;background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;
+  color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent);font-weight:600}
+.layer{display:none;gap:14px} .layer.on{display:grid}
+details{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.new{background:var(--new)} .chg{background:var(--chg)}
+.fail{color:var(--bad);font-weight:600} .pass{color:var(--ok);font-weight:600}
+pre{background:var(--sunk);padding:12px;border-radius:8px;overflow:auto;font:13px/1.4 ui-monospace,Consolas,monospace;margin:0}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="meta">spec-126 · owner decision 35 · 2027-01-01 · status: Implemented (REVIEW.md: 0 High)</div>
+  <h1>Code review gate v2: every changed module gets a scorecard</h1>
+  <p class="meta">Source of truth: <a href="spec.html">spec.md</a> · <a href="tasks.html">tasks</a> ·
+    <a href="updates.html">updates</a> · <a href="baseline_scorecard.md">baseline scorecard</a></p>
+</header>
+
+<section class="card" aria-labelledby="ceo">
+  <h2 id="ceo">L1 · What, why now, recommendation</h2>
+  <p><b>What:</b> one command, <code>python -m scripts.review_gate</code>, measures every new or changed module:
+    branching, nesting, swallowed errors, size, copy-paste, domain code leaking into generic parts, and logging at
+    the entry points. A reviewer then rates each module on SOLID (five design principles) 1-5.</p>
+  <p><b>Why now:</b> you asked on 2027-01-01 to review code along the way. The service is growing fast (spec-120 alone
+    touched 56 modules); the numbers below show the debt is real.</p>
+  <p><b>Recommendation:</b> make the scorecard mandatory in every review (done in checklist section 9) and ticket
+    the worst 10 of the baseline as follow-ups. Option not taken: fail CI on it today; the baseline would block
+    every merge until the debt is paid.</p>
+  <div class="nums">
+    <div class="num"><b>56</b><span>modules changed by spec-120</span></div>
+    <div class="num"><b class="fail">78</b><span>hard fails in that baseline</span></div>
+    <div class="num"><b>4</b><span>domain leaks found in the repo today</span></div>
+    <div class="num"><b class="pass">0</b><span>fails in the gate's own code</span></div>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-l="eng">L2 · Head of SW engineering</button>
+  <button role="tab" aria-selected="false" data-l="arch">L3 · App architect</button>
+  <button role="tab" aria-selected="false" data-l="app">L4 · App designer</button>
+  <button role="tab" aria-selected="false" data-l="prod">L4 · Product designer</button>
+</nav>
+
+<section class="layer on" id="eng">
+  <h2>Plan, checks, risks</h2>
+  <table>
+    <tr><th>Rule</th><th>Fails when</th></tr>
+    <tr><td>Complexity per function (radon)</td><td>above 10</td></tr>
+    <tr><td>Nesting depth</td><td>above 3 (an elif chain is one level)</td></tr>
+    <tr><td>Swallowed exceptions</td><td>bare <code>except:</code>, broad except that only passes</td></tr>
+    <tr><td>Module size</td><td>over 300 lines without a <code>Size note:</code>; step file over 80</td></tr>
+    <tr><td>Duplicates</td><td>a block of 11+ lines repeated</td></tr>
+    <tr><td>Domain leaks (import-linter)</td><td>a generic package imports a domain package</td></tr>
+    <tr><td>Telemetry</td><td>a new route / Modal function / job handler without start, end, error and id logs</td></tr>
+  </table>
+  <details><summary>How we know it works</summary>
+    <p>18 tests in <code>tests/scripts/test_review_gate.py</code> (no network); 180 tests green around it; the gate
+      passes its own code; a real run over spec-120 found the numbers above.</p></details>
+  <details><summary>Risks</summary>
+    <p>Telemetry and swallow rules read code shape, not intent: a reviewer can overrule a finding in REVIEW.md with one
+      line of evidence. The offline duplicate finder is stricter than jscpd (exact lines only).</p></details>
+  <details><summary>Worst 10 in the baseline</summary>
+    <p>See <a href="updates.html">updates.md</a>. Top three: <code>run_output.build_image_metrics</code> complexity 43;
+      21 public API routes with no logging; the public API importing the frozen owner API.</p></details>
+</section>
+
+<section class="layer" id="arch">
+  <h2>Shape of the code</h2>
+  <pre>ReviewGate.calc(GateInputs)
+  -> ChangedFiles.calc        files changed since the merge base (+ their base text)
+  -> for each Check: calc(CheckInputs) -> CheckResult(findings, metrics)
+       SizeCheck  ComplexityCheck  ExceptionCheck  TypeScriptCheck
+       DuplicateCheck  LeakCheck  TelemetryCheck
+  -> ScorecardWriter.calc     ASCII Markdown + empty SOLID table
+  -> exit 1 if any FAIL in a changed module</pre>
+  <details><summary>Files</summary>
+    <table>
+      <tr class="new"><td><code>scripts/review_gate.py</code></td><td>gate + CLI</td></tr>
+      <tr class="new"><td><code>scripts/review_gate_lib/*.py</code></td><td>one check per file, shared types, scorecard</td></tr>
+      <tr class="chg"><td><code>pyproject.toml</code></td><td>3 import-linter contracts</td></tr>
+      <tr class="chg"><td><code>setup.cfg</code></td><td>dev extras radon, import-linter</td></tr>
+      <tr class="chg"><td><code>CODE_REVIEW_CHECKLIST.md</code>, <code>code-review.md</code></td><td>section 9, gate step</td></tr>
+    </table></details>
+  <details><summary>Generic vs domain packages (the leak contracts)</summary>
+    <p>Generic: storage, utils, config, logging, the pipeline engine (base, builder, cache handler, config, context,
+      executor, registry, serializers). Domain: face_cluster, pipeline steps, album, scene and face pipelines, public
+      API, serving, control, the owner API. Plus: the public API must not import the owner API.</p></details>
+</section>
+
+<section class="layer" id="app">
+  <h2>Screens</h2>
+  <p>No screen changes. The gate is a developer tool; its output is a Markdown file in each spec folder.</p>
+</section>
+
+<section class="layer" id="prod">
+  <h2>Flows and product decisions</h2>
+  <p>No user-facing flow changes. The one process change: every review now carries the scorecard, SOLID scores of 3
+    or more, and a ticket for every 3.</p>
+</section>
+</main>
+<script>
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.layer').forEach(l => l.classList.toggle('on', l.id === b.dataset.l));
+}));
+</script>
+</body>
+</html>

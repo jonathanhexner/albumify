@@ -45,6 +45,12 @@ class InputStore:
         digest.update(f"|{STAGING_VERSION}".encode())
         return f"{digest.hexdigest()[:16]}/{Path(original).stem}.jpg"
 
+    def key_for_bytes(self, data: bytes, stem: str) -> str:
+        """:meth:`key_for` of a photo held in memory (an upload): the same bytes give the same key."""
+        digest = hashlib.sha256(data)
+        digest.update(f"|{STAGING_VERSION}".encode())
+        return f"{digest.hexdigest()[:16]}/{stem}.jpg"
+
     def path(self, key: str) -> Path:
         if not _KEY.match(key or ""):
             raise ValueError(f"invalid input key {key!r}")

@@ -107,7 +107,7 @@ def get_pipeline_status(job_id: str, service: PipelineService = Depends(_pipelin
     if run is None:
         raise HTTPException(status_code=404, detail="Pipeline run not found")
 
-    total_steps = len(run.steps) if run.steps else None
+    total_steps = service.n_steps(run)
 
     status = dict(
         job_id=run.id,
@@ -116,7 +116,7 @@ def get_pipeline_status(job_id: str, service: PipelineService = Depends(_pipelin
         current_step=run.current_step,
         progress=run.progress,
         message=run.error_message,
-        completed_steps=run.completed_steps,
+        completed_steps=service.steps(run),
         total_steps=total_steps,
         created_at=run.created_at,
         started_at=run.started_at

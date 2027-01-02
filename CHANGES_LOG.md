@@ -2,6 +2,406 @@
 
 **Purpose**: Track all code modifications with timestamps for debugging and history.
 
+### 2027-01-02 [PERF] SIGHTING-172: public upload staging 1.07 -> 0.13 s a photo on Modal (1,000 photos ~2.2 min, target 15)
+**Files**: `sim_bench/serving/upload_stager.py`, `sim_bench/serving/staging.py`, `sim_bench/storage/object_store.py`, `scripts/public_upload_trial.py` (--start),
+`tests/serving/test_upload_stager.py` (ut_FasterStaging, 8), `docs/architecture/{classes,data_flow}.html`, SIGHTINGS, spec-120 updates
+**Change**: originals read (R2 GET + decode + copies) in 4 threads, accepted in upload order; reduced JPEG decode for the view copy of photos
+already staged; the 768 px input unchanged byte for byte (STAGING_VERSION kept); R2 pool 21. Cost $0.07. Merged from fix/172-staging-speed.
+**Reason**: spec-120 proof run check 5 missed the 15 min target for 1,000 large originals.
+
+### 2027-01-01 [TEST] spec-120 proof run: real checks 1-10 on Neon, R2 and Modal; SIGHTING-171 fix
+**Files**: `tests/_db.py` (SharedPostgres: schema once per child session, shared engine, rows cleared in one statement), `tests/conftest.py`,
+`tests/storage/test_neon_parity.py` (8 shards), `configs/pipeline.yaml` (minimal_pipeline gains extract_geo_metadata),
+`tests/serving/test_pipeline_runner.py`, `scripts/public_upload_trial.py --probe`, `sim_bench/serving/modal_app.py` (deploy comment), spec-120 updates/REVIEW, SIGHTINGS
+**Change**: 9 of 10 checks pass (health + 401, 50-photo trial, re-run, 1,000-photo album reads 0.10 s, Neon sleeps, delete + 31-day sweep
+empties R2, 0 secret hits, 200-photo close-out); SIGHTING-160 and 164 resolved; Neon parity 118 -> 16.5 min. Open: staging 1,000 photos
+~18.7 min vs 15 (SIGHTING-172); R2 CORS needs an admin token. Modal redeployed from this branch. Cost ~$0.23. Merged from lane/120-proof-run.
+**Reason**: spec-120's last gate before main (owner decisions 22, 36).
+
+### 2027-01-01 [BUGFIX] SIGHTING-170: sharp photos scored 0.00 on 768 px copies; unscored photos kept; memory telemetry; no photo names in logs
+**Files**: `sim_bench/quality_assessment/{noise_robust,rule_based,photo_scoring,quality_filter}.py`, `sim_bench/pipeline/steps/{score_iqa,filter_quality}.py`,
+`sim_bench/pipeline/context.py`, `sim_bench/serving/{staging,upload_stager,db_progress,curate_job,runners}.py`, `sim_bench/utils/memory_telemetry.py` (new),
+`sim_bench/pipeline/executor.py`, `sim_bench/control/{models,run_steps}.py`; tests `tests/quality_assessment/test_unscored_photos.py`,
+`tests/utils/test_memory_telemetry.py`, `tests/serving/test_upload_stager.py`
+**Change**: noise estimate read only from flat patches (the spec-098 one read 768 px texture as noise and zeroed sharp photos); score cache
+`rule_based_v3`; an unreadable photo is "unscored", never 0.0, and is kept; pillow-heif registered in the scorer and folder staging; one memory
+line per step + `run_steps.peak_rss_mb`; local runs refuse to start below `ALBUMIFY_MIN_FREE_COMMIT_GB` (default 6); upload stager logs counts,
+not names (G7). Re-scored rejects: Germany 67 of 138 now pass, Slovakia 53 of 89. Merged from fix/170-heic-telemetry.
+**Reason**: Germany/Slovakia labelling reviews found sharp photos removed as blurry; local crashes had no memory trail; privacy rule.
+
+### 2027-01-01 [REFACTOR] spec-120 passes code-review gate v2 (owner decision 35): 76 FAIL -> 0, no behaviour change
+**Files**: ~40 changed, 14 new: `sim_bench/logging/boundary.py`-style `log_boundary` helper + public API request middleware, Modal
+functions and 7 job handlers wrapped; `album/best_picker.py` + `album/scene_clusterer.py` (thin `select_best` 41 lines,
+`cluster_scenes` 31), `serving/run_rows` (deleter no longer imports the owner API), `album_repo` split, `JobService.run` split,
+`build_image_metrics` split, `pipeline/isolation.py`, `Limits` table; gate: routes count as logged under `install_boundary_logging`;
+`pyproject.toml` contract reclassifies `pipeline.context` (ticket G1); tests `test_request_log.py`; spec-120 REVIEW/updates/tasks, TODO G1-G7
+**Change**: old-vs-new equivalence checks (build_image_metrics 3000 cases, select_best 1500 runs, remap, normalize, prd_lint on 121
+specs), full suite 2427 passed / 0 failed, Budapest 11 passed. SIGHTING-169 (busy-PC Playwright wait) fixed. Merged from lane/120-gate-v2-debt.
+**Reason**: owner: every new or modified module must pass the gate before merge.
+
+### 2027-01-01 [BUGFIX] spec-125 R5: labelling pages for cloud runs
+**Files**: `scripts/picks_review/run_source.py`, `scripts/build_picks_review.py`, `scripts/picks_review/agent_review.md`,
+`tests/scripts/test_{run_source,build_picks_review}.py`
+**Change**: `--db` takes a SQLite path, a SQLAlchemy URL or `neon`; one named-parameter query for both; without the run's face
+export the People tab is cut from the photos using the DB's face boxes. Germany page built (780 photos, 387 picks, 8 people;
+blind agent flags 309 keep / 78 drop / 18 miss). Merged from fix/125-labels-from-neon.
+**Reason**: the Germany run lives in Neon and its face export is not on this PC.
+
+### 2027-01-01 [FEATURE] spec-122 W1 (decisions 30, 34, 39): website skeleton, recorded feed, private tester app v0
+**Files**: `web/**` (Next.js app: AlbumFeed with live ApiClient + RecordedFeed, LinkSigner, security headers, optional Clerk; screens:
+albums, album with Best 5-50/All and moments, photo view with swipe/keys/Save, people + rename, left out), `web/scripts/predeploy.mjs`
+(privacy check, R2 upload, verify), `.github/workflows/tests.yml` (web-unit job), `.gitignore` (`!web/lib/`), `specs/122-public-website/*`
+**Change**: vitest 35 + Playwright 32 (tap counts vs Google Photos T1-T5, T8: none above Google); ESLint complexity 10; gate v2 PASS.
+Tester app https://albumify-tester.vercel.app behind Vercel login on every address (protection `all`, no bypass secret); images in
+private R2 with 1-hour signed links. Merged from lane/122-web-skeleton.
+**Reason**: owner decisions 30 (mock = real app on recorded albums), 34 (Google Photos floor), 39 (private tester deploys).
+
+### 2027-01-01 [BUGFIX] SIGHTING-167: one models folder (ALBUMIFY_MODELS_DIR) and a pre-run model check
+**Files**: `sim_bench/model_hub/models_dir.py` (new), `sim_bench/pipeline/model_check.py` (new), `sim_bench/triage/content.py`,
+`sim_bench/occlusion_bench/scorer.py`, `sim_bench/image_quality_models/{ava,siamese}_model_wrapper.py`,
+`sim_bench/album/services/face_embedding_service.py`, `sim_bench/pipeline/steps/{score_ava,score_occlusion,select_best,triage_content}.py`,
+`sim_bench/api/services/pipeline_service.py`, `tests/pipeline/test_model_files.py` (new), `tests/api/test_pipeline_service_runners.py`, `README.md`,
+`docs/project/{SIGHTINGS,LEARNINGS}.md`; also `scripts/picks_review/*` (agent notes on review cards)
+**Change**: every model loader resolves files through one folder (env `ALBUMIFY_MODELS_DIR`, default `<repo>/models`); a local run
+with missing model files is refused at start naming each file; `score_ava` compacted, `PipelineService.live` split (gate v2).
+**Reason**: worktrees and new checkouts lack the git-ignored 2.9 GB RAM++ model, so runs failed mid-way (Budapest recording).
+
+### 2027-01-01 [FEATURE] spec-126 code-review gate v2: a scorecard for every changed module (owner decision 35)
+**Files**: `scripts/review_gate.py`, `scripts/review_gate_lib/`, `tests/scripts/test_review_gate.py`, `pyproject.toml` (import-linter
+contracts), `setup.cfg` (dev extras radon, import-linter), `docs/guides/CODE_REVIEW_CHECKLIST.md` (section 9),
+`.claude/commands/code-review.md`, `.claude/agents/spec-implementer.md` + `CLAUDE.md` (9 sections), `specs/126-review-gate-v2/`
+**Change**: `python -m scripts.review_gate --base main` checks complexity, nesting, swallowed exceptions, size, duplicates, domain
+leaks and boundary logging for every changed module and leaves a SOLID table for the reviewer; exit 1 on any FAIL. Baseline over the
+spec-120 work: 56 modules, 78 FAIL, 69 WARN (worst: `run_output.build_image_metrics` complexity 43; 21 public API routes without logging).
+Merged from lane/126-review-gate-v2.
+**Reason**: owner, 1 Jan: review every new/modified module for SOLID, domain leaks, branches, telemetry, size and duplication.
+
+### 2027-01-01 [FEATURE] spec-125 W1-W3: Gate 1 yardstick, labelling page for any run, agent pre-review
+**Files**: `scripts/score_review.py`, `scripts/build_picks_review.py`, `scripts/picks_review/{run_source,labels,score_report}.py`,
+`scripts/picks_review/{review.html,agent_review.md}`, `reports/2026-11-13_slovakia26_picks_review/build_review.py` (thin call),
+`tests/scripts/test_{score_review,run_source,labels,build_picks_review}.py`, `reports/2027-01-01_gate1_baseline/`
+**Change**: score any run against the owner's labels (Best 10/30/all, missed, unjudged, Gate 1 verdict, agent-vs-owner table);
+build a labelling folder for any run. Slovakia26 run 52776cc5 reproduces 10/10, 28/30, 219/299 (Gate 1 pass). Merged from lane/125-gate1-score.
+**Reason**: spec-125 (owner decisions 31-33): Gate 1 on three trips before launch.
+
+### 2027-01-01 [DOCS] Google Photos study: UI yardstick for the website (decision 34)
+**Files**: `docs/project/ux/google_photos_study/{study.html,study.md,personas.md,tasks.md,scorecard_template.md,mock_v7_gaps.md}` (screenshots untracked)
+**Change**: 12 tasks with Google Photos tap baselines (phone 75, desktop 36), 3 personas, a round scorecard, and the mock v7 gaps: it fails 5 of 12 tasks, 3 of them dead ends (save photo, save Best 30, restore after delete).
+**Reason**: owner decision 34: no task may be worse than Google Photos.
+
+### 2027-01-01 [DOCS] Owner decisions 30-35: launch only when ready, tester app early, algorithm now, review gate v2
+**Files**: `ROADMAP.md` (decisions 30-35, Stage A back before launch), `docs/project/roadmap_next_2027-01.html` (v3: clickable boxes and items, answers, tester app section)
+**Change**: owner answered 1A 2A 3B 4A 5A; Gate 1 on all 3 trips and the Google Photos floor now gate launch; a private tester app is added.
+**Reason**: owner, 1 Jan: "we launch only when we're really ready ... I do want to get out tester apps as quickly as possible".
+
+### 2027-01-01 [DOCS] spec-118 Implemented; spec-125 drafted
+**Files**: `specs/118-album-tiers-gate1/{spec,updates}.md`, `specs/125-gate1-three-trips/*`, `ROADMAP.md`
+**Change**: spec-118 closed as Implemented (owner); open rows moved: API Best N to spec-120 R11, Results-page tiers superseded by the album pages, yardstick and Gate 1 to the new Draft spec-125.
+**Reason**: owner asked to close 118 after its launch slice was merged into spec-120 and its worktree removed.
+
+### 2027-01-01 [DOCS] Road-ahead proposal: app and algorithm in four parallel lanes
+**Files**: `docs/project/roadmap_next_2027-01.html`, `.desk/status/launch.json` (local)
+**Change**: proposal page: lanes (service proof run, app on recorded albums + usability benchmark, algorithm benchmark
++ root causes, connect and launch), work packages sized for one agent each, calendar, 4 owner decisions with picks.
+**Reason**: owner asked for the roadmap of the next big activities, built so work can go to agents in parallel.
+
+### 2027-01-01 [DOCS] Next-step page: the spec-120 proof run
+**Files**: `docs/project/next_step_2027-01-01.html`, `.desk/status/{album-service-120,launch}.json` (local)
+**Change**: one page with the 10 real checks drawn in order, plain meaning, cost (~$2 of the $5/day cap) and what waits
+for the owner (only the merge click); desk cards point to it.
+**Reason**: owner, 1 Jan: "produce html of next step or pass it through product development tool"; Neon reachable again.
+
+### 2026-12-28 [BUGFIX] spec-120 review M1: a job queued as its account is deleted is never started
+**Files**: `sim_bench/serving/{dispatcher,queue_watcher}.py`, `sim_bench/public_api/deleter.py`, `tests/public_api/test_delete.py`,
+`specs/120-public-api-accounts/{REVIEW,updates}.md`, `TODO.md`, `docs/project/LEARNINGS.md`, `ROADMAP.md` (spec-120 row)
+**Change**: the dispatcher and queue watcher leave out queued jobs of deleted accounts; `INPUTS_PREFIX` imported from
+`job_store`; REVIEW.md section for W6c + T6.7a + W7 (0 High; F6 real checks open; R1-R3 in TODO.md).
+**Reason**: code review 2026-12-28: an upload completed in that instant would have been started and paid for.
+
+### 2026-12-28 [FEATURE] spec-120 W7: retention sweep, photo reports, public API and daily sweep on Modal (deploy ready)
+**Files**: `sim_bench/serving/retention.py` (new), `sim_bench/public_api/reports.py` (new), `scripts/secret_scan.py`
+(new), `sim_bench/serving/modal_app.py` (`sweep`, `public_api`, `api_image`), `sim_bench/public_api/{app,schemas,
+limits,wording,album_repo,uploads}.py`, `sim_bench/control/models.py` (`uploads.originals_deleted_at`),
+`configs/public.yaml` (`max_report`, `reports_per_day`), `configs/wording/en.yaml` (section `report`), tests
+`tests/serving/test_retention.py` (13), `tests/public_api/test_reports.py` (18), `tests/serving/test_modal_images.py`
+(3), `tests/scripts/test_secret_scan.py` (3), `tests/serving/test_no_fast_db_schedule.py`, `tests/public_api/test_auth.py`,
+docs/architecture `db_schemas.html`, `classes.html`, `data_flow.html`
+**Change**: originals deleted 7 days after upload, kept while a queued or staging job (own or a re-run) reads them;
+once swept no re-run is offered (410); `POST /v1/reports` (bounded reason, 20 a day, own albums only); Modal daily
+`sweep` (retention + purge) and the `public_api` web endpoint on a torch-free image; a guard test that each light
+image installs what its code imports; a secret scan that prints key names and counts only (branch: 0 hits).
+**Reason**: R14, R15, T7.1-T7.4 (W6b review F4); the real deploy waits for the Neon quota reset (~31 Dec).
+
+### 2026-12-28 [FEATURE] spec-120 T6.7a: optional trip name at upload; without one the album is named by its dates
+**Files**: `sim_bench/public_api/names.py` (new), `sim_bench/public_api/{album_repo,uploads,schemas,app,limits,wording}.py`,
+`sim_bench/control/models.py` (`jobs.name`, `uploads.name`), `sim_bench/serving/run_record.py` (`RunInputs.name`),
+`configs/public.yaml` (`max_album_name: 80`), `configs/wording/en.yaml` (`album.bad_name`, `album.months`),
+`tests/public_api/test_album_name.py` (new, 27), `tests/public_api/album_world.py`, `tests/serving/test_run_record.py`,
+docs/architecture `db_schemas.html`, `classes.html`, `data_flow.html`
+**Change**: `POST /v1/uploads` takes an optional `name` (cleaned like a person's name, at most 80); the name is on
+`jobs`; an album without one reads as its photos' dates ("12-19 Jul 2026"), or its day while no photo is dated; a
+re-run copies the name. The public reads no longer join the API tables (`albums.name`), closing HYG-8.
+**Reason**: owner decision 25 (2026-12-28); T6.7a.
+
+### 2026-12-28 [FEATURE] spec-120 W6c: delete an album or the account with a 30-day restorable copy, restore, purge
+**Files**: `sim_bench/public_api/deleter.py` (new), `sim_bench/api/database/run_rows.py` (new),
+`sim_bench/public_api/{app,album_repo,accounts,uploads,schemas,limits,wording}.py`, `sim_bench/control/models.py`
+(`jobs.deleted_at`, `accounts.deleted_at`), `sim_bench/serving/{dispatcher,queue_watcher}.py`,
+`sim_bench/api/services/pipeline_service.py` (`delete_run` uses `run_rows.delete_run_rows`), `configs/public.yaml`
+(`restore_days: 30`), `configs/wording/en.yaml` (section `album`), `tests/public_api/test_delete.py` (new, 33),
+`tests/public_api/{test_auth,test_cors,test_isolation}.py`, docs/architecture `db_schemas.html`, `classes.html`,
+`data_flow.html`
+**Change**: `DELETE /v1/albums/{id}` hides an album at once (409 while being made); `POST .../restore` within 30 days
+(410 after); `GET /v1/albums?deleted=true`; `DELETE /v1/me` hides the account and every album (a running one finishes
+hidden, a queued one is never started), `POST /v1/me/restore`; every read, people edit and re-run 404s a deleted
+album; `AlbumDeleter.purge_expired` removes everything after 30 days (held while counted this month or running).
+DELETE added to CORS. The route-coverage test now checks every (path, method).
+**Reason**: R13 (owner 2026-12-19: delete keeps a 30-day copy); W6b review note (edits and re-run 404 once deleted).
+
+### 2026-12-28 [BUGFIX] SIGHTING-166: owner job ids get a 3-byte random suffix (was 2)
+**Files**: `sim_bench/serving/job_service.py` (`new_job_id`), `tests/control/test_job_service.py`, `docs/project/SIGHTINGS.md`
+**Change**: `secrets.token_hex(3)`; new test that the longest id fits `jobs.id` (64).
+**Reason**: 50 ids in one second clashed 1.9 % of the time, so the test failed about 1 run in 50.
+
+### 2026-12-28 [DOCS] Park six specs stuck in Code Review since May-July
+**Files**: `specs/{041,068,070,071,093,099}-*/spec.md`, `docs/project/stale_specs_2026-12-28.md`
+**Change**: status set to `Parked 2026-12-28 (owner; was: Code Review ...)`.
+**Reason**: owner asked to park them too; they are not active and made the desk show stalled work.
+
+### 2026-12-28 [DOCS] Stale specs parked (owner decision 28); Product Desk set up for Albumify (decision 29)
+**Files**: `specs/{010,017,022,023,025,026,030,034,040,067,079-albumify-shared-core,084,089,090,097,102,103,106,108,109,110,111}-*/spec.md`
+(+ their tasks.md / updates.md status lines and updates.md entries where present), tasks/updates headers of `specs/{094,112,116,117}-*`,
+rendered `.html` of each, `docs/project/stale_specs_2026-12-28.{md,html}` (new)
+**Change**: status value only: 21 specs `Parked 2026-12-28 (was: In Progress)`, spec-106 `Superseded 2026-12-28 by spec-122`;
+headers of already-Implemented specs aligned with their spec.md. Product Desk (local, git-excluded `.desk/`): feature pages
+launch, album-service-120, website-122, google-sign-in-124; desk.yaml renders .md via md2html, navigator trimmed.
+**Reason**: specs said In Progress while inactive, so the desk and readers counted ~25 specs in progress instead of ~3.
+
+### 2026-12-28 [FEATURE] spec-124 W1-W2: check that Google sign-in shows the account picker and uses our own client
+**Files**: `sim_bench/public_api/signin_probe.py` (new), `configs/signin.yaml` (new), `scripts/check_google_signin.py` (new),
+`tests/public_api/test_signin_probe.py` (new, 27), `specs/124-google-sign-in/*` (new), `specs/122-public-website/spec.md`,
+`docs/project/SIGHTINGS.md` (SIGHTING-165), `ROADMAP.md`
+**Change**: `GoogleSignInProbe` asks the real Clerk app (public Frontend API, no secret) where "Continue with Google" goes
+and checks: Google and email sign-in on, account picker (`prompt=select_account`), Albumify's own Google client, return
+to our Clerk host, basic scopes only. ASCII PASS/FAIL, exit 1 on any failure.
+**Reason**: owner could not choose a Google account and saw "Access blocked" (SIGHTING-165): the Clerk app runs on
+Clerk's shared Google client with the picker off. The fix itself is Clerk + Google settings (owner steps in brief.html).
+
+### 2026-12-27 [FEATURE] spec-120 W6b review round: safe re-run, safe concurrent edits, bounded inputs
+**Files**: `sim_bench/public_api/{album_repo,uploads,schemas,app,limits,wording}.py`, `sim_bench/control/jobs.py`,
+`configs/public.yaml` (`max_name`, `max_merge`), `configs/wording/en.yaml` (4 keys),
+`tests/public_api/{test_people,test_rerun,test_isolation,album_world}.py`, `docs/architecture/{classes,data_flow,db_schemas}.html`,
+`specs/120-public-api-accounts/{tasks,updates,REVIEW}.md`
+**Change**: re-run upload row completed at insert, quota and spend checked again after it, removed with any job row on
+failure; a repeat while a re-run in that style is on its way returns it; same style 422. People rows locked during an edit,
+merge face count counted from the faces rows, crossed merges and failed albums 409 (`EditConflict`), not-a-person twice 200,
+merge log `moved_faces` per person, same-name rename logs nothing, names cleaned of controls and direction overrides.
+`JobRepo.create` refuses to re-queue an edited public job (`EditsWouldBeLost`). `AlbumOut.rerun_until` / `rerun_styles`.
+Request bounds from `Limits` and column widths (`MAX_NAME` removed).
+**Reason**: W6b reviews (`specs/120-public-api-accounts/review_w6b/`), 0 High; owner decision 14 (another style only).
+
+### 2026-12-27 [FEATURE] spec-120 W6b: people edits (rename, merge, not a person) and re-run in another style
+**Files**: `sim_bench/control/{models,album_builder}.py`, `sim_bench/public_api/{album_repo,app,schemas,uploads,limits,wording}.py`,
+`sim_bench/serving/{run_record,upload_stager}.py`, `configs/public.yaml`, `configs/wording/en.yaml`,
+`tests/public_api/{test_people,test_rerun}.py` (new, 30 + 19), `tests/public_api/{test_auth,test_cors,test_isolation,test_wording}.py`,
+`docs/architecture/{classes,data_flow,db_schemas}.html`, `specs/120-public-api-accounts/{spec,tasks,updates,REVIEW}.md`
+**Change**: `Person.not_a_person`, `Job.rerun_of`, `Upload.originals_of` (nullable, added on open). `PublicAlbumRepo.merge_people`,
+`mark_not_a_person`, `rename_person` each change the rows and write a `user_edits` row in one transaction; "not a person"
+groups left out of reads; 409 while the album is being made. `UploadService.rerun`: the account's finished album again from
+the same originals in a style of `rerun_styles` (`default`, `minimal`), within `rerun_days` (7), counted in quota and spend
+through its own `uploads` row. Routes `PATCH .../people/{pid}`, `POST .../people/merge`, `POST .../people/{pid}/not-a-person`,
+`POST .../rerun`; `PATCH` in CORS. Refusal texts in the wording file.
+**Reason**: owner D3 and roadmap 14 (approved 2026-12-19; people edits go-ahead 2026-12-27). Full suite 2172 passed, 0 failed, 71 skipped.
+
+### 2026-12-27 [CONFIG] Two album texts reworded; wording decided by the team
+**Files**: `configs/wording/en.yaml`, `tests/public_api/{test_wording,test_album_reads}.py`, `tests/serving/test_upload_stager.py`, `ROADMAP.md`, `specs/120-public-api-accounts/{tasks,updates}.md`
+**Change**: "Please upload them again." -> "Please try again."; "top picks" -> "best picks". ROADMAP decisions 19 (wording) and 20 (AI wording after launch).
+**Reason**: owner delegated the wording; review found text 11 gave wrong advice when our side fails. 202 tests passed.
+
+### 2026-12-26 [DOCS] Drawn screens for the wording approval
+**Files**: `reports/2026-12-26_wording_mock/wording_mock.html`
+**Change**: each of the 14 album texts drawn on a phone screen with when it shows; the other ~20 messages quoted word for word.
+**Reason**: owner could not tell what card 1 asked them to approve; checked by 3 reviewers (owner reading, code accuracy, phone layout).
+
+### 2026-12-25 [REFACTOR] Wording file review round (3 reviewers, 0 High)
+**Files**: `sim_bench/public_api/{wording,app,schemas}.py`, `configs/wording/en.yaml`, `tests/public_api/{test_wording,test_album_reads}.py`,
+`docs/architecture/data_flow.html`, `specs/120-public-api-accounts/{tasks,updates}.md`, `reports/2026-12-25_wording_review/review.html`
+**Change**: only a plain `{n}` in `picked.near_dup`, no `{...}` elsewhere, repeated keys refused; every language file
+tested; `create_app(wording=...)` and a startup test; no-text scan over all of `public_api`; docs name `Wording`.
+**Reason**: review findings (7 Medium, 3 of them out of scope; 23 Low); full suite 2118 passed, 0 failed.
+
+### 2026-12-25 [REFACTOR] User-facing texts move out of code into configs/wording/en.yaml
+**Files**: `configs/wording/en.yaml` (new), `sim_bench/public_api/wording.py` (new: `Wording`, `load_wording`),
+`sim_bench/public_api/album_repo.py` (texts and `pick_reason` / `left_out_reason` / `public_error` / `reasons_used` /
+`STEP_FAILED` removed; `PublicAlbumRepo(wording=...)`), `tests/public_api/test_wording.py` (new, 15),
+`tests/public_api/test_album_reads.py`, `tests/serving/test_upload_stager.py`, `docs/architecture/classes.html`,
+`docs/architecture/data_flow.html`, `specs/120-public-api-accounts/updates.md`
+**Change**: every reason and error text a user sees is read from a wording file (one per language, same keys) and checked
+at start: a missing, empty or unknown key, or a near-duplicate text that does not use `{n}` alone, stops the app. Same
+words as before; which fact picks which text stays in code.
+**Reason**: owner 2026-12-25: wording must live in a proper place so more can be added later, not embedded in code.
+
+### 2026-12-20 [REFACTOR] spec-120 W6a fix round 3 (round-2 reviews)
+**Files**: `sim_bench/control/jobs.py` (`STAGE_UPLOAD`, `NO_READABLE_PHOTO`), `sim_bench/serving/{upload_stager,staging,job_service,modal_app}.py`, `sim_bench/public_api/album_repo.py`, `sim_bench/control/local_renders.py`, `sim_bench/storage/object_store.py`, `scripts/r2_cors.py`; tests `tests/public_api/{conftest,album_world,test_accounts,test_album_reads,test_cors,test_limits,test_uploads}.py`, `tests/serving/{test_upload_stager,test_run_record}.py`; `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML)
+**Change**: failure codes in `jobs.failed_step` (no more substring match; `public_api` and `serving.upload_stager` no longer import each other); `UploadStager(view_edge=)` required and `_stage_one` extracted; a no-EXIF copy is turned upright by its Orientation; developer step errors by status; `r2_cors.py` reads `.env` first; dead `render_crop` removed; folder constants in `_discard_partial_results`; test helpers via `conftest.public_app`; long lines wrapped; album name kept on the API tables, documented, tested, follow-up T6.7a; plan text matches the code.
+**Reason**: round-2 review findings (one Medium, Lows); full suite 2084 passed, 0 failed.
+
+### 2026-12-20 [REFACTOR] spec-120 W6a fix round (3 code reviews); [BUGFIX] SIGHTING-090 resolved
+**Files**: `sim_bench/public_api/{album_repo,app,schemas,limits}.py`, `sim_bench/serving/{staging,upload_stager}.py`, `sim_bench/control/{local_renders,loader}.py`, `sim_bench/storage/object_store.py`, `configs/public.yaml`, `scripts/{r2_cors,public_upload_trial}.py`; tests `tests/public_api/{conftest,album_world,test_album_reads,test_cors,test_limits}.py`, `tests/serving/{test_upload_stager,test_run_record}.py`, `tests/control/test_local_renders.py`, `tests/architecture/test_orm_models_in_sync_with_alembic.py`, `tests/face_clustering/repositories/test_alembic_baseline.py`, new `tests/architecture/test_alembic_keeps_loggers.py`; docs `docs/architecture/{classes,data_flow}.html`, `docs/project/{SIGHTINGS,LEARNINGS}.md`, spec-120 `updates.md`
+**Change**: failures shown in fixed words (`public_error`), never the stored text; `BadBestSize` is the only 422; labelled columns; `best_default`, `max_per_moment`, `cors_max_age_s` settings; `site_origins` empty in the yaml (`$ALBUMIFY_SITE_ORIGINS` for development); CORS GET + POST only; `MAX_QUEUED_UPLOADS` + tested cap; unique photo ids (`unused_stem`); a damaged EXIF gives a copy without EXIF, never a lost photo; dead code removed; `AlbumOut.name`; shared `r2_client`; trial needs a display and view copy per photo. SIGHTING-090: Alembic `fileConfig` in two tests disabled every logger; both opt out, guard test added.
+**Reason**: review findings (no High); full suite 2082 passed, 0 failed.
+
+### 2026-12-20 [FEATURE] spec-120 W6a: album reads, 2048 px view copies, signed photo links, usage, CORS
+**Files**: `sim_bench/serving/staging.py` (`downsample_image`, `open_photo`), `sim_bench/control/local_renders.py`, `sim_bench/serving/upload_stager.py`, `sim_bench/serving/modal_app.py` (`stage_upload`), `sim_bench/control/models.py` (`Photo.view_key`), `sim_bench/control/loader.py`, `sim_bench/serving/job_service.py` (`_discard_partial_results`), `sim_bench/public_api/{limits,album_repo,schemas,app}.py`, `configs/public.yaml`, new `scripts/r2_cors.py`, `scripts/public_upload_trial.py`; tests: new `tests/public_api/{album_world,test_album_reads,test_cors}.py`, rebuilt `tests/public_api/test_isolation.py`, `tests/public_api/{test_auth,test_limits}.py`, `tests/control/{test_local_renders,test_loader_builder}.py`, `tests/serving/{test_upload_stager,test_run_record}.py`; docs: `docs/architecture/{db_schemas,classes,data_flow}.html`, `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML)
+**Change**: a GPS-free 768 px display copy for every photo (was picks only); a 2048 px GPS-free view copy per photo made at staging from the same decode (parallel bounded PUTs, a failed PUT fails the job, 768 px input bytes unchanged); `photos.view_key`. `PublicAlbumRepo` reads the job tables with the owner in the data query (at most 2 queries): Best 5/10/20/30/50 via `AlbumTiers` or all, one reason rule, progress from `run_steps`, people with crop thumbnails and a small flag, developer data; 409 while the album is being made, empty for a failed one. Routes `GET /v1/albums`, `/{id}`, `/photos?best=`, `/people`, `/developer`; `/v1/me` usage; 1-hour signed links; CORS from `site_origins`; R2 bucket rule script (dry run by default). Real checks (T6.4b) wait for Neon ~31 Dec.
+**Reason**: spec-120 W6a (R10, R11), approved by the owner 2026-12-20.
+
+### 2026-12-20 [DOCS] Owner decisions: W6a approved; save and share photos at launch
+**Files**: `ROADMAP.md` (decisions 17, 18), `specs/120-public-api-accounts/spec.md` (non-goals), `updates.md`
+**Change**: decision 17 full-size view = 2048 px copy; decision 18 save to phone + share links at launch (reverses the share-links non-goal; to be planned and reviewed). W6a approved to build.
+**Reason**: owner replies on the documents page, 2026-12-20.
+
+### 2026-12-20 [DOCS] spec-120 W6a re-planned for the 2048 px view after three review rounds; launch review round 1
+**Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), new `specs/120-public-api-accounts/w6a_brief.html`, new `reports/2026-12-20_launch_review/` (review.html, per-agent reports; screenshots on disk only, not in git)
+**Change**: R10 adds a 2048 px view copy of every photo made at staging (owner choice B), location removed from every user-facing copy; R11 adds progress, usage, CORS, true-reason rule; R14 adds view copies and the 7-day working-copy purge. W6a tasks rewritten (T6.1-T6.4c) until an engineer reviewer confirmed it buildable without guessing; ~5.5 days (was 3.5). Nine-reviewer launch review (3 user agents on mock v7, 3 on the launch architecture, 3 on the W6a brief) summarised in review.html. prd_lint 0 errors, 1 warning (page height).
+**Reason**: owner 2026-12-20: tap opens full quality (B); every hand-off checked by agents first (3 user types on mocks until no complaints; 3 reviewers on plans).
+
+### 2026-12-19 [DOCS] spec-120 W6 approved with the owner's answers (30-day delete copy, Best 5-50, re-run at launch)
+**Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `ROADMAP.md` (+ HTML)
+**Change**: R13 delete hides the album and keeps it 30 days (user restores; daily sweep purges; still counts against quota); R11 `?best=N` for 5/10/20/30/50, default 30 (D5 overruled); R12 adds re-run with another style at launch (roadmap 14, T6.7b). Class diagram: `AlbumDeleter` restore/purge, `UploadService.rerun`, `Job.deleted_at`. W6 ~9 days. prd_lint 0 errors, 1 warning (page 10,122 px: the PRD covers W1-W7).
+**Reason**: owner answers on the W6 sign-off page (Q1-Q3), confirmed in session.
+
+### 2026-12-19 [DOCS] spec-120 W6 re-planned (owner D3, D4, roadmap 13 + 16)
+**Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `ROADMAP.md` (+ HTML).
+**Change**: R12 "rename only" reversed: launch edits are rename, merge, "not a person" (D3 core; split, move, undo after launch). New R10: display copies for every photo + signed links (D4). R11: Best 30 from spec-118 `AlbumTiers`, small groups shown, developer data. R13: delete covers uploads and Modal inputs, 409 while running. R2 + R3 merged. W6 split into W6a/b/c; public reads and edits move to the job tables (`photos`, `faces`, `job_people`). prd_lint 0 errors.
+**Reason**: step 1.3 of the productization plan; owner answers 2026-12-18.
+
+### 2026-12-19 [BUGFIX] SIGHTING-164: the public job queue is started by uploads, not a 30 s clock (spec-120 T7.5)
+**Files**: `sim_bench/serving/queue_kick.py`, `sim_bench/serving/queue_watcher.py` (new), `sim_bench/serving/modal_app.py`, `sim_bench/public_api/uploads.py`, `sim_bench/public_api/app.py`, `sim_bench/serving/dispatcher.py` (docstring), `scripts/public_upload_trial.py`, `tests/serving/test_queue_watcher.py`, `tests/serving/test_no_fast_db_schedule.py` (new), `tests/public_api/test_uploads.py`, `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `docs/architecture/classes.html`, `docs/project/SIGHTINGS.md`.
+**Change**: Modal `dispatch` (every 30 s) is replaced by `watch_queue` (no schedule, one at a time) and a daily `sweep_queue`. `UploadService.complete` kicks the queue (`ModalQueueKick` in the API and trial script, `NoKick` by default); a failed kick is logged and never fails the upload. `QueueWatcher` ticks the unchanged `JobDispatcher` every 60 s while public jobs are queued or live, stops when the queue is empty, hands off before Modal's 3600 s timeout. A guard test fails on any Modal schedule faster than 10 min (fails on the old code). Not deployed: Neon is locked until ~2026-12-31.
+**Reason**: the 30 s poller kept Neon awake 24/7 and used up the free 100 CU-hrs with no users; owner approved option D (2026-12-19).
+
+### 2026-12-18 [CONFIG] Stopped Modal app albumify-curator-cpu; [DOCS] SIGHTING-164 filed
+**Files**: `docs/project/SIGHTINGS.md`.
+**Change**: redeployed `albumify-curator` and `albumify-curator-cpu` from `eb2db19` (step 1.2), then stopped
+`albumify-curator-cpu` (its 30-second `dispatch` kept Neon awake and used up the free 100 CU-hrs; the 50-photo trial
+could not connect). Filed SIGHTING-164 with the event-driven fix. Owner: wait for the quota reset (~2026-12-31).
+**Reason**: stop Neon compute burn; step 1.2 waits for the reset.
+
+### 2026-12-06 [FEATURE] spec-118 launch slice: Best N tiers, honest reasons, scenes by time, true near-duplicates
+**Files**: `sim_bench/album/{tiers,scene_split,near_duplicates}.py` (new), `sim_bench/album/normalizer.py`, `sim_bench/pipeline/steps/{cluster_scenes,select_best}.py`, `sim_bench/pipeline/steps/configs/cluster_scenes.py`, `sim_bench/pipeline/context.py` (`near_dup_of`), `sim_bench/serving/run_output.py`, `configs/pipeline.yaml`, `tests/album/{test_tiers,test_scene_split,test_near_duplicates}.py` (new), `tests/pipeline/test_select_best_reasons.py` (new), `tests/album/test_normalizer.py`, `tests/serving/{test_run_output,test_curate_job}.py`, `tests/control/fakes.py`, `specs/034-pipeline-context-contract/spec.md`, `docs/architecture/{classes,data_flow}.html`, `docs/project/SIGHTINGS.md`, `specs/118-album-tiers-gate1/*`.
+**Change**: `AlbumTiers` ranks picks by score across scenes and cuts Best N (2 per scene, then by score; not wired yet, W2). A filter's rejection reason now wins over detection notes (SIGHTING-149); select_best's "Best in cluster" / "Rank N" follow score order (SIGHTING-150). `cluster_scenes` splits a scene at gaps over `max_gap_hours` (3) via `SceneSplit` (SIGHTING-161). `select_best` writes `context.near_dup_of` from `NearDuplicates` (similarity >= 0.85 and within `near_dup_minutes` 10); the album's `near_dup` / `beaten_by` come only from it, one winner, the rest `not_selected` (SIGHTING-162). Removed the never-called `SelectBestStep._check_near_duplicate`.
+**Reason**: spec-118 launch slice (owner 2026-12-06): R1 R2 R6 R9 R10 R13 R14.
+
+### 2026-12-06 [DOCS] SIGHTING-163: alembic test silences loggers for later tests
+**Files**: `docs/project/SIGHTINGS.md`.
+**Change**: filed the root cause of the full-suite-only failure of `tests/public_api/test_limits.py::ut_SpendCap::test_spend_cap_and_alert` (fails on the base commit too); fix proposed, not applied.
+**Reason**: found during spec-118's full-suite check; never dismiss a failing test.
+### 2026-12-06 [FEATURE] run_steps.checkpoint_key (spec-120 W5) + [DOCS] spec-121 resume from checkpoints drafted
+**Files**: `sim_bench/control/models.py` (`RunStep.checkpoint_key`, docstring), `tests/serving/test_run_steps.py` (+2 tests), `specs/121-resume-from-checkpoints/{spec,tasks,updates}.md` (new, + HTML), `specs/120-public-api-accounts/updates.md`, `ROADMAP.md` (+ HTML), `docs/architecture/db_schemas.html`.
+**Change**: nullable `checkpoint_key` on `run_steps` (added to existing tables by `_add_missing_columns`); spec-121 drafted: save the run state to R2 after slow stages, fingerprint by run spec + code version, resume from the latest matching checkpoint, owner Resume button + one automatic retry for vanished workers, checkpoints deleted on success / delete / 7-day sweep. prd_lint 0 errors. 93 tests passed (run_steps + control).
+**Reason**: owner: write state per step so a broken run can continue; "do both".
+
+### 2026-12-06 [DOCS] spec-118 launch slice takes SIGHTING-161 and SIGHTING-162
+**Files**: `specs/118-album-tiers-gate1/{spec,tasks,updates}.md` (+ HTML), `docs/project/SIGHTINGS.md`, `ROADMAP.md` (+ HTML).
+**Change**: new R13 (split scenes at gaps over 3 h; Slovakia26 must have 0 cross-day scenes, was 20) and R14 (near_dup only from an embedding-similarity + 10-minute check, one winner; 0 cross-day near-duplicates, was 23); work step W7 with tasks T7.1-T7.6; plan, class diagram and file tables updated; the "scenes by time and place" backlog row moved in. Found that `SelectBestStep._check_near_duplicate` is never called; added to SIGHTING-162. prd_lint: 0 errors.
+**Reason**: owner asked to add the scene and near-duplicate bugs to the spec-118 launch slice.
+
+### 2026-12-05 [DOCS] SIGHTING-161 (scenes merge days) and SIGHTING-162 (near-duplicate = same scene as a pick)
+**Files**: `docs/project/SIGHTINGS.md`.
+**Change**: filed two sightings found while building the website mock on the Slovakia26 run (job 52776cc5): 20 of 95 scenes span 2-3 days (scenes use image embeddings only; spec-103 time term is off); album normalizer labels every unpicked photo in a scene with a pick as near_dup and lists all the scene's picks as beaten_by (normalizer.py 44-49), giving 23 cross-day and 73 cross-person near-duplicates.
+**Reason**: owner asked to file sightings for the scene and near-duplicate bugs.
+
+### 2026-12-05 [DOCS] Website mock v6-v7: back/forward, face boxes, edit options everywhere
+**Files**: `docs/project/website_mock.html` (artifact data file now carries face boxes read from the faces table, normalised to the upright photo).
+**Change**: v6: every screen change is a history entry; browser Back/Forward, in-page arrows and Alt+Left/Right replay it; album header shows an Albums / breadcrumb. v7: photo viewer draws face boxes (colour per person, dashed = unplaced, dotted = skipped), highlights the person you came from; clicking a box fixes it (this is..., someone new, not a face). Avatars and fix-mode tiles are face crops cut from the boxes. Options menu on every photo (add/remove, move to scene, fix faces, cover, hide), scene (rename, merge prev/next/any, split by day, leave out), and who's-in-it group (move, add all, leave out, hide); all with Undo. Gap G14: boxes not in the API; staged copies keep camera rotation while boxes are upright. Playwright: no console errors at 1300 and 400 px.
+**Reason**: owner: navigation needed back/forward; boxes to see which person is meant; every item needs simple edit options.
+
+### 2026-12-05 [DOCS] Website mock v5: the engine's grouping levels in the album rail
+**Files**: `docs/project/website_mock.html` (artifact data file now carries scenes and identity sub-clusters from GET /api/v1/results/{job}/clusters and /subclusters).
+**Change**: new album rail item Scenes with a tree by day (gold dot = has kept photos, warning = scene spans days). Scenes page: level 1 scene cards per day. Scene page: level 2 groups by who is in the photos, each with level 3 similar-shot stacks (kept first, + Add back), previous/next scene; developer view adds scene ids, identity strings and scores. Gap G13 added: 20 of 95 scenes mix photos from 2-3 days. Playwright: no console errors at 1300 and 400 px.
+**Reason**: owner: the album rail was oversimplified; it must show the first-level and second-level clustering.
+
+### 2026-12-05 [DOCS] Website mock v4: album mode, from a senior UI review
+**Files**: `docs/project/website_mock.html`, `docs/project/website_ui_review_2026-12-05.md` (new; the review, 15 ranked issues + layout spec).
+**Change**: inside an album the frame belongs to the album: header bar (back, title, dates, 10/30/60/All, Reasons, Adjust, album menu, avatar), album-only rail (Photos, People, Left out, Developer) or bottom bar on phone; global items reduced to the avatar menu. Adjust is a right drawer beside a live grid (bottom sheet on phone) with Undo toasts; one size switch. Full-screen photo viewer with info panel and collapsible developer details. People: Select mode to merge or mark "not a person", "Needs a look" group, inline rename, Fix photos mode. Left out: filter chips, near-duplicate stacks with the kept photo first, "+ Add back". Developer page as cards. Job page shown in album mode. The mock toolbar is now one floating "M" button. UTF-8 meta added. Playwright: full flow at 1300 and 400 px, no console errors, no sideways scroll.
+**Reason**: owner: the screen switching was too complicated; album work needs album-specific controls with little overhead from other sections.
+
+### 2026-12-05 [DOCS] Owner decisions 13-16 (developer view, re-run quota, user edits, small groups); website mock v3
+**Files**: `ROADMAP.md` (+ HTML, decisions 13-16), `specs/120-public-api-accounts/updates.md` (+ HTML), `docs/project/website_mock.html`.
+**Change**: recorded four owner decisions; spec-120 R12 ("rename only") marked superseded pending re-plan. Mock v3: People shows all groups (small ones under "Smaller groups"), merge, fix wrong photos (not this person / move to / someone new), "not a person", undo, album rename; decided items listed in Open questions.
+**Reason**: owner answered the mock's open questions.
+
+### 2026-12-05 [DOCS] Website mock v2: a real run, adjust levels, developer view, API gaps
+**Files**: `docs/project/website_mock.html` (same artifact URL, version 2). Real data (Slovakia26 job 52776cc5: data file + 12 thumbnail contact sheets) is published only to the private artifact, never to the repo.
+**Change**: the Slovakia album is built from the real run (scores, decisions, faces); Best 10/30/60/all ranked in the browser with spec-118's per-scene cap; "Not quite right? Adjust" with 5 levels (how many; taste: people/places, sharp/atmosphere, variety, more of a person; pick by hand: add, remove, swap; re-run with a style; describe it, after launch); Left out tab by reason; developer view (scores and per-step decisions on each photo, run events, funnel, score histogram, theme, people); "API vs mock" page: 12 data gaps found in the real run, and where each FastAPI feature lands. Playwright: no console errors, no sideways scroll at 1300 and 400 px.
+**Reason**: owner asked to compare the mock against the FastAPI app, add a developer option and levels for when the picks miss, and to show a real album.
+
+### 2026-12-04 [DOCS] Website mock v1 (Lane B, before the website spec)
+**Files**: `docs/project/website_mock.html` (new); published privately at https://claude.ai/artifact/4NZ6oSRCnhEwQDjSTs7hsx with comments + Ask.
+**Change**: clickable, responsive mock of the public website: welcome + example albums, sign in, waiting list, consent, albums, upload with file checks and wait estimate, job progress (running/failed/finished), album Best 10/30/all by scene with reasons, photo view, people + rename, account (limits, retention, delete). Pictures are drawn in the browser (no photos). 7 open questions marked on the screens. Playwright: 13 screens at 1300 and 400 px, no console errors, no sideways scroll.
+**Reason**: owner asked for a mock to give feedback on before the website spec is written.
+
+### 2026-12-04 [DOCS] Roadmap explorer: one local page tying the roadmap to its original version
+**Files**: `docs/project/roadmap_explorer.html` (new), `ROADMAP.md` (+ HTML, link).
+**Change**: tabbed local page: overview, original (2026-10-09 / spec-106 plan 2026-10-01) vs now with 16 deviations, schedule (original, actual, one-agent and parallel forecasts), feature matrix by layer, PRD index, system design (original vs target, upload sequence, data model, ownership), parallel-agent lanes with file ownership and merge rules, decisions, open issues. Checked in Playwright: all 7 diagrams render, no console errors.
+**Reason**: owner asked for a clear, comprehensive local roadmap showing deviations and parallel development.
+
+### 2026-12-04 [DOCS] Management review; roadmap goal and every PRD reconciled to the 2026-11-22 plan
+**Files**: `ROADMAP.md` (+ HTML), `docs/project/productization_status_2026-12-04.html` (new), `specs/{102,103,106,107,108,109,110,111,112,118,120}/updates.md` (+ HTML), `specs/{102,106,109,110,112,118,119}/spec.md` status lines (+ HTML), `specs/119-repository-layer/updates.md` (new), `specs/120-public-api-accounts/brief.html` (new).
+**Change**: roadmap goal restated as the one development goal (signed-in upload, private album, Best 30) with a goal-to-PRD map; stages re-ordered (Gate 1 after launch); decisions 3-5 recorded as decided 2026-11-22 plus new 8-12; scope tiers (accounts WON'T -> MUST); spec table grouped by role, website-spec row added. Each stale PRD got a dated status entry; spec-112 status corrected to Implemented; spec-120 got its layered brief; spec-119 its missing updates.md. No code change; no owner decision taken (close/park items are recommendations).
+**Reason**: owner asked for a CEO/staff review with every PRD referenced and up to date, tied to the central development goal.
+
+### 2026-11-29 [FEATURE] spec-120 W5: one run record for every run; per-step telemetry in `run_steps`
+**Files**: `sim_bench/serving/run_record.py`, `sim_bench/control/run_steps.py`, `scripts/backfill_run_steps.py` (new); `sim_bench/control/{models,jobs}.py`, `sim_bench/pipeline/{executor,run}.py`, `sim_bench/serving/{db_progress,curate_job,pipeline_runner,worker_persister,upload_stager}.py`, `sim_bench/api/services/pipeline_service.py`, `sim_bench/api/routers/pipeline.py`, `sim_bench/public_api/uploads.py`, `scripts/public_upload_trial.py`; tests `tests/serving/{test_run_record,test_run_steps}.py`, `tests/scripts/test_backfill_run_steps.py` (new), `tests/control/fakes.py`, `tests/serving/{test_db_progress,test_worker_persister}.py`, `tests/api/{test_pipeline_router,test_pipeline_service_runners}.py`, `tests/public_api/{test_limits,test_uploads}.py`; `docs/architecture/{db_schemas,classes}.html`; spec-120 docs.
+**Change**: `RunRecords.create` makes every run whole (job, `jobs.run_spec`, planned `run_steps`, album + run rows), used by the owner's Run button and by upload completion. New `run_steps` table written at each step's start and end via a new executor hook; `jobs.progress` no longer carries `completed_steps`, `pipeline_runs.completed_steps` no longer written. A public job without run rows fails. The owner's Albums page hides public albums.
+**Reason**: SIGHTING-160 (uploaded albums read back empty); owner decision 2026-11-29 (one run record, per-step telemetry table).
+
+### 2026-11-29 [DOCS] spec-120 re-planned: one run record and step telemetry (new W5); SIGHTING-160
+**Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `specs/120-public-api-accounts/w4_gap_review.html` (new), `docs/project/SIGHTINGS.md`, `ROADMAP.md` (+ HTML).
+**Change**: W4's trial album is not readable through the public API (run tables never written for uploads; SIGHTING-160). Owner decided every run gets its run record when created, from one place, with per-step telemetry in a `run_steps` table; new R16, R17 and W5; album endpoints move to W6, deploy to W7; R8 merged into R7, R10 into R9.
+**Reason**: owner review of the W4 gap, 2026-11-29.
+
+### 2026-11-28 [FEATURE] spec-120 W4: job queue and staging on Modal
+**Files**: `sim_bench/serving/{dispatcher,upload_stager}.py` (new), `sim_bench/serving/{modal_app,staging,input_store,run_watchdog}.py`, `sim_bench/public_api/{limits,uploads}.py`, `configs/public.yaml`, `scripts/public_upload_trial.py` (new), `tests/serving/{test_dispatcher,test_upload_stager}.py` (new), `tests/public_api/{test_uploads,test_limits}.py`, `docs/architecture/classes.html`, `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `ROADMAP.md` (+ HTML), `docs/project/SIGHTINGS.md` (SIGHTING-159).
+**Change**: Modal `dispatch` (every 30 s) runs the watchdog and starts queued public jobs in order, at most 2, within the spend cap; `stage_upload` turns R2 originals into 768 px inputs and starts the GPU run. Every public upload runs on the GPU (`gpu_min_photos: 0`); `cpu_seconds_per_photo` 16.8 (measured). The watchdog skips a job whose call id changed. Real trial: 50 photos, queued to album in 2.4 min.
+**Reason**: spec-120 R9, R10; the owner's PC no longer has to be on for public jobs.
+
+### 2026-11-28 [FEATURE] spec-120 W3: uploads, limits, quota, spend cap
+**Files**: `sim_bench/public_api/{uploads,limits}.py` (new), `sim_bench/public_api/{app,schemas}.py`, `configs/public.yaml` (new), `sim_bench/storage/object_store.py`, `sim_bench/control/{models,jobs}.py`, `tests/public_api/{test_uploads,test_limits}.py` (new), `tests/public_api/test_auth.py`, `tests/storage/test_object_store.py`, `docs/architecture/{db_schemas,classes}.html`, `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML).
+**Change**: `POST /v1/uploads` checks consent, count, size, type, monthly quota and spend cap, then returns one signed R2 PUT URL per file (size and type in the signature) plus the expected wait and runner; `POST /v1/uploads/{id}/complete` checks every file arrived at its size, re-checks quota and spend, and queues the job with its owner. New `uploads` table; `JobRepo.create(owner_id, n_inputs)`; `R2ObjectStore.under/presigned_put/presigned_get/sizes`, SigV4 forced (an older-style signature would not fix the size).
+**Reason**: spec-120 R5-R8, owner-approved 2026-11-22.
+
+### 2026-11-28 [DOCS] spec-121 Product Desk moved to its own repo
+**Files**: `ROADMAP.md` (+ HTML).
+**Change**: the spec-121 draft (never committed) is removed; the roadmap row now points to the separate `product-desk` repo. spec-120 row updated to In Progress (W1-W2 done).
+**Reason**: owner decided the desk is a generic tool for all their projects, developed in its own repo.
+
+### 2026-11-27 [DOCS] Roadmap row for spec-119
+**Files**: `ROADMAP.md` (+ HTML).
+**Change**: spec-119 (one repository layer) listed as a Stage C proposal, parked until after launch, linked to its brief.
+**Reason**: the proposal was on disk only, with no roadmap row; owner asked to add it.
+
+### 2026-11-27 [DOCS] Layered PRD brief rule; spec-119 brief
+**Files**: `CLAUDE.md` (Roadmap + readable docs), `WORKFLOW.md` (spec.md section, directory layout), `.claude/skills/prd/SKILL.md` (v1.1.0, new step 8), `specs/119-repository-layer/brief.html` (new).
+**Change**: every new or re-planned spec also gets `brief.html`, an interactive page with a CEO layer on top and role tabs for head of SW engineering, app architect, app designer and product designer; spec.md stays the engineering source, lint and render unchanged. First example: spec-119.
+**Reason**: owner rule (option A): one PRD has to serve executives and engineers.
+
+### 2026-11-22 [FEATURE] spec-120 W2: album ownership and fast public reads
+**Files**: `sim_bench/control/models.py` (`Job.owner_id`), `sim_bench/control/db.py` (`_add_missing_indexes`), `sim_bench/public_api/album_repo.py` (new), `tests/public_api/test_isolation.py` (new), `tests/storage/test_neon_parity.py` (public API suite on Postgres).
+**Change**: every job can belong to a public account; `PublicAlbumRepo` serves album, photos (best 30 / all), people and rename, owner-filtered, at most 2 queries each.
+**Reason**: spec-120 R4, R11; real Neon timing 0.3-0.6 s median on a 715-photo run.
+
+### 2026-11-22 [FEATURE] spec-120 W1: public accounts and sign-in
+**Files**: `sim_bench/control/models.py` (`Account`, `Invite`, `ContentReport`), `sim_bench/public_api/{__init__,auth,accounts,app,schemas}.py` (new), `requirements.txt` (PyJWT), `tests/public_api/{conftest,test_auth,test_accounts}.py` (new).
+**Change**: a separate public FastAPI app; Clerk session tokens verified against the provider's keys (401 otherwise); accounts only for invited emails (403 waiting list); face-grouping consent recorded via `POST /v1/me/consent`.
+**Reason**: spec-120 R1-R3; owner approved the spec.
+
+### 2026-11-22 [DOCS] spec-120 drafted: accounts and a public API; productization plan
+**Files**: `specs/120-public-api-accounts/{spec,tasks,updates}.md` (+ HTML), `ROADMAP.md`, `docs/project/productization_plan_2026-11-22.html`, `docs/project/productization_status_2026-11-21.html`.
+**Change**: new spec (15 requirements, 6 steps) for invite-only accounts, a separate public API on Modal, R2 uploads, quota and spend cap, durable job queue, retention; productization plan rebuilt around it.
+**Reason**: owner accepted the plan's recommendations (accounts in v1, ship with the top 30, new API, Next.js).
+
 ### 2026-11-20 [BUGFIX] Failed and deleted runs leave Albums in step with their jobs (SIGHTING-157, SIGHTING-158)
 **Files**: `sim_bench/api/services/pipeline_service.py` (`fail_runs_whose_job_failed`, `delete_run`), `sim_bench/api/main.py` (`watchdog_tick`), `sim_bench/api/routers/pipeline.py` (`DELETE /api/v1/pipeline/runs/{run_id}`), `sim_bench/api/routers/jobs.py` (`DELETE /jobs/{job_id}` via `delete_run`), `tests/api/test_pipeline_service_runners.py` (6 tests), `docs/project/SIGHTINGS.md`, `docs/project/LEARNINGS.md`.
 **Change**: the watchdog loop also ends the run of a job it failed; deleting a run removes its job, stored files and every row.

@@ -1,11 +1,18 @@
-"""Cluster scenes step - group similar images using HDBSCAN."""
+"""Cluster scenes step - group similar images using HDBSCAN.
 
-import numpy as np
+Thin step (spec-053 convention): the clustering and the time split live in
+``sim_bench.album.scene_clusterer.SceneClusterer`` (``calc(SceneClusterInputs) -> SceneClusterResult``).
+"""
 
+import logging
+
+from sim_bench.album.scene_clusterer import (CLUSTER_SCENES_SCHEMA, SceneClusterer, SceneClusterInputs,
+                                             cluster_decisions)
 from sim_bench.pipeline.base import BaseStep, StepMetadata
-from sim_bench.pipeline.clustering_labels import NOISE_LABEL, is_noise
-from sim_bench.pipeline.context import PipelineContext, StepDecision
+from sim_bench.pipeline.context import PipelineContext
 from sim_bench.pipeline.registry import register_step
+
+logger = logging.getLogger(__name__)
 
 
 @register_step
@@ -21,96 +28,18 @@ class ClusterScenesStep(BaseStep):
             requires={"scene_embeddings"},
             produces={"scene_clusters", "scene_cluster_labels"},
             depends_on=["extract_scene_embedding"],
-            config_schema={
-                "type": "object",
-                "properties": {
-                    "algorithm": {
-                        "type": "string",
-                        "enum": ["hdbscan", "dbscan", "kmeans"],
-                        "default": "hdbscan",
-                        "description": "Clustering algorithm"
-                    },
-                    "min_cluster_size": {
-                        "type": "integer",
-                        "default": 2,
-                        "minimum": 2,
-                        "description": "Minimum images per cluster"
-                    }
-                }
-            }
+            config_schema=CLUSTER_SCENES_SCHEMA,
         )
-        self._clusterer = None
-
-    def _get_clusterer(self, config: dict):
-        from sim_bench.clustering.base import load_clustering_method
-        clustering_config = {
-            "algorithm": config.get("method", config.get("algorithm", "hdbscan")),
-            "params": {
-                "min_cluster_size": config.get("min_cluster_size", 2),
-                "min_samples": config.get("min_samples", 2),
-                "metric": config.get("metric", "cosine"),
-                "cluster_selection_epsilon": config.get("cluster_selection_epsilon", 0.0),
-                "cluster_selection_method": config.get("cluster_selection_method", "eom"),
-            },
-            "output": {}
-        }
-        return load_clustering_method(clustering_config)
 
     def process(self, context: PipelineContext, config: dict) -> None:
         if not context.scene_embeddings:
             context.report_progress("cluster_scenes", 1.0, "No embeddings to cluster")
             return
-
-        # spec-103: if a build_scene_distance step produced a precomputed scene distance, cluster THAT
-        # (metric=precomputed). When absent (default), fall through to the original embedding path -
-        # byte-identical to before.
-        if context.scene_distance is not None:
-            sd = context.scene_distance
-            image_paths = list(sd.image_ids)
-            features = np.asarray(sd.distance_matrix, dtype=float)
-            context.report_progress(
-                "cluster_scenes", 0.2,
-                f"Clustering {len(image_paths)} images (precomputed scene distance)")
-            clusterer = self._get_clusterer({**config, "metric": "precomputed"})
-        else:
-            image_paths = list(context.scene_embeddings.keys())
-            features = np.array([context.scene_embeddings[p] for p in image_paths])
-            context.report_progress("cluster_scenes", 0.2, f"Clustering {len(image_paths)} images")
-            clusterer = self._get_clusterer(config)
-
-        labels, stats = clusterer.cluster(features)
-
-        clusters: dict[int, list[str]] = {}
-        for path, label in zip(image_paths, labels):
-            label_int = int(label)
-            context.scene_cluster_labels[path] = label_int
-            if label_int not in clusters:
-                clusters[label_int] = []
-            clusters[label_int].append(path)
-
-        context.scene_clusters = clusters
-
+        result = SceneClusterer(config).calc(SceneClusterInputs(
+            scene_embeddings=context.scene_embeddings, scene_distance=context.scene_distance,
+            geo_metadata=context.geo_metadata, progress=context.report_progress))
+        context.scene_cluster_labels.update(result.labels)
+        context.scene_clusters = result.clusters
         # Emit per-image cluster assignment decisions
-        cfg = {"algorithm": config.get("algorithm", "hdbscan"),
-               "min_cluster_size": config.get("min_cluster_size", 2)}
-        for path, label_int in context.scene_cluster_labels.items():
-            cluster_size = len(clusters.get(label_int, []))
-            if is_noise(label_int):
-                decision, reason = "noise", "Not assigned to any cluster (noise)"
-            else:
-                decision = f"cluster_{label_int}"
-                reason = f"Assigned to cluster {label_int} ({cluster_size} images)"
-            context.step_decisions.append(StepDecision(
-                item_id=path, item_type="image", step="cluster_scenes",
-                decision=decision, reason=reason, config_used=cfg,
-                metrics={"cluster_id": label_int, "cluster_size": cluster_size},
-            ))
-
-        num_clusters = len([k for k in clusters.keys() if not is_noise(k)])
-        noise_count = len(clusters.get(NOISE_LABEL, []))
-
-        context.report_progress(
-            "cluster_scenes",
-            1.0,
-            f"Created {num_clusters} clusters ({noise_count} noise images)"
-        )
+        context.step_decisions.extend(cluster_decisions(context.scene_cluster_labels, result.clusters, config))
+        context.report_progress("cluster_scenes", 1.0, result.summary)

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#feature-specification-merge-label-verification-tab"
+id="toc-feature-specification-merge-label-verification-tab">Feature
+Specification: Merge Label Verification Tab</a>
+<ul>
+<li><a href="#problem-statement" id="toc-problem-statement">Problem
+Statement</a></li>
+<li><a href="#data-landscape" id="toc-data-landscape">Data
+Landscape</a></li>
+<li><a href="#user-stories" id="toc-user-stories">User Stories</a></li>
+<li><a href="#label-trust-hierarchy"
+id="toc-label-trust-hierarchy">Label Trust Hierarchy</a></li>
+<li><a href="#design-constraints" id="toc-design-constraints">Design
+Constraints</a></li>
+<li><a href="#edge-cases" id="toc-edge-cases">Edge Cases</a></li>
+<li><a href="#success-criteria" id="toc-success-criteria">Success
+Criteria</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="feature-specification-merge-label-verification-tab">Feature
+Specification: Merge Label Verification Tab</h1>
+<p><strong>Created</strong>: 2026-04-25 <strong>Status</strong>: Parked
+2026-12-28 (was: In Progress) <strong>Depends on</strong>:
+<code>specs/016-merge-eda-validation/</code> <strong>UI Mock</strong>:
+<a href="mock.html">mock.html</a> (open in browser)</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>The ML merge classifier needs human-verified labels. Currently labels
+come from the pipeline's 4-gate heuristic. The key insight about label
+quality:</p>
+<ul>
+<li><strong>Merged pairs (label=1)</strong> — likely correct. Users
+would have reverted bad merges. These just need a quick confirmation
+pass.</li>
+<li><strong>Rejected pairs (label=0)</strong> — unreliable. The pipeline
+is conservative, so many rejects are probably wrong (should have been
+merged). Germany_10 inspection confirms incorrect reject labels on
+visually-same-person pairs.</li>
+<li><strong>Non-candidate pairs</strong> — very likely correct rejects
+(exemplar distance too large to be the same person).</li>
+</ul>
+<p>The verification tab's primary job is to <strong>review rejected
+pairs</strong> (especially borderline ones near the merge threshold) and
+flip the incorrect ones to merge. This turns the existing heuristic
+labels into a starting point, not a source of truth.</p>
+<h2 id="data-landscape">Data Landscape</h2>
+<p>One canonical run per source dataset. <strong>Use the earliest
+pre-merge run</strong> that has embeddings + crops — post-merge
+reclusters collapse the candidate pair space to near zero
+(Germany_18_recluster_103838 had 3 pairs; Germany_10 has 748).</p>
+<table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>Canonical Run</th>
+<th>Clusters</th>
+<th>Pairs @0.45</th>
+<th>Pairs @0.60</th>
+<th>Faces</th>
+<th>Existing DB Labels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google_Germany</td>
+<td>Germany_12</td>
+<td>26</td>
+<td>~15</td>
+<td>~37</td>
+<td>1103</td>
+<td>0 (fresh; Germany_10 excluded — K=5 fragmentation)</td>
+</tr>
+<tr>
+<td>Austria_24</td>
+<td>Austria24_1</td>
+<td>39</td>
+<td>~30</td>
+<td>~130</td>
+<td>753</td>
+<td>29 merges</td>
+</tr>
+<tr>
+<td>Shira_Album1</td>
+<td>shira_album1/base</td>
+<td>49</td>
+<td>~13</td>
+<td>~103</td>
+<td>2236</td>
+<td>0 (fresh)</td>
+</tr>
+<tr>
+<td>Noa_5-7</td>
+<td>Noa5-7</td>
+<td>20</td>
+<td>~2</td>
+<td>~9</td>
+<td>1206</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Noa_2-5</td>
+<td>Noa2-5</td>
+<td>9</td>
+<td>~0</td>
+<td>~1</td>
+<td>418</td>
+<td>0 (low priority)</td>
+</tr>
+</tbody>
+</table>
+<p>Crops live directly in each run's <code>crops/</code> directory — no
+cross-run fallback needed.</p>
+<h2 id="user-stories">User Stories</h2>
+<h3 id="us1--review-merge-candidates-by-distance-p1">US1 — Review Merge
+Candidates by Distance (P1)</h3>
+<p>As an ML engineer, I need to review cluster pairs ordered by
+distance, see the heuristic's decision, and confirm or override it.</p>
+<p><strong>Acceptance Criteria:</strong></p>
+<ol type="1">
+<li>Table lists all candidate pairs as rows, sorted by
+<code>min_exemplar_dist</code> ascending (closest first — most likely to
+need merging).</li>
+<li>Each row displays:
+<ul>
+<li>5–10 face thumbnails (exemplars first, then remaining faces) from
+both clusters.</li>
+<li><code>min_exemplar_dist</code>, <code>p10_cross_dist</code>, cluster
+sizes, heuristic label.</li>
+</ul></li>
+<li>Each row has three decision buttons: <strong>Merge</strong>,
+<strong>Reject</strong>, <strong>Ignore</strong>.
+<ul>
+<li><strong>Merge</strong> (label=1): pair is same person, used as
+positive training sample.</li>
+<li><strong>Reject</strong> (label=0): pair is different people, used as
+negative training sample.</li>
+<li><strong>Ignore</strong>: pair is ambiguous — excluded entirely from
+training data (not saved).</li>
+</ul></li>
+<li>Each row has a <strong>Verified / Not Verified</strong> toggle to
+track review progress.</li>
+<li>Clicking a row expands a detail panel showing:
+<ul>
+<li>All face crops from both clusters (exemplars highlighted).</li>
+<li>Full distance metrics: min_exemplar_dist, p10_cross_dist,
+p50_cross_dist, support_fraction, post_merge_diameter,
+diameter_expansion.</li>
+<li>Which of the 4 gates passed/failed (from merge_log), if
+available.</li>
+</ul></li>
+<li>Labels are saved to <code>training_db</code> with
+<code>source='human'</code>. Heuristic labels (from merge_log) are
+pre-loaded with <code>source='heuristic'</code> and can be
+overridden.</li>
+<li>Progress indicator: "Verified X / Y candidate pairs (Z
+remaining)".</li>
+<li>User can filter: show only unverified, only heuristic-rejects, or
+all.</li>
+</ol>
+<h3 id="us2--dataset-selection-p1">US2 — Dataset Selection (P1)</h3>
+<p>As an ML engineer, I need to select which source dataset to
+label.</p>
+<p><strong>Acceptance Criteria:</strong></p>
+<ol type="1">
+<li>Dropdown lists the canonical runs (one per source dataset).</li>
+<li>Selecting a dataset loads that run's clusters, embeddings, and merge
+candidates.</li>
+<li>Crops are loaded from the designated crop source run (may differ
+from the selected run).</li>
+<li>Summary shows: n_clusters, n_candidate_pairs, n_verified,
+n_unverified.</li>
+</ol>
+<h3
+id="us3--adjustable-distance-threshold-for-candidate-generation-p2">US3
+— Adjustable Distance Threshold for Candidate Generation (P2)</h3>
+<p>As an ML engineer, I need to control how many candidate pairs to
+review by adjusting the distance threshold.</p>
+<p><strong>Acceptance Criteria:</strong></p>
+<ol type="1">
+<li>Slider for <code>candidate_threshold</code> (range 0.2 — 1.0,
+default 0.45).</li>
+<li>Increasing the threshold shows more pairs (further apart = harder
+cases).</li>
+<li>Pair count updates live as threshold changes.</li>
+</ol>
+<h3 id="us4--label-summary-and-export-p2">US4 — Label Summary and Export
+(P2)</h3>
+<p>As an ML engineer, I need to see labeling progress and export the
+labeled dataset.</p>
+<p><strong>Acceptance Criteria:</strong></p>
+<ol type="1">
+<li>Summary table: per-dataset counts of merge/reject/ignore by source
+(heuristic vs human).</li>
+<li>Total counts across all datasets.</li>
+<li>Export button saves all labeled data as CSV for notebook
+consumption. Ignored pairs are excluded from the export (they carry no
+label).</li>
+</ol>
+<h2 id="label-trust-hierarchy">Label Trust Hierarchy</h2>
+<p>When both heuristic and human labels exist for a pair, human always
+wins:</p>
+<ol type="1">
+<li><code>source='human'</code> — highest trust, user explicitly
+reviewed and labeled</li>
+<li><code>source='heuristic', label=1</code> (merged) — high trust, user
+didn't revert</li>
+<li><code>source='heuristic', label=0</code> (rejected) — low trust,
+pipeline is conservative</li>
+<li><code>source='auto_negative'</code> — medium trust, non-candidate
+pairs far apart</li>
+</ol>
+<p><strong>Ignored pairs</strong>
+(<code>source='human', label=NULL</code> or excluded flag) are omitted
+from training entirely — they are neither positive nor negative. Use
+this for ambiguous pairs where forcing a label would add noise.</p>
+<p>The notebook's <code>load_training_data()</code> already applies
+human overrides on top of heuristic labels, so this hierarchy is
+enforced at consumption time.</p>
+<h2 id="design-constraints">Design Constraints</h2>
+<ul>
+<li><strong>Crop fallback</strong>: When the canonical run has no crops,
+use crops from a sibling run on the same dataset. Face IDs are stable
+across reclusters.</li>
+<li><strong>No new algorithms</strong>: This tab uses existing
+<code>FeatureComputer.compute_all_pairs()</code> and existing
+<code>training_db.upsert_training_samples()</code>.</li>
+<li><strong>Distance-only features</strong>: The tab shows distance
+metrics only (min_exemplar_dist, p10_cross_dist, support_fraction,
+diameter_expansion). No t_local/t_global.</li>
+<li><strong>Async pattern</strong>: Feature computation must run in
+background thread per CLAUDE.md rules.</li>
+</ul>
+<h2 id="edge-cases">Edge Cases</h2>
+<ul>
+<li>Cluster with 1 face: only 1 crop to show. Display it centered.</li>
+<li>Missing crop file: show face_id + "missing" placeholder with
+resolved path for debugging.</li>
+<li>All pairs already verified: show "All done" message with
+summary.</li>
+<li>Very large dataset (1000+ pairs at threshold 0.9): all rows render
+in the table, but detail panel only loads crops on click to keep the UI
+responsive.</li>
+</ul>
+<h2 id="success-criteria">Success Criteria</h2>
+<ul>
+<li><strong>SC-001</strong>: User can verify 50+ pairs per session
+without UI lag.</li>
+<li><strong>SC-002</strong>: Labels persist across sessions (stored in
+training_db).</li>
+<li><strong>SC-003</strong>: No duplicate labels (UPSERT keyed by
+run_id, cluster_a, cluster_b).</li>
+<li><strong>SC-004</strong>: Labeled dataset is consumable by
+<code>eda_merge_ml.ipynb</code> without modification (same schema as
+<code>load_training_data()</code>).</li>
+<li><strong>SC-005</strong>: Heuristic merge labels are pre-loaded so
+user only needs to confirm, not re-enter.</li>
+</ul>
+</div>
+</body>
+</html>

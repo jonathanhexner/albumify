@@ -1,6 +1,6 @@
 # Spec 093 — IQA Method Comparison
 
-**Status:** Code Review (backend Slices 1-2 done + REVIEW.md PASS; Slice 3 superseded by spec-094)
+**Status:** Parked 2026-12-28 (owner; was: Code Review (backend Slices 1-2 done + REVIEW.md PASS; Slice 3 superseded by spec-094))
 **Author:** Jonathan Hexner
 **Created:** 2026-06-29
 

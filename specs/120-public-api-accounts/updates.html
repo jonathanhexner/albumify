@@ -1,0 +1,3170 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>updates</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="updates.md">updates.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-120--progress--verification-updates"
+id="toc-spec-120--progress--verification-updates">spec-120 — Progress
+&amp; verification updates</a>
+<ul>
+<li><a
+href="#2027-01-02--sighting-172-fixed-staging-107---013-s-a-photo-check-5-staging-now-passes"
+id="toc-2027-01-02--sighting-172-fixed-staging-107---013-s-a-photo-check-5-staging-now-passes">2027-01-02
+— SIGHTING-172 fixed: staging 1.07 -&gt; 0.13 s a photo (check 5 staging
+now passes)</a></li>
+<li><a
+href="#2027-01-01--proof-run-real-checks-1-10-on-neon-r2-and-modal"
+id="toc-2027-01-01--proof-run-real-checks-1-10-on-neon-r2-and-modal">2027-01-01
+— Proof run: real checks 1-10 on Neon, R2 and Modal</a></li>
+<li><a
+href="#2027-01-01--gate-v2-debt-pass-owner-decision-35-gate-0-fail-before-merge"
+id="toc-2027-01-01--gate-v2-debt-pass-owner-decision-35-gate-0-fail-before-merge">2027-01-01
+— Gate v2 debt pass (owner decision 35): gate 0 FAIL before
+merge</a></li>
+<li><a
+href="#2026-12-28--code-review-of-w6c--t67a--w7-0-high-one-medium-fixed"
+id="toc-2026-12-28--code-review-of-w6c--t67a--w7-0-high-one-medium-fixed">2026-12-28
+— Code review of W6c + T6.7a + W7: 0 High, one Medium fixed</a></li>
+<li><a
+href="#2026-12-28--w7-retention-reports-sweep-and-api-on-modal-code-and-tests-done-deploy-31-dec"
+id="toc-2026-12-28--w7-retention-reports-sweep-and-api-on-modal-code-and-tests-done-deploy-31-dec">2026-12-28
+— W7 retention, reports, sweep and API on Modal: code and tests done;
+deploy ~31 Dec</a></li>
+<li><a
+href="#2026-12-28--t67a-album-name-on-jobs-optional-trip-name-else-named-by-its-dates"
+id="toc-2026-12-28--t67a-album-name-on-jobs-optional-trip-name-else-named-by-its-dates">2026-12-28
+— T6.7a album name on <code>jobs</code>: optional trip name, else named
+by its dates</a></li>
+<li><a
+href="#2026-12-28--w6c-delete-restore-purge-code-and-tests-done-real-r2-purge-31-dec"
+id="toc-2026-12-28--w6c-delete-restore-purge-code-and-tests-done-real-r2-purge-31-dec">2026-12-28
+— W6c delete, restore, purge: code and tests done (real R2 purge ~31
+Dec)</a></li>
+<li><a
+href="#2026-12-27--w6b-review-round-3-reviews-every-finding-in-scope-fixed"
+id="toc-2026-12-27--w6b-review-round-3-reviews-every-finding-in-scope-fixed">2026-12-27
+— W6b review round: 3 reviews, every finding in scope fixed</a></li>
+<li><a
+href="#2026-12-27--w6b-people-edits-and-re-run-code-and-tests-done"
+id="toc-2026-12-27--w6b-people-edits-and-re-run-code-and-tests-done">2026-12-27
+— W6b people edits and re-run: code and tests done</a></li>
+<li><a
+href="#2026-12-27--wording-decided-by-the-team-ai-wording-parked-after-launch"
+id="toc-2026-12-27--wording-decided-by-the-team-ai-wording-parked-after-launch">2026-12-27
+— Wording decided by the team; AI wording parked after launch</a></li>
+<li><a href="#2026-12-25--wording-file-review-round-3-reviewers-0-high"
+id="toc-2026-12-25--wording-file-review-round-3-reviewers-0-high">2026-12-25
+— Wording file: review round (3 reviewers, 0 High)</a></li>
+<li><a href="#2026-12-25--user-facing-texts-moved-into-a-wording-file"
+id="toc-2026-12-25--user-facing-texts-moved-into-a-wording-file">2026-12-25
+— User-facing texts moved into a wording file</a></li>
+<li><a
+href="#2026-12-20--w6a-fix-round-3-round-2-reviews-one-hygiene-medium-lows"
+id="toc-2026-12-20--w6a-fix-round-3-round-2-reviews-one-hygiene-medium-lows">2026-12-20
+— W6a fix round 3 (round-2 reviews: one hygiene Medium, Lows)</a></li>
+<li><a
+href="#2026-12-20--w6a-fix-round-after-three-code-reviews-rules-matches-prd-hygiene"
+id="toc-2026-12-20--w6a-fix-round-after-three-code-reviews-rules-matches-prd-hygiene">2026-12-20
+— W6a fix round after three code reviews (rules, matches-PRD,
+hygiene)</a></li>
+<li><a
+href="#2026-12-20--w6a-built-album-reads-view-copies-signed-links-code--tests-real-checks-31-dec"
+id="toc-2026-12-20--w6a-built-album-reads-view-copies-signed-links-code--tests-real-checks-31-dec">2026-12-20
+— W6a built: album reads, view copies, signed links (code + tests; real
+checks ~31 Dec)</a></li>
+<li><a href="#2026-12-20--owner-w6a-approved-save-and-share-at-launch"
+id="toc-2026-12-20--owner-w6a-approved-save-and-share-at-launch">2026-12-20
+— Owner: W6a approved; save and share at launch</a></li>
+<li><a
+href="#2026-12-20--w6a-re-planned-after-review-round-1-2048-px-view-buildable-without-guessing"
+id="toc-2026-12-20--w6a-re-planned-after-review-round-1-2048-px-view-buildable-without-guessing">2026-12-20
+— W6a re-planned after review round 1 (2048 px view; buildable without
+guessing)</a></li>
+<li><a
+href="#2026-12-19--w6-plan-approved-with-the-owners-answers-sign-off-page"
+id="toc-2026-12-19--w6-plan-approved-with-the-owners-answers-sign-off-page">2026-12-19
+— W6 plan approved with the owner's answers (sign-off page)</a></li>
+<li><a
+href="#2026-12-19--w6-re-planned-step-13-owner-decisions-d3-d4-roadmap-13-and-16"
+id="toc-2026-12-19--w6-re-planned-step-13-owner-decisions-d3-d4-roadmap-13-and-16">2026-12-19
+— W6 re-planned (step 1.3): owner decisions D3, D4, roadmap 13 and
+16</a></li>
+<li><a
+href="#2026-12-1819--sighting-164-the-30-s-dispatcher-used-up-neons-free-quota-queue-now-started-by-events"
+id="toc-2026-12-1819--sighting-164-the-30-s-dispatcher-used-up-neons-free-quota-queue-now-started-by-events">2026-12-18/19
+— SIGHTING-164: the 30 s dispatcher used up Neon's free quota; queue now
+started by events</a></li>
+<li><a href="#2026-12-06--run_stepscheckpoint_key-added-for-spec-121"
+id="toc-2026-12-06--run_stepscheckpoint_key-added-for-spec-121">2026-12-06
+— <code>run_steps.checkpoint_key</code> added (for spec-121)</a></li>
+<li><a href="#2026-12-05--owner-decisions-from-the-website-mock-review"
+id="toc-2026-12-05--owner-decisions-from-the-website-mock-review">2026-12-05
+— Owner decisions from the website mock review</a></li>
+<li><a
+href="#2026-12-04--status-check-against-the-roadmap-management-review"
+id="toc-2026-12-04--status-check-against-the-roadmap-management-review">2026-12-04
+— Status check against the roadmap (management review)</a></li>
+<li><a
+href="#2026-11-29--w5-code-and-tests-done-one-run-record-run_steps-real-trial-pending"
+id="toc-2026-11-29--w5-code-and-tests-done-one-run-record-run_steps-real-trial-pending">2026-11-29
+— W5 code and tests done: one run record, <code>run_steps</code> (real
+trial pending)</a></li>
+<li><a
+href="#2026-11-29--w4-correction-re-planned-one-run-record-new-w5"
+id="toc-2026-11-29--w4-correction-re-planned-one-run-record-new-w5">2026-11-29
+— W4 correction; re-planned: one run record (new W5)</a></li>
+<li><a href="#2026-11-28--w4-done-job-queue-and-staging-on-modal"
+id="toc-2026-11-28--w4-done-job-queue-and-staging-on-modal">2026-11-28 —
+W4 done: job queue and staging on Modal</a></li>
+<li><a href="#2026-11-28--w3-done-uploads-limits-quota-spend-cap"
+id="toc-2026-11-28--w3-done-uploads-limits-quota-spend-cap">2026-11-28 —
+W3 done: uploads, limits, quota, spend cap</a></li>
+<li><a href="#2026-11-22--w2-done-ownership-and-fast-reads"
+id="toc-2026-11-22--w2-done-ownership-and-fast-reads">2026-11-22 — W2
+done: ownership and fast reads</a></li>
+<li><a href="#2026-11-22--w1-done-accounts-and-sign-in"
+id="toc-2026-11-22--w1-done-accounts-and-sign-in">2026-11-22 — W1 done:
+accounts and sign-in</a></li>
+<li><a href="#2026-11-22--drafted"
+id="toc-2026-11-22--drafted">2026-11-22 — drafted</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-120--progress--verification-updates">spec-120 — Progress
+&amp; verification updates</h1>
+<p><strong>Spec:</strong> <a href="spec.html">spec.md</a> · <a
+href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
+<a href="../../ROADMAP.html">ROADMAP.md</a></p>
+<p><strong>Status:</strong> In Progress 2026-11-22 (owner approved;
+W1-W4 done; W5 code done 2026-11-29, real trial pending; W6a code and
+tests done 2026-12-20, real checks ~31 Dec; W6b code and tests done
+2026-12-27, review round fixed 2026-12-27, real checks ~31 Dec; W6c code
+and tests done 2026-12-28; T6.7a album name done 2026-12-28; W7 code and
+tests done 2026-12-28, deploy and real checks ~31 Dec; W8 gate v2 debt
+pass done 2027-01-01: gate 0 FAIL; proof run 2027-01-01: checks 1-4,
+6-10 pass, check 5 staging target missed (SIGHTING-172, fixed
+2027-01-02: 0.13 s a photo, 1,000 ~2.2 min) and R2 CORS waits for the
+owner's admin token)</p>
+<h2
+id="2027-01-02--sighting-172-fixed-staging-107---013-s-a-photo-check-5-staging-now-passes">2027-01-02
+— SIGHTING-172 fixed: staging 1.07 -&gt; 0.13 s a photo (check 5 staging
+now passes)</h2>
+<p>Branch <code>fix/172-staging-speed</code>. Owner decision 37
+(fix-then-report). <code>UploadStager</code> reads the originals (R2
+GET, decode, both copies) in <code>READ_WORKERS</code> = 4 threads, at
+most 8 ahead, and accepts them one at a time in upload order, so photo
+ids, duplicates and skips are as before. A photo whose 768 px input is
+already staged gets its 2048 px view copy from a reduced JPEG decode
+(<code>staging.draft_for</code>, DCT scaling only when the result stays
+&gt;= the copy's size); the 768 px input always comes from a full
+decode, byte for byte as before (<code>STAGING_VERSION</code>
+unchanged). R2 client pool 17 -&gt; 21 connections. HEIC: pillow-heif
+has no reduced decode, so HEIC is full-decoded as before.
+<code>scripts/public_upload_trial.py --start</code> picks photos further
+into a folder.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Staging on Modal (2 CPU): 1.07 -&gt; <strong>0.13 s a
+photo</strong>; 1,000 photos 17.8 -&gt; <strong>~2.2 min</strong>
+(target &lt; 15)</td>
+<td>the same case as the failing check (200 Slovakia26 originals,
+already staged, "0 new"), boundary log <code>job stage_upload</code>:
+before <code>up-20270101-232102-5c1921</code> 213.7 s for 1,437 MB;
+after <code>up-20270102-000136-7ce25f</code> (photos 201-400, 1,558 MB)
+<strong>25.9 s</strong> (the whole Modal call with the volume commit
+35.2 s; 1,000 = 2.9 min). Job succeeded in 2.3 min: 113 picks, 200
+photos, 200 display + 200 view copies, 5 people, 38/38 run_steps</td>
+</tr>
+<tr>
+<td>New photos (full decode + both copies) are as fast</td>
+<td>throwaway Modal function, same image, 2 CPU, the same 200 originals
+from R2 into an empty input store (nothing written to R2, the volume or
+the DB): 4 readers <strong>24.3 s</strong> (0.12 s a photo, 200 new); 1
+reader 80.6 s</td>
+</tr>
+<tr>
+<td>768 px inputs byte-identical to the old path</td>
+<td><code>tests/serving/test_upload_stager.py::ut_FasterStaging</code>
+(8: JPEG 5000x3750 Orientation 6 and HEIC 3000x4000 with camera EXIF,
+new and staged before; reduced decode only for JPEGs it can shrink;
+upright copy without EXIF; order under parallel reads; renamed photo
+whose first name was staged; missing original). Real photos, HEAD's
+<code>UploadStager</code> vs this one on 40 originals (12 HEIC + 12 JPEG
+Google_Germany, 16 JPEG Slovakia26, 192 MB): same manifest and skips;
+inputs byte-identical 40/40; view copies of new photos byte-identical
+40/40</td>
+</tr>
+<tr>
+<td>View copies of photos staged before: same size, orientation, capture
+time</td>
+<td>same 40: 32/40 byte-identical, the 8 Germany 4624x3468 JPEGs decoded
+at 1/2: same size and EXIF (Orientation, capture time, no GPS), mean
+difference 1.46 grey levels at most</td>
+</tr>
+<tr>
+<td>Local speed</td>
+<td>the 40 photos from a local store (no network): fresh 13.0 -&gt; 4.1
+s, staged before 9.5 -&gt; 2.8 s</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td><code>tests/serving tests/public_api tests/control tests/scripts/test_public_upload_trial.py</code>:
+<strong>728 passed, 0 failed</strong> (53.5 min on a shared PC)</td>
+</tr>
+<tr>
+<td>Gate</td>
+<td><code>python -m scripts.review_gate --base main</code>: 148 modules,
+<strong>0 FAIL</strong>, verdict PASS; changed modules pass (warnings in
+them 5 before, 5 after)</td>
+</tr>
+</tbody>
+</table>
+<p>Cost (Modal <code>billing report --for today</code>, UTC 1 Jan):
+$0.88 before this fix, <span
+class="math inline">0.95<em>a</em><em>f</em><em>t</em><em>e</em><em>r</em> : **</span>0.07**
+for the trial (200 photos, GPU ~1 min) and the throwaway staging
+function (2 CPU, ~2 min); day total under the $5 cap. Probe data
+removed: the trial album <code>up-20270102-000136-7ce25f</code> (probe
+<code>probe_closeout</code>) deleted and purged: R2 200 originals and
+746 job files -&gt; 0, its job and upload rows gone.</p>
+<h2
+id="2027-01-01--proof-run-real-checks-1-10-on-neon-r2-and-modal">2027-01-01
+— Proof run: real checks 1-10 on Neon, R2 and Modal</h2>
+<p>Branch <code>lane/120-proof-run</code>. Owner decisions 22 (spend
+under $5 a day), 36 (merge by Claude when green), 37 (fix-then-report).
+Only probe accounts (<code>probe_w4_trial</code>,
+<code>probe_closeout</code>, <code>.invalid</code> emails) uploaded or
+were deleted; Neon holds no real public account (2 probe accounts before
+the run). The in-process API calls below use the real
+<code>create_app</code> routes on Neon and R2 with only the sign-in
+verifier replaced by a local key: no Clerk test user exists, so the
+deployed API was checked for health and refusals only (check 3).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Result</th>
+<th>Evidence</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Neon parity:
+<code>pytest -m needs_neon tests/storage/test_neon_parity.py -k test_public_api_suite_passes_on_postgres</code></td>
+<td><strong>pass</strong></td>
+<td>16.5 min wall (was 118 min): 8 shards, each <code>passed</code>,
+none <code>failed</code>; the same code unsharded: 398 passed, 1 skipped
+(64 min). New columns present on Neon
+(<code>jobs.deleted_at/name</code>, <code>accounts.deleted_at</code>,
+<code>uploads.name/originals_deleted_at</code>,
+<code>originals_of</code>, <code>rerun_of</code>)</td>
+<td>$0</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>CLERK_ISSUER</code> in secret <code>albumify-cloud</code>;
+deploy</td>
+<td><strong>pass</strong></td>
+<td>keys checked by a throwaway Modal function that returns
+present/absent only: <code>DATABASE_URL</code>, <code>R2_*</code> (4),
+<code>CLERK_ISSUER</code> present (<code>ALBUMIFY_SITE_ORIGINS</code>
+absent). <code>modal deploy -m sim_bench.serving.modal_app</code>
+deploys <strong>only</strong> <code>albumify-curator</code> (GPU);
+<code>albumify-curator-cpu</code> needs
+<code>...modal_app::cpu_app</code> (comment in <code>modal_app.py</code>
+corrected). Both deployed from <code>e8ab6c7</code> + this branch, again
+after the SIGHTING-171 fix</td>
+<td>$0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>API on its public address</td>
+<td><strong>pass</strong></td>
+<td><code>https://jonathan-hexner--albumify-api.us-east.modal.run/health</code>
+200 <code>{"status":"ok"}</code> (8.9 s cold start);
+<code>/v1/me</code>, <code>/v1/albums</code>,
+<code>POST /v1/uploads</code> without a token and <code>/v1/me</code>
+with a bad token: 401</td>
+<td>$0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SIGHTING-160 50-photo trial
+(<code>D:/Budapest2025_Google</code>)</td>
+<td><strong>pass</strong></td>
+<td><code>scripts/public_upload_trial.py --n 50</code>: job
+<code>up-20270101-164912-b947a2</code> succeeded in 2.4 min (A10); read
+back <code>22 Aug 2025</code>, 20 picks, 50 photos, 50 display + 50 view
+copies, 3 people, 38/38 run_steps; <code>/v1/albums/{id}</code> 200,
+<code>/photos?best=all</code> 50 photos with 50 + 50 signed links (a
+view link fetched: 200), <code>/people</code> 3. SIGHTING-160
+resolved</td>
+<td>in the total</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Staging 1,000 &lt; 15 min; 1,000-photo album &lt; 1 s; R2 CORS</td>
+<td><strong>partly</strong>: album read pass; staging
+<strong>fail</strong> on big originals; CORS
+<strong>blocked</strong></td>
+<td>Read, measured in a Modal container in the API's region (1 CPU, Neon
+round trip 12 ms), probe copy <code>probe-big-1000</code> (the trial's
+rows x20, same R2 keys; dropped after): <code>/v1/albums/{id}</code>
+0.10 s, <code>/photos</code> (Best 30) 0.10 s,
+<code>/photos?best=all</code> 1,000 photos + 2,000 signed links 0.61 s.
+Staging: 50 photos / 249 MB in 38 s (0.77 s a photo, 1,000 = 12.8 min);
+200 photos / 1,437 MB in 224 s (1.12 s, 1,000 = <strong>18.7
+min</strong>): SIGHTING-172, fix proposed. CORS: <code>r2_cors.py</code>
+dry run with
+<code>ALBUMIFY_SITE_ORIGINS=https://albumify-tester.vercel.app</code>
+(the tester app's address, until the website has one) prints the GET/PUT
+rule; <code>--apply</code> needs <code>R2_ADMIN_ACCESS_KEY_ID</code> /
+<code>R2_ADMIN_SECRET_ACCESS_KEY</code>, not in <code>.env</code>:
+owner</td>
+<td>in the total</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Re-run in <code>minimal</code></td>
+<td><strong>pass after a fix</strong></td>
+<td><code>POST /v1/albums/{id}/rerun {"style":"minimal"}</code> 201
+-&gt; <code>up-20270101-231150-ed11a1</code>, succeeded in 1 min (L4),
+<code>/v1/albums</code> style minimal, <code>rerun_of</code> set, 13
+picks, 50 + 50 links, <code>/people</code> 0; but named
+<code>1 Jan 2027</code> with 0 photos dated:
+<strong>SIGHTING-171</strong> (minimal had no
+<code>extract_geo_metadata</code>), fixed, redeployed, re-run
+<code>up-20270101-231517-38876d</code>: <code>22 Aug 2025</code>, 21/50
+dated, 6 scenes</td>
+<td>in the total</td>
+</tr>
+<tr>
+<td>7</td>
+<td>SIGHTING-164: Neon compute drops to 0 after idle</td>
+<td><strong>pass</strong></td>
+<td>no Neon use from this run for 13 min after the sweep (21:35-21:48
+UTC); then a fresh connection took 2.29 s (the next one 0.95 s) and
+<code>pg_postmaster_start_time()</code> was 0.36 s before the first
+query: the compute had been suspended and started for that connection.
+SIGHTING-164 resolved (deployed without the 30 s <code>dispatch</code>;
+<code>watch_queue</code> runs on a kick, <code>sweep</code> and
+<code>sweep_queue</code> daily)</td>
+<td>$0</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Delete, 31 days on, sweep, R2 empty</td>
+<td><strong>pass</strong></td>
+<td><code>DELETE /v1/albums/{id}</code> 204 for the trial and its 2
+re-runs (404 after, listed under <code>?deleted=true</code>); their
+<code>jobs.deleted_at</code> and
+<code>uploads.created_at/completed_at</code> moved 31 days back (probe
+only, 3 + 3 rows);
+<code>modal run -m sim_bench.serving.modal_app::sweep</code>: retention
+deleted 100 originals of 2 uploads (the trial's and the Nov W4 probe's),
+purge removed 3 albums (179 + 104 + 104 job files), 0 held, 0 failed.
+After: R2 <code>uploads/&lt;id&gt;/</code> 0 and
+<code>jobs/&lt;id&gt;/</code> 0 objects for all 3; <code>jobs</code>,
+<code>uploads</code>, <code>photos</code>, <code>faces</code>,
+<code>job_people</code>, <code>run_steps</code>,
+<code>pipeline_runs</code> 0 rows each (before: 50 / 179, 0 / 104, 0 /
+104 objects)</td>
+<td>$0</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Secret scan: deployed side and branch</td>
+<td><strong>pass</strong></td>
+<td><code>modal app logs</code> of <code>albumify-curator-cpu</code>
+(199 lines, 12 h: <code>public_api</code>, <code>stage_upload</code>,
+<code>watch_queue</code>), <code>albumify-curator</code> (1,335 lines)
+and the <code>sweep</code> run: 6 secret values (5 from
+<code>.env</code> + the DB password alone), <strong>0 hits</strong>;
+<code>scripts/secret_scan.py --env D:/sim-bench/.env --repo . --since main</code>:
+5 values, <strong>0 hits</strong></td>
+<td>$0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>200-photo close-out (<code>D:/Slovakia26</code>)</td>
+<td><strong>pass</strong></td>
+<td><code>--n 200 --probe probe_closeout</code>
+(<code>probe_w4_trial</code> had used its 3 albums this month):
+<code>up-20270101-232102-5c1921</code> succeeded in 5.2 min;
+<code>18-21 Aug 2026</code>, 95 picks, 30 Best, 200 photos, 200 display
++ 200 view copies, 5 people, 38/38 run_steps</td>
+<td>in the total</td>
+</tr>
+</tbody>
+</table>
+<p>Cloud cost of this run: Modal
+<code>modal billing report --for today</code> (UTC day 1 Jan)
+<strong>$0.88</strong> in all, of which <span
+class="math inline">0.65<em>w</em><em>a</em><em>s</em><em>s</em><em>p</em><em>e</em><em>n</em><em>t</em><em>b</em><em>e</em><em>f</em><em>o</em><em>r</em><em>e</em><em>t</em><em>h</em><em>i</em><em>s</em><em>r</em><em>u</em><em>n</em> : ** </span>0.23
+for checks 1-10** (GPU: 50 photos A10 97 s, two 50-photo minimal re-runs
+on L4 ~40 s each, 200 photos 46 s). Neon and R2 within their free tiers.
+Day total under the $5 cap (decision 22).</p>
+<p><strong>Check 1 setup time (fixed).</strong> Cause: from the PC every
+Neon round trip is ~0.17 s and a new connection ~2.5 s. Each test opened
+2-3 engines (a new TLS connection each) and re-checked the whole schema
+(<code>ControlDB</code> schema step, <code>create_all</code>,
+<code>_migrate_new_columns</code>: ~25 catalogue queries), 6-54 s of
+setup per test. Fix, test code only:
+<code>tests/_db.py::SharedPostgres</code> builds the schema for real
+once per child session, gives every test one warm engine and skips the
+repeated schema checks for it; between tests one <code>DO</code>
+statement ends this run's idle-in-transaction sessions and truncates
+(was 3 round trips). Then <code>test_neon_parity.py</code> runs the
+suite as 8 child pytests at once, each on its own schema
+(<code>ALBUMIFY_PARITY_SHARDS</code>), since the remaining time is the
+tests' own round trips.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Setup per test: 5-15 s -&gt; 0.5 s (rows only)</td>
+<td>profile: <code>ControlDB</code> 5.1 s (6 queries + 1 connect) and
+API tables 8.4 s per test before; <code>_empty_postgres</code> 0.48 s
+after</td>
+</tr>
+<tr>
+<td>Still correct on Postgres</td>
+<td>unsharded child on Neon: 398 passed, 1 skipped (as before); sharded
+check 1 passed</td>
+</tr>
+<tr>
+<td>118 min -&gt; 64 min (one child) -&gt; 16.5 min (8 shards)</td>
+<td>check 1 wall time 990 s on a busy shared PC</td>
+</tr>
+<tr>
+<td>Normal runs unchanged</td>
+<td>no <code>ALBUMIFY_TEST_DATABASE_URL</code>: the session fixture does
+nothing; <code>tests/public_api tests/control</code> on SQLite 484
+passed</td>
+</tr>
+<tr>
+<td>The migration tests still prove the column adds</td>
+<td>they use their own SQLite files; the Neon schema build runs once per
+child on an empty schema</td>
+</tr>
+</tbody>
+</table>
+<p>Also: <code>scripts/public_upload_trial.py --probe</code> (another
+probe account once one has used its month;
+<code>tests/scripts/test_public_upload_trial.py</code> 2). Gate:
+<code>python -m scripts.review_gate --base main</code> 140 modules,
+<strong>0 FAIL</strong>, 64 WARN. Left: one throwaway schema
+<code>test_de92bd25</code> (17 tables, no connections) on Neon from an
+earlier run of unknown origin, not dropped (not known to be this
+run's).</p>
+<h2
+id="2027-01-01--gate-v2-debt-pass-owner-decision-35-gate-0-fail-before-merge">2027-01-01
+— Gate v2 debt pass (owner decision 35): gate 0 FAIL before merge</h2>
+<p>Branch <code>lane/120-gate-v2-debt</code>. Every FAIL of
+<code>python -m scripts.review_gate --base main</code> fixed with no
+behaviour change (76 -&gt; 0; WARN 70 -&gt; 65; 94 modules after merging
+spec-120's SIGHTING-167 fix <code>73f33d3</code>). <a
+href="REVIEW.html">REVIEW.md</a> section "2027-01-01 — Gate v2 debt
+pass" holds the findings and the SOLID table; scorecard <a
+href="scorecard_gate_v2.md">scorecard_gate_v2.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Decision (this pass)</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Telemetry</td>
+<td>one helper <code>log_boundary(kind, id)</code>
+(<code>sim_bench/utils/boundary_log.py</code>): start, end with ms,
+error by exception type only; the public API logs every request once by
+middleware (<code>install_boundary_logging</code>), and the gate counts
+that as covering the module's routes</td>
+</tr>
+<tr>
+<td>Thin steps</td>
+<td><code>select_best</code> and <code>cluster_scenes</code> are context
+-&gt; helper <code>calc()</code> -&gt; context; logic in
+<code>sim_bench/album/best_picker.py</code> and
+<code>scene_clusterer.py</code></td>
+</tr>
+<tr>
+<td>Owner-API import</td>
+<td><code>run_rows</code> moved to <code>sim_bench/serving/</code> (the
+writer of those rows); the public API imports no
+<code>sim_bench.api</code></td>
+</tr>
+<tr>
+<td><code>pipeline.context</code> leak</td>
+<td>reclassified: <code>PipelineContext</code> is the albums' data
+carrier, not engine code; taken out of the engine contract with the
+reason in <code>pyproject.toml</code> (ticket G1 to lift it
+properly)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gate passes on <code>--base main</code></td>
+<td><code>python -m scripts.review_gate --base main</code>: after
+merging the SIGHTING-167 fix: 94 modules, <strong>0 FAIL</strong>, 65
+WARN, exit 0 (before: 74 modules, 76 FAIL, 70 WARN)</td>
+</tr>
+<tr>
+<td>Boundary logs: start, end, error, id; no secrets or photo names</td>
+<td><code>tests/public_api/test_request_log.py</code> 5 (token, URL
+value and exception message absent from every line)</td>
+</tr>
+<tr>
+<td>Gate accepts an installed request logger for routes only</td>
+<td><code>tests/scripts/test_review_gate.py::ut_Telemetry::test_routes_are_covered_by_an_installed_request_logger</code></td>
+</tr>
+<tr>
+<td>No behaviour change: <code>build_image_metrics</code>,
+<code>RunOutput.remap</code></td>
+<td>old (<code>HEAD</code>) vs new on 3000 random contexts and 500
+remaps: identical</td>
+</tr>
+<tr>
+<td>No behaviour change: <code>select_best</code></td>
+<td>old vs new step on 1500 random runs (scene and face-subcluster
+paths, noise, thresholds, near-dup times): selected, near_dup_of, every
+score map, decisions, progress calls and the config schema
+identical</td>
+</tr>
+<tr>
+<td>No behaviour change: <code>normalize</code>,
+<code>prd_lint</code></td>
+<td>2000 random contexts; every <code>specs/*/spec.md</code> (121 specs,
+275 messages) and the code index (915 classes): identical</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td>on the merged code (<code>7669ca3</code> + the SIGHTING-169 test
+fix): <strong>2427 passed, 0 failed</strong>, 71 skipped, 138 deselected
+(<code>tests/ -q --ignore=tests/face_clustering/e2e_budapest</code>, 22
+min on a shared PC). The run before the fix had 1 failure,
+<code>test_pipeline_runner_playwright::test_page_renders_without_error</code>:
+reproduced at the base (1 of 2 alone), root cause a fixed 3 s wait
+against a 6-12 s first render under load, fixed and filed as
+SIGHTING-169 (resolved). Before the merge: 2415 passed, 0 failed</td>
+</tr>
+<tr>
+<td>Budapest gate</td>
+<td>(<code>-m budapest tests/face_clustering/e2e_budapest/</code>):
+<strong>11 passed</strong> on the merged code (and 11 before the merge).
+It drives the face-clustering app, which does not run
+<code>select_best</code> / <code>cluster_scenes</code>; for those two
+steps the evidence is the randomized old-vs-new equivalence</td>
+</tr>
+</tbody>
+</table>
+<p>Flake found and fixed on the way: SIGHTING-169
+(<code>tests/test_pipeline_runner_playwright.py</code>). Follow-ups:
+G1-G7 in TODO.md (section "spec-120 gate v2"). spec-120 stays In
+Progress (its real checks, F6).</p>
+<p><strong>Intended CHANGES_LOG entry (for the lead to
+add):</strong></p>
+<pre><code>## 2027-01-01
+- [REFACTOR] spec-120 gate v2 debt pass (owner decision 35): 76 gate FAILs -&gt; 0 on --base main, no behaviour change.
+  New: sim_bench/utils/boundary_log.py (log_boundary), sim_bench/public_api/request_log.py (request middleware),
+  sim_bench/album/best_picker.py + best_picker_config.py (select_best logic), sim_bench/album/scene_clusterer.py
+  (cluster_scenes logic), sim_bench/public_api/album_views.py + people_edits.py (album_repo split),
+  sim_bench/serving/job_estimate.py + job_files.py (JobService split), sim_bench/pipeline/isolation.py (executor
+  isolated-step parent side). Moved: sim_bench/api/database/run_rows.py -&gt; sim_bench/serving/run_rows.py.
+  Changed: thin select_best / cluster_scenes steps; Modal functions and serving job handlers wrapped in
+  log_boundary; complexity splits in run_output, job_service, album_repo, uploads, limits, wording, curate_job,
+  loader, local_renders, album_builder, normalizer, near_duplicates, scene_split, pipeline_service, object_store,
+  prd_lint, public_upload_trial, secret_scan, backfill_run_steps; pyproject import contract (pipeline.context out,
+  pipeline.isolation in); review gate telemetry accepts install_boundary_logging for routes; CODE_REVIEW_CHECKLIST
+  section 9 and docs/architecture/classes.html. Reason: code-review gate v2 before spec-120 merges to main.</code></pre>
+<h2
+id="2026-12-28--code-review-of-w6c--t67a--w7-0-high-one-medium-fixed">2026-12-28
+— Code review of W6c + T6.7a + W7: 0 High, one Medium fixed</h2>
+<p><a href="REVIEW.html">REVIEW.md</a> section 2026-12-28 walks all 8
+checklist sections. Found and fixed: <strong>M1</strong> an upload
+completed in the instant its account is deleted gets a job without
+<code>deleted_at</code>; the dispatcher would have started and paid for
+it. Now <code>JobDispatcher.queued</code> and
+<code>QueueWatcher.has_work</code> leave out jobs of deleted accounts.
+Also <code>INPUTS_PREFIX</code> no longer defined twice, and a test no
+longer sets a private attribute. Open: F6 (Medium, the real checks ~31
+Dec, listed in the W7 entry below), Lows R1-R3 in TODO.md, R4-R5
+documented in REVIEW.md.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 fixed</td>
+<td><code>tests/public_api/test_delete.py::ut_DeleteAccount::test_a_job_queued_as_the_account_was_deleted_is_not_started</code></td>
+</tr>
+<tr>
+<td>Album list cost with the date-name subqueries</td>
+<td>6.2 ms for 15 albums, 10 with 1,000 dated photos (SQLite, measured);
+still 1 query</td>
+</tr>
+<tr>
+<td>Full suite (final code)</td>
+<td><strong>2359 passed, 0 failed</strong>, 71 skipped, 138 deselected
+(<code>tests/ -q --ignore=tests/face_clustering/e2e_budapest</code>, 9
+min)</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-28--w7-retention-reports-sweep-and-api-on-modal-code-and-tests-done-deploy-31-dec">2026-12-28
+— W7 retention, reports, sweep and API on Modal: code and tests done;
+deploy ~31 Dec</h2>
+<p>T7.1, T7.2 done; T7.3 code and config ready (no deploy: Neon quota
+until ~31 Dec, Modal and R2 not called); T7.4 tests done and the
+code-side secret scan run; T7.5 was built 2026-12-19
+(<code>a4b7878</code>) and now also skips deleted queued jobs.</p>
+<table>
+<thead>
+<tr>
+<th>Decision (team)</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"7 days after upload"</td>
+<td>from <code>uploads.completed_at</code> (the same start as the re-run
+window), <code>created_at</code> for an upload never completed</td>
+</tr>
+<tr>
+<td>Kept past 7 days</td>
+<td>while the upload's own job, or a re-run reading it
+(<code>originals_of</code>), is queued or staging (W6b review F4)</td>
+</tr>
+<tr>
+<td>After the sweep</td>
+<td><code>uploads.originals_deleted_at</code> set: no re-run offered
+(<code>rerun_until</code> null), a re-run answers 410</td>
+</tr>
+<tr>
+<td>One daily job</td>
+<td>Modal <code>sweep</code>: retention, then the W6c purge (one Neon
+wake a day); <code>public_api</code> has no schedule</td>
+</tr>
+<tr>
+<td>Who can report</td>
+<td>only the album's owner (albums are private), a photo of an album not
+deleted; 20 reports a day</td>
+</tr>
+<tr>
+<td>The API's image</td>
+<td><code>api_image</code> without torch; <code>defusedxml</code> and
+<code>orjson</code> left out (both imported in try/except by Pillow and
+FastAPI)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Originals kept on day 6, gone on day 7 exactly and day 8; album
+copies stay (R14)</td>
+<td><code>tests/serving/test_retention.py::ut_RetentionSweeper::test_kept_on_day_6_deleted_on_day_8</code>,
+<code>test_exactly_7_days_after_upload</code></td>
+</tr>
+<tr>
+<td>A queued or staging job keeps them (F4)</td>
+<td><code>test_kept_while_its_own_job_has_not_read_them</code> (2),
+<code>test_kept_while_a_rerun_accepted_on_day_7_is_queued</code></td>
+</tr>
+<tr>
+<td>Never-completed uploads, re-run rows, store errors, swept once</td>
+<td><code>test_an_upload_never_completed_goes_7_days_after_it_started</code>,
+<code>test_a_reruns_own_upload_row_has_no_originals_to_sweep</code>,
+<code>test_a_store_error_leaves_it_for_the_next_sweep</code>,
+<code>test_a_swept_upload_is_not_listed_again</code>;
+<code>test_due_is_one_query</code></td>
+</tr>
+<tr>
+<td>No re-run once swept</td>
+<td><code>test_after_the_sweep_the_album_offers_no_rerun</code></td>
+</tr>
+<tr>
+<td>Reports (R15)</td>
+<td><code>tests/public_api/test_reports.py</code> 18: own photo kept and
+cleaned; another's, a missing photo, the owner's runs, a deleted album:
+404; empty or 1001 characters 422; 21st in a day 429; deleted account
+409; bad bodies refused before any query</td>
+</tr>
+<tr>
+<td>Every route needs a token</td>
+<td><code>test_auth.py</code> (POST /v1/reports added; every (path,
+method) checked)</td>
+</tr>
+<tr>
+<td>Images install what the code imports; no torch</td>
+<td><code>tests/serving/test_modal_images.py</code> (3)</td>
+</tr>
+<tr>
+<td>Daily sweep, no clock on the API</td>
+<td><code>tests/serving/test_no_fast_db_schedule.py::test_the_clean_up_runs_once_a_day_and_the_api_has_no_clock</code></td>
+</tr>
+<tr>
+<td>No secret in the tree or this branch's history</td>
+<td><code>scripts/secret_scan.py --env D:/sim-bench/.env --repo . --since main</code>:
+5 secret values, <strong>0 hits</strong>
+(<code>tests/scripts/test_secret_scan.py</code> 3: values never
+printed)</td>
+</tr>
+<tr>
+<td>Dirs</td>
+<td><code>tests/public_api tests/serving tests/control tests/scripts</code>:
+719 passed, 0 failed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Real checks pending ~31 Dec</strong> (Neon quota reset; owner
+decision 23; spend within decision 22's $5 a day):</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Command / how</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Neon is back; new columns land (<code>jobs.deleted_at</code>,
+<code>jobs.name</code>, <code>accounts.deleted_at</code>,
+<code>uploads.name</code>, <code>uploads.originals_deleted_at</code>,
+W6b's three)</td>
+<td><code>D:/sim-bench/.venv/Scripts/python -m pytest -m needs_neon tests/storage/test_neon_parity.py -k test_public_api_suite_passes_on_postgres</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Add <code>CLERK_ISSUER</code> to the Modal secret
+<code>albumify-cloud</code>, then deploy both apps</td>
+<td><code>modal secret list</code>;
+<code>modal deploy -m sim_bench.serving.modal_app</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>API health on its public address</td>
+<td><code>curl https://&lt;workspace&gt;--albumify-api.modal.run/health</code>
+-&gt; <code>{"status":"ok"}</code>; any <code>/v1/*</code> without a
+token -&gt; 401</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SIGHTING-160 50-photo trial (W5 T5.6, W6a T6.4b): album, 50 display
+and 50 view copies, photos and people read back</td>
+<td><code>D:/sim-bench/.venv/Scripts/python scripts/public_upload_trial.py --src &lt;folder of 50+ photos&gt; --n 50</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>W6a T6.4b rest: bucket CORS; staging time per photo scaled to 1,000
+(&lt; 15 min); a 1,000-photo album &lt; 1 s</td>
+<td><code>scripts/r2_cors.py --apply</code> (needs the website address);
+<code>scripts/copy_run_to_account.py</code> still to write</td>
+</tr>
+<tr>
+<td>6</td>
+<td>W6b T6.7c: one re-run of the trial album in <code>minimal</code>
+reads back through <code>/v1/albums/{id}</code> and
+<code>/people</code></td>
+<td><code>POST /v1/albums/{id}/rerun {"style": "minimal"}</code> with
+the probe account's token</td>
+</tr>
+<tr>
+<td>7</td>
+<td>T7.5 / SIGHTING-164: Neon compute drops to 0 within ~10 min of the
+trial ending</td>
+<td>Neon console, Monitoring -&gt; Compute</td>
+</tr>
+<tr>
+<td>8</td>
+<td>W6c T6.10: delete the trial album, run the sweep with the clock 31
+days on, R2 <code>uploads/&lt;id&gt;/</code> and
+<code>jobs/&lt;id&gt;/</code> empty</td>
+<td><code>modal run -m sim_bench.serving.modal_app::sweep</code> after
+setting the trial job's <code>deleted_at</code> 31 days back in Neon
+(probe account only)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>T7.4: secret scan of the deployed side (Modal logs of
+<code>sweep</code>, <code>public_api</code>, <code>stage_upload</code>)
+and again over the branch</td>
+<td><code>modal app logs albumify-curator-cpu &gt; &lt;file&gt;</code>,
+then <code>scripts/secret_scan.py</code>-style search of that file;
+<code>scripts/secret_scan.py --env D:/sim-bench/.env --since main</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>T8.1 close-out: 200 photos from upload to album on the deployed API
+with one invited account</td>
+<td><code>scripts/public_upload_trial.py --src &lt;folder&gt; --n 200</code></td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-28--t67a-album-name-on-jobs-optional-trip-name-else-named-by-its-dates">2026-12-28
+— T6.7a album name on <code>jobs</code>: optional trip name, else named
+by its dates</h2>
+<p>Owner decision 25 (2026-12-28): the trip name at upload is optional;
+empty = the album is named by its dates.</p>
+<table>
+<thead>
+<tr>
+<th>Decision (team)</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which dates</td>
+<td>the first and last capture time over all the album's photos
+(<code>photos.taken_at</code>); "12 Jul 2026", "12-19 Jul 2026", "28 Jul
+- 3 Aug 2026", "28 Dec 2026 - 3 Jan 2027"</td>
+</tr>
+<tr>
+<td>Before photos are loaded, or none dated</td>
+<td>the job's day ("28 Dec 2026")</td>
+</tr>
+<tr>
+<td>Name cleaning</td>
+<td>the same rule as a person's name (<code>names.clean_text</code>);
+nothing visible = no name; at most <code>max_album_name</code> 80, else
+422 <code>album.bad_name</code></td>
+</tr>
+<tr>
+<td>Month names</td>
+<td>from the wording file (<code>album.months</code>, 12 words), never
+the machine's locale</td>
+</tr>
+<tr>
+<td>Older public jobs</td>
+<td>no backfill: <code>jobs.name</code> NULL reads as their dates
+(better than "Upload, <date>")</td>
+</tr>
+<tr>
+<td>Owner app's <code>albums.name</code></td>
+<td>still written (the trip name or "Upload, <date>"); the public site
+never reads it</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Named by dates, every shape</td>
+<td><code>tests/public_api/test_album_name.py::ut_DatesName::test_named_by_its_dates</code>
+(8 cases)</td>
+</tr>
+<tr>
+<td>Trip name kept, cleaned; empty or invisible = by dates; 80 ok, 81
+refused before anything is stored</td>
+<td><code>ut_TripName</code> (5 tests + parametrized empties)</td>
+</tr>
+<tr>
+<td>A re-run copies the name</td>
+<td><code>ut_TripName::test_a_rerun_keeps_the_name</code>,
+<code>test_a_rerun_of_an_unnamed_album_is_named_by_the_same_dates</code></td>
+</tr>
+<tr>
+<td>Read from <code>jobs</code>, no API-table join; still 1 query for
+the list</td>
+<td><code>ut_ReadsFromTheJob</code>,
+<code>test_isolation.py::ut_QueryCounts</code> (list 1, album 2)
+unchanged and green</td>
+</tr>
+<tr>
+<td>Name reads back while queued (was HYG-8)</td>
+<td><code>tests/serving/test_run_record.py::ut_UploadedAlbumReadsBack::test_a_public_albums_name_reads_back_from_creation</code>;
+the real worker save then names it by the photos' dates
+(<code>test_an_uploaded_album_reads_back_through_the_public_api</code>)</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td><code>test_album_name.py</code> 27 passed</td>
+</tr>
+<tr>
+<td>Dirs</td>
+<td><code>tests/public_api tests/serving tests/control</code>: 673
+passed, 0 failed</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-28--w6c-delete-restore-purge-code-and-tests-done-real-r2-purge-31-dec">2026-12-28
+— W6c delete, restore, purge: code and tests done (real R2 purge ~31
+Dec)</h2>
+<p>Owner authorization 2026-12-28 (ROADMAP decisions 21-25: ask once,
+then build). Built T6.8, T6.9, T6.10 and the W6b review note. No Neon,
+Modal or R2 used (Neon quota until ~31 Dec): SQLite and the local folder
+stores only.</p>
+<p>Decisions made by the team (the owner can overrule):</p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delete twice</td>
+<td>the same answer (204), the first deletion time kept</td>
+</tr>
+<tr>
+<td>Deleting an album being made</td>
+<td>409 <code>album.busy</code> (queued too: it has used its quota and
+is about to run)</td>
+</tr>
+<tr>
+<td>Deleting the account while an album is being made</td>
+<td>allowed; the run finishes and the album stays hidden (spec-122
+T0.5); a queued one is never started (the dispatcher skips deleted
+jobs), and starts if the account is restored</td>
+</tr>
+<tr>
+<td>Which albums an account restore brings back</td>
+<td>the ones hidden with the account (same <code>deleted_at</code> as
+the account); albums deleted before stay deleted</td>
+</tr>
+<tr>
+<td>A deleted account</td>
+<td>signs in (so the website can offer restore), <code>GET /v1/me</code>
+shows <code>deleted_at</code> and <code>restore_until</code>; uploads,
+re-runs and consent answer 409 <code>album.account_deleted</code></td>
+</tr>
+<tr>
+<td>Purge and the quota</td>
+<td>an album whose upload counts in this month's quota is held until the
+month is over, so delete-and-retry never beats the quota</td>
+</tr>
+<tr>
+<td>Purge and a running album</td>
+<td>held (the next sweep tries again); a failure part-way leaves the job
+row, so the next sweep finishes it</td>
+</tr>
+<tr>
+<td>What an account purge keeps</td>
+<td>the invite (the owner's list)</td>
+</tr>
+<tr>
+<td><code>AccountRepo.delete_everything</code></td>
+<td>folded into <code>AlbumDeleter.delete_account</code> (one
+place)</td>
+</tr>
+<tr>
+<td>How the purge removes a run</td>
+<td>its own light code (<code>api/database/run_rows.py</code>, now also
+used by <code>PipelineService.delete_run</code>):
+<code>PipelineService</code> and <code>JobService</code> import torch,
+and the sweep runs on Modal's small image</td>
+</tr>
+<tr>
+<td>Content reports of a purged album</td>
+<td>removed with it (they name its photos)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deleted album hidden from every read, people edit and re-run (R13,
+W6b note)</td>
+<td><code>tests/public_api/test_delete.py::ut_DeleteAlbum::test_a_deleted_album_is_hidden_from_every_read_and_edit</code>,
+<code>ut_Routes::test_people_edits_and_rerun_of_a_deleted_album_are_404</code>
+(PATCH, merge, not-a-person, rerun, 4 reads: 404)</td>
+</tr>
+<tr>
+<td>409 while being made; another user's 404; quota still counts it</td>
+<td><code>ut_DeleteAlbum::test_an_album_being_made_cannot_be_deleted</code>
+(4 statuses),
+<code>test_another_users_album_is_not_found_and_unchanged</code>,
+<code>test_the_quota_still_counts_a_deleted_album</code></td>
+</tr>
+<tr>
+<td>Restored on day 29 (and 30), refused on day 31</td>
+<td><code>ut_RestoreAlbum::test_restored_on_day_29_as_it_was</code>,
+<code>test_allowed_on_day_30_too_late_on_day_31</code></td>
+</tr>
+<tr>
+<td>Account: albums hidden, a running one finishes hidden, a queued one
+not started</td>
+<td><code>ut_DeleteAccount</code> (5 tests)</td>
+</tr>
+<tr>
+<td>Purged on day 31 with nothing left in any table or the store</td>
+<td><code>ut_Purge::test_nothing_is_left_on_day_31</code> (every row of
+every job and API table read: none names the job; both stores empty;
+inputs claim released with the right keys)</td>
+</tr>
+<tr>
+<td>Purge safety</td>
+<td><code>ut_Purge::test_an_album_counted_this_month_waits_for_the_next_month</code>,
+<code>test_a_failure_part_way_is_finished_by_the_next_sweep</code>,
+<code>test_a_lost_inputs_claim_never_stops_the_purge</code>,
+<code>test_a_reruns_purge_keeps_the_first_albums_originals</code>,
+<code>test_an_account_goes_with_everything_in_it</code></td>
+</tr>
+<tr>
+<td>HTTP routes and words</td>
+<td><code>ut_Routes</code> (4); <code>test_auth.py</code> now checks
+every (path, method) needs a token; <code>test_cors.py</code> DELETE
+allowed</td>
+</tr>
+<tr>
+<td>Older databases get the columns</td>
+<td><code>test_delete.py::ut_Migration</code> (SQLite; Neon in
+T6.7c)</td>
+</tr>
+<tr>
+<td>Query counts</td>
+<td><code>test_isolation.py::ut_QueryCounts</code>
+<code>list_deleted</code> 1</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td><code>test_delete.py</code> 33 passed</td>
+</tr>
+<tr>
+<td>Dirs</td>
+<td><code>tests/public_api tests/serving tests/control</code> +
+<code>tests/api</code>: 653 + 99 passed, 0 failed</td>
+</tr>
+<tr>
+<td>Not ours, found on the way</td>
+<td>SIGHTING-166 (flaky owner job-id test: 2-byte suffix), fixed</td>
+</tr>
+</tbody>
+</table>
+<p>Real check left (~31 Dec): purge the trial album on Neon + R2 and
+list <code>uploads/&lt;id&gt;/</code>, <code>jobs/&lt;id&gt;/</code>
+(both empty).</p>
+<h2
+id="2026-12-27--w6b-review-round-3-reviews-every-finding-in-scope-fixed">2026-12-27
+— W6b review round: 3 reviews, every finding in scope fixed</h2>
+<p>Reviews:
+<code>specs/120-public-api-accounts/review_w6b/{rules,fit,hygiene}.md</code>
+(0 High; Medium and Low below). No Neon, Modal or R2 used: SQLite and
+the local store only. The spec stays In Progress.</p>
+<table>
+<thead>
+<tr>
+<th>Finding (review)</th>
+<th>Fix</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Re-run upload row completed only after the job exists: a crash
+leaves an uncounted queued job; cleanup path untested (RULE-1, fit L3,
+hyg M3/M4)</td>
+<td><code>completed_at</code> written at insert
+(<code>_add_rerun_upload</code>); on any failure
+<code>_discard_rerun</code> removes the upload row and any job row;
+<code>rerun</code> split into <code>_rerun_source</code>,
+<code>_add_rerun_upload</code>, <code>_discard_rerun</code></td>
+<td><code>test_rerun.py::ut_RerunCrashSafety</code> (run fails after the
+job row; step plan fails; a killed process still counts)</td>
+</tr>
+<tr>
+<td>Double click charges twice; parallel calls pass the last quota slot
+(fit M3, hyg M2)</td>
+<td>a re-run of the same album and style that is queued, staging,
+running or loading is returned again (no charge); quota and spend
+checked again after the insert with this row excluded, as
+<code>complete()</code> does</td>
+<td><code>ut_RerunTwice</code> (4 statuses; after it finished a new one
+is made; a parallel one landing meanwhile -&gt; 429, row removed);
+<code>ut_RerunRoute::test_a_double_post_makes_one_album</code></td>
+</tr>
+<tr>
+<td>Concurrent merges lose counts; crossed merges end in a 500 (fit M2,
+hyg M1)</td>
+<td>people rows locked during an edit
+(<code>with_for_update(of=Person)</code>, no-op on SQLite); face count
+counted again from the faces rows; a group merged away meanwhile -&gt;
+409 <code>EditConflict</code> (<code>people.changed_meanwhile</code>), a
+<code>StaleDataError</code> at commit -&gt; the same 409</td>
+<td><code>test_people.py::ut_Conflicts</code> (crossed merges; a row
+removed between read and commit, SQLite only),
+<code>ut_Merge::test_the_face_count_is_counted_from_the_faces</code>,
+<code>ut_Routes::test_a_crossed_merge_and_a_failed_album_are_409</code>.
+Real two-session lock on Postgres: not testable here (T6.7c Neon
+run)</td>
+</tr>
+<tr>
+<td>An in-place re-load wipes public edits (fit M1, REVIEW F2)</td>
+<td><code>JobRepo.create</code> refuses (<code>EditsWouldBeLost</code>,
+logged) to re-queue a public job that has <code>user_edits</code>;
+replay noted as a later idea in T6.7c</td>
+<td><code>test_people.py::ut_NoReloadOverEdits</code> (edited public job
+refused and unchanged; unedited public and owner jobs still
+re-queue)</td>
+</tr>
+<tr>
+<td>No size bounds on bodies; <code>MAX_NAME</code> and column widths as
+literals (RULE-2, RULE-3, hyg L1, L8)</td>
+<td><code>Limits.max_name</code> 80 (&lt;= the
+<code>job_people.label</code> column) and <code>max_merge</code> 100 in
+<code>configs/public.yaml</code>;
+<code>RenameIn.name &lt;= 4 x max_name</code>,
+<code>MergeIn.others &lt;= max_merge</code>, ids and style from
+<code>Person.person_id</code> / <code>Job.pipeline</code> column
+lengths</td>
+<td><code>ut_Routes::test_oversized_bodies_are_refused_before_any_query</code>,
+<code>ut_Merge::test_too_many_others_is_refused</code></td>
+</tr>
+<tr>
+<td>A name of only invisible / control / bidi-override characters is
+accepted (hyg L2)</td>
+<td><code>PublicAlbumRepo.clean_name</code>: controls and direction
+overrides removed, a visible character required (zero-width joiners may
+stay inside a name: emoji sequences)</td>
+<td><code>ut_Rename::test_an_empty_or_long_name_is_refused_in_the_files_words</code>
+(7 cases), <code>test_any_visible_name_is_stored_as_written</code>
+(unicode, emoji sequence, override inside, script)</td>
+</tr>
+<tr>
+<td>Website cannot show the 7-day window or the styles (fit M4)</td>
+<td><code>AlbumOut.rerun_until</code> (null unless re-runnable) and
+<code>rerun_styles</code> (never the album's own), same album query
+(uploads outer-joined twice); a re-run counts from the first upload</td>
+<td><code>test_rerun.py::ut_RerunWindow</code> (4),
+<code>ut_RerunRoute::test_rerun_over_http</code>, album query still 2
+(<code>test_isolation.py</code>)</td>
+</tr>
+<tr>
+<td>"Another style" not enforced (fit L4)</td>
+<td>owner decision 14: same style -&gt; 422
+<code>rerun.same_style</code>; failed albums stay 409 (free "try again"
+with spec-122 W0 T0.4, noted in T6.7b)</td>
+<td><code>ut_RerunRefused::test_only_another_style</code>,
+<code>test_refusals_over_http</code></td>
+</tr>
+<tr>
+<td>Edits accepted on a failed album; not-a-person twice 404; merge log
+not undoable (fit L1, L2, L5)</td>
+<td>failed album -&gt; 409 <code>people.album_failed</code>; marking
+twice -&gt; 200 with the people, nothing logged again;
+<code>moved_faces</code> = {person id: face ids} and <code>before</code>
+includes the kept person</td>
+<td><code>ut_NotReady::test_an_album_that_failed_after_loading_answers_409</code>
+(3 edits), <code>ut_NotAPerson</code>,
+<code>ut_Routes::test_marking_twice_answers_200_with_the_people</code>,
+<code>ut_Merge::test_the_log_tells_which_faces_came_from_whom</code></td>
+</tr>
+<tr>
+<td>Query counts not enforced for merge, not-a-person, re-run read (hyg
+M6, RULE-8)</td>
+<td>limits added</td>
+<td><code>test_isolation.py::ut_QueryCounts</code> (merge 6, merge of
+two 6, not_a_person 3, rename 3),
+<code>test_the_rerun_lookup_is_one_query</code></td>
+</tr>
+<tr>
+<td>Missing edge tests (hyg L3, L4)</td>
+<td>added</td>
+<td>name exactly max / one over, unicode, script stored as text, same
+name logs nothing, every group not-a-person (repo and HTTP), photo quota
+exactly at the limit, one original gone, upload never completed</td>
+</tr>
+<tr>
+<td>Weak CORS test; one-transaction test only before <code>s.add</code>;
+private <code>_clock</code> set (hyg L5, RULE-6, RULE-5)</td>
+<td>real <code>OPTIONS</code> preflight on the rename path; the
+user_edits row fails at flush and at commit;
+<code>make_world(clock=)</code></td>
+<td><code>ut_Routes::test_patch_is_allowed_from_the_website</code>,
+<code>ut_OneTransaction::test_the_log_row_failing_at_flush_or_commit_changes_nothing</code>
+(2)</td>
+</tr>
+<tr>
+<td>Missing type hints (RULE-4)</td>
+<td><code>_run(inputs: RunInputs)</code>,
+<code>_default_spec() -&gt; RunSpec</code>,
+<code>_spec_for(pipeline) -&gt; RunSpec</code></td>
+<td>ruff F clean</td>
+</tr>
+<tr>
+<td><code>rerun.originals_gone</code> says "upload them again" after
+decision 19 removed it from <code>errors.upload</code> (RULE-7)</td>
+<td>kept on purpose: here the originals really are gone, so uploading
+again is the only way</td>
+<td>wording tests unchanged</td>
+</tr>
+<tr>
+<td>Retention sweep vs a queued re-run (fit M5, hyg M5); deleted albums
+(fit L6)</td>
+<td>notes in T7.1 (keep originals a queued re-run needs) and W6c (re-run
+and edits 404 for a deleted album)</td>
+<td>not code yet</td>
+</tr>
+</tbody>
+</table>
+<p>Not done (outside this pass): <code>_now()</code> defined 5 times and
+the object-key helper (hyg L6), <code>album_repo.py</code> size (597
+LOC; REVIEW F1), a re-run reusing the album name (hyg L9, waits for
+T6.7a). Website R10 "who is in each photo" (fit M6) has no read yet: it
+is spec-122 W0 work; T6.7c notes the <code>not_a_person</code> filter it
+must apply.</p>
+<p>New wording keys: <code>people.merge_too_many</code>,
+<code>people.album_failed</code>, <code>people.changed_meanwhile</code>,
+<code>rerun.same_style</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New and changed tests</td>
+<td><code>test_people.py</code> 60 (was 30), <code>test_rerun.py</code>
+39 (was 19), <code>test_isolation.py</code> 19 (+4): all passed</td>
+</tr>
+<tr>
+<td>Dirs</td>
+<td><code>tests/public_api tests/serving tests/control</code>: 580
+passed, 0 failed (after one key-order fix in
+<code>wording.KEYS</code>)</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td>2226 passed, 0 failed, 71 skipped, 138 deselected
+(<code>tests/ -q --ignore=tests/face_clustering/e2e_budapest</code>, 9
+min 24 s)</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-27--w6b-people-edits-and-re-run-code-and-tests-done">2026-12-27
+— W6b people edits and re-run: code and tests done</h2>
+<p>Owner approval: plan 2026-12-19, "go ahead with people edits"
+2026-12-27. Built T6.5, T6.6, T6.7, T6.7b; T6.7a (album name onto
+<code>jobs</code>) waits for the trip-name decision. No Neon, Modal or
+R2 used (free quota until ~31 Dec): SQLite and the local store only.</p>
+<p>Decisions made by the team (the owner can overrule):</p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edits on an album being made</td>
+<td>409, as the reads; a failed album has no people, so an edit is
+404</td>
+</tr>
+<tr>
+<td>A group marked "not a person"</td>
+<td>left out of <code>people</code> and of every later edit (404); its
+rows stay for a later undo</td>
+</tr>
+<tr>
+<td>Merge</td>
+<td>face counts summed, samples united (its own first), its name or else
+the first named other's; the log keeps each person's state before</td>
+</tr>
+<tr>
+<td>Each edit's answer</td>
+<td>the album's people after the edit (one more read)</td>
+</tr>
+<tr>
+<td>Re-run styles</td>
+<td><code>rerun_styles: [default, minimal]</code> in
+<code>configs/public.yaml</code> = pipelines of
+<code>configs/pipeline.yaml</code> (no "style" existed; the legacy
+mediapipe pipeline is not offered)</td>
+</tr>
+<tr>
+<td>Which albums can be re-run</td>
+<td>succeeded only (a failed album: 409); 410 when the first upload is
+past <code>rerun_days</code> (7) or its originals are gone; 422 for
+another style</td>
+</tr>
+<tr>
+<td>How quota and spend count it</td>
+<td>a new <code>uploads</code> row with <code>originals_of</code> = the
+first upload, counted like any upload; the stager reads
+<code>uploads/&lt;originals_of&gt;/</code> and writes the re-run's own
+view copies</td>
+</tr>
+<tr>
+<td>A re-run's album name</td>
+<td>the name of the album it re-runs</td>
+</tr>
+<tr>
+<td>New words</td>
+<td><code>configs/wording/en.yaml</code> sections <code>people</code>
+(bad_name, merge_none, merge_self, cannot_merge) and <code>rerun</code>
+(not_finished, originals_gone, unknown_style)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rename, merge, not a person change the rows and log a
+<code>user_edits</code> row in one transaction</td>
+<td><code>tests/public_api/test_people.py::ut_Rename</code>,
+<code>ut_Merge</code>, <code>ut_NotAPerson</code>,
+<code>ut_OneTransaction</code> (a failed log write leaves nothing
+changed)</td>
+</tr>
+<tr>
+<td>Merge counts and samples right</td>
+<td><code>test_people.py::ut_Merge::test_faces_move_counts_add_up_and_the_others_are_gone</code>
+(5+2+1 = 8 faces, 7 photos, faces all moved, others deleted)</td>
+</tr>
+<tr>
+<td>"Not a person" hidden from reads (R11)</td>
+<td><code>test_people.py::ut_NotAPerson::test_a_marked_group_is_left_out_of_people</code>,
+<code>ut_Routes::test_merge_and_not_a_person_answer_with_the_people</code></td>
+</tr>
+<tr>
+<td>Another user's album or person 404 (R4)</td>
+<td><code>test_people.py::ut_Ownership</code>,
+<code>ut_Routes::test_another_user_gets_404_and_a_running_album_409</code>;
+<code>test_rerun.py::ut_RerunRefused::test_another_users_album_is_not_found</code>,
+<code>ut_RerunRoute::test_refusals_over_http</code></td>
+</tr>
+<tr>
+<td>Re-run = new album from the same inputs</td>
+<td><code>test_rerun.py::ut_Rerun</code> (job <code>rerun_of</code>,
+pipeline, fixed spec, planned steps; staging reads the first upload's
+real JPEGs, writes its own view copies)</td>
+</tr>
+<tr>
+<td>Quota, spend, 7 days</td>
+<td><code>test_rerun.py::ut_RerunRefused::test_quota_counts_reruns</code>,
+<code>test_the_spend_cap_holds</code>,
+<code>test_refused_after_7_days</code> (exactly 7 days allowed)</td>
+</tr>
+<tr>
+<td>Older databases get the columns</td>
+<td><code>test_people.py::ut_Migration</code> (SQLite; Neon in
+T6.7c)</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td><code>test_people.py</code> 30, <code>test_rerun.py</code> 19: 49
+passed</td>
+</tr>
+<tr>
+<td>Dirs</td>
+<td><code>tests/public_api tests/serving tests/control</code>: 526
+passed, 0 failed</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td>2172 passed, 0 failed, 71 skipped, 138 deselected
+(<code>tests/ -x --ignore=tests/face_clustering/e2e_budapest</code>, 12
+min)</td>
+</tr>
+<tr>
+<td>Review</td>
+<td><a href="REVIEW.html">REVIEW.md</a> W6b: 0 High, 3 Medium (loader
+re-load contract, no real E2E yet, retention sweep vs a queued re-run),
+2 Low; follow-ups T6.7c, T7.1 note</td>
+</tr>
+</tbody>
+</table>
+<p>Open for the owner: allow re-running a failed album? offer
+<code>minimal</code>? (F5). Real checks: T6.7c, ~31 Dec.</p>
+<h2
+id="2026-12-27--wording-decided-by-the-team-ai-wording-parked-after-launch">2026-12-27
+— Wording decided by the team; AI wording parked after launch</h2>
+<p>The owner left the 14 texts to the team (ROADMAP decision 19).
+Changed after the drawn-screen review
+(<code>reports/2026-12-26_wording_mock/wording_mock.html</code>):
+<code>errors.upload</code> "Please upload them again." -&gt; "Please try
+again." (it also fires when the GPU run fails to start,
+<code>upload_stager.py</code>), <code>left_out.not_selected</code> "top
+picks" -&gt; "best picks". The owner's AI-wording idea is decision 20,
+after launch.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Texts changed in one file only</td>
+<td><code>configs/wording/en.yaml</code>; tests updated to pin the new
+words</td>
+</tr>
+<tr>
+<td>Nothing else broke</td>
+<td><code>tests/public_api</code> +
+<code>tests/serving/test_upload_stager.py</code>: 202 passed, 0
+failed</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-25--wording-file-review-round-3-reviewers-0-high">2026-12-25
+— Wording file: review round (3 reviewers, 0 High)</h2>
+<p>Reviewers: project rules (RULE), owner intent (FIT), hygiene and
+tests (HYG). 0 High, 7 Medium (3 of them outside the agreed scope), 23
+Low. Every finding inside the agreed scope is fixed; the ones outside it
+go to the owner (below). Review page:
+<code>reports/2026-12-25_wording_review/review.html</code>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Fix</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>HYG-1/2: <code>{n:x}</code>, <code>{n:&gt;3}</code>,
+<code>{n!r}</code>, <code>{n[0]}</code>, <code>{n.real}</code> passed or
+crashed with the wrong error</td>
+<td>only a plain <code>{n}</code> is accepted, checked before
+formatting</td>
+<td><code>test_a_near_duplicate_text_must_use_a_plain_n</code> (12
+cases)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>HYG-3 / FIT-10: <code>{...}</code> in any other text would show to
+users</td>
+<td>refused in every text but <code>picked.near_dup</code></td>
+<td><code>test_a_brace_in_any_other_text_stops_the_load</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>HYG-4: a key written twice silently kept the last</td>
+<td>loader refuses repeated keys</td>
+<td><code>test_a_key_written_twice_stops_the_load</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>FIT-7: only <code>en.yaml</code> was ever checked</td>
+<td><code>languages()</code>; a test loads every file in
+<code>configs/wording/</code></td>
+<td><code>test_every_language_file_loads</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>RULE-3: "stops the API at start" was not tested</td>
+<td><code>create_app(wording=...)</code>; a broken default file raises
+in <code>create_app</code></td>
+<td><code>test_a_broken_file_stops_the_api_at_start</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>FIT-13: the no-text-in-code scan covered one file</td>
+<td>scans every <code>sim_bench/public_api/*.py</code> (found one
+comment in <code>schemas.py</code>, fixed)</td>
+<td><code>test_no_user_text_is_left_in_the_public_api_code</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>HYG-5: wrong value types and file shapes untested</td>
+<td>int, None, list, dict values; list file; list section</td>
+<td><code>test_an_empty_or_non_text_value_stops_the_load</code>,
+<code>test_a_file_of_the_wrong_shape_stops_the_load</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>RULE-1, RULE-2, HYG-6: docs still named the old functions</td>
+<td><code>data_flow.html</code>, <code>tasks.md</code> T6.2 updated</td>
+<td>grep: no <code>pick_reason</code> / <code>public_error</code> left
+in docs or code</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Lows: hints, logger, line length, missing-path message, test copy of
+the English pattern, header for translators</td>
+<td>done</td>
+<td><code>wording.py</code> 100% covered</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Outside the agreed scope, for the owner:</strong> about 20
+other messages a user can see are still English in code: upload refusals
+(<code>uploads.py</code>), monthly limit and spend messages
+(<code>limits.py</code>), invite-only and face-grouping consent
+(<code>app.py</code>), and the 409/422 album messages. Choosing a
+language per user is not built (one <code>Wording</code> per app).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same words as before</td>
+<td>old and new rules compared over 100 reason cases, 6 statuses, 5
+failure codes: 0 differences (FIT reviewer);
+<code>test_album_reads.py</code> passing</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td>2118 passed, 0 failed, 71 skipped (was 2084; +34 wording tests)</td>
+</tr>
+<tr>
+<td><code>wording.py</code> coverage</td>
+<td>100% (94 statements)</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-25--user-facing-texts-moved-into-a-wording-file">2026-12-25
+— User-facing texts moved into a wording file</h2>
+<p>Owner on 2026-12-25: the wording must live in its own file so more
+can be added later, not inside the code. Every reason and error text
+that <code>PublicAlbumRepo</code> returns now comes from
+<code>configs/wording/en.yaml</code>, through
+<code>sim_bench/public_api/wording.py</code>. A new language is a new
+file with the same keys. The texts are the same as before; which photo
+fact picks which text stays in code. A broken wording file stops the API
+at start (<code>create_app</code> loads it). The API's host must ship
+<code>configs/wording/</code> next to <code>configs/public.yaml</code>;
+it has no deploy file yet, so that is checked when the API is first
+deployed (W7). The texts are still waiting for the owner's approval
+(documents page, card 1); an approved change is now an edit to the file
+only.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same words in every answer</td>
+<td><code>tests/public_api/test_album_reads.py</code> unchanged
+expectations, passing</td>
+</tr>
+<tr>
+<td>Every situation has a text</td>
+<td><code>tests/public_api/test_wording.py::ut_ProductionWording::test_every_situation_has_its_text</code></td>
+</tr>
+<tr>
+<td>No user text left in the album code</td>
+<td><code>test_wording.py::ut_ProductionWording::test_no_user_text_is_left_in_the_album_code</code></td>
+</tr>
+<tr>
+<td>A broken file is refused</td>
+<td><code>test_wording.py::ut_BrokenWording</code> (missing, empty,
+repeated, unknown key or section, not text, bad or stray
+<code>{n}</code>, no file)</td>
+</tr>
+<tr>
+<td>A broken file stops the API at start</td>
+<td><code>test_wording.py::ut_BrokenWording::test_a_broken_file_stops_the_api_at_start</code></td>
+</tr>
+<tr>
+<td>Every language file is checked</td>
+<td><code>test_wording.py::ut_ProductionWording::test_every_language_file_loads</code></td>
+</tr>
+<tr>
+<td>Reviewed</td>
+<td>3 code reviewers (rules, owner intent, hygiene/tests): 0 High; fixes
+in the round below</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-20--w6a-fix-round-3-round-2-reviews-one-hygiene-medium-lows">2026-12-20
+— W6a fix round 3 (round-2 reviews: one hygiene Medium, Lows)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Fix</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>HYG-8: the album name still comes from the API tables</td>
+<td><strong>kept, documented</strong> (moving it is not trivially safe:
+<code>RunRecords.create</code> writes the name only to
+<code>albums</code>, and older jobs would need a backfill on Neon).
+Named as the one known exception in <code>album_repo.py</code>'s
+docstring; follow-up <strong>T6.7a</strong> in tasks.md (move onto
+<code>jobs</code> with the trip-name decision)</td>
+<td><code>tests/serving/test_run_record.py::ut_UploadedAlbumReadsBack::test_a_public_albums_name_reads_back_from_creation</code>
+(name reads back while the album is still queued, from
+<code>album()</code> and <code>list()</code>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>RULE2-2: r2_cors env order</td>
+<td><code>load_env()</code> before <code>load_limits()</code> (no
+override); debug log when python-dotenv is missing; <code>print</code>
+kept only for the JSON rule (commented)</td>
+<td><code>test_cors.py::ut_BucketRule::test_dry_run_changes_nothing</code>
+(stubs <code>load_env</code>, so a machine's <code>.env</code> never
+enters a test)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>RULE2-3 / HYG2-1: packages imported each other; substring match</td>
+<td><code>control.jobs.STAGE_UPLOAD</code> and
+<code>NO_READABLE_PHOTO = "stage_upload:no_photo"</code> (a
+<code>failed_step</code> code); the stager raises
+<code>NoReadablePhoto</code> and records the code;
+<code>public_error(failed_step)</code> maps codes only;
+<code>public_api</code> no longer imports
+<code>serving.upload_stager</code>, nor the stager
+<code>public_api</code></td>
+<td><code>test_upload_stager.py::ut_LaunchUploadJob::test_a_failure_fails_the_job_with_a_plain_reason</code>
+(code + public text),
+<code>test_album_reads.py::...::test_the_stored_error_text_never_reaches_the_site</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>RULE2-4 / HYG2-6: lazy import for <code>view_edge</code></td>
+<td><code>view_edge</code> keyword-required; tests pass
+<code>load_limits().view_edge</code> (production 2048)</td>
+<td><code>test_upload_stager.py</code> (27)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>RULE2-6</td>
+<td>developer step error from <code>run_steps.FAILED</code> on the
+status alone</td>
+<td><code>test_album_reads.py::ut_Developer::test_a_step_error_is_told_in_fixed_words</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>RULE2-7 / PRD2-4: no-EXIF copy could be sideways</td>
+<td>the copy's pixels are turned by the Orientation when it still reads
+(read only, never rewritten); left as stored when even that fails.
+<strong>Remaining edge case:</strong> a copy written without EXIF loses
+its capture time (the 768 px input and <code>photos.taken_at</code> keep
+it, so the website still shows the time)</td>
+<td><code>test_upload_stager.py::ut_ViewCopies::test_an_exif_that_reads_but_cannot_be_rewritten_gives_an_upright_copy</code>
+(4000x3000, Orientation 6 -&gt; 1536x2048, no EXIF);
+<code>test_a_damaged_exif_costs_only_the_exif</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>RULE2-5: types</td>
+<td><code>r2_client -&gt; BaseClient</code>;
+<code>used: Set[str]</code></td>
+<td>code</td>
+</tr>
+<tr>
+<td>8</td>
+<td>RULE2-1: long <code>calc</code></td>
+<td><code>UploadStager._stage_one</code> returns a <code>_Staged</code>
+(key, id, size, 768 px bytes, view bytes) or None</td>
+<td><code>test_upload_stager.py</code> (27)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>HYG2-2/3/5/7/8</td>
+<td><code>_discard_partial_results</code> from
+<code>DISPLAY_DIR</code>/<code>FACES_DIR</code>/<code>VIEW_DIR</code>;
+dead <code>LocalRenders.render_crop</code> removed; same-name test now 3
+x <code>IMG_0001</code> + <code>IMG_0001_2</code> (4 ids, 4 copies);
+lines over 120 wrapped in the W6a files (ruff E501 clean; two lost line
+continuations repaired); <code>test_accounts</code>,
+<code>test_limits</code>, <code>test_uploads</code> use
+<code>conftest.public_app</code> (<code>test_auth</code> keeps its own
+verifier fixture); <code>r2_signer</code> built from
+<code>r2_client</code>; ruff-removed 10 unused imports</td>
+<td>ruff <code>E501,F</code> on the W6a files: 0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>PRD2-1..3, PRD2-5: plan text</td>
+<td>tasks.md T6.1b (<code>open_photo</code>;
+<code>downsample_bytes</code>/<code>pixel_size</code> removed;
+<code>view_edge</code> required), T6.1c (<code>best_default</code>,
+<code>max_per_moment</code>, <code>cors_max_age_s</code>;
+<code>site_origins: []</code>, <code>$ALBUMIFY_SITE_ORIGINS</code>),
+T6.3b (GET/POST; PATCH with T6.7, DELETE with T6.9), T6.4b (set the
+address, apply the bucket rule); spec.md staging, upload_stager, app
+(<code>AlbumOut.name</code>), limits and public.yaml rows</td>
+<td><code>prd_lint</code> below</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changed test files green</td>
+<td><code>test_upload_stager.py</code> 27,
+<code>test_run_record.py</code> 9, <code>test_album_reads.py</code> 39,
+<code>test_cors.py</code> 14; <code>tests/public_api</code> + stager +
+run record + renders + job service: 219 passed</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td><code>tests/</code> (default markers): <strong>2084 passed, 0
+failed</strong>, 71 skipped</td>
+</tr>
+<tr>
+<td>Spec format holds</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>:
+0 errors</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-20--w6a-fix-round-after-three-code-reviews-rules-matches-prd-hygiene">2026-12-20
+— W6a fix round after three code reviews (rules, matches-PRD,
+hygiene)</h2>
+<p>No High findings. Every Medium and Low finding fixed; the full suite
+is green (SIGHTING-090 fixed at its root).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Fix</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Internal error text reached the site (<code>AlbumOut.error</code>,
+developer <code>steps[].error</code>)</td>
+<td><code>public_error(failed_step, error)</code>: fixed words by the
+failed step (stage_upload / no readable photo / other); developer step
+error = "This step failed"; the stored text stays in the DB and
+logs</td>
+<td><code>test_album_reads.py::ut_Progress::test_the_stored_error_text_never_reaches_the_site</code>,
+<code>ut_Developer::test_a_step_error_is_told_in_fixed_words</code>,
+<code>test_upload_stager.py::...::test_a_view_copy_write_error_fails_the_job</code>
+(pin now on the public text)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Any <code>ValueError</code> became 422</td>
+<td><code>BadBestSize(ValueError)</code> from the size check, caught
+alone; anything else 500</td>
+<td><code>test_album_reads.py::ut_BestSizes::test_another_size_is_422</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Rows read by position</td>
+<td>labelled columns (<code>.label</code>,
+<code>row.&lt;name&gt;</code>); developer scores from one
+<code>SCORES</code> tuple</td>
+<td>the 39 read tests</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>DEFAULT_BEST</code> hard-coded</td>
+<td><code>Limits.best_default</code> (30), checked to be one of
+<code>best_sizes</code></td>
+<td><code>test_limits.py::test_best_default_must_be_an_offered_size</code>,
+<code>test_default_is_the_configured_best_default</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>View-copy cap a magic global, untested</td>
+<td><code>object_store.MAX_QUEUED_UPLOADS</code> beside
+<code>UPLOAD_WORKERS</code>; <code>UploadStager(max_queued=)</code></td>
+<td><code>test_upload_stager.py::ut_ViewCopies::test_queued_view_copies_are_capped</code>
+(slow fake store: at most 3 in flight with cap 3)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>MAX_PER_MOMENT</code> duplicated <code>AlbumTiers</code>'
+default</td>
+<td><code>Limits.max_per_moment</code> (2) feeds
+<code>AlbumTiers(max_per_scene=)</code></td>
+<td><code>test_limits.py::test_the_config_holds_the_owner_decisions</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Status literals</td>
+<td><code>QUEUED/STAGING/RUNNING/LOADING/SUCCEEDED/FAILED</code>,
+<code>TERMINAL</code>, <code>run_steps.COMPLETED</code> imported;
+<code>DONE</code></td>
+<td><code>test_album_reads.py::ut_Progress::test_every_job_status_has_a_state</code>
+(<code>STATES</code> keys == <code>TRANSITIONS</code> keys)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Dead code</td>
+<td>removed <code>LocalRenders.render_display</code>,
+<code>staging.downsample_bytes</code>, <code>staging.pixel_size</code>
+(no callers); docstring fixed</td>
+<td>grep: no callers; suite green</td>
+</tr>
+<tr>
+<td>9</td>
+<td>De-duplicated ids could collide</td>
+<td><code>unused_stem</code> loops until unused; only accepted files
+take a name</td>
+<td><code>test_an_uploaded_name_that_looks_de_duplicated_never_collides</code>,
+<code>test_a_skipped_file_does_not_use_up_a_name</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>GPS stripping could cost the photo</td>
+<td><code>_without_gps</code> in its own try: on failure the copy has no
+EXIF (never the location), warning logged; face crops fall back to the
+stored orientation</td>
+<td><code>test_upload_stager.py::...::test_a_damaged_exif_costs_only_the_exif</code>,
+<code>test_local_renders.py::...::test_a_damaged_exif_costs_only_the_exif</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>R2 pool one short</td>
+<td><code>r2_client</code> pool <code>UPLOAD_WORKERS + 1</code></td>
+<td>code</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Lazy app state without a lock</td>
+<td>read repo made in <code>create_app</code>; R2 signer and upload
+service through <code>_lazy</code> under a lock</td>
+<td>suite</td>
+</tr>
+<tr>
+<td>13</td>
+<td>localhost in the production yaml</td>
+<td><code>site_origins: []</code>; <code>$ALBUMIFY_SITE_ORIGINS</code>
+for development; regex example anchored to the team scope</td>
+<td><code>test_cors.py::test_production_config_names_no_origin</code>,
+<code>test_the_environment_sets_the_origins</code>,
+<code>test_origin_regex_for_preview_addresses_is_anchored_to_the_team</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td>Type hints missing</td>
+<td>added (app helpers, <code>.of()</code>, repo query helpers, r2_cors,
+<code>DeveloperPhoto</code> lists)</td>
+<td>code</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>n_kept += bool</code></td>
+<td>explicit <code>if</code></td>
+<td>code</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>AlbumOut.title</code> (brief: <code>name</code>)</td>
+<td><code>name</code> (<code>AlbumView.name</code> too)</td>
+<td><code>test_the_list_has_no_progress</code> asserts
+<code>name</code>, no <code>title</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td>Trial passed without copies</td>
+<td><code>read_back</code> needs
+<code>n_display == n_view == len(photos)</code></td>
+<td>code (runs ~31 Dec)</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Hygiene</td>
+<td><code>view_edge</code> default from <code>Limits</code>;
+<code>DISPLAY_DIR</code>/<code>VIEW_DIR</code>/<code>FACES_DIR</code> +
+<code>ResultsLoader._listed</code>; shared <code>r2_client</code> (app +
+<code>r2_cors.py</code>); one <code>cors_max_age_s</code> for API and
+bucket; CORS GET + POST only until W6b/W6c; <code>PhotoOut.of</code>,
+<code>PersonOut.of</code>; clock vs signature time noted in
+<code>_signer</code>; <code>r2_signer</code> + <code>public_app</code>
+in <code>tests/public_api/conftest.py</code>; trial
+<code>read_back</code> tidied</td>
+<td><code>test_cors.py</code> (14 passed)</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Set-aside wording</td>
+<td>"Set aside: looks like a screenshot, document or download"
+(<strong>assumed, owner may overrule</strong>); "Left out before
+choosing" and "Left out" kept</td>
+<td><code>test_every_photo_has_a_reason</code></td>
+</tr>
+<tr>
+<td>20</td>
+<td>SIGHTING-090</td>
+<td><code>configure_logger = False</code> in
+<code>test_orm_models_in_sync_with_alembic.py</code> and
+<code>test_alembic_baseline.py</code> (same flaw); guard
+<code>tests/architecture/test_alembic_keeps_loggers.py</code> (2)</td>
+<td>full suite below: both log tests pass</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changed test files green</td>
+<td><code>test_album_reads.py</code> 39, <code>test_cors.py</code> 14,
+<code>test_limits.py</code> 15, <code>test_isolation.py</code> 15,
+<code>test_upload_stager.py</code> 26,
+<code>test_local_renders.py</code> 10,
+<code>test_alembic_keeps_loggers.py</code> 2: all passed</td>
+</tr>
+<tr>
+<td>Requested sets</td>
+<td><code>tests/public_api tests/serving tests/control tests/storage tests/scripts tests/architecture tests/api/test_jobs_router.py tests/serving/test_worker_persister.py</code>:
+653 passed, 0 failed</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td><code>tests/</code> (default markers): <strong>2082 passed, 0
+failed</strong>, 71 skipped (was 2066 passed, 2 failed)</td>
+</tr>
+<tr>
+<td>Spec format holds</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>:
+0 errors</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-20--w6a-built-album-reads-view-copies-signed-links-code--tests-real-checks-31-dec">2026-12-20
+— W6a built: album reads, view copies, signed links (code + tests; real
+checks ~31 Dec)</h2>
+<p>T6.1-T6.4 and T6.4c done on <code>spec/120-public-api-accounts</code>
+(commits <code>bcdab4d</code>, <code>cf21d28</code>,
+<code>dea9129</code>, docs commit after). Every photo gets a GPS-free
+768 px display copy; staging makes a GPS-free 2048 px view copy from the
+same decode; <code>PublicAlbumRepo</code> reads the job tables (owner in
+the data query, at most 2 queries); five read routes, usage on
+<code>/v1/me</code>, 1-hour signed links, CORS. Nothing touched Neon or
+Modal (Neon quota exhausted until ~31 Dec).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every photo has a display copy, location removed, Orientation and
+capture time kept</td>
+<td><code>tests/control/test_local_renders.py</code> (9 passed):
+<code>test_every_photo_gets_a_display_copy</code>,
+<code>test_display_copy_has_no_gps</code></td>
+</tr>
+<tr>
+<td>View copy: 2048 px, no GPS, Orientation 6 and capture time kept,
+never enlarged, HEIC too; 768 px input bytes unchanged</td>
+<td><code>tests/serving/test_upload_stager.py::ut_ViewCopies</code> (6
+passed), file 22 passed</td>
+</tr>
+<tr>
+<td>A failed view-copy upload fails the job before the GPU run</td>
+<td><code>tests/serving/test_upload_stager.py::ut_ViewCopies::test_a_view_copy_write_error_fails_the_job</code></td>
+</tr>
+<tr>
+<td><code>photos.view_key</code> recorded from the <code>view/</code>
+listing</td>
+<td><code>tests/control/test_loader_builder.py::ut_ResultsLoader::test_view_keys_recorded</code></td>
+</tr>
+<tr>
+<td>Settings hold the owner's decisions</td>
+<td><code>tests/public_api/test_limits.py::test_the_config_holds_the_owner_decisions</code>
+(extended)</td>
+</tr>
+<tr>
+<td>Best 5/10/20/30/50 follow <code>AlbumTiers</code>; short; all order;
+422; reasons; 409 while running; failed = empty; progress; people
+thumbnails and small groups; developer data; signed expiring links;
+usage; 404 for others</td>
+<td><code>tests/public_api/test_album_reads.py</code> (36 passed)</td>
+</tr>
+<tr>
+<td>Isolation and query counts on the job tables (list 1; album, photos,
+people, developer, rename at most 2; a 1,000-photo <code>all</code> is 1
+query)</td>
+<td><code>tests/public_api/test_isolation.py</code> (15 passed)</td>
+</tr>
+<tr>
+<td>CORS: the site origin only, API methods only, regex for previews;
+bucket rule (moto)</td>
+<td><code>tests/public_api/test_cors.py</code> (11 passed)</td>
+</tr>
+<tr>
+<td>Every route needs a valid token</td>
+<td><code>tests/public_api/test_auth.py</code> (21 passed, the 5 album
+routes added)</td>
+</tr>
+<tr>
+<td>An uploaded album reads back on the job tables</td>
+<td><code>tests/serving/test_run_record.py</code> (8 passed)</td>
+</tr>
+<tr>
+<td>Nothing else broke</td>
+<td><code>tests/public_api tests/serving tests/control tests/storage tests/scripts tests/api/test_jobs_router.py tests/serving/test_worker_persister.py</code>:
+501 passed, 0 failed (baseline before W6a: 435 passed for the same set
+less <code>tests/scripts</code>); full suite <code>tests/</code>
+(default markers): 2066 passed, 2 failed, 71 skipped. Both failures
+(<code>test_limits.py::ut_SpendCap::test_spend_cap_and_alert</code>,
+<code>test_queue_watcher.py::ut_QueueKick::test_a_modal_failure_never_reaches_the_caller</code>)
+pass alone and fail only after
+<code>tests/architecture/test_orm_models_in_sync_with_alembic.py</code>,
+also on <code>4d01093</code> before W6a: Alembic's
+<code>fileConfig</code> disables every existing logger, so
+<code>caplog</code> sees nothing. Root cause and a one-line fix
+(checked, not applied) on SIGHTING-090</td>
+</tr>
+<tr>
+<td>Signing cost (local, no network)</td>
+<td>2,000 <code>presigned_get</code> 0.52 s;
+<code>GET /photos?best=all</code> on 1,000 photos 0.55 s on SQLite (Best
+30: 0.03 s)</td>
+</tr>
+<tr>
+<td>Spec format holds</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>:
+0 errors, 1 warning (page 10,695 px)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Deviations (smallest correct thing; reasons):</strong></p>
+<ul>
+<li><code>staging.open_photo(data)</code> added beside
+<code>downsample_image</code>: opening HEIC needs pillow-heif registered
+first, and the stager must open each original once.</li>
+<li>HEIC view copies carry Orientation 1, not the file's EXIF value:
+pillow-heif hands the pixels over already turned (the turn lives in the
+HEIF container) and reports 1, so the copy shows upright, exactly like
+its 768 px input. JPEGs keep their Orientation tag.</li>
+<li>View-copy PUTs wait when 64 (4 x <code>UPLOAD_WORKERS</code>) are
+queued, so a slow R2 cannot hold ~0.8 GB in the 4 GB stager.</li>
+<li><code>rename_person</code> now writes <code>job_people.label</code>
+(what <code>people()</code> reads); W6b still adds its route and
+<code>user_edits</code> log.</li>
+<li><code>developer</code> for a failed album answers
+<code>{photos: [], steps: []}</code> (the "empty" rule; the album's
+<code>progress</code> already shows which step failed).</li>
+<li><code>n_scenes</code> counts moments (<code>scene_id &gt;= 0</code>)
+in the answer; a photo in no moment is not a moment
+(<code>TierResult.n_scenes</code> would count it as its own).</li>
+<li>Fixed left-out texts for the statuses the task did not word:
+<code>set_aside</code> "Set aside: looks like a screenshot or document",
+removed before the album (status None) "Left out before choosing",
+anything else "Left out". (Fix round: set aside is now "... screenshot,
+document or download".)</li>
+<li><code>all</code> lists every photo row, including photos removed
+before the album (they now have display copies too).</li>
+<li><code>create_app</code> also takes <code>clock</code> (links' expiry
+and the usage month in tests).</li>
+<li><code>scripts/r2_cors.py</code> uses the S3 API
+(<code>put_bucket_cors</code>) with an R2 admin token's key pair
+(<code>R2_ADMIN_ACCESS_KEY_ID</code> /
+<code>R2_ADMIN_SECRET_ACCESS_KEY</code>); <code>.env</code> is read only
+with <code>--apply</code>. A bucket rule cannot hold
+<code>site_origin_regex</code>, so it is reported and left out.</li>
+<li><code>tests/serving/test_run_record.py</code> now asserts the job
+tables' truth (6 photos, 2 picks, 2 people from the fake album); its old
+numbers (1 pick, 1 person) came from a second, smaller fake that only
+fed the API tables.</li>
+</ul>
+<p><strong>Left for ~31 Dec (T6.4b, unticked; and T6.1's owner
+run):</strong></p>
+<ol type="1">
+<li><code>modal deploy</code> both apps (<code>albumify-curator</code>,
+<code>albumify-curator-cpu</code>; the CPU app was stopped
+2026-12-18).</li>
+<li><code>scripts/r2_cors.py --apply</code> with the admin token, after
+the website address is known (today
+<code>http://localhost:3000</code>).</li>
+<li>The public API locally against Neon and R2; the 50-photo trial
+(<code>scripts/public_upload_trial.py</code>) must find 50 display and
+50 view copies in R2 (the trial logs both counts now) and every route
+must read back.</li>
+<li>Staging time per photo measured and scaled to 1,000 (target under 15
+min).</li>
+<li>Write <code>scripts/copy_run_to_account.py</code> (not built yet: it
+needs Neon to check) and time a 1,000-photo album on a probe account,
+signing included (target under 1 s; risk: signing alone took 0.52 s
+here, so if it misses, sign only the Best N page or reuse one SigV4
+signing key per request).</li>
+<li><code>test_public_api_suite_passes_on_postgres</code> on Neon.</li>
+<li>One owner Albumify run (Results shows every photo; the owner app
+reads Neon).</li>
+</ol>
+<h2
+id="2026-12-20--owner-w6a-approved-save-and-share-at-launch">2026-12-20
+— Owner: W6a approved; save and share at launch</h2>
+<p>Owner replies on the documents page (<a
+href="https://claude.ai/artifact/JeS9JynBCcwGoxu5CVRwqh">https://claude.ai/artifact/JeS9JynBCcwGoxu5CVRwqh</a>,
+saved 2026-12-20 00:17 UTC): W6a brief <strong>approved</strong>; save
+and share question: <strong>save and share links</strong> (not the
+recommendation of save only). Recorded as ROADMAP decisions 17 (2048 px
+view) and 18 (save and share); spec-120's "share links" non-goal
+removed. Share links get their own plan (<code>/prd</code>) and
+three-reviewer check before any code; W6a starts now.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W6a approved</td>
+<td>documents page <code>replies/w6a</code> = approve</td>
+</tr>
+<tr>
+<td>Save and share chosen</td>
+<td>documents page <code>replies/save</code> = save_share</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-20--w6a-re-planned-after-review-round-1-2048-px-view-buildable-without-guessing">2026-12-20
+— W6a re-planned after review round 1 (2048 px view; buildable without
+guessing)</h2>
+<p>Owner choice B (tap opens a 2048 px copy; originals still go after 7
+days) and nine agent reviews (three user agents on the website design,
+three on the launch architecture, three on the W6a brief; summary page
+<code>D:\sim-bench-117\reports\2026-12-20_launch_review\review.html</code>).
+W6a rewritten from the engineer's 28 findings: view copies made at
+staging, decoded once, uploaded in parallel, a failed upload fails the
+job; location removed from every copy a user sees; one wording rule for
+true reasons; exact response shapes, progress, usage, people thumbnails;
+CORS with a list of origins; settings fields; tests renamed to files
+that exist; fixture rebuild; real checks. Team decisions logged (owner
+may overrule): GPS removed from display copies too; W6a adds no deleted
+/ not-a-person filters (W6b, W6c add them); phases and time-left text
+belong to the website. Size 3.5 → ~5.5 days.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spec format holds</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>
+(see CHANGES_LOG 2026-12-20)</td>
+</tr>
+<tr>
+<td>The plan matches the code</td>
+<td>engineer review
+<code>D:\sim-bench-117\reports\2026-12-20_launch_review\w6a_brief_review\review_engineer.md</code>:
+every finding folded into T6.1-T6.4c</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-19--w6-plan-approved-with-the-owners-answers-sign-off-page">2026-12-19
+— W6 plan approved with the owner's answers (sign-off page)</h2>
+<p>Owner answers, read back from the <a
+href="https://claude.ai/artifact/HHYJTTZM41XviPrk2ei2ja">sign-off
+page</a> (Q1-Q3, saved 2026-12-18 23:34-23:36 UTC) and confirmed in
+session ("sounds okay": 30 days, the user restores): Q1 approved with a
+change, delete keeps a copy for 30 days that the user can restore, then
+the daily sweep purges it; Q2 D5 overruled, Best 5, 10, 20, 30 or 50
+(one button each, default 30) on spec-118's ranking; Q3 re-run with
+another style at launch. R11, R12 and R13 reworded (still 15 rows); W6b
+gains re-run (T6.7b, ~3 days), W6c becomes hide, restore, purge (~3
+days). W6 is now ~9 days (was 7.5).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spec format holds</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>:
+see CHANGES_LOG 2026-12-19</td>
+</tr>
+<tr>
+<td>Re-run can reuse the inputs</td>
+<td>the owner API already re-runs with <code>rerun_of</code>
+(<code>serving/job_service.py:131-135</code>, <code>:239</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-19--w6-re-planned-step-13-owner-decisions-d3-d4-roadmap-13-and-16">2026-12-19
+— W6 re-planned (step 1.3): owner decisions D3, D4, roadmap 13 and
+16</h2>
+<p>Owner answers (status page, 2026-12-18): D3 "core" (rename, merge,
+"not a person" at launch; split, move a photo and undo after), D4
+display copies for every photo. Roadmap 13 (developer view for anyone)
+and 16 (small groups shown) join W6; 14 (re-run) stays out unless the
+owner asks. R12 "rename only" is reversed; R2 + R3 merged (both done) to
+keep 15 rows; new R10 (display copies + signed links); R11 and R13
+rewritten. W6 split into W6a reads and links, W6b edits, W6c delete
+(~7.5 days, as planned). Design choice: public reads and edits move to
+the job's own tables (<code>photos</code>, <code>faces</code>,
+<code>job_people</code>), which already carry display and crop keys,
+capture time, canonical scene, reasons and per-face people. Best 30 =
+spec-118 <code>AlbumTiers</code> (spec-118 W2 moved here). Approved
+2026-12-19 with changes (entry above).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spec format holds</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>:
+0 errors, 1 warning (page 9,544 px: the PRD covers W1-W7)</td>
+</tr>
+<tr>
+<td>Plan grounded in the code</td>
+<td>display copies picks-only at
+<code>control/local_renders.py:78-90</code>; per-face
+<code>faces.person_id</code>, <code>job_people</code>,
+<code>user_edits</code> in <code>control/models.py</code>;
+<code>JobService.delete_job</code> refuses unfinished jobs and leaves
+<code>uploads/</code> and Modal inputs</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-1819--sighting-164-the-30-s-dispatcher-used-up-neons-free-quota-queue-now-started-by-events">2026-12-18/19
+— SIGHTING-164: the 30 s dispatcher used up Neon's free quota; queue now
+started by events</h2>
+<p>The W5 real trial (step 1.2) could not connect: Neon "exceeded the
+quota" (110.56 of 100 CU-hrs since 1 Dec, compute flat at 0.25 CU).
+Cause: <code>dispatch</code> ran every 30 s from 28 Nov and Neon only
+suspends after 5 min idle, so it never slept.
+<code>albumify-curator-cpu</code> stopped 2026-12-18 14:56. Owner
+approved option D of the <a
+href="https://claude.ai/artifact/X7XLcqtCs7nkTYao9FEnzp">queue design
+page</a> on 2026-12-19: an upload's completion kicks
+<code>watch_queue</code>, which ticks the unchanged
+<code>JobDispatcher</code> every 60 s while public jobs are queued or
+live and exits when the queue is empty; <code>sweep_queue</code> runs it
+once a day to catch a lost kick. R9 reworded, T7.5 added. The real trial
+waits for the quota reset (~2026-12-31; a daily reminder email is
+set).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quota used by the poller, not users</td>
+<td>Neon console 2026-12-18: 110.56 CU-hrs, 0.25 CU with no idle gaps;
+no public users exist</td>
+</tr>
+<tr>
+<td>Watcher / kick logic</td>
+<td><code>tests/serving/test_queue_watcher.py</code> (9),
+<code>tests/public_api/test_uploads.py::ut_UploadKick</code> (3):
+pass</td>
+</tr>
+<tr>
+<td>No fast schedule can return</td>
+<td><code>tests/serving/test_no_fast_db_schedule.py</code> (2): pass;
+fails on the old <code>modal_app.py</code> ("dispatch: every 30 s keeps
+Neon awake")</td>
+</tr>
+<tr>
+<td>Nothing else broke</td>
+<td><code>tests/serving tests/public_api tests/control tests/storage</code>:
+414 passed, 0 failed (2026-12-19)</td>
+</tr>
+<tr>
+<td>Neon sleeps after a run</td>
+<td>pending (real trial ~2026-12-31)</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-06--run_stepscheckpoint_key-added-for-spec-121">2026-12-06 —
+<code>run_steps.checkpoint_key</code> added (for spec-121)</h2>
+<p>Owner asked for runs that continue from where they broke; decided "do
+both": the column now, resume before launch (<a
+href="../121-resume-from-checkpoints/spec.html">spec-121</a>).
+<code>RunStep.checkpoint_key</code> (nullable String 512) is part of W5;
+<code>ControlDB._add_missing_columns</code> adds it to any
+<code>run_steps</code> table already created (Neon included) at
+startup.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New rows have no checkpoint</td>
+<td><code>tests/serving/test_run_steps.py::test_a_new_step_has_no_checkpoint_yet</code></td>
+</tr>
+<tr>
+<td>An older <code>run_steps</code> table gains the column</td>
+<td><code>tests/serving/test_run_steps.py::test_a_run_steps_table_from_before_checkpoints_gains_the_column</code></td>
+</tr>
+<tr>
+<td>Nothing else in run steps / control DB broke</td>
+<td><code>tests/serving/test_run_steps.py tests/control</code>: 93
+passed</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-05--owner-decisions-from-the-website-mock-review">2026-12-05
+— Owner decisions from the website mock review</h2>
+<p>Source: <a href="../../docs/project/website_mock.html">website
+mock</a> (private artifact v3) · <a href="../../ROADMAP.html">ROADMAP
+decisions 13-16</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Effect on this spec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Users can fix face groups and edit everything in the album</td>
+<td><strong>R12 is superseded.</strong> The public API needs merge,
+split, move-a-face, "not a person" and undo, plus promote/demote picks.
+The old API has these (<code>/api/v1/people/{album}/merge</code>,
+<code>/split</code>,
+<code>/events/.../assign|reassign|split|undo</code>,
+<code>/jobs/{id}/edits</code>). Re-plan of W6 needed before it
+starts</td>
+</tr>
+<tr>
+<td>Re-run with a different style uses a monthly album</td>
+<td>R7 quota counts a re-run as an album; a re-run is refused after the
+7-day originals window (R14)</td>
+</tr>
+<tr>
+<td>Anyone can switch on the developer view</td>
+<td>The public API must expose scores and per-step decisions for the
+user's own albums (today only the old API's
+<code>/jobs/{id}/photos</code> does)</td>
+</tr>
+<tr>
+<td>Small people groups are shown</td>
+<td>No filter on group size in the people endpoint</td>
+</tr>
+</tbody>
+</table>
+<p>Not yet done: spec.md requirements table not edited; this is the
+record until the re-plan.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decisions are the owner's</td>
+<td>owner message 2026-12-05 in the mock review session</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="2026-12-04--status-check-against-the-roadmap-management-review">2026-12-04
+— Status check against the roadmap (management review)</h2>
+<p>Roadmap: <a href="../../ROADMAP.html">ROADMAP</a> · review: <a
+href="../../docs/project/productization_status_2026-12-04.html">status
+2026-12-04</a> · plan: <a
+href="../../docs/project/productization_plan_2026-11-22.html">productization
+plan 2026-11-22</a>.</p>
+<p>No commits since 2026-11-29. W5 (one run record,
+<code>run_steps</code>) is code-complete with 849 tests green but is
+<strong>uncommitted</strong> on this worktree, and the remote branch is
+one commit behind (<code>dcc76cb</code> not pushed). R16/R17 stay ◐
+until the real 50-photo trial reads the album back (SIGHTING-160). Owner
+action still open: create the Clerk app. Added the layered <a
+href="brief.html">brief</a> the 2026-11-27 rule asks of a re-planned
+spec. Plan progress: about 21 of the plan's likely days delivered by
+W1-W5.</p>
+<h2
+id="2026-11-29--w5-code-and-tests-done-one-run-record-run_steps-real-trial-pending">2026-11-29
+— W5 code and tests done: one run record, <code>run_steps</code> (real
+trial pending)</h2>
+<p>Every run is now created by <code>RunRecords.create</code> (owner's
+Run button and public upload): the job, the fixed run spec
+(<code>jobs.run_spec</code>), one <code>run_steps</code> row per planned
+step, and the <code>albums</code> + <code>pipeline_runs</code> rows;
+undone if any part fails. The executor calls a new
+<code>on_step_start(index, step, executed_steps)</code> hook; the
+worker's <code>DbProgressWriter</code> fixes the rows to the executed
+list at the first step, then writes each step's start and end. A public
+job that reaches the end without its run rows now fails ("no run
+record") instead of being called succeeded.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R16 an uploaded album reads back through the public API: title,
+picks, the user's file names, people</td>
+<td><code>tests/serving/test_run_record.py::ut_UploadedAlbumReadsBack::test_an_uploaded_album_reads_back_through_the_public_api</code>
+(real <code>UploadService.complete</code> → real <code>JobCurator</code>
++ <code>WorkerPersister</code>, pipeline faked → real
+<code>PublicAlbumRepo</code>, one database)</td>
+</tr>
+<tr>
+<td>R16 the SIGHTING-160 shape (public job, no run rows) fails
+loudly</td>
+<td><code>test_a_public_job_without_its_run_record_fails_loudly</code></td>
+</tr>
+<tr>
+<td>R16 a run is created whole or not at all; the owner's job checks
+(spend cap) still run first; public jobs are not listed in the owner's
+app</td>
+<td><code>ut_RunRecords</code> (5 tests)</td>
+</tr>
+<tr>
+<td>R17 steps the plan left out (dependency resolution) get rows; each
+step's start, end, duration and error; a failed step; a run killed
+mid-step leaves that step <code>running</code>; a failed telemetry write
+never stops the run</td>
+<td><code>tests/serving/test_run_steps.py</code> (10 tests, real
+<code>PipelineExecutor</code> with test steps)</td>
+</tr>
+<tr>
+<td>R17 the app's status route shows the steps from
+<code>run_steps</code></td>
+<td><code>tests/api/test_pipeline_router.py::test_the_default_is_this_pc</code>;
+<code>test_db_progress.py</code>, <code>test_worker_persister.py</code>
+updated</td>
+</tr>
+<tr>
+<td>R17 older runs' steps copied once, dry run by default</td>
+<td><code>tests/scripts/test_backfill_run_steps.py</code></td>
+</tr>
+<tr>
+<td>Nothing else broke</td>
+<td><code>tests/public_api tests/api tests/control tests/serving tests/storage tests/architecture tests/streamlit tests/pipeline tests/scripts</code>:
+849 passed, 0 failed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not yet:</strong> the real 50-photo trial on Neon with both
+Modal apps redeployed (the trial now passes only if the album reads
+back), and the backfill on Neon. R16 and R17 stay ◐ until both are
+done.</p>
+<h2
+id="2026-11-29--w4-correction-re-planned-one-run-record-new-w5">2026-11-29
+— W4 correction; re-planned: one run record (new W5)</h2>
+<p><strong>Correction to the W4 entry below.</strong> The 50-photo trial
+job <code>up-20261128-232647-8156e1</code> succeeded, but its album
+cannot be read through the public API. The worker wrote the job tables
+(<code>photos</code> 50, <code>faces</code> 98, <code>job_people</code>
+4, <code>scenes</code> 9) and skipped the run tables
+(<code>pipeline_runs</code>, <code>image_metric_rows</code>,
+<code>people</code>: 0 rows), which are what
+<code>PublicAlbumRepo</code> reads. Cause: <code>write_run_rows</code>
+writes them only when a <code>pipeline_runs</code> row exists, and the
+upload path (<code>UploadService.complete</code>) never creates one; the
+skip is silent. Missed because the W4 tests stub the worker and the
+trial checked only the job status. Filed as SIGHTING-160. Explained in
+<a href="w4_gap_review.html">w4_gap_review.html</a>.</p>
+<p><strong>Owner decisions:</strong> every run gets its run record when
+it is created, from one shared function, with its planned steps;
+per-step telemetry in one table, <code>run_steps</code>. Resume from the
+last finished step stays a possible future spec; this design leaves room
+for it.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R8 merged into R7, R10 into R9 (15-row limit); R9's real-run claim
+reworded to "a succeeded job (album not readable)"</td>
+<td><code>spec.md</code> requirements</td>
+</tr>
+<tr>
+<td>New R16 (one run record for every run; uploaded album readable;
+public albums hidden from the owner app) and R17 (<code>run_steps</code>
+table)</td>
+<td><code>spec.md</code></td>
+</tr>
+<tr>
+<td>New W5 (one run record and step telemetry); album endpoints move to
+W6, retention/reports/deploy to W7</td>
+<td><code>spec.md</code> plan, <code>tasks.md</code></td>
+</tr>
+<tr>
+<td>Still open: display copies for every photo or the best 30 only; a
+trip name at upload</td>
+<td><code>spec.md</code> decisions</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2026-11-28--w4-done-job-queue-and-staging-on-modal">2026-11-28 —
+W4 done: job queue and staging on Modal</h2>
+<p>Public jobs no longer need this PC. <code>dispatch</code> (Modal,
+every 30 s) runs the watchdog, then claims the oldest queued public jobs
+(at most 2 live, none while the month is over the spend cap) and spawns
+<code>stage_upload</code>, which reads the originals from R2, writes 768
+px inputs with EXIF into the shared input store, marks the job running
+and starts the GPU run. <strong>Owner decision:</strong> every public
+upload runs on the GPU (<code>gpu_min_photos: 0</code>); the CPU path
+measured 16.8 s a photo in spec-110, so a 300-photo album would take 84
+min and pass the CPU function's 60 min limit.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R9 queued jobs start oldest first, two at a time; a new dispatcher
+(restart) picks up where the last stopped; the owner's own runs are
+never started or counted</td>
+<td><code>tests/serving/test_dispatcher.py::ut_JobDispatcher</code>
+(order, restart, owner runs, single claim)</td>
+</tr>
+<tr>
+<td>R9 Modal unreachable leaves the job queued; any other start error
+fails it with the reason; nothing starts over the spend cap; a dead call
+frees its slot</td>
+<td><code>test_dispatcher.py</code> (unreachable, other error, spend
+cap, watchdog first)</td>
+</tr>
+<tr>
+<td>R9 the staging call never overwrites the GPU run's call id, and the
+watchdog does not fail a job handed over meanwhile</td>
+<td><code>test_a_later_call_id_is_never_overwritten</code>,
+<code>test_the_watchdog_skips_a_job_handed_to_its_gpu_run</code></td>
+</tr>
+<tr>
+<td>R10 JPEG (EXIF date + GPS kept), PNG and HEIC become 768 px JPEGs;
+same bytes as a folder run; a photo staged before is not redone; same
+names made unique, same content staged once; unreadable files skipped;
+nothing readable fails the job with a plain reason</td>
+<td><code>tests/serving/test_upload_stager.py::ut_UploadStager</code>,
+<code>ut_LaunchUploadJob</code> (W4 tests: 36 passed)</td>
+</tr>
+<tr>
+<td>R6 every upload on the GPU; a CPU threshold, if set again, still
+splits by size</td>
+<td><code>tests/public_api/test_uploads.py::test_estimate_and_runner_by_size</code>,
+<code>test_a_cpu_threshold_still_splits_by_size</code></td>
+</tr>
+<tr>
+<td><strong>Real run, end to end</strong> on Neon + R2 + deployed Modal
+apps, 50 Slovakia26 photos (352 MB), probe account
+<code>probe-w4@albumify.invalid</code>, job
+<code>up-20261128-232647-8156e1</code></td>
+<td><code>scripts/public_upload_trial.py --n 50</code>: upload 88 s ·
+queued → staging 27 s (dispatch tick) · staging 31 s (50 new, cold start
+included) · GPU start 26 s · pipeline 42 s · saved 16 s ·
+<strong>succeeded in 2.4 min after queueing: 25 picks, 98 faces, 4
+people</strong></td>
+</tr>
+<tr>
+<td>The estimate is safe, not exact</td>
+<td>it said upload 2.3 min, processing 5.1 min; real: 1.5 min and ~2.4
+min. Left as is after one run (too high is the safe side for quota and
+spend)</td>
+</tr>
+<tr>
+<td>Nothing else broke</td>
+<td><code>tests/public_api tests/api tests/control tests/serving tests/storage tests/architecture tests/streamlit</code>:
+627 passed, 0 failed</td>
+</tr>
+</tbody>
+</table>
+<p>Left over: the probe account and its album stay in Neon (delete with
+W5's delete-account route). The deployed <code>dispatch</code> now ticks
+every 30 s; with an empty queue it only reads Neon. The
+<code>needs_neon</code> parity run covers <code>tests/public_api</code>,
+not <code>tests/serving</code>; the dispatcher's claim on Postgres is
+shown only by the real run (one job). SIGHTING-159 (one unexplained
+parity failure in W3) stays open, watching.</p>
+<h2 id="2026-11-28--w3-done-uploads-limits-quota-spend-cap">2026-11-28 —
+W3 done: uploads, limits, quota, spend cap</h2>
+<p><code>POST /v1/uploads</code> checks consent, count, size, type, the
+monthly quota and the spend cap, then returns one signed R2 PUT URL per
+file, the expected wait and the runner.
+<code>POST /v1/uploads/{id}/complete</code> checks every file arrived at
+its declared size, checks quota and spend again, and queues the job with
+its owner. No job and no quota until complete. New <code>uploads</code>
+table; limits in <code>configs/public.yaml</code>. Plain-language
+explainer of what W4 adds: <a href="why_w4.html">why_w4.html</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R5 limits before anything is stored: 1,001 photos, a 30 MB photo,
+&gt; 6 GB, <code>.exe</code> / <code>.mp4</code> / <code>.gif</code> / a
+lying content type are refused, nothing written</td>
+<td><code>tests/public_api/test_uploads.py::ut_UploadLimits</code> (8
+tests) + <code>ut_UploadRoutes::test_refusals_over_http</code> (400 /
+413 / 415 / 422)</td>
+</tr>
+<tr>
+<td>R5 on the real bucket: the signed PUT takes the declared size and
+type; bigger, smaller or another type get 403</td>
+<td><code>tests/storage/test_object_store.py::test_real_r2_signed_put</code>
+(<code>-m needs_r2</code>): passed 2026-11-28</td>
+</tr>
+<tr>
+<td>R5 a client that cannot sign the size never hands out a URL</td>
+<td><code>ut_R2SignedUrls::test_a_client_that_cannot_sign_the_size_gives_no_url</code>:
+boto's default (older) signature leaves the size unsigned;
+<code>from_env</code> now forces SigV4 and <code>presigned_put</code>
+refuses otherwise</td>
+</tr>
+<tr>
+<td>R6 &gt;= 300 photos run on the GPU, fewer on Modal's CPU; wait =
+upload + processing</td>
+<td><code>test_uploads.py::ut_UploadEstimate::test_estimate_and_runner_by_size</code>.
+CPU figures (3 s/photo, $0.20/h) are estimates until the W4 real
+run</td>
+</tr>
+<tr>
+<td>R7 the 4th album of the month gets 429 with the reset date; resets
+on the 1st (UTC); per account; unfinished uploads cost nothing;
+re-checked at complete</td>
+<td><code>tests/public_api/test_limits.py::ut_MonthlyQuota</code> (7
+tests). The photo limit cannot bite at the defaults (3 x 1,000 = 3,000),
+so its one test lowers it</td>
+</tr>
+<tr>
+<td>R8 passing $40 of $50 logs one alert; an upload that would pass $50
+is refused (503); re-checked at complete; last month does not count</td>
+<td><code>test_limits.py::ut_SpendCap</code> (4 tests)</td>
+</tr>
+<tr>
+<td>R3 no upload before face-grouping consent</td>
+<td><code>test_uploads.py::test_no_upload_without_face_consent</code>,
+<code>test_no_consent_is_403_and_no_token_is_401</code></td>
+</tr>
+<tr>
+<td>R1 the two new routes need a valid token</td>
+<td><code>tests/public_api/test_auth.py::test_every_other_route_needs_a_valid_token</code>
+(now 4 routes), <code>test_every_route_is_covered</code></td>
+</tr>
+<tr>
+<td>On Postgres too</td>
+<td><code>tests/storage/test_neon_parity.py::test_public_api_suite_passes_on_postgres</code>:
+passed in 15.7 min. <strong>A first run failed</strong> (concurrently
+with the local regression run); its error text was lost (my command kept
+only the last 15 lines), so the cause is not known. A third run is under
+way with the full output kept</td>
+</tr>
+<tr>
+<td>Nothing else broke</td>
+<td><code>tests/public_api tests/api tests/control tests/serving tests/storage tests/architecture tests/streamlit</code>:
+600 passed, 0 failed</td>
+</tr>
+</tbody>
+</table>
+<p>Found on the way: <code>PyJWT</code> (in
+<code>requirements.txt</code> since W1) was missing from
+<code>D:/sim-bench/.venv</code>; installed. W1-W2 had not added the
+public tables to <code>docs/architecture/</code>; now in
+<code>db_schemas.html</code> and <code>classes.html</code>.</p>
+<h2 id="2026-11-22--w2-done-ownership-and-fast-reads">2026-11-22 — W2
+done: ownership and fast reads</h2>
+<p><code>Job.owner_id</code> (NULL = the owner's own runs, never visible
+on the public site); older databases gain the column and its index on
+open (<code>_add_missing_indexes</code>, new).
+<code>PublicAlbumRepo</code>: list, album, photos (best 30 / all),
+people, rename person; each filtered by owner and at most two
+queries.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R4 another user's album, photos, people or person is not found; the
+owner's own runs are nobody's</td>
+<td><code>tests/public_api/test_isolation.py::ut_Isolation</code> (two
+users, every read and the rename)</td>
+</tr>
+<tr>
+<td>R4 on Postgres too</td>
+<td><code>tests/storage/test_neon_parity.py::test_public_api_suite_passes_on_postgres</code>
+(new, <code>tests/public_api</code> alone): passed on Neon in 7.7 min;
+the full parity run now includes <code>tests/public_api</code></td>
+</tr>
+<tr>
+<td>R11 query counts: list 1, album 1, photos 2, people 2, rename 2</td>
+<td><code>tests/public_api/test_isolation.py::ut_QueryCounts</code></td>
+</tr>
+<tr>
+<td>R11 timing on real Neon, run <code>f7d8ba85</code> (715 photos, 659
+scored, 7 people), median of 5</td>
+<td>list 0.31 s · album 0.30 s · best 30 0.46 s · all 659 photos 0.62 s
+(once 1.07 s) · people 0.46 s. Run owned by a probe account for the
+test, reset after</td>
+</tr>
+<tr>
+<td>Nothing else broke</td>
+<td><code>tests/public_api tests/api tests/control tests/serving tests/architecture tests/streamlit</code>:
+509 passed, 0 failed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not yet (R11 ◐):</strong> a 1,000-photo album is timed with
+the real 1,000-photo run (W6). The real Neon <code>jobs</code> table now
+has the empty <code>owner_id</code> column and its index (added when the
+timing script opened it, as the app does at start).</p>
+<h2 id="2026-11-22--w1-done-accounts-and-sign-in">2026-11-22 — W1 done:
+accounts and sign-in</h2>
+<p>Owner: "go ahead". New package <code>sim_bench/public_api/</code> (a
+second FastAPI app; the owner API is untouched).</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 a forged, expired, other-issuer, other-key, HS256-confused or
+email-less token gets 401; <code>/health</code> needs none; every route
+is covered</td>
+<td><code>tests/public_api/test_auth.py</code>: 15 passed (tokens signed
+with a local RSA key standing in for Clerk's)</td>
+</tr>
+<tr>
+<td>R2 only invited emails get an account; the same email under another
+sign-in is never merged</td>
+<td><code>tests/public_api/test_accounts.py</code>:
+<code>test_uninvited_email_is_waitlisted</code>,
+<code>test_an_email_taken_by_another_sign_in_is_not_merged</code>, 403
+through the API</td>
+</tr>
+<tr>
+<td>R3 consent is recorded once, through
+<code>POST /v1/me/consent</code></td>
+<td><code>test_upload_needs_face_consent</code>,
+<code>test_consent_is_recorded_through_the_api</code></td>
+</tr>
+<tr>
+<td>Existing databases get the new tables</td>
+<td>a copy of the real local <code>control.db</code>:
+<code>accounts</code>, <code>invites</code>,
+<code>content_reports</code> created on open, 20 jobs kept</td>
+</tr>
+<tr>
+<td>Nothing else broke</td>
+<td><code>tests/public_api tests/control tests/architecture</code>: 239
+passed, 0 failed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not yet:</strong> R1 against a real Clerk issuer (needs the
+Clerk account: owner action, see below); R3's "no upload without
+consent" is enforced when uploads exist (W3). Clerk setup: create the
+application (Google + email link), add
+<code>"email": "{{user.primary_email_address}}"</code> to the
+session-token template, put <code>CLERK_ISSUER</code> in the Modal
+secret.</p>
+<h2 id="2026-11-22--drafted">2026-11-22 — drafted</h2>
+<p>Owner: "go with your recommendations, draft the spec" (productization
+plan, steps 3-4). Decisions taken from the plan's recommendations:
+accounts in v1 with Clerk sign-in (Google + email link), invite list at
+launch, 3 albums and 3,000 photos per account per month, $50 a month
+spend cap with an 80 % alert, up to 1,000 photos per upload with a wait
+estimate, originals kept 7 days and albums until deleted, face-grouping
+consent and delete-everything, US region, private albums, rename-person
+as the only edit, API on Modal, terms + report button for content
+safety.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spec format</td>
+<td><code>scripts/prd_lint.py specs/120-public-api-accounts/spec.md --render</code>:
+0 errors; 6 warnings (R6-R8, R12, R13 are built only in new files; page
+6,070 px)</td>
+</tr>
+<tr>
+<td>Grounded in the code</td>
+<td>class diagram members for <code>Job</code>,
+<code>R2ObjectStore</code>, <code>SubmitInputs</code>,
+<code>JobService</code>, <code>JobRepo</code>,
+<code>DetachedModalRemote</code>, <code>PipelineService</code>,
+<code>InputStore</code> checked against <code>main</code> at
+<code>fa131d4</code> by the lint</td>
+</tr>
+</tbody>
+</table>
+<p>Next: owner approval; the website spec (Next.js on Vercel)
+follows.</p>
+</div>
+</body>
+</html>

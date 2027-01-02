@@ -1,0 +1,117 @@
+# spec-122 — Progress & verification updates
+
+**Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
+
+**Status:** In Progress (approved 2026-12-28; amended 2027-01-01 by owner decisions 30, 34, 39; W1 tester v0 built)
+
+## 2027-01-01 — W1 amended and built: recorded feed + private tester app v0
+
+Owner decisions 30 (the mock is the real site on recorded albums), 34 (Google Photos is the floor) and 39 (private
+tester deploys) amended W1: spec.md R1/R15 and the plan, class diagram and file tables; tasks T1.7-T1.11 added and
+done. Branch `lane/122-web-skeleton`.
+
+**Tester app (private):** https://albumify-tester.vercel.app (Vercel project `albumify-tester`, team travel-lm).
+Sign in with the owner's Vercel account. Every address needs the Vercel login; it is never public.
+
+| Claim | Evidence |
+|---|---|
+| Recorded feed implements the same interface as the live client | `web/lib/feed.ts` `AlbumFeed`; `web/tests/unit/recorded_feed.test.ts` (12) + `web/tests/unit/api.test.ts` (11): 35 unit tests green with `moments`, `copy` |
+| Trip list from `api/albums.json`, missing trips skipped | `recorded_feed.test.ts::lists only the trips whose folder is there`; deploy ships only trips with `checks.json` ok (Budapest today; Slovakia/Germany appear on the next deploy after their export lands) |
+| v0 screens on real data, 390 and 1400 px, light and dark, 44 px, no sideways scroll | `web/tests/e2e/screens.spec.ts`: 10 tests x phone/desktop on the recorded Budapest album (122 photos, 46 picks, 6 people), all green |
+| Never worse than Google Photos (taps) | `web/tests/e2e/taps.spec.ts`: phone T1 1/3, T2 4/4, T3 1/2, T4 2/3, T5 3/3, T8 2/3; desktop T1 1/2, T2 4/4, T3 1/2, T4 2/2, T5 3/3, T8 2/2 (Albumify/Google) |
+| Mock v7 gaps fixed in what was built | Save photo + Shift+D (G1, T8), Save Best N (G2), swipe left/right and down to close on real touch events (G4, T2), sticky header + bottom bar / rail (G5), face strip (G7), 44 px (G9), no developer words (G10, `copy.test.ts`), 3 photos a row on a phone (G11), reasons always visible (G12), Best 5/10/20/30/50/All (G16), `i` key (G18) |
+| e2e skips cleanly without the recording (CI) | `ALBUMIFY_RECORDED_DIR=D:/no-such-dir npx playwright test`: 32 skipped, no server started |
+| Photos never in git | images go to R2 `tester/recorded/` (250 files, private; unsigned GET = 400), JSON bodies to git-ignored `web/.tester-data/` at deploy time; `scripts/check_no_photos.py` ok |
+| Private on every address | `web/scripts/predeploy.mjs check`: Vercel Authentication `all`, 0 bypass secrets; `verify` after the last deploy: 5 of 5 addresses (production domain, team alias, 3 deployment URLs) answer 302 to `vercel.com/sso-api`; `/`, an album, an image path, `/favicon.ico` on the production domain also 302 |
+| Probe first | a data-free build was deployed first: deployment URLs were behind the login but the production domain answered 500 to anyone under the default `all_except_custom_domains`; protection was set to `all` before any data shipped (LEARNINGS 2027-01-01) |
+| Tester app works behind the login | via `vercel curl` (its bypass secret revoked after): albums page lists Budapest with R2-signed covers, album page 30 tiles, a signed image answers 200 image/jpeg, Save redirects to a signed `attachment` link |
+| Gate | `python -m scripts.review_gate --base spec/120-public-api-accounts`: 45 modules, 0 FAIL, PASS; ESLint complexity <= 10 clean; `tsc` clean; CI `web-unit` job (clean-checkout run: 35 passed) |
+| Review | `REVIEW.md` W1 section: 0 High, follow-ups F1-F6 (TODO.md) |
+
+Choices: **images in private R2, not in the deployment.** Budapest alone is 70 MB of images; three trips would be
+~0.9 GB, past the free plan's upload size, and R2 signed links are what the live API returns anyway, so the tester
+exercises the real link path. Clerk code stays (`web/proxy.ts`, `web/components/SignIn.tsx`); without
+`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` the build skips sign-in (Vercel's login guards it).
+
+Open in W1: Clerk with real keys, `check_web_secrets.py`, stub + OpenAPI contract test, consent screens,
+`invite.py`, site origins / CORS. A person's page can't list their photos yet (no API route; F1).
+
+**Intended CHANGES_LOG entry (for the integrator):**
+`2027-01-01 [FEATURE] spec-122 W1 (amended by decisions 30/34/39): web/ Next.js 16 app with AlbumFeed (live ApiClient + RecordedFeed over D:lbumify-recorded), LinkSigner (local route / private R2 signed links), security headers, optional Clerk; v0 screens (albums, album with Best 5-50/All and moments, photo view with swipe/keys/Save, people + rename, left out); vitest (35) + Playwright (32, tap counts vs Google Photos T1-T5, T8); web-unit CI job; ESLint complexity 10; web/scripts/predeploy.mjs (privacy check, R2 upload, Vercel env, verify); private tester app https://albumify-tester.vercel.app. Files: web/**, .github/workflows/tests.yml, .gitignore (+ !web/lib/), docs/architecture/classes.html, docs/project/LEARNINGS.md, TODO.md, specs/122-public-website/*. Reason: owner decisions 30, 34, 39.`
+
+## 2026-12-28 — Owner approved the plan
+
+Owner: "I approved the plan." Build starts after spec-120 closes (W0 lives in spec-120). Still open on the guide page:
+domain, example trips, consent in examples, privacy text (needed by W2). Google sign-in settings (spec-124) join W1.
+
+## 2026-12-27 — Review round 3 (final check) and revision
+
+Report: `review_round3/check.md` (1 High, 5 Medium; day sums verified 23 / 31 / 40, 31 days from 5 Jan = 16 Feb).
+
+| Finding | Fix |
+|---|---|
+| ROADMAP still said launch late Feb, no rows for 122/123 | ROADMAP Specs rows for 122 and 123 (to be written); Stage D moved to mid-March with a dated line |
+| Hardening length unstated; risks line said 27-32 | ~3 weeks of hardening named; risks 23 / 31 / 40 + 4-6 |
+| Can't tell who caused a failure | any failure after upload counts as ours; `QuotaGuard` joins the job (T0.4 + test) |
+| Report, delete-account depend on unlisted spec-120 work | T7.2 report route, `ContentReport` contact column, T6.9 `DELETE /v1/me` listed |
+| "Running album finishes, then hidden" unplanned | T0.5 amends T6.9; R11 says what deleting a running album shows |
+| tasks.md out of step | T0.3 CORS wording; T1.3 stub contract test |
+
+Guide page for the owner: `reports/2026-12-27_website_plan_guide/guide.html`.
+
+## 2026-12-27 — Review round 2 (3 reviewers) and revision
+
+Reports: `review_round2/engineer.md` (3 High), `review_round2/coverage.md` (2 High), `review_round2/owner.md` (3 High).
+
+| Finding | Fix |
+|---|---|
+| Resume after a reload can't reuse picked files; iOS pauses a locked phone | R4: carries on by itself after sleep; after a reload asks for the same photos and sends only the missing ones; real check = locked and unlocked |
+| Share links had no days | spec-123 (4-6 days) named in the objective, Definition of done and timeline |
+| W0 changes missing from Modified files | + `accounts.py`/`models.py` (`terms_accepted_at`), `limits.py` (`QuotaGuard`), `storage/object_store.py` (download link); T0.5 adds rows to spec-120 tasks |
+| Save Best N had no requirement | R8 |
+| API client missing routes | `ApiClient` + createUpload, resign, completeUpload, saveLink, report, deleteForGood, deleteAccount |
+| CORS claim wrong; re-run already built | corrected |
+| `?deleted=1` vs "every read skips deleted"; account delete vs running album | the one read that lists deleted albums (amends spec-120 T6.8); a running album finishes, then is hidden |
+| "Warn before the phone locks" impossible | removed; asks to keep the screen on |
+| Estimate mismatch | 23 / 31 / 40 days from tasks.md, plus 4-6 for share links |
+| Open questions without pick, cost, date | Open-decisions table with options, our pick, cost, decide-by date; timeline to launch (likely mid-March 2027) |
+| Smaller items | G2 people on each photo; report contact + next step; one time estimate; examples hide people in unpicked photos; copy test checks plurals and developer terms; invite script; Vercel free plan |
+
+Lint: 0 errors, 7 warnings (requirements served by new files; page 9,759 px: the owner reads the guide page, not this).
+
+## 2026-12-27 — Review round 1 (3 reviewers) and revision
+
+Reports: `review_round1/engineer.md` (7 High), `review_round1/coverage.md` (5 High), `review_round1/owner.md` (3 High).
+
+| Finding | Fix |
+|---|---|
+| State names wrong (API sends queued/staging/running/loading/done/failed) | R5 maps each state to site words; `StateWords` |
+| A phone upload can't recover after sleep or expired links | R4 resume via `POST /v1/uploads/{id}/resign` (W0), `UploadSession`, screen kept awake |
+| 403 means two things; errors are free text | machine `code` on every error (W0); `ApiError` |
+| Re-run route has no service behind it yet | listed as needed (spec-120 W6b, being built) |
+| Uploads fail from preview addresses (storage takes no patterns) | fixed staging address; `scripts/r2_cors.py` in modified files |
+| Invite list claimed to be in Clerk | the album service's own list, added by script |
+| Photo links leak via Referer; image service cost; Save can't download cross-site | no-referrer, image service off, a download link (W0) |
+| Save and share must ship at launch (roadmap 18) | Definition of done needs the share plan built too |
+| Progress opened the wrong album; counts drifted | R5: opens this upload's album, counts add up |
+| No album mode | R7 album mode |
+| Delete story incomplete | R11: counts this month, delete for good now, name typed (case ignored), account delete stops a running album |
+| Missing service gaps (spec-118 reasons, face pictures G4, blurry left out G5) | "Also needed from spec-120" |
+| Owner questions had no options; owner decisions buried | Owner decisions table: 5 approved with dates, 4 open with options and when needed |
+| Jargon | "Words used here" line |
+| Estimate ~21 days too low | 27-32 days; W0 added |
+
+Lint: 0 errors, 7 warnings (requirements served by new files; page 8,762 px).
+
+## 2026-12-27 — Drafted
+
+Owner: "start the website plan". Written from mock v7 (`docs/project/website_mock.html`), the 2026-12-05 UI review, the
+round-1 launch review (23 themes; test users Avi, Dana, Miriam), the productization plan's "Public website" step,
+spec-106 (front end, AC1-AC10) and spec-120 (routes, auth, CORS, upload flow, error codes). No web code exists yet.
+
+| Claim | Evidence |
+|---|---|
+| Format passes | `scripts/prd_lint.py specs/122-public-website/spec.md`: 0 errors; 12 warnings (requirements served by new `web/` files, which have no Req column) |
+| The lint accepts TypeScript test files | `scripts/prd_lint.py` evidence pattern + `.ts`/`.tsx`; `tests/test_prd_lint.py::ut_PrdLint::test_a_typescript_test_file_counts_as_evidence` |
+
+Next: 3 PRD reviewers, mock v8 tried by 3 test users until no complaints, then the owner's guide page with the 3 open questions.

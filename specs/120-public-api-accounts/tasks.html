@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>tasks</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="tasks.md">tasks.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#tasks-accounts-and-a-public-api-120"
+id="toc-tasks-accounts-and-a-public-api-120">Tasks: Accounts and a
+public API (120)</a>
+<ul>
+<li><a href="#design-notes" id="toc-design-notes">Design Notes</a></li>
+<li><a href="#w1-accounts-and-sign-in"
+id="toc-w1-accounts-and-sign-in">W1: Accounts and sign-in</a></li>
+<li><a href="#w2-ownership-and-fast-reads"
+id="toc-w2-ownership-and-fast-reads">W2: Ownership and fast
+reads</a></li>
+<li><a href="#w3-uploads-limits-quota-spend-cap"
+id="toc-w3-uploads-limits-quota-spend-cap">W3: Uploads, limits, quota,
+spend cap</a></li>
+<li><a href="#w4-job-queue-and-staging-on-modal"
+id="toc-w4-job-queue-and-staging-on-modal">W4: Job queue and staging on
+Modal</a></li>
+<li><a
+href="#w5-one-run-record-and-step-telemetry-added-2026-11-29-review"
+id="toc-w5-one-run-record-and-step-telemetry-added-2026-11-29-review">W5:
+One run record and step telemetry (added 2026-11-29, review)</a></li>
+<li><a
+href="#w6-album-endpoints-re-planned-2026-12-19-d3-core-d4-every-photo-roadmap-13--16-owner-answers-30-day-delete-copy-best-5-50-re-run-at-launch"
+id="toc-w6-album-endpoints-re-planned-2026-12-19-d3-core-d4-every-photo-roadmap-13--16-owner-answers-30-day-delete-copy-best-5-50-re-run-at-launch">W6:
+Album endpoints (re-planned 2026-12-19: D3 core, D4 every photo, roadmap
+13 + 16; owner answers: 30-day delete copy, Best 5-50, re-run at
+launch)</a></li>
+<li><a href="#w7-retention-reports-deploy"
+id="toc-w7-retention-reports-deploy">W7: Retention, reports,
+deploy</a></li>
+<li><a href="#w8-gate-v2-debt-owner-decision-35-pre-merge-2027-01-01"
+id="toc-w8-gate-v2-debt-owner-decision-35-pre-merge-2027-01-01">W8: Gate
+v2 debt (owner decision 35, pre-merge; 2027-01-01)</a></li>
+<li><a href="#close-out" id="toc-close-out">Close-out</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="tasks-accounts-and-a-public-api-120">Tasks: Accounts and a
+public API (120)</h1>
+<p><strong>Spec:</strong> <a href="spec.html">spec.md</a> · <a
+href="updates.html">updates.md</a></p>
+<h2 id="design-notes">Design Notes</h2>
+<ul>
+<li><strong>D1</strong> A second FastAPI app
+(<code>sim_bench/public_api/</code>), deployed as a Modal web endpoint.
+The old API is not reachable from the internet and gets no new
+features.</li>
+<li><strong>D2</strong> Sign-in by Clerk; the API only verifies its JWT
+against Clerk's published keys (JWKS). No passwords stored here.</li>
+<li><strong>D3</strong> Ownership lives on the job row
+(<code>Job.owner_id</code>); every public read joins through it. Run
+rows keep <code>run_id == job_id</code>.</li>
+<li><strong>D4</strong> Queue = the <code>jobs</code> table (status
+<code>queued</code>); <code>JobDispatcher.tick()</code> runs every 30 s
+on Modal and starts jobs in creation order.</li>
+<li><strong>D5</strong> Uploads: signed PUT URLs per file into R2
+<code>uploads/&lt;job_id&gt;/</code>; <code>UploadStager</code> writes
+768 px inputs (EXIF kept, the existing <code>staging.downsample</code>)
+and the manifest; originals are swept after 7 days.</li>
+<li><strong>D7</strong> (2026-11-29) A run is created in one place,
+<code>RunRecords.create</code>, for every entry point (owner's Run
+button, public upload): the <code>jobs</code> row, the
+<code>albums</code> + <code>pipeline_runs</code> rows, the fixed run
+spec and one <code>run_steps</code> row per planned step, in one
+transaction. Per-step telemetry lives only in <code>run_steps</code>.
+This leaves room for a future resume-from-last-step (a checkpoint column
+on the step row).</li>
+<li><strong>D6</strong> Limits live in <code>configs/public.yaml</code>
+(1,000 photos, 25 MB, 6 GB, 3 albums / 3,000 photos a month, $50 a
+month, alert at 80 %, 7 days, max 2 running).</li>
+</ul>
+<h2 id="w1-accounts-and-sign-in">W1: Accounts and sign-in</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T1.1
+<code>Account</code>, <code>Invite</code>, <code>ContentReport</code>
+models in <code>sim_bench/control/models.py</code>; migration for
+existing databases (SQLite + Neon)</label></li>
+<li><label><input type="checkbox" checked="" />T1.2
+<code>AuthVerifier</code> in <code>sim_bench/public_api/auth.py</code>
+(PyJWT, JWKS cache, issuer and expiry checks)</label></li>
+<li><label><input type="checkbox" checked="" />T1.3
+<code>AccountRepo.get_or_create</code> (invite check),
+<code>record_consent</code></label></li>
+<li><label><input type="checkbox" checked="" />T1.4 Tests
+<code>tests/public_api/test_auth.py</code>,
+<code>tests/public_api/test_accounts.py</code> (locally signed test
+keys, no network) — R1 R2 R3</label></li>
+</ul>
+<p><strong>Checkpoint:</strong> a forged token gets 401; an uninvited
+email gets 403; no consent → no upload.</p>
+<h2 id="w2-ownership-and-fast-reads">W2: Ownership and fast reads</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T2.1
+<code>Job.owner_id</code> (indexed) + migration; owner-less jobs stay
+the owner's (<code>owner_id</code> NULL = the owner's own
+runs)</label></li>
+<li><label><input type="checkbox" checked="" />T2.2
+<code>PublicAlbumRepo</code> in
+<code>sim_bench/public_api/album_repo.py</code>: list, album, photos
+(best 30 / all), people, rename; each one or two queries</label></li>
+<li><label><input type="checkbox" checked="" />T2.3 Tests
+<code>tests/public_api/test_isolation.py</code> (two users, every read),
+<code>tests/public_api/test_query_counts.py</code>; add to the
+<code>needs_neon</code> parity run — R4 R11</label></li>
+</ul>
+<p><strong>Checkpoint:</strong> user B gets 404 on everything of user A;
+query counts ≤ 2; real Neon timing &lt; 1 s on Slovakia26.</p>
+<h2 id="w3-uploads-limits-quota-spend-cap">W3: Uploads, limits, quota,
+spend cap</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T3.1
+<code>R2ObjectStore.presigned_put</code>, <code>presigned_get</code> in
+<code>sim_bench/storage/object_store.py</code></label></li>
+<li><label><input type="checkbox" checked="" />T3.2 <code>Limits</code>,
+<code>QuotaGuard</code>, <code>SpendGuard</code> in
+<code>sim_bench/public_api/limits.py</code>;
+<code>configs/public.yaml</code></label></li>
+<li><label><input type="checkbox" checked="" />T3.3
+<code>UploadService.create</code> (checks, estimate, runner by size) and
+<code>complete</code> (objects present → queued job)</label></li>
+<li><label><input type="checkbox" checked="" />T3.4 Tests
+<code>tests/public_api/test_uploads.py</code>,
+<code>tests/public_api/test_limits.py</code>; real R2 signed PUT — R5 R6
+R7 R8</label></li>
+</ul>
+<p><strong>Checkpoint:</strong> 1,001 photos, a 30 MB file or a
+<code>.exe</code> are refused before anything is stored; the 4th album
+of the month gets 429.</p>
+<h2 id="w4-job-queue-and-staging-on-modal">W4: Job queue and staging on
+Modal</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T4.1 Not needed:
+<code>UploadService.complete</code> (W3) queues the job via
+<code>JobRepo.create(owner_id, n_inputs)</code>; no local folder
+involved</label></li>
+<li><label><input type="checkbox" checked="" />T4.2
+<code>JobDispatcher</code> in
+<code>sim_bench/serving/dispatcher.py</code></label></li>
+<li><label><input type="checkbox" checked="" />T4.3
+<code>UploadStager</code> in
+<code>sim_bench/serving/upload_stager.py</code></label></li>
+<li><label><input type="checkbox" checked="" />T4.4 Modal functions
+<code>stage_upload</code>, <code>dispatch</code> (every 30 s) in
+<code>sim_bench/serving/modal_app.py</code></label></li>
+<li><label><input type="checkbox" checked="" />T4.5 Tests
+<code>tests/serving/test_dispatcher.py</code>,
+<code>tests/serving/test_upload_stager.py</code>; real Modal run of 50
+uploaded photos (<code>scripts/public_upload_trial.py</code>) — R9
+R10</label></li>
+</ul>
+<p><strong>Checkpoint:</strong> three queued jobs start in order, two at
+a time; killing the API mid-run loses nothing.</p>
+<h2
+id="w5-one-run-record-and-step-telemetry-added-2026-11-29-review">W5:
+One run record and step telemetry (added 2026-11-29, <a
+href="w4_gap_review.html">review</a>)</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T5.1 <code>RunStep</code>
+table <code>run_steps</code> in <code>sim_bench/control/models.py</code>
+(job_id, position, step, status, started_at, ended_at, duration_ms,
+error; deleted with its job); migration for SQLite + Neon; older runs'
+recorded steps copied in once
+(<code>scripts/backfill_run_steps.py</code>; Neon run
+pending)</label></li>
+<li><label><input type="checkbox" checked="" />T5.2
+<code>RunRecords.create(RunInputs)</code> in
+<code>sim_bench/serving/run_record.py</code>: job + album + run rows +
+fixed run spec + planned <code>run_steps</code> rows, one
+transaction</label></li>
+<li><label><input type="checkbox" checked="" />T5.3
+<code>PipelineService.start_pipeline</code> and
+<code>UploadService.complete</code> create runs only through
+<code>RunRecords.create</code>; the Albums page lists only the owner's
+runs (<code>owner_id</code> NULL)</label></li>
+<li><label><input type="checkbox" checked="" />T5.4
+<code>DbProgressWriter</code> writes <code>run_steps</code> at each
+step's start and end; <code>jobs.progress</code> keeps the live fraction
+and heartbeat; <code>pipeline_runs.completed_steps</code> no longer
+written; status route and <code>live()</code> read
+<code>run_steps</code></label></li>
+<li><label><input type="checkbox" checked="" />T5.5
+<code>WorkerPersister</code>: a public job without its run record fails
+with the reason (no silent skip)</label></li>
+</ul>
+<ul>
+<li>[~] T5.6 Tests <code>tests/serving/test_run_record.py</code> (real
+<code>WorkerPersister</code> on a saved run output, then
+<code>PublicAlbumRepo</code>),
+<code>tests/serving/test_run_steps.py</code>;
+<code>scripts/public_upload_trial.py</code> passes only when album,
+photos and people read back; real 50-photo trial on Neon (tests done;
+trial pending) — R16 R17</li>
+</ul>
+<p><strong>Checkpoint:</strong> the trial album reads back through the
+public API (25 picks, 4 people); its run has 38 <code>run_steps</code>
+rows; your own Streamlit run looks the same as before.</p>
+<h2
+id="w6-album-endpoints-re-planned-2026-12-19-d3-core-d4-every-photo-roadmap-13--16-owner-answers-30-day-delete-copy-best-5-50-re-run-at-launch">W6:
+Album endpoints (re-planned 2026-12-19: D3 core, D4 every photo, roadmap
+13 + 16; owner answers: 30-day delete copy, Best 5-50, re-run at
+launch)</h2>
+<h3
+id="w6a-album-reads-view-copies-and-photo-links-55-days-re-planned-2026-12-20-after-review-round-1">W6a:
+Album reads, view copies and photo links (~5.5 days; re-planned
+2026-12-20 after review round 1)</h3>
+<p>Decided by the team (logged in updates.md, the owner can overrule):
+view copies are made at staging; location (the GPS block only, EXIF tag
+0x8825) is removed from every copy a user sees, display and view alike,
+orientation and capture time kept; each job owns its copies; W6a adds no
+"deleted" or "not a person" filter (W6b / W6c add them with their
+columns); grouping steps into user phases and the time-left text belong
+to the website.</p>
+<ul>
+<li>[~] T6.1 <code>LocalRenders.calc</code> makes a display copy for
+every staged input (<code>store.input_images(job_id)</code>, one per
+<code>photos</code> row), not only picks, re-encoded without the GPS
+block, Orientation and capture time kept; replaces
+<code>test_displays_for_the_picks_only</code>. Owner runs get it too, so
+these stay green: <code>tests/serving/test_worker_persister.py</code>,
+<code>tests/control/test_loader_builder.py</code>,
+<code>tests/api/test_jobs_router.py</code>, plus one owner Albumify run
+(Results shows every photo) —
+<code>tests/control/test_local_renders.py::test_every_photo_gets_a_display_copy</code>,
+<code>::test_display_copy_has_no_gps</code> (asserts no GPS block,
+Orientation and capture time kept) — R10 (tests done 2026-12-20; the
+owner Albumify run waits for Neon, ~31 Dec: the owner app reads
+Neon)</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T6.1b View copies at
+staging.
+<code>UploadStager.__init__(uploads, inputs, *, view_edge: int, views: Optional[ObjectStore] = None, max_queued: int = MAX_QUEUED_UPLOADS)</code>
+(fix rounds: <code>view_edge</code> required, from
+<code>Limits.view_edge</code>); <code>views</code> is the job store
+(<code>R2ObjectStore.from_env()</code>, base <code>jobs/</code>), key
+<code>job_key(job_id, f"view/{stem}.jpg")</code> with the de-duplicated
+photo id; <code>views=None</code> writes none (owner runs, old tests).
+Each original is opened once (<code>staging.open_photo</code>, HEIC
+included) and both sizes come from it through a new
+<code>downsample_image(img, max_edge, drop_gps)</code> in
+<code>serving/staging.py</code> (wraps <code>_downsample</code>;
+<code>drop_gps</code> removes only tag 0x8825; a damaged EXIF gives a
+copy without EXIF, turned upright when the Orientation still reads);
+<code>downsample_bytes</code> and <code>pixel_size</code> were removed
+(no callers left) and the 768 px output is unchanged, so
+<code>STAGING_VERSION</code> stays. View-copy PUTs run in a
+<code>ThreadPoolExecutor(UPLOAD_WORKERS)</code> and all finish before
+the GPU run starts; a failed PUT fails the job (only an unreadable photo
+is skipped). Wired in <code>serving/modal_app.py::stage_upload</code>.
+<code>ResultsLoader</code> records <code>Photo.view_key</code> from the
+<code>view/</code> listing like <code>display_key</code>;
+<code>view/</code> added to <code>_discard_partial_results</code> —
+<code>tests/serving/test_upload_stager.py::test_view_copy_is_2048_px_without_gps</code>
+(a 4000x3000 JPEG with GPS and Orientation 6 gives long edge 2048, no
+GPS block, Orientation 6 and capture time kept; an 800 px photo is not
+enlarged; HEIC the same),
+<code>::test_a_view_copy_write_error_fails_the_job</code>,
+<code>tests/control/test_loader_builder.py::ut_ResultsLoader::test_view_keys_recorded</code>;
+real: staging 1,000 photos under 15 min (T6.4b) — R10 (real staging time
+in T6.4b)</label></li>
+<li><label><input type="checkbox" checked="" />T6.1c Settings:
+<code>Limits</code> in <code>public_api/limits.py</code> gains
+<code>view_edge: int = 2048</code>, <code>link_minutes: int = 60</code>,
+<code>small_group_faces: int = 3</code>,
+<code>best_sizes: Tuple[int, ...] = (5, 10, 20, 30, 50)</code>,
+<code>best_default: int = 30</code> (one of <code>best_sizes</code>),
+<code>max_per_moment: int = 2</code>,
+<code>site_origins: Tuple[str, ...] = ()</code>,
+<code>site_origin_regex: str = ""</code>,
+<code>cors_max_age_s: int = 3600</code> (<code>best_sizes</code> and
+<code>site_origins</code> turned into tuples in
+<code>__post_init__</code>); the same keys in
+<code>configs/public.yaml</code> (<code>site_origins: []</code> until
+the website has its address; a developer sets
+<code>$ALBUMIFY_SITE_ORIGINS</code>, e.g.
+<code>http://localhost:3000</code>) —
+<code>tests/public_api/test_limits.py::test_the_config_holds_the_owner_decisions</code>
+extended — R10 R11</label></li>
+<li><label><input type="checkbox" checked="" />T6.2 Reads in
+<code>PublicAlbumRepo</code> from the job's own tables
+(<code>photos</code>, <code>faces</code>, <code>job_people</code>,
+<code>run_steps</code>), the ownership check folded into the data query
+(<code>JOIN jobs ON owner_id = :account</code>), at most 2 queries per
+read besides the sign-in account lookup:</label>
+<ul>
+<li><code>photos(best)</code>: <code>best</code> in
+<code>best_sizes</code> or <code>"all"</code> (anything else 422). Best
+N =
+<code>AlbumTiers(max_per_scene=2).calc(TierInputs(picks, top=best))</code>
+over picks (<code>composite</code>, canonical <code>scene_id</code> with
+None as -1, <code>taken_at</code>); <code>all</code> = picks in rank
+order, then the rest by <code>composite</code> desc, then
+<code>photo_id</code>. <code>photos</code>, <code>people</code> and
+<code>developer</code> answer 409 while the job is not
+<code>succeeded</code> or <code>failed</code>; for a failed album all
+three return 200 with an empty list.</li>
+<li>Reasons, one rule <code>Wording.pick</code> /
+<code>Wording.left</code> (<code>sim_bench/public_api/wording.py</code>;
+the words live only in <code>configs/wording/en.yaml</code>,
+2026-12-25): a pick that beat n near-duplicates "Best of {n+1} nearly
+the same"; the only photo in its moment, or a photo in no moment, "Only
+photo of this moment"; within a moment that has other photos, picks in
+<code>AlbumTiers</code> rank order get "Best of this moment" (1st), "2nd
+best of this moment" (2nd), "One of the best of this moment" (3rd and
+later) (moment size = in-album photos with the same
+<code>scene_id &gt;= 0</code>); left out <code>near_dup</code> "A better
+one was kept", <code>not_selected</code> "Not in the best picks for this
+moment", other statuses a fixed text per status. Reasons never name
+faces, light or expressions (nothing measures them).</li>
+<li><code>people()</code>: one query over <code>job_people</code> +
+<code>faces</code> (<code>faces.person_id</code> joins
+<code>job_people.cluster_id</code>); thumbnail = the person's face with
+a <code>crop_key</code>, core faces first, then highest
+<code>det_score</code>; <code>image_count</code> = distinct photos;
+<code>small = face_count &lt; small_group_faces</code>; name =
+<code>label</code> or null.</li>
+<li><code>developer()</code>: scores, <code>decisions</code>,
+<code>reason_detail</code>, <code>beaten_by</code> per photo, and
+<code>run_steps</code> timings (2 queries).</li>
+<li><code>album()</code> with
+<code>progress = {state: queued | staging | running | loading | done | failed, steps: [{step, status}] in run order, done, total, fraction}</code>
+from <code>jobs.status</code> + <code>run_steps</code>; a failed album
+has <code>error</code> and <code>/photos</code> returns 200 with an
+empty list. — <code>tests/public_api/test_album_reads.py</code> — R10
+R11</li>
+</ul></li>
+<li><label><input type="checkbox" checked="" />T6.3 Routes and response
+shapes (<code>schemas.py</code>): <code>GET /v1/albums</code>,
+<code>/v1/albums/{id}</code> (<code>AlbumOut</code> with
+<code>progress</code>), <code>/photos?best=</code>
+(<code>PhotosOut {best, n_photos, n_picks, n_scenes (moments in this answer), n_scenes_total (distinct </code>scene_id
+&gt;=
+0<code> over in-album photos), short, links_expire_at, photos: [PhotoOut]}</code>,
+<code>PhotoOut {photo_id, rank (1-based position in this answer; null for photos not picked), picked, reason, scene (moment number, 0 = the first moment of the trip, null if none; the website shows scene + 1), taken_at, display_url, view_url (null when the album has no view copies)}</code>),
+<code>/people</code>
+(<code>PersonOut {person_id, name, face_count, image_count, small, crop_url}</code>),
+<code>/developer</code>; <code>GET /v1/me</code> gains
+<code>usage {albums_used, albums_limit, photos_used, photos_limit, resets_on}</code>
+from <code>QuotaGuard.used_this_month</code>. Links signed with
+<code>presigned_get(key, link_minutes*60)</code>.
+<code>create_app(..., albums=None, links=None, limits=None)</code>
+injects the repo, the signing store and the limits (lazy defaults like
+<code>upload_service</code>) —
+<code>tests/public_api/test_album_reads.py::test_photo_links_are_signed_and_expire</code>,
+<code>::test_me_shows_this_months_usage</code>,
+<code>::test_every_photo_has_a_reason</code> — R11</label></li>
+<li><label><input type="checkbox" checked="" />T6.3b Browser access
+(CORS):
+<code>CORSMiddleware(allow_origins=site_origins, allow_origin_regex=site_origin_regex, allow_headers=[Authorization, Content-Type], allow_methods=[GET, POST], max_age=cors_max_age_s)</code>
+(PATCH is added with T6.7, DELETE with T6.9);
+<code>scripts/r2_cors.py</code> sets the bucket rule for signed PUT and
+GET from the same origins, reads an admin token from the environment,
+dry-run by default —
+<code>tests/public_api/test_cors.py::test_preflight_allows_site_origin_only</code>
+(another origin gets no <code>Access-Control-Allow-Origin</code>) — R11
+(bucket rule not applied yet: <code>--apply</code> needs the R2 admin
+token, T6.4b)</label></li>
+<li><label><input type="checkbox" checked="" />T6.4 Tests (~1 day):
+rebuild the <code>test_isolation.py</code> <code>world</code> fixture on
+the job tables (photos with scenes, faces, job_people, run_steps, an
+<code>albums</code> row); replace <code>BEST</code> / <code>ALL</code>
+with <code>best</code>;
+<code>tests/public_api/test_album_reads.py</code> (each Best size, fewer
+picks than N sets <code>short</code>, 409 while running, failed album,
+small groups, people thumbnail, links signed and expiring, developer
+data, reasons);
+<code>tests/public_api/test_isolation.py::ut_QueryCounts</code> (≤2
+queries per read besides the account lookup); every new route 404s for
+another user — R4 R10 R11</label></li>
+</ul>
+<ul>
+<li>[~] T6.4b (proof run 2027-01-01: trial, view copies, reads and the
+1,000-photo album done; staging time SIGHTING-172 and the CORS apply
+open) Real checks: set the website's address (<code>site_origins</code>
+in <code>configs/public.yaml</code>, or
+<code>$ALBUMIFY_SITE_ORIGINS</code> for a local run) and
+<code>scripts/r2_cors.py --apply</code>; <code>modal deploy</code> both
+apps; the public API run locally against Neon and R2; the 50-photo trial
+finds 50 display and 50 view copies in R2 and every route reads back;
+staging time per photo measured and scaled to 1,000 (under 15 min); a
+1,000-photo album opens in under 1 s with link signing included, on a
+probe account's copy of a real run made by
+<code>scripts/copy_run_to_account.py</code> (copies the job, photos,
+faces, job_people, run_steps and albums rows under a new job id with
+<code>owner_id</code> set, and the R2 objects; dry run by default); only
+<code>test_public_api_suite_passes_on_postgres</code> on Neon per change
+(full parity at close-out) — R10 R11</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T6.4c Docs:
+<code>docs/architecture/db_schemas.html</code>
+(<code>photos.view_key</code>, R2 layout with <code>view/</code>),
+<code>classes.html</code> (PublicAlbumRepo, schemas),
+<code>data_flow.html</code> (staging writes view copies), CHANGES_LOG,
+updates.md with the evidence table — R10 R11</label></li>
+</ul>
+<h3 id="w6b-launch-edits-and-re-run-3-days">W6b: Launch edits and re-run
+(~3 days)</h3>
+<ul class="task-list">
+<li><p><label><input type="checkbox" checked="" />T6.5
+<code>Person.not_a_person</code> (job_people) +
+<code>_add_missing_columns</code>; <code>UserEdit</code> kinds merge,
+not_a_person (<code>album_builder.ROW_EDIT_KINDS</code>: logged, already
+applied to the rows); also <code>Job.rerun_of</code>,
+<code>Upload.originals_of</code> for T6.7b —
+<code>tests/public_api/test_people.py::ut_Migration</code> — R12 (done
+2026-12-27)</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T6.6
+<code>PublicAlbumRepo.rename_person</code> (job_people.label),
+<code>merge_people</code> (faces.person_id moved, counts and samples
+rebuilt, the others deleted), <code>mark_not_a_person</code>; each
+writes a <code>user_edits</code> row in the same transaction. Rules: 409
+while the album is being made (as the reads); a failed album answers 409
+(<code>EditConflict</code>, <code>people.album_failed</code>; W6b review
+round); a "not a person" group is left out of <code>people</code> and of
+every edit, and marking it again answers 200 with the people; merge =
+faces moved, the face count counted again from the faces rows, samples
+united (its own first), its name or the first named other's, logged with
+each person's state before and <code>moved_faces</code> {person id: face
+ids} (for an undo); the people rows are locked during the edit
+(<code>FOR UPDATE</code>; SQLite has none) and a group merged away
+meanwhile is 409 (<code>people.changed_meanwhile</code>); renaming to
+the same name logs nothing; names lose control and direction-override
+characters and must keep a visible one, at most
+<code>Limits.max_name</code>; a merge takes at most
+<code>Limits.max_merge</code> others; refusals (<code>BadEdit</code>,
+422) in <code>configs/wording/en.yaml</code> <code>people</code> — R12
+(done 2026-12-27; review round 2026-12-27)</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T6.7 Routes
+<code>PATCH /v1/albums/{id}/people/{pid}</code> (name),
+<code>POST .../people/merge</code>,
+<code>POST .../people/{pid}/not-a-person</code> (each answers with the
+album's people after the edit); <code>PATCH</code> added to
+<code>app.CORS_METHODS</code>; tests
+<code>tests/public_api/test_people.py</code> (29) — R4 R12 (done
+2026-12-27)</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T6.7a (owner decision
+25, 2026-12-28: the trip name is optional; empty = named by its dates; a
+re-run copies the album name it re-runs) Follow-up from the W6a review
+(HYG-8): the album name is the one public read still taken from the API
+tables (<code>pipeline_runs</code> -&gt; <code>albums.name</code>); move
+it onto <code>jobs</code> together with the trip-name decision (name
+given at upload),
+<code>tests/serving/test_run_record.py::test_a_public_albums_name_reads_back_from_creation</code>
+keeps it honest meanwhile — R11 (done 2026-12-28: <code>jobs.name</code>
+and <code>uploads.name</code>; <code>UploadIn.name</code> optional,
+cleaned by <code>names.clean_text</code>, at most
+<code>max_album_name</code> 80 (422 <code>album.bad_name</code>); no
+name = <code>names.dates_name</code> over the photos' first and last
+capture dates, the job's day while none is dated; month names in
+<code>configs/wording/en.yaml</code> <code>album.months</code>; the read
+no longer joins <code>pipeline_runs</code> / <code>albums</code>; no
+backfill needed: older public jobs read as their dates —
+<code>tests/public_api/test_album_name.py</code> 27)</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T6.7b
+<code>UploadService.rerun(account, job_id, style)</code>: the owner's
+finished album, originals still kept (<code>rerun_days</code> 7), quota
+and spend checked, a new job with <code>rerun_of</code> through
+<code>RunRecords.create</code>, then a queue kick; route
+<code>POST /v1/albums/{id}/rerun</code>; tests
+<code>tests/public_api/test_rerun.py</code> (new album from the same
+inputs, quota counted, refused after 7 days, another user's album 404).
+Built as: a new <code>uploads</code> row for the re-run
+(<code>originals_of</code> = the first upload: quota and spend count it
+like an upload; the stager reads
+<code>uploads/&lt;originals_of&gt;/</code>); <code>style</code> one of
+<code>rerun_styles: [default, minimal]</code> (configs/public.yaml,
+pipelines of <code>configs/pipeline.yaml</code>) and not the album's own
+(owner decision 14: 422 <code>rerun.same_style</code>); 409 not
+finished, 410 originals past <code>rerun_days</code> or gone, 422 style,
+429 quota, 503 spend. Review round: the re-run's upload row is completed
+at insert (a crash over-counts, never runs free), quota and spend
+checked again after the insert, the row and any job row removed on
+failure; a repeat while a re-run of the album in that style is queued or
+running returns it (no second charge); <code>GET /v1/albums/{id}</code>
+shows <code>rerun_until</code> and <code>rerun_styles</code>.
+<code>test_rerun.py</code> (39). Real re-run on Modal waits for ~31 Dec.
+A failed album stays 409: a free "try again" for failed albums comes
+with spec-122 W0 T0.4 — R4 R12 (code and tests done
+2026-12-27)</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T6.7c W6b real checks
+and review follow-ups (REVIEW.md F2, F3; ~31 Dec, when Neon and Modal
+are back): the three new columns added on Neon
+(<code>test_public_api_suite_passes_on_postgres</code>); one re-run of
+the trial album in <code>minimal</code> on Modal reads back through
+<code>/v1/albums/{id}</code> and <code>/people</code> (empty). Loader
+contract: done in the review round as <em>refuse</em>
+(<code>JobRepo.create</code> raises <code>EditsWouldBeLost</code> for an
+in-place re-queue of a public job with <code>user_edits</code>, and logs
+why). Later idea, not planned: have <code>ResultsLoader</code> replay
+rename, not_a_person and merge from <code>user_edits</code> when the
+person ids still exist (logging any it cannot), so an ops re-load keeps
+the edits. The website's "who is in each photo" (122 R10) has no read
+yet; whoever adds it applies the same
+<code>not_a_person IS NOT TRUE</code> filter — R12</label></p></li>
+</ul>
+<h3 id="w6c-delete-with-a-30-day-copy-restore-purge-3-days">W6c: Delete
+with a 30-day copy, restore, purge (~3 days)</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T6.8
+<code>Job.deleted_at</code>, <code>Account.deleted_at</code>;
+<code>AlbumDeleter.delete_album</code> sets it (409 while running),
+<code>restore_album</code> clears it within <code>restore_days</code>
+(30); every read skips deleted albums; the quota still counts them.
+<code>purge_expired(now)</code>, run by the daily sweep, removes albums
+deleted over 30 days ago: <code>JobService.delete_job</code> (rows +
+<code>&lt;job_id&gt;/</code> in R2), run rows
+(<code>PipelineService.delete_run</code> parts),
+<code>uploads/&lt;id&gt;/</code>, the <code>albums</code> row, the Modal
+inputs claim (<code>delete_inputs</code> spawned; a failure is logged
+and swept by <code>purge_inputs</code>) — R13 (done 2026-12-28. Built
+as: <code>AlbumDeleter</code> in <code>public_api/deleter.py</code>; the
+purge does the job's parts itself in a light module
+(<code>PipelineService</code> imports torch, and the sweep runs on
+Modal's small image): <code>uploads/&lt;id&gt;/</code> and the row,
+<code>jobs/&lt;id&gt;/</code>, the API run and album rows through
+<code>api/database/run_rows.py</code> (now shared with
+<code>PipelineService.delete_run</code>), content reports, the job row
+last; <code>release_inputs(job, keys)</code> drops the Modal claim (on
+Modal: <code>input_retention.release</code> on the mounted volume).
+Held: an album still counted in this month's quota (purged in the next
+month, so delete-and-retry never beats the quota) or still being made.
+Amends from spec-122 T0.3: <code>GET /v1/albums?deleted=true</code> with
+<code>deleted_at</code>, <code>restore_until</code>)</label></li>
+<li><label><input type="checkbox" checked="" />T6.9
+<code>AlbumDeleter.delete_account</code> (+
+<code>restore_account</code>; <code>AccountRepo.delete_everything</code>
+folded into it, one place): hides every album and marks the account;
+signing in within 30 days offers restore; <code>purge_expired</code>
+then removes the albums, <code>uploads</code> rows and the account;
+routes <code>DELETE /v1/albums/{id}</code>,
+<code>POST /v1/albums/{id}/restore</code>, <code>DELETE /v1/me</code>,
+<code>POST /v1/me/restore</code>; <code>DELETE</code> added to
+<code>app.CORS_METHODS</code> — R13 (done 2026-12-28; spec-122 T0.5
+part: an album still running when the account is deleted finishes,
+hidden; a queued one is never started; restoring the account brings back
+only the albums hidden with it; a deleted account signs in, sees
+<code>deleted_at</code> / <code>restore_until</code> on
+<code>/v1/me</code>, and every upload, re-run or consent answers
+409)</label></li>
+<li><label><input type="checkbox" checked="" />W6c note (W6b review):
+once <code>Job.deleted_at</code> exists,
+<code>UploadService.rerun</code> and the three people edits answer 404
+for a deleted album, like the reads (and a re-run of a deleted album is
+never made) —
+<code>test_delete.py::ut_Routes::test_people_edits_and_rerun_of_a_deleted_album_are_404</code>
+(done 2026-12-28)</label></li>
+<li><label><input type="checkbox" checked="" />T6.10 Tests
+<code>tests/public_api/test_delete.py</code> (hidden at once; restored
+on day 29; purged on day 31 with nothing left in any table or the store;
+running album 409; another user's 404; quota still counts a deleted
+album); real: R2 listing empty after purging the trial album — R13
+(tests done 2026-12-28: 33; the real R2 listing waits for ~31
+Dec)</label></li>
+</ul>
+<h2 id="w7-retention-reports-deploy">W7: Retention, reports, deploy</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T7.1
+<code>RetentionSweeper</code> in
+<code>sim_bench/serving/retention.py</code>; Modal <code>sweep</code>
+daily. W6b review F4: the 7-day clean-up must keep the originals of an
+upload while a re-run that reads them
+(<code>uploads.originals_of</code>) is queued or staging
+(<code>rerun_days == retention_days</code> is allowed, so a re-run
+accepted at day 6.9 is staged after day 7) (done 2026-12-28: counted
+from <code>completed_at</code>, or <code>created_at</code> for an upload
+never completed; also kept while the upload's own job is queued or
+staging; <code>uploads.originals_deleted_at</code> marks a swept upload,
+and then the album offers no re-run (<code>rerun_until</code> null,
+re-run 410); the daily <code>sweep</code> also runs
+<code>AlbumDeleter.purge_expired</code> —
+<code>tests/serving/test_retention.py</code> 13)</label></li>
+<li><label><input type="checkbox" checked="" />T7.2
+<code>POST /v1/reports</code> → <code>ContentReport</code> (done
+2026-12-28: <code>ReportService</code> in
+<code>public_api/reports.py</code>; only a photo of one of the account's
+albums not deleted (else 404); reason cleaned, at most
+<code>max_report</code> 1000 (422); at most <code>reports_per_day</code>
+20 per account in 24 h (429); a deleted account 409 —
+<code>tests/public_api/test_reports.py</code> 18)</label></li>
+</ul>
+<ul>
+<li>[~] T7.3 Modal <code>public_api</code> web endpoint, secrets from
+<code>albumify-cloud</code>, <code>/health</code> (code ready
+2026-12-28: <code>public_api</code>
+(<code>@modal.asgi_app(label="albumify-api")</code>,
+<code>@modal.concurrent(max_inputs=20)</code>) on the cpu app with
+<code>api_image</code> (no torch);
+<code>tests/serving/test_modal_images.py</code> checks the image
+installs what the code imports. The deploy waits for ~31 Dec;
+<code>CLERK_ISSUER</code> must be added to the
+<code>albumify-cloud</code> secret first)</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T7.5 Event-started queue
+(SIGHTING-164): <code>QueueWatcher</code> + <code>QueueKick</code>;
+<code>UploadService.complete</code> kicks; Modal
+<code>watch_queue</code> (no schedule) + <code>sweep_queue</code> daily
+replace <code>dispatch</code> every 30 s. Tests
+<code>tests/serving/test_queue_watcher.py</code>,
+<code>tests/serving/test_no_fast_db_schedule.py</code>,
+<code>tests/public_api/test_uploads.py</code> (kick); real: Neon compute
+drops to 0 within ~10 min of the 50-photo trial ending — R9 (code and
+tests done 2026-12-19, commit <code>a4b7878</code>; re-run 2026-12-28
+with the dispatcher and watcher skipping deleted queued jobs, and
+<code>sweep</code> added to the schedule guard; the real Neon check
+waits for ~31 Dec)</label></li>
+<li><label><input type="checkbox" checked="" />T7.4 Tests
+<code>tests/serving/test_retention.py</code>,
+<code>tests/public_api/test_reports.py</code>; real deploy + secret scan
+— R14 R15 (tests done 2026-12-28;
+<code>scripts/secret_scan.py --env D:/sim-bench/.env --since main</code>:
+0 hits on the tree and this branch's history; the real deploy,
+<code>/health</code> and a scan of the deployed image's logs wait for
+~31 Dec)</label></li>
+</ul>
+<h2 id="w8-gate-v2-debt-owner-decision-35-pre-merge-2027-01-01">W8: Gate
+v2 debt (owner decision 35, pre-merge; 2027-01-01)</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T8a.1 Shared boundary
+logging: <code>sim_bench/utils/boundary_log.py</code>
+<code>log_boundary(kind, id)</code>; public API middleware
+<code>public_api/request_log.py</code>; Modal functions and serving job
+handlers wrapped — <code>tests/public_api/test_request_log.py</code>
+5</label></li>
+<li><label><input type="checkbox" checked="" />T8a.2 Thin steps:
+<code>select_best</code> -&gt; <code>album/best_picker.py</code>
+<code>BestPicker.calc</code>; <code>cluster_scenes</code> -&gt;
+<code>album/scene_clusterer.py</code> <code>SceneClusterer.calc</code>
+(randomized old-vs-new equivalence; Budapest gate)</label></li>
+<li><label><input type="checkbox" checked="" />T8a.3 Domain leak:
+<code>run_rows</code> moved to <code>serving/</code>;
+<code>pipeline.context</code> reclassified in the engine contract
+(G1)</label></li>
+<li><label><input type="checkbox" checked="" />T8a.4 Complexity, size
+and nesting FAILs split into named functions / tables (76 -&gt; 0); gate
+exit 0 on <code>--base main</code></label></li>
+<li><label><input type="checkbox" checked="" />T8a.5 Full suite,
+Budapest gate, REVIEW.md section "2027-01-01 — Gate v2 debt pass" with
+SOLID; follow-ups G1-G7 in TODO.md</label></li>
+</ul>
+<p><strong>Checkpoint:</strong>
+<code>python -m scripts.review_gate --base main</code> exits 0; full
+suite 0 failed; Budapest green.</p>
+<h2 id="close-out">Close-out</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T8.1 One invited account:
+200 photos from upload to album on the deployed API (real
+data)</label></li>
+<li><label><input type="checkbox" />T8.2 Full suite,
+<code>needs_neon</code> parity, Budapest gate, <code>/code-review</code>
+→ REVIEW.md</label></li>
+</ul>
+</div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # spec-116 — Tasks (One run path)
 
-**Status:** In Progress 2026-10-30
+**Status:** Implemented 2026-11-20 (was: In Progress) 2026-10-30
 **Spec:** [spec.md](spec.html) · [updates](updates.html) · roadmap stage **C** · [ROADMAP.md](../../ROADMAP.html)
 
 Design lives in the spec (§3 plan, §4 class diagram, §5-§6 file tables). This file orders the work.

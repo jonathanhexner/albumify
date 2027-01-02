@@ -77,6 +77,8 @@ class PipelineContext:
     sharpness_scores: dict[str, float] = field(default_factory=dict)
     # spec-098: wavelet noise score [0,1], higher = cleaner
     noise_scores: dict[str, float] = field(default_factory=dict)
+    # SIGHTING-170: photos score_iqa could not read; no score (never 0.0), so filter_quality keeps them
+    unscored_images: set[str] = field(default_factory=set)
 
     # spec-094 follow-up: zero-shot CLIP scene tags, keyed by image path string.
     # scene_tags[path] = [{"label": "...", "score": 0.31}, ...] full ranked list.
@@ -191,6 +193,9 @@ class PipelineContext:
 
     # Selection
     selected_images: list[str] = field(default_factory=list)
+    # spec-118 R14: unpicked photo -> the one pick of its scene it duplicates (similar AND close in time).
+    # Written by select_best; the album's near_dup / beaten_by come only from here.
+    near_dup_of: dict[str, str] = field(default_factory=dict)
 
     # Per-item decision records (emitted by steps, stored in DB, displayed by UI)
     step_decisions: list[StepDecision] = field(default_factory=list)

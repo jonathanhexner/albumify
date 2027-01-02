@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#spec-125--gate-1-on-three-trips-yardstick-labels-and-the-owners-verdict"
+id="toc-spec-125--gate-1-on-three-trips-yardstick-labels-and-the-owners-verdict">spec-125
+— Gate 1 on three trips: yardstick, labels and the owner's verdict</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-requirements" id="toc-2-requirements">2.
+Requirements</a></li>
+<li><a href="#3-plan" id="toc-3-plan">3. Plan</a></li>
+<li><a href="#3a-architecture" id="toc-3a-architecture">3a.
+Architecture</a></li>
+<li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
+diagram</a></li>
+<li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
+<li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
+files</a></li>
+<li><a href="#decisions-risks-non-goals"
+id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="spec-125--gate-1-on-three-trips-yardstick-labels-and-the-owners-verdict">spec-125
+— Gate 1 on three trips: yardstick, labels and the owner's verdict</h1>
+<p><strong>Status:</strong> In Progress 2027-01-01 (owner approved
+building it: ROADMAP decisions 31-33; W1-W3 built, W4 partly, W5-W6 wait
+for the Germany and Budapest runs and labels) ·
+<strong>Created:</strong> 2027-01-01 · <strong>Roadmap:</strong> Stage
+A, Gate 1 (before launch, decision 32) · <strong>Carries:</strong>
+spec-118 R8, R11</p>
+<p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
+
+<h2 id="1-objective">1. Objective</h2>
+<p>Judge Gate 1 (Best 30 ≥ 90% kept, Best 10 all kept) on Slovakia,
+Germany and Budapest before launch, with a script that scores any run
+against the owner's labels, a page that collects those labels for any
+run, and agent flags shown next to the owner's verdicts, so every later
+quality fix is measured without another manual pass.</p>
+<h2 id="2-requirements">2. Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Status</th>
+<th>Requirement</th>
+<th>How we know it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>●</td>
+<td><code>scripts/score_review.py</code>
+(<code>ReviewScorer.calc</code>) scores a run against a
+<code>picks_review.json</code>, matched by file name: kept at Best 10 /
+Best 30 / all picks, photos the owner wanted that the run misses, picks
+nobody judged (was spec-118 R8)</td>
+<td><code>tests/scripts/test_score_review.py::test_reproduces_slovakia</code>;
+real: DB run <code>52776cc5</code> gives 10/10, 28/30, 219/299</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>●</td>
+<td>Best N is cut the way the app cuts it (<code>AlbumTiers</code>, at
+most 2 per scene); a plain score ranking is kept as an option</td>
+<td><code>test_score_review.py::test_tiers_ranking_caps_a_scene</code>,
+<code>::test_reproduces_slovakia</code> (both rankings)</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>●</td>
+<td>The script states the Gate 1 verdict per run: pass, fail, or
+incomplete (a Best 10 / Best 30 photo has no owner label)</td>
+<td><code>test_score_review.py::test_gate_verdicts</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>●</td>
+<td>A run loads from the local DB
+(<code>~/.sim_bench/sim_bench.db</code> or <code>--db</code>, e.g. a
+recorded copy) or from a review folder's <code>items.json</code>; an
+unknown run or a malformed label file stops with a message naming
+it</td>
+<td><code>tests/scripts/test_run_source.py</code>;
+<code>test_score_review.py::test_bad_label_file_is_named</code></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>●</td>
+<td><code>scripts/build_picks_review.py</code>
+(<code>PicksReviewBuilder.calc</code>) writes a labelling folder for any
+run: <code>reports/&lt;date&gt;_&lt;trip&gt;_picks_review/</code> with
+<code>items.json</code>, <code>items.js</code>,
+<code>review.html</code>, <code>img/</code>, <code>crops/</code>; the
+Slovakia <code>build_review.py</code> becomes a thin call into it</td>
+<td><code>tests/scripts/test_build_picks_review.py</code>; real:
+rebuilding Slovakia gives the committed <code>items.json</code></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>●</td>
+<td>Photos and crops in a labelling folder stay on disk, never in
+git</td>
+<td><code>test_build_picks_review.py::test_images_are_git_ignored</code>;
+<code>scripts/check_no_photos.py</code> in the pre-commit hook</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>●</td>
+<td><strong>Agent pre-review:</strong> one <code>agent_flags.json</code>
+per run (agent name, verdict + reasons per photo, same reason list as
+the owner's page); the page shows each flag on its card, the owner still
+decides</td>
+<td><code>test_build_picks_review.py::test_agent_flags_reach_the_page</code>;
+<code>tests/scripts/test_labels.py</code></td>
+</tr>
+<tr>
+<td>R8</td>
+<td>●</td>
+<td>The score report has an agent-vs-owner table: agreement count, agent
+drops the owner confirmed, owner drops the agent caught, and one row per
+disagreement</td>
+<td><code>test_score_review.py::test_agent_disagreements</code>; real:
+Slovakia Best 30 agent review in the baseline report</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>◐</td>
+<td>Baseline report for Slovakia in
+<code>reports/2027-01-01_gate1_baseline/</code> (report.html,
+summary.md, EXPERIMENTS.md entry)</td>
+<td>real: the report folder</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>○</td>
+<td>Labelling pages for Germany (<code>D:\Google_Germany</code>) and
+Budapest (<code>D:\Budapest2025_Google</code>) from their recorded
+runs</td>
+<td>real: two review folders open in the browser</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>○</td>
+<td>The owner has labels for three trips (Slovakia done)</td>
+<td>real: three <code>picks_review.json</code> files</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>○</td>
+<td><strong>Gate 1:</strong> the owner judges Best 30 of the three
+trips; passes at Best 30 ≥ 90% kept and Best 10 all kept on all three;
+launch waits for it (decision 32) (was spec-118 R11)</td>
+<td>real: owner verdict + <code>score_review.py</code> numbers in
+updates.md</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of done:</strong> R1-R12 ●, the verdict recorded,
+<code>/code-review</code> REVIEW.md with no High finding.</p>
+<h2 id="3-plan">3. Plan</h2>
+<pre class="mermaid"><code>flowchart TD
+  W1[&quot;&lt;b&gt;● W1 Yardstick&lt;/b&gt;&lt;br/&gt;load a run, load labels, score Best 10 / 30 / all, gate verdict&lt;br/&gt;&lt;i&gt;scripts/picks_review/run_source.py (new), labels.py (new),&lt;br/&gt;scripts/score_review.py (new)&lt;/i&gt;&quot;]
+  C1{{&quot;● checked R1 R2 R3 R4&lt;br/&gt;22 tests · real: DB run 52776cc5 = 10/10, 28/30, 219/299&quot;}}
+  W2[&quot;&lt;b&gt;● W2 Labelling page for any run&lt;/b&gt;&lt;br/&gt;generalise the Slovakia builder; page template shared&lt;br/&gt;&lt;i&gt;scripts/build_picks_review.py (new), picks_review/review.html (new),&lt;br/&gt;slovakia build_review.py&lt;/i&gt;&quot;]
+  C2{{&quot;● checked R5 R6&lt;br/&gt;rebuilt Slovakia items.json identical&quot;}}
+  W3[&quot;&lt;b&gt;● W3 Agent pre-review&lt;/b&gt;&lt;br/&gt;agent_flags.json, flag on each card, disagreement table&lt;br/&gt;&lt;i&gt;labels.py, review.html, score_report.py (new)&lt;/i&gt;&quot;]
+  C3{{&quot;● checked R7 R8&lt;br/&gt;blind agent review of Slovakia Best 30: 27/30 agree&quot;}}
+  W4[&quot;&lt;b&gt;◐ W4 Slovakia baseline&lt;/b&gt;&lt;br/&gt;&lt;i&gt;reports/2027-01-01_gate1_baseline/&lt;/i&gt;&quot;]
+  C4{{&quot;check R9&quot;}}
+  W5[&quot;&lt;b&gt;○ W5 Germany + Budapest pages; owner labels&lt;/b&gt;&lt;br/&gt;&lt;i&gt;recorded runs (D:\albumify-recorded)&lt;/i&gt;&quot;]
+  C5{{&quot;check R10 R11&quot;}}
+  W6[&quot;&lt;b&gt;○ W6 Score three trips; owner verdict&lt;/b&gt;&quot;]
+  C6{{&quot;check R12&quot;}}
+  W1 --&gt; C1 --&gt; W2 --&gt; C2 --&gt; W3 --&gt; C3 --&gt; W4 --&gt; C4 --&gt; W5 --&gt; C5 --&gt; W6 --&gt; C6
+  classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
+  classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
+  classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
+  class W1,W2,W3 done
+  class W4,W5,W6 todo
+  class C1,C2,C3,C4,C5,C6 check</code></pre>
+<h2 id="3a-architecture">3a. Architecture</h2>
+<pre class="mermaid"><code>flowchart LR
+  DB[(&quot;sim_bench.db&lt;br/&gt;(local or recorded copy)&quot;)] --&gt; RS[&quot;RunSource&quot;]
+  IT[(&quot;items.json&quot;)] --&gt; RS
+  RS --&gt; B[&quot;PicksReviewBuilder&quot;] --&gt; PAGE[&quot;review folder:&lt;br/&gt;review.html, items.js, img/ (untracked)&quot;]
+  PAGE -- &quot;owner exports&quot; --&gt; LAB[(&quot;picks_review.json&quot;)]
+  AG[&quot;agent reviews img/&quot;] --&gt; FL[(&quot;agent_flags.json&quot;)]
+  FL --&gt; B
+  RS --&gt; S[&quot;ReviewScorer&quot;]
+  LAB --&gt; S
+  FL --&gt; S
+  S --&gt; REP[&quot;score.json + score.md&lt;br/&gt;(gate verdict, disagreements)&quot;]</code></pre>
+<h2 id="4-class-diagram">4. Class diagram</h2>
+<pre class="mermaid"><code>classDiagram
+  direction TB
+  class RunSource {
+    ✚ db_path: Path
+    ✚ load(run_prefix) RunRecord
+    ✚ from_items(path) RunRecord
+  }
+  class RunRecord {
+    ✚ run_id: str
+    ✚ album: str
+    ✚ photos: List~RunPhoto~
+    ✚ fc_export_dir: str
+    ✚ picks() List~RunPhoto~
+  }
+  class RunPhoto {
+    ✚ key: str
+    ✚ path: str
+    ✚ pick: bool
+    ✚ scene: int
+    ✚ score: float
+  }
+  class PicksReview {
+    ✚ run_id: str
+    ✚ labels: Dict~str, Label~
+    ✚ load(path) PicksReview
+    ✚ wanted() set
+  }
+  class AgentFlags {
+    ✚ agent: str
+    ✚ labels: Dict~str, Label~
+    ✚ load(path) AgentFlags
+  }
+  class ReviewScorer {
+    ✚ calc(inputs) ReviewScore
+    ✚ rank(run, ranking) List~RunPhoto~
+    ✚ score_cut(name, cut, review) TierScore
+    ✚ compare_agent(review, agent, run) AgentAgreement
+  }
+  class ReviewScore {
+    ✚ tiers: List~TierScore~
+    ✚ missed: List~str~
+    ✚ unjudged_picks: List~str~
+    ✚ gate: str
+    ✚ agent: AgentAgreement
+  }
+  class PicksReviewBuilder {
+    ✚ calc(inputs) BuildResult
+    ✚ groups(run, img_dir, sources, agent) list
+    ✚ people(fc_dir, crop_dir) list
+  }
+  class AlbumTiers {
+    +calc(inputs) TierResult
+  }
+  RunSource --&gt; RunRecord
+  RunRecord --&gt; RunPhoto
+  ReviewScorer --&gt; RunRecord
+  ReviewScorer --&gt; PicksReview
+  ReviewScorer --&gt; AgentFlags
+  ReviewScorer --&gt; AlbumTiers
+  ReviewScorer --&gt; ReviewScore
+  PicksReviewBuilder --&gt; RunRecord
+  PicksReviewBuilder --&gt; AgentFlags
+  style RunSource fill:#E3F3E5,stroke:#3E8A4B
+  style RunRecord fill:#E3F3E5,stroke:#3E8A4B
+  style RunPhoto fill:#E3F3E5,stroke:#3E8A4B
+  style PicksReview fill:#E3F3E5,stroke:#3E8A4B
+  style AgentFlags fill:#E3F3E5,stroke:#3E8A4B
+  style ReviewScorer fill:#E3F3E5,stroke:#3E8A4B
+  style ReviewScore fill:#E3F3E5,stroke:#3E8A4B
+  style PicksReviewBuilder fill:#E3F3E5,stroke:#3E8A4B
+  style AlbumTiers fill:#EEEEEE,stroke:#888888</code></pre>
+<h2 id="5-new-files">5. New files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Methods</th>
+<th>Attributes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/picks_review/run_source.py</code></td>
+<td><code>RunSource</code>, <code>RunRecord</code>,
+<code>RunPhoto</code></td>
+<td>one run's photos, picks, scenes, scores from the DB or
+<code>items.json</code></td>
+<td><code>load</code>, <code>from_items</code>, <code>picks</code></td>
+<td><code>db_path</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/labels.py</code></td>
+<td><code>PicksReview</code>, <code>AgentFlags</code>,
+<code>Label</code></td>
+<td>read and check owner labels and agent flags</td>
+<td><code>load</code>, <code>wanted</code></td>
+<td><code>labels</code>, <code>agent</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/score_review.py</code></td>
+<td><code>ReviewScorer</code>, <code>ScoreInputs</code>,
+<code>ReviewScore</code>, <code>TierScore</code>,
+<code>AgentAgreement</code></td>
+<td>score a run against the labels; gate verdict; CLI</td>
+<td><code>calc</code>, <code>rank</code>, <code>score_cut</code>,
+<code>compare_agent</code></td>
+<td><code>tiers</code>, <code>gate_rate</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/score_report.py</code></td>
+<td>–</td>
+<td><code>ReviewScore</code> as markdown (tiers, gate, missed,
+disagreements)</td>
+<td><code>render_markdown</code></td>
+<td>–</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/build_picks_review.py</code></td>
+<td><code>PicksReviewBuilder</code>, <code>BuildInputs</code>,
+<code>BuildResult</code></td>
+<td>write a labelling folder for any run; CLI</td>
+<td><code>calc</code>, <code>groups</code>, <code>people</code></td>
+<td><code>photo_edge</code>, <code>page_size</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/review.html</code></td>
+<td>–</td>
+<td>the labelling page template (from the Slovakia page, trip-neutral,
+shows agent flags)</td>
+<td>–</td>
+<td>–</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/agent_review.md</code></td>
+<td>–</td>
+<td>what an agent reviewer checks and the <code>agent_flags.json</code>
+format</td>
+<td>–</td>
+<td>–</td>
+<td>●</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-modified-files">6. Modified files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>Today</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reports/2026-11-13_slovakia26_picks_review/build_review.py</code></td>
+<td><code>build</code></td>
+<td>the whole builder, Slovakia paths hard-wired</td>
+<td>calls <code>PicksReviewBuilder</code> with this folder</td>
+<td>R5</td>
+<td>●</td>
+</tr>
+</tbody>
+</table>
+<h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
+<ul>
+<li>Decided 2027-01-01 (owner, ROADMAP 31-33): the algorithm lane starts
+now; launch waits for Gate 1 on all three trips; the owner labels
+Germany + Budapest; agents pre-flag obvious failures (blurry,
+near-duplicate, eyes closed, stranger, dull); the owner's labels are the
+yardstick and disagreements are shown.</li>
+<li>Gate 1 is judged on the app's Best 30 (<code>AlbumTiers</code>), not
+the plain score order; both give 10/10 and 28/30 on Slovakia.</li>
+<li>Photos are matched by file name. Two photos with one name in a run:
+the first is kept and a warning is logged.</li>
+<li>Risk: agent flags on the cards can anchor the owner. Flags never
+pre-fill a verdict; the owner still clicks.</li>
+<li>Non-goal: the quality backlog itself (dull photos, bad faces,
+sharpness filter): each fix gets its own spec, scored with R1.</li>
+</ul>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

@@ -2,9 +2,21 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **A (prove the picks)** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress — harness + 3-trip runs done; **no human verdict** (Gate 1 still open).
+**Status:** Parked 2026-12-28 (was: In Progress) — harness + 3-trip runs done; **no human verdict** (Gate 1 still open).
 
 Newest first. Every entry says what was done and how it was verified.
+
+## 2026-12-28 — Parked (owner decision 28)
+
+Not active; status was 'In Progress'. New status: Parked 2026-12-28. Reason: VLM A/B; ROADMAP: after launch (narrative). List: [stale specs 2026-12-28](../../docs/project/stale_specs_2026-12-28.html).
+
+## 2026-12-04 — Status check against the roadmap (management review)
+
+Roadmap: [ROADMAP](../../ROADMAP.html) · review: [status 2026-12-04](../../docs/project/productization_status_2026-12-04.html) · plan: [productization plan 2026-11-22](../../docs/project/productization_plan_2026-11-22.html).
+
+No work since 2026-10-09. The 2026-11-22 plan moved Gate 1 after launch (ship with the top 30 first), so this A/B
+now feeds the after-launch narrative (honest vs-VLM panel, N=1 caveat), not the launch. Gate 1 itself is judged in
+spec-118 (bar decided 2026-11-13). Status unchanged: In Progress, no human verdict.
 
 ## 2026-10-09 — Stage A input produced: full 715-photo Slovakia26 roll curated on the GPU worker
 - Real `default_pipeline` over the whole trip on the Modal L4 (spec-110 job flow): 0.48 s/img, 341 s.

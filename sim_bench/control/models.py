@@ -15,11 +15,12 @@ from datetime import datetime
 from typing import Optional
 
 from sqlalchemy import (
-    JSON, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text,
+    JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-__all__ = ["ControlBase", "Job", "JobEvent", "Photo", "Face", "Person", "Scene", "UserEdit"]
+__all__ = ["ControlBase", "Job", "JobEvent", "Photo", "Face", "Person", "Scene", "UserEdit",
+           "Account", "Invite", "ContentReport", "Upload", "RunStep"]
 
 
 class ControlBase(DeclarativeBase):
@@ -46,6 +47,18 @@ class Job(ControlBase):
     heartbeat_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     call_id: Mapped[Optional[str]] = mapped_column(String(128))  # Modal function call id of a detached L4 run
     gpu: Mapped[Optional[str]] = mapped_column(String(32))       # the GPU the run got (L4, A10G)
+    # spec-120 R4: the public account that owns the job; NULL = the owner's own runs (Streamlit app, regression)
+    owner_id: Mapped[Optional[str]] = mapped_column(String(128), index=True)
+    # spec-120 R16: the run spec (steps + step configs) fixed when the run is created; the worker runs exactly this
+    run_spec: Mapped[Optional[dict]] = mapped_column(JSON)
+    # spec-120 R12: the public album this job re-runs (same originals, another style); NULL = not a re-run
+    rerun_of: Mapped[Optional[str]] = mapped_column(String(64))
+    # spec-120 R13: when the account deleted this public album; every public read skips it, it can be restored for
+    # restore_days (30), then the daily sweep purges it; NULL = not deleted
+    deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    # spec-120 T6.7a: the album's name as the user gave it at upload (owner decision 25: optional); NULL = named by
+    # its photos' dates when read (``public_api/names.py``). A re-run copies the name of the album it re-runs.
+    name: Mapped[Optional[str]] = mapped_column(String(128))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
@@ -72,7 +85,9 @@ class Photo(ControlBase):
     job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), primary_key=True)
     photo_id: Mapped[str] = mapped_column(String(255), primary_key=True)
     input_key: Mapped[Optional[str]] = mapped_column(String(512))     # e.g. input/a.jpg
-    display_key: Mapped[Optional[str]] = mapped_column(String(512))   # e.g. display/a.jpg (picks)
+    display_key: Mapped[Optional[str]] = mapped_column(String(512))   # e.g. display/a.jpg (every photo, spec-120)
+    # spec-120 R10: the 2048 px copy for the full view, made at staging (public uploads only); None = no view copy
+    view_key: Mapped[Optional[str]] = mapped_column(String(512))      # e.g. view/a.jpg
     taken_at: Mapped[Optional[str]] = mapped_column(String(40))       # ISO 8601, EXIF local time
     lat: Mapped[Optional[float]] = mapped_column(Float)
     lon: Mapped[Optional[float]] = mapped_column(Float)
@@ -127,6 +142,9 @@ class Person(ControlBase):
     sample_ids: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     label: Mapped[str] = mapped_column(String(128), nullable=False, default="")
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)  # album order
+    # spec-120 R12: the user marked this group "not a person"; public reads leave it out. NULL (rows from before the
+    # column, added by ``_add_missing_columns``) = False
+    not_a_person: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True, default=False)
 
 
 class Scene(ControlBase):
@@ -141,14 +159,103 @@ class Scene(ControlBase):
 
 
 class UserEdit(ControlBase):
-    """An owner's change on top of the curation. Applied in order when the album is built."""
+    """An owner's change on top of the curation. Applied in order when the album is built (promote, demote,
+    rename: ``album_builder``). spec-120 R12: a public user's people edits (rename, merge, not_a_person) change the
+    job's rows at once and are logged here in the same transaction, for the record and a later undo."""
 
     __tablename__ = "user_edits"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False)
     ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    kind: Mapped[str] = mapped_column(String(16), nullable=False)    # promote | demote | rename
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)    # promote | demote | rename | merge | not_a_person
     payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
 
     __table_args__ = (Index("ix_user_edits_job", "job_id", "id"),)
+
+
+# --- spec-120: public accounts ------------------------------------------------------------------------------
+
+class Account(ControlBase):
+    """A signed-in user of the public site. ``id`` is the sign-in provider's user id (the token's ``sub``)."""
+
+    __tablename__ = "accounts"
+
+    id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True)   # lower-case
+    face_consent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # spec-120 R13: the user deleted the account; every album is hidden with it, signing in within restore_days
+    # offers to restore it, then the daily sweep removes the account and everything in it; NULL = active
+    deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+
+class Invite(ControlBase):
+    """An email allowed to create an account while signup is invite-only (spec-120 R2)."""
+
+    __tablename__ = "invites"
+
+    email: Mapped[str] = mapped_column(String(320), primary_key=True)              # lower-case
+    invited_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class ContentReport(ControlBase):
+    """A user's report about a photo in an album (spec-120 R15)."""
+
+    __tablename__ = "content_reports"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    account_id: Mapped[str] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False)
+    job_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    photo_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class Upload(ControlBase):
+    """One upload from the public site (spec-120 R5-R8): created with its files' names, sizes and types, the
+    browser PUTs each file to R2 ``uploads/<id>/<key>``, then ``complete`` checks them and queues job ``id``.
+    Quota and spend are counted over completed uploads."""
+
+    __tablename__ = "uploads"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)                 # = the job id once complete
+    account_id: Mapped[str] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False)
+    files: Mapped[list] = mapped_column(JSON, nullable=False)       # [{name, key, size, content_type}]
+    n_photos: Mapped[int] = mapped_column(Integer, nullable=False)
+    total_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)          # up to 6 GB: past 32 bits
+    runner: Mapped[str] = mapped_column(String(16), nullable=False)
+    estimated_dollars: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    # spec-120 R12: a re-run's upload row (counted in quota and spend like any upload) uses the originals of this
+    # earlier upload, ``uploads/<originals_of>/``; NULL = its own originals
+    originals_of: Mapped[Optional[str]] = mapped_column(String(64))
+    # spec-120 T6.7a: the trip name given with the upload (optional, cleaned); copied to ``jobs.name`` at complete
+    name: Mapped[Optional[str]] = mapped_column(String(128))
+    # spec-120 R14: when the retention sweep deleted the originals (R2 ``uploads/<id>/``, 7 days after upload);
+    # NULL = still kept. A re-run of an album whose originals are gone is refused (410)
+    originals_deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (Index("ix_uploads_account_completed", "account_id", "completed_at"),
+                      Index("ix_uploads_completed", "completed_at"))
+
+
+class RunStep(ControlBase):
+    """One planned step of a run (spec-120 R17): written as ``pending`` when the run is created, then by the worker
+    when the step starts and ends. The one per-step record; ``jobs.progress`` keeps only the live in-step state.
+    ``checkpoint_key`` is where the run's state after this step is stored (R2), for resuming a crashed run from its
+    last completed step; empty until checkpoints are written (spec-121)."""
+
+    __tablename__ = "run_steps"
+
+    job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), primary_key=True)
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)            # 0-based order of execution
+    step: Mapped[str] = mapped_column(String(80), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")  # pending|running|completed|failed
+    started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    duration_ms: Mapped[Optional[int]] = mapped_column(Integer)
+    error: Mapped[Optional[str]] = mapped_column(Text)
+    peak_rss_mb: Mapped[Optional[int]] = mapped_column(Integer)    # SIGHTING-168: the step's peak process RSS
+    checkpoint_key: Mapped[Optional[str]] = mapped_column(String(512))   # where the state after this step is saved (spec-121)

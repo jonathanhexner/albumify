@@ -1,0 +1,253 @@
+<title>Website Plan Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column. What you're approving -> the user's path drawn as phone screens -> rules already decided ->
+   today vs launch -> calendar -> 4 decision cards + Go, answers saved to the page's store. */
+:root{
+  --bg:#f4f5f7;--surface:#fff;--sunk:#e9ecf1;--fg:#17202b;--muted:#59667a;--line:#d4dae3;
+  --accent:#2448a8;--on-accent:#fff;--ok:#22744a;--warn:#9a6200;--ask:#fff6e0;--rec:#e6f3ea;
+  --t1:#8fb3d9;--t2:#a9c99a;--t3:#d9b48f;--t4:#b8a9d9;
+  --k1:#9fc0e3;--k2:#b4d3a6;--k3:#e3c09c;--k4:#c6b9e3;--k5:#f0d36b;--kfg:#10151c;
+  --display:"Schibsted Grotesk",system-ui,sans-serif;--body:"Source Sans 3",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--surface:#171e28;--sunk:#1f2834;--fg:#e4e9f0;--muted:#a3aebf;--line:#2d3846;--accent:#8eaaf5;--on-accent:#10151c;--ok:#6cc595;--warn:#e2ad55;--ask:#2b2618;--rec:#16291e;--t1:#4d74a0;--t2:#5d8250;--t3:#93704a;--t4:#6d5d94;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151c;--surface:#171e28;--sunk:#1f2834;--fg:#e4e9f0;--muted:#a3aebf;--line:#2d3846;--accent:#8eaaf5;--on-accent:#10151c;--ok:#6cc595;--warn:#e2ad55;--ask:#2b2618;--rec:#16291e;--t1:#4d74a0;--t2:#5d8250;--t3:#93704a;--t4:#6d5d94;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-inline:16px;padding-block:0 60px}
+main{max-width:920px;margin:0 auto;display:grid;gap:26px}
+header{padding-block:22px 14px;border-bottom:3px solid var(--fg);display:grid;gap:10px}
+h1{font:800 27px/1.15 var(--display);margin:0;text-wrap:balance}
+h2{font:800 20px/1.25 var(--display);margin:0;text-wrap:balance}
+h3{font:600 16px/1.3 var(--display);margin:0}
+p{margin:0;max-width:70ch}
+ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.meta{color:var(--muted);font-size:14.5px}
+.mono{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere;color:var(--fg);opacity:.85}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.box{background:var(--surface);border:1px solid var(--line);padding:16px;display:grid;gap:10px}
+.journey{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.scr{display:grid;gap:6px;align-content:start}
+.ph{background:var(--surface);border:2px solid var(--fg);border-radius:18px;padding:9px 8px 11px;display:grid;gap:6px;aspect-ratio:9/13;max-width:100%;align-content:start;overflow:hidden}
+.ph .bar{height:5px;width:40px;border-radius:3px;background:var(--line);justify-self:center}
+.ph b{font:800 12.5px var(--display)}
+.ph .ln{height:6px;border-radius:3px;background:var(--sunk)}
+.ph .btn{background:var(--accent);color:var(--on-accent);font:600 11.5px var(--body);border-radius:5px;padding:4px 7px;justify-self:start}
+.ph .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}
+.ph .g i{aspect-ratio:1;border-radius:3px;display:block}
+.ph .pr{height:8px;border-radius:4px;background:var(--sunk);position:relative;overflow:hidden}
+.ph .pr::after{content:"";position:absolute;inset:0 40% 0 0;background:var(--ok)}
+.ph .fc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.ph .fc i{aspect-ratio:1;border-radius:50%;display:block}
+.ph small{font-size:11px;color:var(--muted);line-height:1.3}
+.c1{background:var(--t1)}.c2{background:var(--t2)}.c3{background:var(--t3)}.c4{background:var(--t4)}
+.cap{font-size:13.5px;line-height:1.35}
+.cap b{display:block}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:13px}
+.calwrap{overflow-x:auto}
+.cal{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;font-size:12px;min-width:680px}
+.cal .wk{color:var(--muted);text-align:center;font-family:var(--mono);font-size:11px}
+.cal .wk.now{color:var(--fg);font-weight:600}
+.cal .blk{border-radius:4px;padding:5px 6px;font-weight:600;line-height:1.2;color:var(--kfg)}
+.k1{background:var(--k1)}.k2{background:var(--k2)}.k3{background:var(--k3)}.k4{background:var(--k4)}.k5{background:var(--k5)}
+.kyou{background:var(--ask);border:1px dashed var(--warn);color:var(--fg)!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.dec{background:var(--surface);border:1px solid var(--line);padding:16px;display:grid;gap:10px}
+.dec.ask{border-color:var(--warn);background:var(--ask)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.pill{font:600 12px/1.2 var(--body);padding:3px 8px;border-radius:3px;border:1px solid currentColor;color:var(--warn)}
+.opts{display:grid;gap:6px}
+.opts label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;min-height:44px}
+.opts label.rec{border:2px solid var(--ok);background:var(--rec)}
+.opts input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent)}
+.opts small{display:block;color:var(--muted);font-size:13.5px}
+.tag{font:600 12px var(--mono);color:var(--ok)}
+textarea{width:100%;min-height:56px;font:15px var(--body);padding:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);resize:vertical}
+.saved{font-size:13px;color:var(--muted)}
+.blur{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted)}
+.blur i{width:28px;height:28px;border-radius:50%;background:var(--t3);display:inline-block}
+.blur i.b{filter:blur(4px)}
+</style>
+
+<main>
+<header>
+ <h1>The Albumify website: the plan, and 4 questions for you</h1>
+ <p><b>What this is:</b> the plan for the website people will use, the last big piece before launch. Reviewers checked
+ it three times. Nothing gets built until you say go.</p>
+ <ul>
+  <li><b>You're approving</b> what the website will do (the 8 screens below) and when it lands (the calendar).</li>
+  <li><b>You're answering</b> 4 questions only you can decide. Each has our pick; choosing it is fine.</li>
+  <li><b>You're not approving</b> colours, wording or the technical design. The team decides those.</li>
+ </ul>
+</header>
+
+<section aria-labelledby="j">
+ <h2 id="j">What a user will do, screen by screen</h2>
+ <p class="meta">Drawings to show what each screen is for. Coloured tiles stand in for photos.</p>
+ <div class="journey">
+  <div class="scr"><div class="ph" role="img" aria-label="Landing page"><div class="bar"></div><b>Albumify</b><div class="ln"></div><div class="ln" style="width:70%"></div><div class="g"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div><span class="btn">See an example</span><span class="btn">Sign in</span><small>Privacy</small></div>
+   <p class="cap"><b>1 · Visit</b>What it does, an example album, privacy. No account needed.</p></div>
+  <div class="scr"><div class="ph" role="img" aria-label="Sign in"><div class="bar"></div><b>Sign in</b><span class="btn">Google</span><span class="btn">Email me a link</span><small>Not invited yet? You join the waiting list.</small><small>☐ Group faces into people<br>☐ Beta terms</small></div>
+   <p class="cap"><b>2 · Sign in</b>Invite only. First time: agree to face grouping.</p></div>
+  <div class="scr"><div class="ph" role="img" aria-label="Upload"><div class="bar"></div><b>New album</b><div class="ln"></div><small>812 photos ready<br>3 too big, here's why</small><small>Uses 1 of your 3 albums and 812 of your 3,000 photos this month</small><span class="btn">Start</span></div>
+   <p class="cap"><b>3 · Upload</b>Pick photos on phone or laptop. If the phone sleeps, it carries on.</p></div>
+  <div class="scr"><div class="ph" role="img" aria-label="Progress"><div class="bar"></div><b>Choosing…</b><div class="pr"></div><small>About 4 min left</small><small>You can close this page</small></div>
+   <p class="cap"><b>4 · Wait</b>Sending a big upload takes 20-40 min at home; choosing then takes about 5-15 min, by size.</p></div>
+  <div class="scr"><div class="ph" role="img" aria-label="Album"><div class="bar"></div><b>Slovakia, May</b><small>Best 5 · 10 · 20 · <u>30</u> · 50 · All</small><div class="g"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c2"></i><i class="c1"></i></div><small>Best of this moment</small></div>
+   <p class="cap"><b>5 · Album</b>The best photos (30 by default), a reason under each, grouped by moment.</p></div>
+  <div class="scr"><div class="ph" role="img" aria-label="Photo"><div class="bar"></div><div class="g" style="grid-template-columns:1fr"><i class="c3" style="aspect-ratio:4/3"></i></div><small>Why: Best of 4 nearly the same</small><span class="btn">Save photo</span><span class="btn">Share</span></div>
+   <p class="cap"><b>6 · Photo</b>Full size, why it was picked, save it or the whole Best 30. Share links: a separate plan, also at launch.</p></div>
+  <div class="scr"><div class="ph" role="img" aria-label="People"><div class="bar"></div><b>People</b><div class="fc"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div><small>Rename · merge · not a person</small><small>Smaller groups (2)</small></div>
+   <p class="cap"><b>7 · People</b>Faces grouped; fix names and mistakes.</p></div>
+  <div class="scr"><div class="ph" role="img" aria-label="Delete"><div class="bar"></div><b>Delete album?</b><small>Kept 30 days, you can restore it. Still counts this month.</small><span class="btn">Delete</span><small>Deleted, restorable until 26 Jan</small></div>
+   <p class="cap"><b>8 · Delete or redo</b>Restore within 30 days; re-make in another style within 7 days (uses an album).</p></div>
+ </div>
+</section>
+
+<section class="box" aria-labelledby="r">
+ <h2 id="r">Rules in these screens you already decided</h2>
+ <p class="meta">Listed so nothing passes unnoticed. No answer needed; say so in the Go box if any should change.</p>
+ <div class="tw"><table>
+  <tr><th>Rule</th><th>Why</th><th>You decided</th></tr>
+  <tr><td>3 albums and 3,000 photos a month; up to 1,000 photos an upload</td><td>keeps the monthly bill under the $50 cap</td><td>22 Nov</td></tr>
+  <tr><td>Invite only, with a waiting list</td><td>a small beta first</td><td>22 Nov</td></tr>
+  <tr><td>Original photos deleted after 7 days; re-make only within those 7 days</td><td>privacy, and storage cost</td><td>5 and 19 Dec</td></tr>
+  <tr><td>A deleted album is kept 30 days and still counts this month</td><td>mistakes can be undone; delete-and-retry can't get round the limit</td><td>19 Dec</td></tr>
+  <tr><td>Best 5 to 50, default 30</td><td>the top 30 is where the picks are reliable</td><td>19 Dec</td></tr>
+  <tr><td>Save and share at launch</td><td>the first review's test users' top need</td><td>20 Dec</td></tr>
+ </table></div>
+</section>
+
+<section class="box" aria-labelledby="t">
+ <h2 id="t">Today and at launch</h2>
+ <div class="tw"><table>
+  <tr><th>Part</th><th>Today</th><th>At launch</th></tr>
+  <tr><td>Choosing the best photos</td><td>● works</td><td>same</td></tr>
+  <tr><td>Running on our servers</td><td>◐ the photo work runs on our servers; the album service isn't online yet; first real test ~31 Dec</td><td>online</td></tr>
+  <tr><td>Sending albums to the website</td><td>◐ photos, Best 5-50 and private links built and tested; people edits built, being checked</td><td>+ delete and restore, originals auto-deleted after 7 days, reporting a photo, small additions the website needs</td></tr>
+  <tr><td>The website</td><td>○ nothing yet (drawn mock only)</td><td>every screen above, on phone and laptop, light and dark</td></tr>
+  <tr><td>Share links</td><td>○ not planned in detail yet</td><td>a link family can open without an account, that you can turn off</td></tr>
+ </table></div>
+</section>
+
+<section class="box" aria-labelledby="c">
+ <h2 id="c">When it lands (likely)</h2>
+ <div class="legend"><span><i class="k1"></i>finishing the album service</span><span><i class="k2"></i>the website</span><span><i class="k3"></i>share links</span><span><i class="k4"></i>final testing and fixes, trial with friends</span><span><i class="k5"></i>launch</span><span><i class="kyou"></i>your answers</span></div>
+ <div class="calwrap"><div class="cal" aria-label="Calendar, late December 2026 to March 2027, one column per week">
+  <span class="wk now">28 Dec ▼ now</span><span class="wk">4 Jan</span><span class="wk">11</span><span class="wk">18</span><span class="wk">25</span><span class="wk">1 Feb</span><span class="wk">8</span><span class="wk">15</span><span class="wk">22</span><span class="wk">1 Mar</span><span class="wk">8</span><span class="wk">15</span><span class="wk">22</span>
+  <span class="blk k1" style="grid-column:1/2">Album service</span><span class="blk k2" style="grid-column:2/9">The website: about 31 working days (could be 23 to 40)</span><span class="blk k3" style="grid-column:9/10">Share links</span><span class="blk k4" style="grid-column:10/13">Final testing, fixes, friends' trial (~3 weeks)</span><span class="blk k5" style="grid-column:13/14">⚑ Launch</span>
+  <span class="blk kyou" style="grid-column:4/5">You: 3 answers by 19 Jan</span><span class="blk kyou" style="grid-column:7/8">You: address by 15 Feb</span>
+ </div></div>
+ <p><b>Launch likely around 17-23 March 2027</b> (could be late February to April). It moved from late February because
+ the first review found missing work: uploads that survive a sleeping phone, test set-up, security, example albums, privacy text and a trial with friends.</p>
+</section>
+
+<section aria-labelledby="q">
+ <h2 id="q">Your 4 questions</h2>
+ <p class="meta">Tap an answer; it saves on its own. Our pick has a green border. A note is optional.</p>
+</section>
+
+<section class="dec ask" id="d-domain">
+ <div class="row"><h3>1 · The website's address</h3><span class="pill">by 15 Feb</span></div>
+ <p>The address people type, like <i>albumify.app</i>. Until then the site runs on a free test address, so nothing waits on this before February.
+ We check the name is free before buying; you buy it on your own account and we send you the steps.</p>
+ <div class="opts" role="radiogroup" aria-label="Address" data-doc="domain">
+  <label class="rec"><input type="radio" name="domain" value="app"><span><b>A short .app name</b>, for example albumify.app. <span class="tag">OUR PICK</span><small>Roughly $15-20 a year. Browsers only open .app sites securely, so it can't be faked as easily.</small></span></label>
+  <label><input type="radio" name="domain" value="photos"><span><b>A .photos name</b>, says what it is.<small>Roughly $25-35 a year; less familiar to people.</small></span></label>
+  <label><input type="radio" name="domain" value="com"><span><b>A .com</b>, with a prefix if the plain one is taken (for example getalbumify.com).<small>Roughly $10-15 a year; the most familiar ending.</small></span></label>
+ </div>
+ <textarea data-note="domain" aria-label="Note on the address" placeholder="A name you like? (optional)"></textarea>
+ <p class="saved" data-state="domain"></p>
+</section>
+
+<section class="dec ask" id="d-trips">
+ <div class="row"><h3>2 · Which trip is the example album</h3><span class="pill">by 19 Jan</span></div>
+ <p>Visitors who aren't signed in open it to see what Albumify makes. It's one of your own trips, shown publicly. You'll see the example album itself before it goes public.</p>
+ <div class="opts" role="radiogroup" aria-label="Example trip" data-doc="trips">
+  <label class="rec"><input type="radio" name="trips" value="slovakia"><span><b>Slovakia26</b>: 715 photos, about 4 people (family), and you reviewed every pick. <span class="tag">OUR PICK</span><small>The least asking, and we already know its picks are good.</small></span></label>
+  <label><input type="radio" name="trips" value="slovakia_germany"><span><b>Slovakia26 and Germany</b> (797 photos)<small>Two examples; we'd first tell you who appears in the Germany photos.</small></span></label>
+  <label><input type="radio" name="trips" value="other"><span><b>Another trip</b>: say which below.<small>Also on disk: Austria 24 (474 photos), Budapest 2025 (122 photos, 8 groups of people).</small></span></label>
+ </div>
+ <textarea data-note="trips" aria-label="Note on the example trip" placeholder="Note (optional)"></textarea>
+ <p class="saved" data-state="trips"></p>
+</section>
+
+<section class="dec ask" id="d-consent">
+ <div class="row"><h3>3 · How the people in the example agree</h3><span class="pill">by 19 Jan</span></div>
+ <p>The example is public, so anyone can see the faces in it. The first review flagged showing people who never agreed.</p>
+ <p class="blur"><i></i> shown <i class="b"></i> blurred</p>
+ <div class="opts" role="radiogroup" aria-label="Consent in the example" data-doc="consent">
+  <label class="rec"><input type="radio" name="consent" value="ask_blur"><span><b>You ask the people in it; we blur everyone else</b> <span class="tag">OUR PICK</span><small>For Slovakia26 that's about 4 short messages; we write the text for you. Strangers in the background are blurred automatically. Anyone can ask to be blurred later, and we do it within a day.</small></span></label>
+  <label><input type="radio" name="consent" value="blur_all"><span><b>Blur every face</b><small>No asking, but the example's People section then shows nothing useful.</small></span></label>
+  <label><input type="radio" name="consent" value="no_people"><span><b>Only a trip without people</b><small>Landscapes and cities; the example has no People section.</small></span></label>
+ </div>
+ <textarea data-note="consent" aria-label="Note on consent" placeholder="Note (optional)"></textarea>
+ <p class="saved" data-state="consent"></p>
+</section>
+
+<section class="dec ask" id="d-privacy">
+ <div class="row"><h3>4 · The privacy and terms text</h3><span class="pill">by 19 Jan</span></div>
+ <p>Every site with accounts needs a page saying what's kept, for how long, and what users agree to. Albumify groups faces,
+ and under EU law faces used to recognise people can count as sensitive data, so this matters more than usual.</p>
+ <div class="opts" role="radiogroup" aria-label="Privacy text" data-doc="privacy">
+  <label class="rec"><input type="radio" name="privacy" value="draft_then_lawyer"><span><b>Our draft for the invite-only beta; a lawyer checks it before anyone can sign up</b> <span class="tag">OUR PICK</span><small>No cost now; a lawyer's fee later (to be quoted). Risk: low while only people you invite use it.</small></span></label>
+  <label><input type="radio" name="privacy" value="lawyer_now"><span><b>A lawyer checks our draft now</b><small>Safest. A fee now (to be quoted); may move launch by a week or two.</small></span></label>
+  <label><input type="radio" name="privacy" value="draft_only"><span><b>Our draft only</b>, also after the beta<small>No cost. Risk: a mistake about faces matters more once strangers sign up.</small></span></label>
+ </div>
+ <textarea data-note="privacy" aria-label="Note on privacy text" placeholder="Note (optional)"></textarea>
+ <p class="saved" data-state="privacy"></p>
+</section>
+
+<section class="dec" id="d-plan">
+ <div class="row"><h3>And the plan as a whole</h3></div>
+ <div class="opts" role="radiogroup" aria-label="The plan" data-doc="plan">
+  <label class="rec"><input type="radio" name="plan" value="go"><span><b>Go</b>: build the website as drawn above. <span class="tag">OUR PICK</span></span></label>
+  <label><input type="radio" name="plan" value="changes"><span><b>Change something first</b>: say what below.</span></label>
+ </div>
+ <textarea data-note="plan" aria-label="Note on the plan" placeholder="Anything to change or ask (optional)"></textarea>
+ <p class="saved" data-state="plan"></p>
+ <p class="meta">After Go: building starts once people edits and delete/restore are done (~5 Jan). You can change any answer here until its date.
+ You'll hear from me in the daily email, and when something needs you.</p>
+ <p class="meta" id="conn">Connecting…</p>
+</section>
+
+<p class="mono">For the developer, on the PC: D:\sim-bench-117\specs\122-public-website\spec.html · reviews: D:\sim-bench-117\specs\122-public-website\review_round1\, review_round2\, review_round3\</p>
+</main>
+
+<script>
+(function(){
+ var coll=null;
+ function $(s){return document.querySelector(s)}
+ function setState(id,t){var e=document.querySelector('[data-state="'+id+'"]');if(e)e.textContent=t;}
+ function save(id){
+  var r=document.querySelector('input[name="'+id+'"]:checked');
+  var n=document.querySelector('[data-note="'+id+'"]');
+  var doc={choice:r?r.value:"",note:n?n.value.slice(0,3000):"",at:new Date().toISOString()};
+  if(!coll){setState(id,"Not saved: open this page on claude.ai while signed in.");return;}
+  setState(id,"Saving…");
+  coll.doc(id).set(doc).then(function(){setState(id,"Saved")}).catch(function(e){setState(id,"Not saved ("+(e&&e.code||"error")+"). Try again.")});
+ }
+ document.querySelectorAll("input[type=radio]").forEach(function(i){i.addEventListener("change",function(){save(i.name)})});
+ document.querySelectorAll("textarea[data-note]").forEach(function(t){t.addEventListener("change",function(){save(t.dataset.note)})});
+ function fill(id,v){
+  document.querySelectorAll('input[name="'+id+'"]').forEach(function(i){i.checked=(i.value===v.choice)});
+  var t=document.querySelector('[data-note="'+id+'"]');if(t&&document.activeElement!==t)t.value=v.note||"";
+  if(v.choice||v.note)setState(id,"Saved");
+ }
+ var timer=setTimeout(function(){if(!coll)$("#conn").textContent="Answers didn't load. Open on claude.ai while signed in."},10000);
+ if(window.claude&&window.claude.use){
+  window.claude.use("db").then(function(db){
+   if(!db){clearTimeout(timer);$("#conn").textContent="Sign in to claude.ai to save answers.";return;}
+   coll=db.collection("answers");
+   coll.onSnapshot(function(snap){clearTimeout(timer);snap.docs.forEach(function(s){if(s.exists)fill(s.id,s.data())});$("#conn").textContent="Answers save as you tap";},
+    function(e){clearTimeout(timer);$("#conn").textContent="Answers unavailable ("+(e&&e.code||"error")+")";});
+  });
+ } else {clearTimeout(timer);$("#conn").textContent="Open on claude.ai to save answers";}
+})();
+</script>

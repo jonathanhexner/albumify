@@ -1,6 +1,6 @@
 # spec-084 — Results metrics transparency
 
-**Created**: 2026-06-25 · **Status**: In Progress · **Priority**: P2
+**Created**: 2026-06-25 · **Status**: Parked 2026-12-28 (was: In Progress) · **Priority**: P2
 **Predecessors**: spec-081 (Image Analysis), SIGHTING-103 (Results perf)
 **Source**: user — "store the [filter] reason; are there other metrics we're not storing; give a simple explanation for each metric (what it means, what range)." Tooltip presentation chosen by user.
 

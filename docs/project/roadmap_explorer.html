@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albumify Roadmap Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: sticky header with tab bar; one panel per view; tables and diagrams scroll inside their own boxes. */
+:root{
+ --bg:#f6f7f5;--surface:#ffffff;--sunk:#eef1ee;--fg:#1b2420;--muted:#5b6964;--line:#d7ddd9;
+ --accent:#1f6f5c;--accent-soft:#e1efe9;
+ --ok:#2f7d4f;--warn:#a56a00;--bad:#b23a3a;--todo:#87918c;--plan:#5b5fb0;--track:#e6eae7;
+ --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#131816;--surface:#1b221f;--sunk:#202925;--fg:#e5ebe8;--muted:#9aa8a2;--line:#2e3935;
+ --accent:#5cc2a4;--accent-soft:#1d322b;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#6f7a75;--plan:#9da1ec;--track:#26302c;color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#131816;--surface:#1b221f;--sunk:#202925;--fg:#e5ebe8;--muted:#9aa8a2;--line:#2e3935;
+ --accent:#5cc2a4;--accent-soft:#1d322b;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#6f7a75;--plan:#9da1ec;--track:#26302c;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.title{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding-block:14px 8px}
+.title h1{font-size:22px;margin:0;letter-spacing:-.01em}
+.title .meta{color:var(--muted);font-size:13px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+nav.tabs button{font:600 13.5px var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+nav.tabs button:hover{border-color:var(--accent)}
+nav.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+main{padding-block:24px 64px}
+section.panel{display:grid;gap:22px}
+h2{font-size:20px;margin:0;text-wrap:balance}
+h3{font-size:15.5px;margin:0}
+p{margin:0;max-width:78ch}
+.lead{font-size:16px}
+.note{font-size:13px;color:var(--muted)}
+.label{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--mono);font-size:.86em}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);padding:12px 14px;display:grid;gap:3px;min-width:0}
+.tile b{font-size:24px;font-variant-numeric:tabular-nums;line-height:1.15}
+.tile span{font-size:13px;color:var(--muted)}
+.tile .k{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.k.ok{color:var(--ok)}.k.warn{color:var(--warn)}.k.bad{color:var(--bad)}.k.todo{color:var(--todo)}.k.plan{color:var(--plan)}
+.box{background:var(--surface);border:1px solid var(--line);padding:16px;display:grid;gap:10px;min-width:0}
+.goal{border-left:4px solid var(--accent)}
+.goal p{font-size:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.grid2>*{min-width:0}
+.grid2{align-items:start}
+.stack1{display:grid;gap:16px}
+.tw{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--sunk);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.grp td{background:var(--accent-soft);font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.sub{font-size:12.5px;color:var(--muted)}
+.pill{display:inline-block;font:600 10.5px/1 var(--mono);padding:4px 6px;border-radius:3px;white-space:nowrap;border:1px solid currentColor}
+.p-ok{color:var(--ok)}.p-warn{color:var(--warn)}.p-bad{color:var(--bad)}.p-todo{color:var(--todo)}.p-plan{color:var(--plan)}
+.dot{font-family:var(--mono);font-weight:600}
+.d-ok{color:var(--ok)}.d-part{color:var(--warn)}.d-no{color:var(--todo)}.d-na{color:var(--line)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filters button{font:600 12px var(--body);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+.filters button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+pre.mermaid{background:var(--surface);border:1px solid var(--line);padding:12px;overflow-x:auto;margin:0;min-height:60px}
+/* gantt */
+.gantt{background:var(--surface);border:1px solid var(--line);padding:14px;overflow-x:auto}
+.gin{min-width:760px;display:grid;gap:5px}
+.grow{display:grid;grid-template-columns:210px minmax(0,1fr);gap:10px;align-items:center;font-size:12.5px}
+.grow.band span:first-child{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.grow.band{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.glane{position:relative;height:16px;background:var(--track)}
+.glane i{position:absolute;top:0;bottom:0;border-radius:2px}
+.c-plan{background:var(--plan)}.c-done{background:var(--ok)}.c-act{background:var(--warn)}.c-fc{background:var(--accent)}.c-own{background:var(--warn);opacity:.6}.c-later{background:var(--todo)}.c-idle{background:repeating-linear-gradient(45deg,var(--todo) 0 3px,transparent 3px 6px)}.c-drift{background:var(--bad)}
+.gaxis{position:relative;height:16px;font:500 10.5px var(--mono);color:var(--muted)}
+.gaxis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.today{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--bad)}
+.ship{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:var(--fg)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+/* lanes */
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.lane{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c,var(--accent));padding:14px;display:grid;gap:8px;align-content:start;min-width:0}
+.lane h3{display:flex;gap:8px;align-items:baseline}
+.lane .tag{font:600 10.5px var(--mono);color:var(--muted)}
+.lane ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13.5px}
+.lane .files{font:500 11.5px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+ol.rules{margin:0;padding-left:20px;display:grid;gap:7px}
+details{background:var(--surface);border:1px solid var(--line)}
+details>summary{cursor:pointer;padding:10px 14px;font-weight:600}
+details>.in{padding:0 14px 14px;display:grid;gap:10px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media (max-width:560px){.grow{grid-template-columns:130px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="title">
+   <h1>Albumify roadmap explorer</h1>
+   <span class="meta">as of 2026-12-04 · source of truth: <a href="../../ROADMAP.html">ROADMAP.md</a> · tied to the original roadmap of 2026-10-09 (<code>e77d72f</code>) and the spec-106 finalization plan of 2026-10-01</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Views">
+   <button role="tab" data-tab="overview">Overview</button>
+   <button role="tab" data-tab="deviations">Original vs now</button>
+   <button role="tab" data-tab="schedule">Schedule</button>
+   <button role="tab" data-tab="features">Features</button>
+   <button role="tab" data-tab="prds">PRDs</button>
+   <button role="tab" data-tab="system">System design</button>
+   <button role="tab" data-tab="parallel">Parallel agents</button>
+   <button role="tab" data-tab="decisions">Decisions &amp; risks</button>
+   <button role="tab" data-tab="issues">Open issues</button>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= OVERVIEW ================= -->
+<section class="panel" id="overview" role="tabpanel">
+ <div class="box goal">
+  <span class="label">The one development goal (ROADMAP.md · Goal)</span>
+  <p><b>Ship Albumify as a finished portfolio piece:</b> a public website where an invited, signed-in user uploads a trip (up to 1,000 photos) and gets back a private curated album (Best 30 by default, why each photo was picked, the people in it), live, from the real pipeline on a scale-to-zero GPU, with spend capped and face data handled with consent.</p>
+  <p class="note">Two kinds of done: it runs reliably, and the picks are good. Every PRD on the PRDs tab serves one branch of this goal.</p>
+ </div>
+ <div class="tiles">
+  <div class="tile"><span class="k plan">Original plan (1 Oct)</span><b>~12 Nov</b><span>implied ship date: "4–6 focused weeks", quality gate first</span></div>
+  <div class="tile"><span class="k warn">Forecast now, one agent</span><b>25 Feb 2027</b><span>46 plan-days left at 4 days a week; range 27 Jan – 5 Apr</span></div>
+  <div class="tile"><span class="k ok">Forecast, parallel agents</span><b>~3 Feb 2027</b><span>4 lanes, contract-first; see the Parallel agents tab</span></div>
+  <div class="tile"><span class="k bad">Slip vs original</span><b>+15 weeks</b><span>scope grew (accounts, 1,000 photos, cloud DB, owner workbench); see Original vs now</span></div>
+  <div class="tile"><span class="k ok">Plan done</span><b>34%</b><span>24 of 70 likely days of the 22 Nov plan</span></div>
+  <div class="tile"><span class="k bad">Launch blocker</span><b>1</b><span>SIGHTING-160: uploaded album reads back empty; fix built, real trial pending</span></div>
+ </div>
+ <div class="grid2">
+  <div class="box">
+   <h3>Where we are: stages, original order vs now</h3>
+   <pre class="mermaid">
+flowchart LR
+  subgraph O["Original order, 9 Oct"]
+    direction LR
+    OA["A · prove picks<br/>GATE 1"]:::plan --> OB["B · engine"]:::plan --> OC["C · service<br/>4-6 wks"]:::plan --> OD["D · ship"]:::plan
+  end
+  subgraph N["Order now, since 22 Nov"]
+    direction LR
+    NB["B · engine<br/>DONE"]:::done --> NC["C · public API + website<br/>ACTIVE ~45%"]:::act --> ND["D · harden + ship"]:::todo --> NA["A · Gate 1 verdict<br/>AFTER LAUNCH"]:::later
+  end
+  classDef plan fill:#e8e9f7,stroke:#5b5fb0,color:#1b2420
+  classDef done fill:#e3f2e8,stroke:#2f7d4f,color:#1b2420
+  classDef act fill:#fbf0d9,stroke:#a56a00,stroke-width:2px,color:#1b2420
+  classDef todo fill:#f1f3f2,stroke:#87918c,stroke-dasharray:5 4,color:#1b2420
+  classDef later fill:#f1f3f2,stroke:#87918c,color:#5b6964
+   </pre>
+  </div>
+  <div class="box">
+   <h3>Next 2 weeks</h3>
+   <ol class="rules">
+    <li>Prove the SIGHTING-160 fix on a real 50-photo upload; commit and push W5. <span class="pill p-ok">eng · ½ d</span></li>
+    <li>Create the Clerk sign-in app. <span class="pill p-warn">owner · 1 h</span></li>
+    <li>Freeze the public API contract (schemas + OpenAPI) so the website can start. <span class="pill p-ok">eng · 1 d</span></li>
+    <li>Close open decisions: display copies, trip name, domain, terms text, spec-118 slice. <span class="pill p-warn">owner</span></li>
+    <li>Write and approve the website spec; start lanes A-D in parallel. <span class="pill p-ok">eng</span> <span class="pill p-warn">owner approves</span></li>
+    <li>spec-120 W6-W7 and close-out (public API live, M1 ~20 Dec). <span class="pill p-ok">eng · 7 d</span></li>
+   </ol>
+  </div>
+ </div>
+ <div class="box">
+  <h3>How the PRDs serve the goal</h3>
+  <pre class="mermaid">
+flowchart TD
+  G(["GOAL · public site · signed-in upload → private album, Best 30, live on GPU"]):::goal
+  G --> E["Engine"]:::done --> E1["104 isolation · 107 triage · 108 tags · 113 cleanup"]:::done
+  G --> S["Run path + cloud storage"]:::done --> S1["115 workbench · 116 one run path · 117 Neon + R2 · 112 umbrella"]:::done
+  G --> W["GPU worker"]:::done --> W1["109 GPU · 110 Modal worker"]:::done
+  G --> P["Public API"]:::act --> P1["120 accounts + public API (W6-W7 open)"]:::act
+  G --> WB["Website"]:::todo --> WB1["website spec (not written) · 106 AC1-AC10 ship gate"]:::todo
+  G --> Q["Picks shown"]:::act --> Q1["118 launch slice: Best 30 + correct reasons"]:::act
+  G --> L["After launch"]:::later --> L1["118 Gate 1 + quality · 119 repositories · 102 vs-VLM · 103 · 111"]:::later
+  classDef goal fill:#1f6f5c,stroke:#1f6f5c,color:#ffffff
+  classDef done fill:#e3f2e8,stroke:#2f7d4f,color:#1b2420
+  classDef act fill:#fbf0d9,stroke:#a56a00,stroke-width:2px,color:#1b2420
+  classDef todo fill:#f7e2e2,stroke:#b23a3a,stroke-dasharray:5 4,color:#1b2420
+  classDef later fill:#f1f3f2,stroke:#87918c,color:#5b6964
+  </pre>
+ </div>
+</section>
+
+<!-- ================= DEVIATIONS ================= -->
+<section class="panel" id="deviations" role="tabpanel" hidden>
+ <h2>Original roadmap vs now</h2>
+ <p class="lead">Baseline: the first <code>ROADMAP.md</code> (commit <code>e77d72f</code>, 2026-10-09), seeded from the spec-106 finalization plan (2026-10-01) and <a href="../../specs/106-albumify-web-showcase/plan.html">spec-106 plan</a> (AC1-AC10, "~4–6 focused weeks"). Each row says what the original said, what happened, when, why, and who decided. "Drift" means work moved without an explicit owner decision at the time.</p>
+ <div class="filters" id="devFilters" aria-label="Filter deviations"></div>
+ <div class="tw"><table id="devTable"></table></div>
+ <div class="grid2">
+  <div class="box">
+   <h3>Where the extra time went</h3>
+   <p class="note">Calendar weeks by work stream, 1 Oct → 4 Dec (from commit dates). The original plan had none of the first three rows.</p>
+   <div id="devBars"></div>
+  </div>
+  <div class="box">
+   <h3>What did not change</h3>
+   <ul style="margin:0;padding-left:18px;display:grid;gap:4px">
+    <li>The goal: a live curator on real uploads, not a static gallery.</li>
+    <li>Host: Modal, scale-to-zero worker.</li>
+    <li>Website: Next.js on Vercel.</li>
+    <li>Ship gate: AC1-AC10 on a public URL from a device that isn't the owner's (AC2 and AC8 need re-wording for accounts and 1,000 photos).</li>
+    <li>Biggest risk named on day one: scope creep. It happened.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ================= SCHEDULE ================= -->
+<section class="panel" id="schedule" role="tabpanel" hidden>
+ <h2>Schedule: original plan, what actually happened, forecast</h2>
+ <p class="lead">One time axis from 28 Sep 2026 to 12 Apr 2027. The red line is today. The original plan gave durations, not dates; its bars are placed from 1 Oct.</p>
+ <div class="gantt"><div class="gin" id="gantt"></div></div>
+ <div class="legend">
+  <span><i class="c-plan"></i>original plan</span><span><i class="c-done"></i>done</span><span><i class="c-act"></i>in progress</span><span><i class="c-drift"></i>off-plan work</span><span><i class="c-idle"></i>no commits</span><span><i class="c-fc"></i>forecast</span><span><i class="c-own"></i>owner action</span><span><i class="c-later"></i>after launch</span><span>◆ launch</span>
+ </div>
+ <div class="tw"><table>
+  <tr><th>Milestone</th><th>What is true then</th><th>One agent</th><th>Parallel lanes</th></tr>
+  <tr><td>M1 Public API live</td><td>spec-120 closed; deployed on Modal; uploads read back; delete + retention work</td><td class="n">20 Dec</td><td class="n">20 Dec</td></tr>
+  <tr><td>M2 Ready to build the site</td><td>Website spec approved; API contract frozen; picks slice merged</td><td class="n">24 Dec</td><td class="n">11 Dec (contract) · 14 Dec (picks)</td></tr>
+  <tr><td>M3 Private beta</td><td>Website on Vercel, invite-only, full flow</td><td class="n">30 Jan</td><td class="n">17 Jan</td></tr>
+  <tr><td>M4 Showcase live</td><td>3 precomputed trips open without sign-in</td><td class="n">3 Feb</td><td class="n">22 Dec (data) · 17 Jan (on site)</td></tr>
+  <tr><td>M5 Hardened</td><td>odd uploads, 1,000-photo run, load + security pass</td><td class="n">16 Feb</td><td class="n">24 Jan</td></tr>
+  <tr><td>M6 Public launch</td><td>AC1-AC10 on the public URL</td><td class="n">25 Feb</td><td class="n">~3 Feb</td></tr>
+ </table></div>
+ <p class="note">Assumptions: 4 working days a week, no holidays deducted (two weeks off moves both columns by two weeks). Parallel lanes assume the owner can review and approve two lanes a week; that, not agent speed, is the binding limit.</p>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="panel" id="features" role="tabpanel" hidden>
+ <h2>Features: what a user gets, and how built each part is</h2>
+ <p class="lead">One row per user-visible capability. "Tier then" is the original roadmap's scope tier (9 Oct); "Tier now" is today's. Status is split by layer, because a feature is done only when all its layers are.</p>
+ <div class="filters" id="featFilters"></div>
+ <div class="tw"><table id="featTable"></table></div>
+ <p class="note"><span class="dot d-ok">●</span> done and proven · <span class="dot d-part">◐</span> partly built or not yet proven on real infrastructure · <span class="dot d-no">○</span> not started · <span class="dot d-na">–</span> not needed for this layer.</p>
+</section>
+
+<!-- ================= PRDS ================= -->
+<section class="panel" id="prds" role="tabpanel" hidden>
+ <h2>PRDs</h2>
+ <p class="lead">Every spec, grouped by how it serves the goal, with its stage in the original roadmap and now. All were checked against the roadmap on 2026-12-04; each changed one has a dated entry in its updates log. Links open the rendered spec files in this repo.</p>
+ <div class="filters" id="prdFilters"></div>
+ <div class="tw"><table id="prdTable"></table></div>
+ <p class="note">Missing: the website spec (largest remaining block). Spec-121 Product Desk moved to its own repo (<code>D:\product-desk</code>). Specs before 102 belong to the research phase and are not on this roadmap.</p>
+</section>
+
+<!-- ================= SYSTEM ================= -->
+<section class="panel" id="system" role="tabpanel" hidden>
+ <h2>System design</h2>
+ <div class="stack1">
+  <div class="box">
+   <h3>Original target (spec-106, 1 Oct)</h3>
+   <pre class="mermaid">
+flowchart LR
+  V["Anonymous visitor"] --> FE["Next.js on Vercel"]
+  FE --> API["Existing FastAPI<br/>+ bounds guard"]
+  API --> Q["Durable queue"]
+  Q --> WK["Modal worker<br/>CPU first"]
+  WK --> ST[("Storage, TTL purge")]
+  API --> ST
+  FE --> SEED["3 precomputed<br/>showcase trips"]
+   </pre>
+   <p class="note">Anonymous sessions, ≤150 photos, CPU worker with GPU as a later optimisation, the owner's FastAPI extended and exposed.</p>
+  </div>
+  <div class="box">
+   <h3>Target at launch (now)</h3>
+   <pre class="mermaid">
+flowchart LR
+  U["Invited user"] --> WEB["Website<br/>Next.js on Vercel"]:::todo
+  WEB --> CLK["Clerk sign-in"]:::own
+  WEB -->|token| PAPI["Public API (spec-120)<br/>~11 routes"]:::act
+  WEB -->|signed PUT| R2[("R2<br/>uploads · displays · crops")]:::ok
+  PAPI --> DB[("Neon Postgres")]:::ok
+  PAPI --> Q["Queue = jobs table<br/>dispatch every 30 s"]:::ok
+  Q --> STG["Stage uploads<br/>Modal CPU"]:::ok --> GPU["GPU worker<br/>Modal L4/A10"]:::ok
+  GPU -->|writes own results| DB
+  GPU --> R2
+  OWN["Owner Streamlit + old API<br/>frozen, never public"]:::cur --> DB
+  classDef ok fill:#e3f2e8,stroke:#2f7d4f,color:#1b2420
+  classDef act fill:#fbf0d9,stroke:#a56a00,stroke-width:2px,color:#1b2420
+  classDef own fill:#fbf0d9,stroke:#a56a00,stroke-dasharray:4 3,color:#1b2420
+  classDef todo fill:#f7e2e2,stroke:#b23a3a,stroke-dasharray:5 4,color:#1b2420
+  classDef cur fill:#f1f3f2,stroke:#87918c,color:#1b2420
+   </pre>
+   <p class="note">Green built and proven · amber in progress · amber dashed owner sets up · red dashed not started · grey internal only.</p>
+  </div>
+ </div>
+ <div class="box">
+  <h3>One upload, end to end</h3>
+  <pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant A as Public API
+  participant R as R2
+  participant D as Neon
+  participant X as dispatch (30 s)
+  participant S as stage_upload (CPU)
+  participant G as GPU worker
+  B->>A: POST /v1/uploads (files, sizes, types)
+  A->>D: check consent, quota, spend cap
+  A-->>B: signed PUT URL per file + wait estimate
+  B->>R: PUT each original
+  B->>A: POST /v1/uploads/{id}/complete
+  A->>D: RunRecords.create: job, run spec, run_steps, album rows (queued)
+  X->>D: claim oldest queued (max 2 live, under cap)
+  X->>S: spawn
+  S->>R: read originals
+  S->>S: 768 px copies, EXIF kept
+  S->>G: start GPU run
+  loop each pipeline step
+    G->>D: run_steps start / end, heartbeat
+  end
+  G->>R: displays, face crops
+  G->>D: results, people, picks, job succeeded
+  B->>A: GET album, Best 30, people
+  A->>D: at most 2 queries each (0.3-0.6 s)
+  </pre>
+  <p class="note">Steps 1-13 and 15-16 are built (spec-120 W3-W5). Step 18 (album endpoints) is W6. SIGHTING-160 broke step 17→18 on the real trial; W5 fixes it in code.</p>
+ </div>
+ <div class="grid2">
+  <div class="box">
+   <h3>Data model (public side)</h3>
+   <pre class="mermaid">
+erDiagram
+  accounts ||--o{ jobs : owns
+  accounts ||--o{ uploads : makes
+  invites }o--|| accounts : admits
+  uploads ||--|| jobs : queues
+  jobs ||--o{ run_steps : logs
+  jobs ||--|| pipeline_runs : "run_id = job_id"
+  pipeline_runs ||--o{ image_metric_rows : scores
+  pipeline_runs ||--o{ people : groups
+  accounts ||--o{ content_reports : files
+   </pre>
+   <p class="note">New in spec-120: accounts, invites, uploads, content_reports, run_steps, jobs.owner_id, jobs.run_spec. <code>owner_id</code> NULL = the owner's own runs, never public. Full schema: <a href="../architecture/db_schemas.html">db_schemas.html</a>.</p>
+  </div>
+  <div class="box">
+   <h3>Component → spec that owns it</h3>
+   <div class="tw"><table>
+    <tr><th>Component</th><th>Spec</th><th>State</th></tr>
+    <tr><td>Pipeline steps, process isolation</td><td>104, 107, 108, 113</td><td><span class="pill p-ok">built</span></td></tr>
+    <tr><td>GPU worker on Modal, model caches</td><td>109, 110, 115</td><td><span class="pill p-ok">built</span></td></tr>
+    <tr><td>Neon + R2, worker writes results</td><td>117 (112)</td><td><span class="pill p-ok">built</span></td></tr>
+    <tr><td>Run record + run_steps</td><td>120 W5</td><td><span class="pill p-warn">trial pending</span></td></tr>
+    <tr><td>Public API, auth, limits, queue</td><td>120</td><td><span class="pill p-warn">W6-W7 open</span></td></tr>
+    <tr><td>Album tiers + reasons</td><td>118 slice</td><td><span class="pill p-todo">draft</span></td></tr>
+    <tr><td>Website</td><td>new spec</td><td><span class="pill p-bad">not written</span></td></tr>
+    <tr><td>Owner workbench (Streamlit + old API)</td><td>114, 115, 116</td><td><span class="pill p-ok">built, frozen</span></td></tr>
+    <tr><td>Repository layer (all queries)</td><td>119</td><td><span class="pill p-todo">after launch</span></td></tr>
+   </table></div>
+  </div>
+ </div>
+ <p class="note">Deeper: <a href="../../specs/106-albumify-web-showcase/architecture.html">spec-106 architecture</a> · <a href="../../specs/120-public-api-accounts/brief.html">spec-120 brief, architect tab</a> · <a href="../architecture/classes.html">classes.html</a> · <a href="../architecture/index.html">architecture index</a>.</p>
+</section>
+
+<!-- ================= PARALLEL ================= -->
+<section class="panel" id="parallel" role="tabpanel" hidden>
+ <h2>How to develop in parallel with multiple agents</h2>
+ <p class="lead">The remaining 46 days split into lanes that touch different files. Each lane runs in its own git worktree with its own Claude Code agent (the <code>spec-implementer</code> subagent, which refuses to start without a spec and to finish without REVIEW.md). Lanes meet only at two contracts: the public API schema and the album data the pipeline writes. Done this way, launch moves from about 25 Feb to about 3 Feb.</p>
+ <div class="box">
+  <h3>Dependencies between lanes</h3>
+  <pre class="mermaid">
+flowchart LR
+  Z["Lane 0 · now<br/>W5 trial + commit"]:::crit --> C["API contract frozen<br/>schemas.py + openapi.json"]:::crit
+  Z --> A["Lane A · public API<br/>spec-120 W6-W7"]:::lane
+  C --> B["Lane B · website<br/>new spec, 21 d"]:::crit
+  C --> A
+  Z --> P["Lane C · picks slice<br/>spec-118 R-launch"]:::lane
+  P --> S["Lane D · showcase trips"]:::lane
+  A --> I{{"Integrate on main<br/>private beta M3"}}:::gate
+  B --> I
+  S --> I
+  H0["Lane E · harden prep<br/>test corpus, load + security scripts"]:::lane --> H["Harden on the integrated system"]:::crit
+  I --> H --> L(["Launch · AC1-AC10"]):::gate
+  O["Owner lane<br/>decisions · Clerk · domain · terms · consent"]:::own -.-> B
+  O -.-> S
+  classDef crit fill:#f7e2e2,stroke:#b23a3a,stroke-width:2px,color:#1b2420
+  classDef lane fill:#e1efe9,stroke:#1f6f5c,color:#1b2420
+  classDef gate fill:#1f6f5c,stroke:#1f6f5c,color:#ffffff
+  classDef own fill:#fbf0d9,stroke:#a56a00,color:#1b2420
+  </pre>
+  <p class="note">Red = critical path. The website lane is the long pole; everything else fits beside it.</p>
+ </div>
+ <div class="lanes" id="lanes"></div>
+ <div class="grid2">
+  <div class="box">
+   <h3>Rules that keep lanes from colliding</h3>
+   <ol class="rules">
+    <li><b>One lane, one worktree, one branch.</b> <code>git worktree add ../albumify-lane-b spec/122-website</code>. Never two agents in one folder.</li>
+    <li><b>One owner per shared file.</b> Lane A alone edits <code>control/models.py</code>, <code>serving/modal_app.py</code>, <code>configs/public.yaml</code>. Other lanes ask for a change in a note to Lane A; they do not edit.</li>
+    <li><b>Contract first.</b> Lane A freezes <code>public_api/schemas.py</code> and exports <code>openapi.json</code> before Lane B starts. Lane B builds against a mock server generated from that file. A contract change is a dated entry in spec-120 updates.md plus a note to Lane B.</li>
+    <li><b>Own database per lane.</b> Each lane runs Neon tests in its own schema or Neon branch. SIGHTING-159 happened when two suites shared one database at the same time.</li>
+    <li><b>Spend is shared.</b> All lanes draw on one $50 monthly cap and 2 GPU slots. Only Lane A and Lane E start real GPU runs; book them in the lane board.</li>
+    <li><b>Merge order:</b> 0 → C → A → D → B → E. Rebase on main before each merge; fast tests must be green; pipeline changes (Lane C) also run the Budapest gate.</li>
+    <li><b>Every lane closes with <code>/code-review</code></b> and a REVIEW.md with no High finding, as CLAUDE.md requires.</li>
+    <li><b>One status page.</b> Each lane appends to its spec's updates.md; ROADMAP.md is updated only by the integrator (the owner's main session).</li>
+   </ol>
+  </div>
+  <div class="box">
+   <h3>Who does what</h3>
+   <div class="tw"><table>
+    <tr><th>Role</th><th>Does</th></tr>
+    <tr><td><b>Owner</b></td><td>Decides, approves specs, reviews each lane's PR, signs off M3 and launch. Bottleneck: about two lane reviews a week.</td></tr>
+    <tr><td><b>Integrator session</b></td><td>The main Claude Code session in <code>D:\sim-bench</code>: keeps ROADMAP.md, merges lanes, runs the full suite and Budapest gate on main, resolves conflicts.</td></tr>
+    <tr><td><b>Lane agents</b></td><td>One <code>spec-implementer</code> per lane, in its worktree; works only its file list; reports through its spec's updates.md.</td></tr>
+   </table></div>
+   <h3>What parallel work does not speed up</h3>
+   <ul style="margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px">
+    <li>Owner decisions and reviews.</li>
+    <li>The real 1,000-photo run and load test: they need the integrated system.</li>
+    <li>Showcase consent from people in the photos.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ================= DECISIONS ================= -->
+<section class="panel" id="decisions" role="tabpanel" hidden>
+ <h2>Decisions and risks</h2>
+ <div class="tw"><table id="decTable"></table></div>
+ <h3>Risks</h3>
+ <div class="tw"><table>
+  <tr><th>Risk</th><th>Level</th><th>In the original roadmap?</th><th>Mitigation</th></tr>
+  <tr><td>Scope creep</td><td><span class="pill p-bad">highest</span></td><td>Yes, rated highest; it happened (owner workbench, cloud DB, accounts)</td><td>Freeze v1 scope now; every task answers "does this serve the goal?"; v1.5 stays parked</td></tr>
+  <tr><td>Website is the largest block, new stack</td><td><span class="pill p-bad">high</span></td><td>No (front end was 1 of 4 phases)</td><td>Contract-first; its own lane; a second person or agent saves 3-4 weeks</td></tr>
+  <tr><td>No public album read back on real infrastructure yet</td><td><span class="pill p-bad">high</span></td><td>No</td><td>Lane 0: trial passes only if the album reads back</td></tr>
+  <tr><td>Quality on fresh photos (weak tail: 73% of all picks kept)</td><td><span class="pill p-warn">medium</span></td><td>Yes, high; the plan was to test first</td><td>Best 30 by default; strong showcase trips; Gate 1 on more trips right after launch</td></tr>
+  <tr><td>Face groups are personal data</td><td><span class="pill p-warn">medium</span></td><td>No (anonymous, TTL)</td><td>Consent (built), delete everything (W6), privacy policy (website)</td></tr>
+  <tr><td>Uncommitted work on one PC</td><td><span class="pill p-warn">medium</span></td><td>No</td><td>Commit and push in lane 0</td></tr>
+  <tr><td>First-run trust (slow first upload)</td><td><span class="pill p-warn">medium</span></td><td>Yes</td><td>Wait estimate up front, "come back by link", showcase trips</td></tr>
+  <tr><td>Cost on a public endpoint</td><td><span class="pill p-ok">low</span></td><td>Yes, medium</td><td>$50 cap, quota, 2 GPU slots, invite list (all built)</td></tr>
+  <tr><td>Solo bandwidth, holidays</td><td><span class="pill p-warn">medium</span></td><td>Yes</td><td>Parallel lanes; confirm days per week</td></tr>
+ </table></div>
+</section>
+
+<!-- ================= ISSUES ================= -->
+<section class="panel" id="issues" role="tabpanel" hidden>
+ <h2>Open issues that touch the roadmap</h2>
+ <div class="tw"><table>
+  <tr><th>Sighting</th><th>Problem</th><th>Effect on the goal</th><th>Where it is handled</th></tr>
+  <tr><td class="n">160</td><td>Uploaded album reads back empty through the public API</td><td><span class="pill p-bad">blocks launch</span></td><td>spec-120 W5, fix built, real trial pending (lane 0)</td></tr>
+  <tr><td class="n">149 · 150</td><td>Wrong reason shown on removed photos; "best in cluster" label not in score order</td><td><span class="pill p-warn">launch item</span></td><td>spec-118 launch slice (lane C)</td></tr>
+  <tr><td class="n">142</td><td>Near-identical photos among the picks</td><td><span class="pill p-todo">after launch</span></td><td>spec-118 quality backlog; Best 30 hides most of it</td></tr>
+  <tr><td class="n">154</td><td>Re-run picks differ by 3 of ~330</td><td><span class="pill p-todo">after launch</span></td><td>follow-up (owner 14 Nov); spec-110 AC4</td></tr>
+  <tr><td class="n">159</td><td>One unexplained Postgres test failure</td><td><span class="pill p-todo">watching</span></td><td>full output kept; per-lane databases (Parallel rule 4)</td></tr>
+  <tr><td class="n">152</td><td>Owner app slow on Neon</td><td><span class="pill p-ok">not public</span></td><td>public reads take 0.3-0.6 s; owner app frozen</td></tr>
+  <tr><td class="n">143 · 145</td><td>L4 run state while waiting; run dies if the PC drops</td><td><span class="pill p-ok">fixed by 117</span></td><td>still marked open in SIGHTINGS.md: housekeeping</td></tr>
+  <tr><td class="n">144</td><td>Sharpness gate depends on resolution</td><td><span class="pill p-ok">accepted</span></td><td>owner keeps 768 px (14 Nov); sharpness work after launch</td></tr>
+ </table></div>
+ <p class="note">Full list: <code>docs/project/SIGHTINGS.md</code>.</p>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+(function(){
+"use strict";
+var S='../../specs/';
+/* ---------- deviations ---------- */
+var DEV=[
+ ["order","Order of work","Stage A first: settle pick quality before building anything (\"days, not weeks\"); do not start serving until Gate 1 passes","Stages B and C built first (Oct); Gate 1 evidence only on 13 Nov; on 22 Nov Gate 1 formally moved to after launch","Oct → 22 Nov","Building the service felt unblocked; owner later judged the top 30 good enough to ship","drift, then owner"],
+ ["scope","Accounts","WON'T in v1: anonymous visitors, TTL'd sessions, no accounts","Accounts in v1 with an invite list, Clerk sign-in, private albums, delete everything","22 Nov","A curated album a user keeps is the product; an invite list bounds abuse and cost","owner"],
+ ["scope","Upload size","AC2: a stranger's trip of ≤150 photos","Up to 1,000 photos per upload, 6 GB; 3 albums / 3,000 photos a month","22 Nov","Real trips are 300-1,000 photos (Slovakia26: 715)","owner"],
+ ["tech","GPU","GPU deferred (\"CPU ships v1 fine, 1.6 s/img\"); then WON'T v1","GPU mandatory (4 Oct); every public upload on the GPU (28 Nov)","4 Oct, 28 Nov","CPU measured 9.0 s/img, later 16.8 s/photo: a 300-photo album would take 84 min","owner"],
+ ["tech","Control plane","Extend the existing FastAPI (bounds guard, job endpoints) and expose it","A new small public API (spec-120); the old API frozen, never exposed","22 Nov","Old API: ~60 Streamlit-shaped routes, no auth, slow on Neon, state in memory","owner"],
+ ["added","Cloud database","Storage left to the host (Modal volume, TTL purge)","Every table on Neon Postgres, files on R2; the GPU worker writes its own results (specs 112, 117)","10 Oct, 6-20 Nov","A run died when the PC dropped (SIGHTING-145); public site needs a shared DB","owner"],
+ ["added","Owner workbench","Not in the plan","Specs 113-116: compare runs, run/re-run albums from the app on this PC or the L4, one run path","17 Oct → 20 Nov","Owner: \"a stable way to run and examine albums comes before Gate 1\" (23 Oct)","owner"],
+ ["drift","Agentic layer","v1.5 recommended (decision 4 open)","spec-111 P0/P1 built on 5 Oct, then left; now recorded as v1.5","5 Oct","Built ahead of the roadmap","drift, closed 22 Nov"],
+ ["scope","Album size","Stage B: a global top-K cap (album_max_picks)","Not built; replaced by Best 10 / Best 30 / All tiers (spec-118), Best 30 served by the public API","13 Nov","The top of the ranking is strong, the tail weak","owner"],
+ ["scope","Gate 1 method","Blind A/B vs a VLM (spec-102) + PhotoTriage/CUFED benchmarks","Owner keeper review in the app; bar Best 30 ≥ 90%, Best 10 all kept; benchmarks dropped","9 Oct, 13 Nov","A recruiter judges the picks, not a benchmark","owner"],
+ ["scope","Content safety","Minimal terms + short TTL","Invite list, terms + report button, originals deleted after 7 days, face consent","22 Nov","Accounts and face data need consent and delete","owner"],
+ ["schedule","Schedule","~4–6 focused weeks from 1 Oct (ship ≈ 12 Nov)","70-day plan from 22 Nov; forecast 25 Feb (one agent) or ~3 Feb (parallel lanes)","22 Nov","Scope rows above; ~6 weeks on owner tooling and the cloud DB","owner"],
+ ["added","Process tooling","Not in the plan","New PRD format + /prd skill (23 Oct), layered briefs (27 Nov), Product Desk spec-121 (moved to its own repo 28 Nov)","23 Oct → 28 Nov","Owner wants PRDs readable by CEO and engineers","owner"],
+ ["drift","Idle time","—","No commits 30 Nov → 4 Dec; W5 left uncommitted","30 Nov → now","—","—"],
+ ["same","Front end","Next.js on Vercel, every job state designed (P3)","Same plan; not started; now the largest block (~21 days)","—","Waited for the API","unchanged"],
+ ["same","Showcase trips","3 precomputed trips (Budapest, Austria, Germany) for instant first paint","Same idea; trips to be chosen for a strong top 30, with consent","—","—","unchanged"]
+];
+var DKIND={order:["Order","p-bad"],scope:["Scope","p-warn"],tech:["Technology","p-plan"],added:["Added work","p-warn"],drift:["Drift","p-bad"],schedule:["Schedule","p-bad"],same:["Unchanged","p-ok"]};
+function filterBar(el,kinds,onPick){
+ var keys=["all"].concat(kinds), cur="all";
+ el.innerHTML='<span class="label">Show</span>'+keys.map(function(k){return '<button data-k="'+k+'" aria-pressed="'+(k==="all")+'">'+(k==="all"?"All":(DKIND[k]?DKIND[k][0]:k))+'</button>';}).join("");
+ el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cur=b.dataset.k;[].forEach.call(el.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b);});onPick(cur);});
+ onPick(cur);
+}
+filterBar(document.getElementById("devFilters"),["order","scope","tech","added","drift","schedule","same"],function(k){
+ var rows=DEV.filter(function(d){return k==="all"||d[0]===k;});
+ document.getElementById("devTable").innerHTML='<tr><th>Kind</th><th>Area</th><th>Original (1-9 Oct)</th><th>Now</th><th>When</th><th>Why</th><th>Decided by</th></tr>'+
+  rows.map(function(d){return '<tr><td><span class="pill '+DKIND[d[0]][1]+'">'+DKIND[d[0]][0]+'</span></td><td><b>'+d[1]+'</b></td><td>'+d[2]+'</td><td>'+d[3]+'</td><td class="n">'+d[4]+'</td><td>'+d[5]+'</td><td>'+d[6]+'</td></tr>';}).join("");
+});
+var BARS=[["Owner workbench (113-116)",4.5,"c-drift"],["Cloud DB Neon + R2 (112, 117)",3.5,"c-drift"],["Process tooling (PRD format, desk)",0.5,"c-drift"],["GPU worker (109, 110)",1.5,"c-done"],["Engine (107, 108, 111)",1,"c-done"],["Public API (120)",1,"c-done"],["Quality evidence (picks review)",0.5,"c-done"],["No commits",1,"c-idle"]];
+document.getElementById("devBars").innerHTML='<div style="display:grid;gap:6px">'+BARS.map(function(b){return '<div style="display:grid;grid-template-columns:200px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:13px"><span>'+b[0]+'</span><div class="glane"><i class="'+b[2]+'" style="left:0;width:'+(b[1]/5*100)+'%"></i></div><span class="mono" style="text-align:right">'+b[1]+' wk</span></div>';}).join("")+'</div><p class="note">Overlapping streams, so the weeks add up to more than the 9 calendar weeks. Judgement from commit dates, not a time log.</p>';
+
+/* ---------- gantt ---------- */
+var T0=Date.UTC(2026,8,28), SPAN=196;
+function d(y,m,dd){return Math.round((Date.UTC(y,m-1,dd)-T0)/864e5);}
+function pc(x){return (x/SPAN*100).toFixed(2)+"%";}
+var G=[
+ ["band","Original plan (1 Oct, durations placed from 1 Oct)"],
+ ["A · prove the picks",d(2026,10,1),d(2026,10,6),"c-plan"],
+ ["B · finalize engine",d(2026,10,6),d(2026,10,10),"c-plan"],
+ ["C · build service (4-6 wks)",d(2026,10,10),d(2026,11,5),"c-plan"],
+ ["D · harden + ship",d(2026,11,5),d(2026,11,12),"c-plan","ship"],
+ ["band","What actually happened"],
+ ["107/108 engine, 111 agentic",d(2026,10,1),d(2026,10,6),"c-done"],
+ ["109/110 GPU worker on Modal",d(2026,10,4),d(2026,10,11),"c-done"],
+ ["113/114 cleanup + compare",d(2026,10,15),d(2026,10,23),"c-drift"],
+ ["112 A2 → 115 workbench",d(2026,10,20),d(2026,10,30),"c-drift"],
+ ["116 one run path",d(2026,10,25),d(2026,11,7),"c-drift"],
+ ["117 Neon + R2",d(2026,11,6),d(2026,11,21),"c-drift"],
+ ["Gate 1 evidence (picks review)",d(2026,11,13),d(2026,11,14),"c-done"],
+ ["120 public API W1-W5",d(2026,11,22),d(2026,11,30),"c-act"],
+ ["No commits",d(2026,11,30),d(2026,12,4),"c-idle"],
+ ["band","Forecast, one agent (sequential)"],
+ ["Lane 0 + spec-120 W6-W7",d(2026,12,7),d(2026,12,20),"c-fc"],
+ ["Owner decisions + Clerk",d(2026,12,7),d(2026,12,18),"c-own"],
+ ["Website spec + picks slice",d(2026,12,16),d(2026,12,24),"c-fc"],
+ ["Website build",d(2026,12,24),d(2027,1,30),"c-fc"],
+ ["Showcase, harden, ship",d(2027,1,30),d(2027,2,25),"c-fc","ship"],
+ ["band","Forecast, parallel lanes"],
+ ["Lane A · spec-120 W6-W7",d(2026,12,8),d(2026,12,20),"c-fc"],
+ ["Lane B · website",d(2026,12,11),d(2027,1,17),"c-fc"],
+ ["Lane C · picks slice",d(2026,12,9),d(2026,12,14),"c-fc"],
+ ["Lane D · showcase trips",d(2026,12,14),d(2026,12,22),"c-fc"],
+ ["Lane E · harden prep → harden",d(2026,12,21),d(2027,1,24),"c-fc"],
+ ["Ship + buffer",d(2027,1,24),d(2027,2,3),"c-fc","ship"],
+ ["band","After launch"],
+ ["Gate 1 verdict + quality backlog",d(2027,2,3),d(2027,4,12),"c-later"]
+];
+var ticks=[["1 Oct",d(2026,10,1)],["1 Nov",d(2026,11,1)],["1 Dec",d(2026,12,1)],["1 Jan",d(2027,1,1)],["1 Feb",d(2027,2,1)],["1 Mar",d(2027,3,1)],["1 Apr",d(2027,4,1)]];
+var now=d(2026,12,4), h='<div class="grow"><span></span><div class="gaxis">'+ticks.map(function(t){return '<span style="left:'+pc(t[1])+'">'+t[0]+'</span>';}).join("")+'</div></div>';
+G.forEach(function(r){
+ if(r[0]==="band"){h+='<div class="grow band"><span>'+r[1]+'</span><span></span></div>';return;}
+ h+='<div class="grow"><span>'+r[0]+'</span><div class="glane"><span class="today" style="left:'+pc(now)+'"></span><i class="'+r[3]+'" style="left:'+pc(r[1])+';width:'+pc(Math.max(r[2]-r[1],1))+'"></i>'+(r[4]?'<span class="ship" style="left:'+pc(r[2])+'"></span>':'')+'</div></div>';
+});
+document.getElementById("gantt").innerHTML=h;
+
+/* ---------- features ---------- */
+// [feature, group, tier then, tier now, engine, api, ui, spec, note]
+var F=[
+ ["Sign in (Google or email link)","Account","WON'T","MUST","na","part","no","120 · web","API verifies tokens; real Clerk app not created"],
+ ["Invite list / waiting list","Account","—","MUST","na","ok","no","120 · web",""],
+ ["Face-grouping consent","Account","—","MUST","na","ok","no","120 · web","no upload without it"],
+ ["Delete my account and everything","Account","—","MUST","na","no","no","120 W6 · web","rows, crops, files; R2 listing must be empty"],
+ ["Privacy policy page","Account","—","MUST","na","na","no","web","photos never used for training"],
+ ["Upload up to 1,000 photos with checks","Upload","MUST (≤150)","MUST","ok","ok","no","120 · web","count, size, type refused before storage"],
+ ["Wait estimate, come back by link","Upload","SHOULD","MUST","na","ok","no","120 · web","estimate is on the safe (high) side"],
+ ["Monthly quota per account","Upload","—","MUST","na","ok","no","120 · web","3 albums / 3,000 photos"],
+ ["Spend cap and alert","Upload","MUST (cap)","MUST","na","ok","na","120","$50, alert at $40"],
+ ["Durable queue, runs without the owner's PC","Processing","MUST","MUST","ok","ok","na","117 · 120","50 photos queued → album 2.4 min"],
+ ["Truthful live progress","Processing","MUST","MUST","ok","part","no","120 W5 · web","run_steps per step; trial pending"],
+ ["Every job state designed","Processing","MUST","MUST","ok","part","no","120 · web","queued, staging, running, succeeded, failed, expired"],
+ ["My albums list","Album","—","MUST","na","part","no","120 W6 · web","repository built; route in W6"],
+ ["Album: Best 30 by default, show more","Album","MUST (top-K)","MUST","ok","part","no","118 · 120 W6 · web","tier query built; route in W6"],
+ ["Why picked / why dropped on every photo","Album","SHOULD","MUST","part","no","no","118 · web","SIGHTING-149/150 wrong reasons"],
+ ["People view + rename a person","Album","SHOULD","MUST","ok","part","no","120 W6 · web","rename is the only edit"],
+ ["Photo detail","Album","SHOULD","SHOULD","ok","no","no","120 W6 · web",""],
+ ["Delete an album","Album","—","MUST","na","no","no","120 W6 · web",""],
+ ["Originals deleted after 7 days","Privacy","MUST (TTL)","MUST","na","no","na","120 W7",""],
+ ["Report a photo","Privacy","—","MUST","na","no","no","120 W7 · web","table exists"],
+ ["Showcase trips without sign-in","Demo","SHOULD","SHOULD","ok","no","no","plan step · web","pick 3 trips, consent"],
+ ["How it works page (honest limits)","Demo","SHOULD","SHOULD","na","na","no","web","vs-VLM panel only with its N=1 caveat"],
+ ["Phone layout, dark mode, accessibility","Demo","MUST (AC9)","MUST","na","na","no","web",""],
+ ["Owner workbench: run, re-run, compare albums","Internal","—","built","ok","ok","ok","114-116","owner only; frozen"],
+ ["Better picks: near-duplicates, dull, faces, sharpness","Quality","MUST (Gate 1)","after launch","part","na","na","118 backlog","SIGHTING-142"],
+ ["Same picks on a re-run","Quality","AC4 (110)","after launch","part","na","na","SIGHTING-154","3 of ~330 differ"],
+ ["AI verification, captions","Later","COULD","COULD (v1.5)","part","na","na","111 · 108 P2",""],
+ ["Sharing links, billing","Later","WON'T","WON'T","na","na","na","—",""]
+];
+var DOT={ok:'<span class="dot d-ok" title="done">●</span>',part:'<span class="dot d-part" title="partly">◐</span>',no:'<span class="dot d-no" title="not started">○</span>',na:'<span class="dot d-na" title="not needed">–</span>'};
+var groups=[];F.forEach(function(f){if(groups.indexOf(f[1])<0)groups.push(f[1]);});
+var fe=document.getElementById("featFilters");
+fe.innerHTML='<span class="label">Group</span>'+["All"].concat(groups).map(function(g){return '<button data-k="'+g+'" aria-pressed="'+(g==="All")+'">'+g+'</button>';}).join("");
+function drawF(k){
+ var rows=F.filter(function(f){return k==="All"||f[1]===k;}), last="";
+ document.getElementById("featTable").innerHTML='<tr><th>Feature</th><th>Tier then</th><th>Tier now</th><th>Engine</th><th>Public API</th><th>Website</th><th>Spec</th><th>Note</th></tr>'+
+ rows.map(function(f){var g=f[1]!==last?'<tr class="grp"><td colspan="8">'+f[1]+'</td></tr>':'';last=f[1];
+  var changed=f[2]!==f[3]&&f[3]!=="built";
+  return g+'<tr><td><b>'+f[0]+'</b></td><td>'+f[2]+'</td><td>'+(changed?'<span class="pill p-warn">'+f[3]+'</span>':f[3])+'</td><td>'+DOT[f[4]]+'</td><td>'+DOT[f[5]]+'</td><td>'+DOT[f[6]]+'</td><td class="n">'+f[7]+'</td><td class="sub">'+f[8]+'</td></tr>';}).join("");
+}
+fe.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(fe.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b);});drawF(b.dataset.k);});
+drawF("All");
+
+/* ---------- PRDs ---------- */
+// [num, dir, title, group, stage then, stage now, status, cls, docs]
+var P=[
+ ["120","120-public-api-accounts","Accounts and a public API","Active","not planned","C · public API","W1-W5 built · W6-W7 open","p-warn","spec brief tasks updates w4_gap_review"],
+ ["—","","Public website (Next.js on Vercel)","Active","C (spec-106 P3)","C · website","not written","p-bad",""],
+ ["118","118-album-tiers-gate1","Album tiers + Gate 1","Active","A (Gate 1)","C slice → A after launch","draft · approve slice","p-todo","spec tasks updates"],
+ ["117","117-neon-r2-one-database","One cloud database (Neon + R2)","Built","not planned","C","Implemented 20 Nov","p-ok","spec tasks updates REVIEW"],
+ ["116","116-one-run-path","One run path","Built","not planned","C","Implemented 20 Nov","p-ok","spec tasks updates REVIEW"],
+ ["115","115-album-workbench","Album workbench","Built","not planned","C","Implemented 23 Oct","p-ok","spec tasks updates REVIEW"],
+ ["114","114-compare-jobs-view","Compare runs","Built","not planned","C","Implemented 17 Oct","p-ok","spec tasks updates REVIEW"],
+ ["113","113-remove-cluster-people","Remove cluster_people","Built","not planned","B","Implemented 18 Oct","p-ok","spec tasks updates REVIEW"],
+ ["112","112-live-db-storage-runner","Live DB + storage (umbrella)","Built","not planned","C","Implemented 20 Nov","p-ok","spec tasks updates"],
+ ["110","110-containerized-worker-modal-cpu","Containerized worker on Modal","Built","C","C","in use · recommend close","p-warn","spec tasks updates"],
+ ["109","109-parallel-gpu-execution","GPU enablement","Built","C","C","in use · recommend close","p-warn","spec tasks updates modal_explainer"],
+ ["108","108-album-semantic-layer","Album semantic layer","Built","B / v1.5","B","P0-P1 done · park P2","p-ok","spec tasks updates REVIEW"],
+ ["107","107-input-triage-discard-review","Input triage","Built","B","B","P0-P2 done · park P3/P4","p-ok","spec tasks updates REVIEW"],
+ ["106","106-albumify-web-showcase","Albumify Live Curator (original product spec)","Built","C–D","AC1-AC10 ship gate","partly superseded","p-warn","spec plan architecture finalization_plan updates"],
+ ["104","104-staged-process-isolation","Staged process isolation","Built","B","B","Implemented 28 Sep","p-ok","spec tasks updates REVIEW"],
+ ["119","119-repository-layer","One repository layer","Later","not planned","after launch","proposal · parked","p-todo","spec brief updates"],
+ ["102","102-albumify-vs-vlm","Albumify vs VLM blind A/B","Later","A (Gate 1)","after launch (narrative)","no verdict","p-todo","spec tasks updates"],
+ ["111","111-ai-verification-layer","AI verification layer","Later","v1.5","v1.5","partly built · park","p-todo","spec tasks updates"],
+ ["103","103-scene-clustering-geo-time-fusion","Scene clustering geo/time","Later","B optional","after launch","gated off · park","p-todo","spec tasks updates REVIEW"],
+ ["105","105-vlm-merge-arbiter","VLM merge arbiter","Later","—","—","superseded by 111","p-todo","spec updates"]
+];
+var GL={Active:"Active and next: critical path",Built:"Built: what the product stands on",Later:"After launch / parked"};
+var pf=document.getElementById("prdFilters");
+pf.innerHTML='<span class="label">Show</span>'+["All","Active","Built","Later"].map(function(g){return '<button data-k="'+g+'" aria-pressed="'+(g==="All")+'">'+(g==="All"?"All":GL[g].split(":")[0])+'</button>';}).join("");
+function drawP(k){
+ var last="";
+ document.getElementById("prdTable").innerHTML='<tr><th>Spec</th><th>Title</th><th>Stage in original roadmap</th><th>Stage now</th><th>Status</th><th>Open</th></tr>'+
+ P.filter(function(p){return k==="All"||p[3]===k;}).map(function(p){
+  var g=p[3]!==last?'<tr class="grp"><td colspan="6">'+GL[p[3]]+'</td></tr>':'';last=p[3];
+  var links=p[8]?p[8].split(" ").map(function(f){return '<a href="'+S+p[1]+'/'+f+'.html">'+f.replace("_"," ")+'</a>';}).join(" · "):'<span class="sub">needs /prd</span>';
+  var then=p[4]==="not planned"?'<span class="pill p-warn">not planned</span>':p[4];
+  return g+'<tr><td class="n">'+p[0]+'</td><td><b>'+p[2]+'</b></td><td>'+then+'</td><td>'+p[5]+'</td><td><span class="pill '+p[7]+'">'+p[6]+'</span></td><td style="font-size:13px">'+links+'</td></tr>';}).join("");
+}
+pf.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(pf.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b);});drawP(b.dataset.k);});
+drawP("All");
+
+/* ---------- lanes ---------- */
+var L=[
+ ["0","Prove + save W5","now, serial","--bad",["Redeploy both Modal apps; 50-photo trial must read back album, photos, people","Backfill run_steps on Neon (dry run first)","Commit + push W5; then branch lanes from it"],"current spec-120 worktree","½ day · blocks every lane"],
+ ["A","Public API completion","spec-120 W6-W7","--accent",["Freeze schemas.py + export openapi.json (day 1, unblocks B)","Album, photos, people, rename, delete album, delete account","Retention sweeper, report route, deploy on Modal, secret scan, close-out run"],"sim_bench/public_api/* · serving/retention.py · serving/modal_app.py · control/models.py · configs/public.yaml","~7.5 days · owns all shared back-end files"],
+ ["B","Website","new spec (to write)","--bad",["Next.js on Vercel, Clerk sign-in","Upload with checks + wait estimate; job page with every state","Album (Best 30 + show more), people, photo detail, delete, privacy + how-it-works pages","Phone layout, both themes; built against a mock of openapi.json until Lane A deploys"],"web/ (new top-level folder) only","~21 days · critical path"],
+ ["C","Picks slice","spec-118 launch part","--accent",["Correct reason on every photo (SIGHTING-149/150)","Best 30 ordering and spread over scenes","Budapest gate + regression albums green"],"sim_bench/pipeline/steps/select_best* · filter_quality* · their face_cluster/ helpers","~2 days · then feeds D"],
+ ["D","Showcase trips","plan step","--accent",["Owner picks 3 trips with a strong top 30","Consent or replace photos of people","Precompute on the GPU; publish as read-only albums"],"scripts/showcase_* (new) · data on R2","~2.5 days + owner time"],
+ ["E","Harden prep","plan step","--accent",["Odd-upload corpus: HEIC, corrupt, huge, 1 photo, 1,000 photos (no photos in git)","Load-test and security scripts (CORS, upload URL scope, abuse)","Run them on the integrated system after M3"],"tests/harden/ · scripts/load_* (new)","~3.5 days prep + 4 on the integrated system"],
+ ["O","Owner","decisions","--warn",["Clerk app, domain name, terms text","Display copies for all photos; trip name at upload","Approve website spec and spec-118 slice; review lane PRs"],"no code","~2 reviews a week is the real limit"]
+];
+document.getElementById("lanes").innerHTML=L.map(function(l){return '<div class="lane" style="--c:var('+l[3]+')"><h3>Lane '+l[0]+' · '+l[1]+' <span class="tag">'+l[2]+'</span></h3><ul>'+l[4].map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul><div class="files">files: '+l[5]+'</div><div class="sub">'+l[6]+'</div></div>';}).join("");
+
+/* ---------- decisions ---------- */
+var D=[
+ ["1","Quality bar for Gate 1","Open: agree before Stage A","Best 30 ≥ 90% kept, Best 10 all kept (13 Nov)","decided"],
+ ["2","Worker host","Modal (4 Oct)","Modal","same"],
+ ["3","Content safety","Open, rec minimal terms + TTL","Invite list, terms + report button, 7-day originals (22 Nov)","decided"],
+ ["4","Agentic layer v1 or v1.5","Drifted, needs a call","v1.5, after launch (22 Nov plan)","decided"],
+ ["5","MVP scope","Open, rec anonymous, no accounts","Accounts with invite list, 1,000 photos, private albums (22 Nov)","reversed"],
+ ["6","GPU in v1","WON'T, reversed 4 Oct","Mandatory; every upload on GPU (28 Nov)","reversed"],
+ ["7","Live DB + storage","—","Neon + R2 (10 Oct); worker writes the DB (6 Nov)","new"],
+ ["8","Order of work","A first","Ship with top 30; Gate 1 after launch (22 Nov)","reversed"],
+ ["9","Public API","Extend existing FastAPI","New small public API; old frozen (22 Nov)","reversed"],
+ ["10","Spend","Budget alarm","$50/month cap, alert 80%, 2 GPU jobs (22 Nov)","new"],
+ ["11","Sign-in","—","Clerk; owner to create the app","new"],
+ ["12","Website","Next.js on Vercel","Same; spec not written","same"],
+ ["—","Open now","—","display copies all or Best 30 · trip name · domain · terms text · 118 slice · showcase trips + consent · close 109/110 · park 102/103/107 P3-4/108 P2/111 · days per week","open"]
+];
+var DC={decided:"p-ok",same:"p-ok",reversed:"p-bad",new:"p-plan",open:"p-warn"};
+document.getElementById("decTable").innerHTML='<tr><th>#</th><th>Decision</th><th>Original roadmap (9 Oct)</th><th>Now</th><th>Change</th></tr>'+D.map(function(r){return '<tr><td class="n">'+r[0]+'</td><td><b>'+r[1]+'</b></td><td>'+r[2]+'</td><td>'+r[3]+'</td><td><span class="pill '+DC[r[4]]+'">'+r[4]+'</span></td></tr>';}).join("");
+
+/* ---------- tabs + mermaid ---------- */
+var dark=document.documentElement.dataset.theme==="dark"||(document.documentElement.dataset.theme!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);
+if(window.mermaid){mermaid.initialize({startOnLoad:false,theme:dark?"dark":"neutral",securityLevel:"loose",flowchart:{htmlLabels:true,curve:"basis"}});}
+var tabs=[].slice.call(document.querySelectorAll("nav.tabs button"));
+function show(id){
+ tabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===id);});
+ [].forEach.call(document.querySelectorAll("section.panel"),function(s){s.hidden=s.id!==id;});
+ try{localStorage.setItem("roadmap-tab",id);}catch(e){}
+ if(location.hash!=="#"+id){history.replaceState(null,"","#"+id);}
+ if(window.mermaid){mermaid.run({querySelector:"#"+id+" pre.mermaid:not([data-processed])"}).catch(function(){});}
+}
+tabs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.tab);});});
+var start=(location.hash||"").slice(1);
+if(!document.getElementById(start)){try{start=localStorage.getItem("roadmap-tab")||"overview";}catch(e){start="overview";}}
+if(!document.getElementById(start))start="overview";
+show(start);
+})();
+</script>
+</body>
+</html>

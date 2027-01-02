@@ -1,0 +1,81 @@
+# Albumify public site limits (spec-120, owner decisions 2026-11-22). Read by sim_bench/public_api/limits.py.
+# Every check here runs before anything is stored or computed.
+
+# One upload (R5)
+max_photos: 1000
+max_file_mb: 25
+max_total_gb: 6
+types: [jpeg, heic, png, webp]
+
+# Per account, per calendar month, UTC (R7)
+albums_per_month: 3
+photos_per_month: 3000
+
+# All public accounts together, per calendar month, UTC (R8). Counted at each upload's estimate when it is
+# completed; an alert is logged when the month passes alert_fraction of the cap.
+spend_cap_dollars: 50
+alert_fraction: 0.8
+
+# Where an upload runs and how long it is expected to take (R6). GPU figures come from configs/serving.yaml.
+# Owner 2026-11-28: every upload runs on the GPU (0 = no CPU path). Modal's 4-CPU worker measured 16.8 s a photo
+# (spec-110 updates) against 0.48 s on the L4, and its function stops at 60 min, so ~200+ photos would not finish.
+gpu_min_photos: 0
+# Modal CPU, only used if gpu_min_photos is raised again: measured speed (spec-110), price an estimate
+cpu_fixed_seconds: 120
+cpu_seconds_per_photo: 16.8
+cpu_dollars_per_hour: 0.20
+# Assumed home upload speed for the wait shown before an upload starts (3-5 GB take 20-40 min, spec risks)
+assumed_upload_mbps: 20
+
+# Signed upload URLs stay valid this long: a 6 GB upload at home speed can take well over an hour
+upload_url_minutes: 180
+
+# Later steps: originals deleted after this many days (R14, W6); jobs running at once (R9, W4)
+retention_days: 7
+max_running: 2
+
+# Album reads (W6a, R10 R11)
+# Full-view copy made at staging, longest edge in px (owner 2026-12-20 choice B; ~0.8 GB per 1,000 photos)
+view_edge: 2048
+# Signed photo links expire after this many minutes
+link_minutes: 60
+# A person with fewer faces than this is listed under "Smaller groups" (never hidden, roadmap 16)
+small_group_faces: 3
+# The Best N sizes the website offers, one button each, and the one shown first (owner 2026-12-19)
+best_sizes: [5, 10, 20, 30, 50]
+best_default: 30
+# Best N takes at most this many photos of one moment while other moments are left (spec-118 AlbumTiers)
+max_per_moment: 2
+# Browser origins allowed to call the API and the R2 bucket (CORS): the website's address once it has one.
+# Development: set ALBUMIFY_SITE_ORIGINS=http://localhost:3000 in the environment, never here.
+site_origins: []
+# Preview deploys: anchor to the team scope, e.g. "^https://albumify-[a-z0-9-]+-<team>\.vercel\.app$"; "" = none
+site_origin_regex: ""
+# Browsers may reuse a CORS answer this long (seconds)
+cors_max_age_s: 3600
+
+# Re-run an album in another style (W6b, R12; roadmap 14). Same photos, a new album, counted against the quota.
+# Allowed only while the originals are kept: rerun_days may not pass retention_days.
+rerun_days: 7
+# The styles a re-run may use: pipeline names of configs/pipeline.yaml (default = with people, minimal = scenes
+# only, no faces). The legacy mediapipe pipeline is not offered.
+rerun_styles: [default, minimal]
+
+# People edits (W6b, R12). A person's name, at most this many characters after spaces are tidied (the database
+# column holds 128); and at most this many groups merged into one in a single request.
+max_name: 80
+max_merge: 100
+
+# Delete (W6c, R13). A deleted album, or a deleted account with all its albums, is hidden at once and can be
+# restored for this many days; then the daily sweep removes its rows, copies, face crops and uploads. A deleted
+# album still counts against the month's quota.
+restore_days: 30
+
+# Album name (T6.7a, owner decision 25): the trip name at upload is optional; empty = the album is named by its
+# photos' dates ("12-19 Jul 2026"). At most this many characters after spaces are tidied (the column holds 128).
+max_album_name: 80
+
+# Reports (W7, R15): a user reports a photo of one of their albums. The reason at most this many characters; at
+# most this many reports per account in 24 hours (bounds what one user can write).
+max_report: 1000
+reports_per_day: 20

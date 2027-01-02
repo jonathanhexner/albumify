@@ -4,6 +4,13 @@
 
 **Status:** Implemented P0–P2 (2026-10-01). P3 (behavioral tier) and P4 (discard-review UX) open.
 
+## 2026-12-04 — Status check against the roadmap (management review)
+
+Roadmap: [ROADMAP](../../ROADMAP.html) · review: [status 2026-12-04](../../docs/project/productization_status_2026-12-04.html) · plan: [productization plan 2026-11-22](../../docs/project/productization_plan_2026-11-22.html).
+
+P0-P2 are in every run. P3/P4 are not on the launch path (productization plan 2026-11-22). Recommendation: park
+P3/P4 until after launch (owner decision pending).
+
 ## How it was verified
 | Increment | Evidence |
 |---|---|

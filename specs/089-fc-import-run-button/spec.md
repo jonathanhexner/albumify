@@ -1,6 +1,6 @@
 # spec-089 — Import an existing run in the FC app Run tab
 
-**Created**: 2026-06-25 · **Status**: In Progress · **Priority**: P2
+**Created**: 2026-06-25 · **Status**: Parked 2026-12-28 (was: In Progress) · **Priority**: P2
 **Source**: user — no way to load an Albumify export (e.g. `results/<album>/face_clustering_<ts>/`)
 into the FC app; the History "Load into analysis tabs" button only appears for runs already in
 the FC history DB, not external exports.

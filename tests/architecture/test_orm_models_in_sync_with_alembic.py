@@ -26,6 +26,7 @@ def test_orm_models_in_sync_with_alembic_head(tmp_path):
 
     cfg = Config(str(alembic_ini_path()))
     cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db}")
+    cfg.attributes["configure_logger"] = False   # SIGHTING-090: fileConfig would disable every existing logger
 
     try:
         command.check(cfg)

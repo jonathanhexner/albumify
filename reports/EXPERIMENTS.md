@@ -98,3 +98,9 @@ Entries below predate the convention; their reports live at the linked legacy lo
 
 - **2026-11-13 Slovakia26 picks review (Gate 1 evidence)** — owner judged every pick, skipped photo and person of K=51 run `52776cc5` (302 picks).
   73% of picks kept; near-duplicates are 47 of 80 drops; the sharpness gate removed 20/20 reviewed photos the owner wants; 4 people right + 1 split + 3 strangers. Report: `reports/2026-11-13_slovakia26_picks_review/report.html`.
+
+- **2027-01-01 Gate 1 baseline (spec-125)** — score any run against the owner's labels; Slovakia26 run 52776cc5 + blind agent review of its Best 30.
+  Best 10 10/10, Best 30 28/30, all 219/299: Gate 1 passes on Slovakia; agent agrees 27/30, caught both owner drops. Report: `reports/2027-01-01_gate1_baseline/report.html`.
+
+- **2027-01-02 Recorded albums of the 3 trips (Slovakia, Germany, Budapest)** — one real album per trip, recorded exactly as the public album API (spec-120) returns it, with its images, as the website's recorded feed (owner decision 30).
+  All 3 pass (photos + people non-empty, Best 10/30 full, 3,272 images present): Slovakia 336 picks / 715, Germany 387 / 788 (Modal GPU, $0.65), Budapest 46 / 122 (this PC). Local RAM++ crashes at random (SIGHTING-127); the L4 estimate is ~1.7x low with a cold cache. Report: `reports/2027-01-02_recorded_albums/report.html`.

@@ -1,6 +1,6 @@
 # spec-079 — Albumify onto the Face-Clustering-v2 Shared Core
 
-Status: **In Progress**
+Status: **Parked 2026-12-28 (was: In Progress)**
 Owner: Jonathan Hexner
 Created: 2026-06-05 · Refocused 2026-06-19 onto Track A (execution/config)
 

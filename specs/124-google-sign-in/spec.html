@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-124--google-sign-in-that-lets-you-choose-the-account"
+id="toc-spec-124--google-sign-in-that-lets-you-choose-the-account">spec-124
+— Google sign-in that lets you choose the account</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-requirements" id="toc-2-requirements">2.
+Requirements</a></li>
+<li><a href="#3-plan" id="toc-3-plan">3. Plan</a></li>
+<li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
+diagram</a></li>
+<li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
+<li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
+files</a></li>
+<li><a href="#decisions-risks-non-goals"
+id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="spec-124--google-sign-in-that-lets-you-choose-the-account">spec-124
+— Google sign-in that lets you choose the account</h1>
+<p><strong>Status:</strong> In Progress · <strong>Created:</strong>
+2026-12-28 · <strong>Roadmap:</strong> Stage C (before spec-122 W1) ·
+<strong>Resolves:</strong> SIGHTING-165</p>
+<p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
+
+<h2 id="1-objective">1. Objective</h2>
+<p>"Continue with Google" must always let the person pick which Google
+account to use, and must never show "Access blocked". Today Clerk signs
+in with whichever account the browser has open and uses Clerk's shared
+test client, which Google blocks. A script checks this against the real
+Clerk app in seconds, so the website (spec-122) starts on a sign-in we
+know works.</p>
+<h2 id="2-requirements">2. Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Status</th>
+<th>Requirement</th>
+<th>How we know it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>◐ partly done</td>
+<td>Google is always asked to show the account picker: the redirect to
+Google carries <code>prompt=select_account</code></td>
+<td><code>tests/public_api/test_signin_probe.py::ut_Judge::test_no_account_picker_is_a_problem</code>;
+real: <code>scripts/check_google_signin.py</code> prints
+<code>PASS account picker</code></td>
+</tr>
+<tr>
+<td>R2</td>
+<td>◐ partly done</td>
+<td>Sign-in uses Albumify's own Google client, not Clerk's shared one:
+the redirect's <code>client_id</code> equals
+<code>google_client_id</code> in <code>configs/signin.yaml</code></td>
+<td><code>ut_Judge::test_another_client_id_is_a_problem</code>; real:
+the script prints <code>PASS own Google client</code></td>
+</tr>
+<tr>
+<td>R3</td>
+<td>◐ partly done</td>
+<td>Google comes back to our Clerk app: the redirect's
+<code>redirect_uri</code> is on the Clerk host of
+<code>clerk_issuer</code></td>
+<td><code>ut_Judge::test_a_foreign_redirect_uri_is_a_problem</code>;
+real: the script prints <code>PASS returns to Clerk</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>● done</td>
+<td>Only the basic scopes are asked for (<code>openid</code>,
+<code>email</code>, <code>profile</code>), so Google needs no app review
+and work accounts are not refused for scope</td>
+<td><code>ut_Judge::test_extra_scopes_are_a_problem</code>; real: the
+script prints <code>PASS basic scopes</code></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>● done</td>
+<td>Google and email sign-in (a link or a one-time code) are both
+switched on in the Clerk app: email is the way in when Google refuses an
+account</td>
+<td><code>ut_Judge::test_email_link_off_is_a_problem</code>,
+<code>ut_Judge::test_an_email_code_also_counts</code>; real: the script
+prints <code>PASS Google on</code>,
+<code>PASS email sign-in on</code></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>● done</td>
+<td>The check needs no secret: only the public issuer and the public
+client id; the Google client secret lives only in the Clerk dashboard,
+never in the repo</td>
+<td><code>ut_NoSecrets::test_no_google_client_secret_in_the_repo</code>;
+review of <code>configs/signin.yaml</code></td>
+</tr>
+<tr>
+<td>R7</td>
+<td>● done</td>
+<td>Every failure is named in plain ASCII and the script exits 1; Clerk
+unreachable or answering oddly is a failure, never a pass</td>
+<td><code>ut_Probe::test_clerk_unreachable_fails</code>,
+<code>ut_Probe::test_an_odd_answer_fails</code>,
+<code>ut_Cli::test_exit_code_and_ascii_output</code></td>
+</tr>
+<tr>
+<td>R8</td>
+<td>○ planned</td>
+<td>Google's consent screen is published ("In production"), so a Google
+account that is not on a test list can sign in</td>
+<td>real: owner signs in with a second personal account not on any list
+(updates.md)</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>○ planned</td>
+<td>With two Google accounts open in one browser, the picker shows both,
+and each becomes its own Clerk user</td>
+<td>real: owner, two accounts, Clerk dashboard Users shows two users
+(updates.md)</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>○ planned</td>
+<td>A work or school account either signs in, or Google shows its
+admin's message; in both cases email sign-in still lets that address
+in</td>
+<td>real: owner, one work account (updates.md)</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>○ planned</td>
+<td>The website keeps all of this: spec-122's sign-in test runs the same
+judge on the site's own Google button</td>
+<td>spec-122 R1 check <code>web/tests/e2e/signin.spec.ts</code> (pointer
+added to spec-122)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of done:</strong> the script passes on the real
+Clerk app, R8-R10 are recorded with the owner's real accounts, unit
+tests green, REVIEW.md with no High. Cost: none (Google sign-in client
+and Clerk free plan). Data: no existing users to move (no public
+sign-ups yet).</p>
+<h2 id="3-plan">3. Plan</h2>
+<pre class="mermaid"><code>flowchart TD
+  S1[&quot;&lt;b&gt;● W1: Probe and judge&lt;/b&gt;&lt;br/&gt;&lt;i&gt;sim_bench/public_api/signin_probe.py (new), configs/signin.yaml (new)&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R2 R3 R4 R5 R6 R7&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;● W2: Script&lt;/b&gt;&lt;br/&gt;&lt;i&gt;scripts/check_google_signin.py (new)&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R7&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;○ W3: Owner switches it on&lt;/b&gt;&lt;br/&gt;&lt;i&gt;Google Cloud console: client + published consent screen; Clerk dashboard: own credentials, account picker&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R1 R2 R3 R4 R5 on the real app&quot;}}
+  C3 --&gt; S4[&quot;&lt;b&gt;○ W4: Two-account trial&lt;/b&gt;&lt;br/&gt;&lt;i&gt;owner&#39;s browser, Clerk Account Portal&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R8 R9 R10&quot;}}
+  C4 --&gt; S5[&quot;&lt;b&gt;○ W5: Hand over to the website&lt;/b&gt;&lt;br/&gt;&lt;i&gt;specs/122-public-website/spec.md&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R11&quot;}}
+  classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
+  classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
+  classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
+  class S1,S2 done
+  class S3,S4,S5 todo
+  class C1,C2,C3,C4,C5 check</code></pre>
+<h2 id="4-class-diagram">4. Class diagram</h2>
+<pre class="mermaid"><code>classDiagram
+  direction TB
+  class SignInConfig {
+    ✚ clerk_issuer: str
+    ✚ google_client_id: str
+    ✚ load(path) SignInConfig
+  }
+  class GoogleRedirect {
+    ✚ client_id: str
+    ✚ prompt: str
+    ✚ redirect_uri: str
+    ✚ scopes: List~str~
+    ✚ parse(url) GoogleRedirect
+  }
+  class ProbeResult {
+    ✚ passed: List~str~
+    ✚ problems: List~str~
+    ✚ ok: bool
+  }
+  class GoogleSignInProbe {
+    ✚ config: SignInConfig
+    ✚ calc() ProbeResult
+    ✚ environment() dict
+    ✚ google_redirect() GoogleRedirect
+    ✚ judge(env, redirect) ProbeResult
+  }
+  class AuthVerifier {
+    +issuer: str
+    verify(token) Claims
+  }
+  GoogleSignInProbe --&gt; SignInConfig
+  GoogleSignInProbe --&gt; GoogleRedirect
+  GoogleSignInProbe --&gt; ProbeResult
+  SignInConfig ..&gt; AuthVerifier : same issuer
+  style SignInConfig fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style GoogleRedirect fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ProbeResult fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style GoogleSignInProbe fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AuthVerifier fill:#F1F3F2,stroke:#8A948F</code></pre>
+<h2 id="5-new-files">5. New files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Methods</th>
+<th>Attributes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/public_api/signin_probe.py</code></td>
+<td><code>SignInConfig</code>, <code>GoogleRedirect</code>,
+<code>ProbeResult</code>, <code>GoogleSignInProbe</code></td>
+<td>ask the real Clerk app (its public Frontend API) where "Continue
+with Google" sends a person, and judge that link</td>
+<td><code>load</code>, <code>parse</code>, <code>calc</code>,
+<code>environment</code>, <code>google_redirect</code>,
+<code>judge</code></td>
+<td><code>clerk_issuer</code>, <code>google_client_id</code>,
+<code>client_id</code>, <code>prompt</code>, <code>redirect_uri</code>,
+<code>scopes</code>, <code>passed</code>, <code>problems</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>configs/signin.yaml</code></td>
+<td>—</td>
+<td>the public Clerk issuer and Albumify's public Google client id (no
+secrets)</td>
+<td>—</td>
+<td><code>clerk_issuer</code>, <code>google_client_id</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>scripts/check_google_signin.py</code></td>
+<td>—</td>
+<td>one command: print PASS / FAIL per check, exit 1 on any failure</td>
+<td><code>main</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>specs/124-google-sign-in/brief.html</code></td>
+<td>—</td>
+<td>layered brief with the owner's click-by-click steps for Google Cloud
+and Clerk</td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-modified-files">6. Modified files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>Today</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>specs/122-public-website/spec.md</code></td>
+<td>R1</td>
+<td>Clerk sign-in (Google + email link), no check of where Google sends
+the person</td>
+<td>R1 also runs the spec-124 judge on the site's Google button</td>
+<td>R11</td>
+<td></td>
+</tr>
+<tr>
+<td><code>docs/project/SIGHTINGS.md</code></td>
+<td>—</td>
+<td>—</td>
+<td>SIGHTING-165: no account picker, "Access blocked"</td>
+<td>R1 R2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ROADMAP.md</code></td>
+<td>Specs table, Current position</td>
+<td>no spec-124</td>
+<td>row for 124, before spec-122 W1</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
+<ul>
+<li><strong>Decision:</strong> the check reads Clerk's public Frontend
+API (the same calls Clerk's own sign-in button makes); no browser, no
+Google login, so it runs in seconds and in CI.</li>
+<li><strong>Decision:</strong> the account picker is Clerk's "Always
+show account selector prompt" setting on the Google connection; our own
+Google client is required for production anyway.</li>
+<li><strong>Risk:</strong> a work account's admin can still refuse
+outside apps; Albumify cannot override that. R10 makes the email link
+the way in.</li>
+<li><strong>Risk:</strong> Clerk can change its Frontend API answer; the
+probe then fails loudly (R7), never passes silently.</li>
+<li><strong>Non-goal:</strong> Apple or Microsoft sign-in; building the
+website's sign-in page (spec-122 W1).</li>
+</ul>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

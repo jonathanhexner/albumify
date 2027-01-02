@@ -35,6 +35,7 @@ def _context(images):
         geo_metadata={img["a.jpg"]: t(12), img["b.jpg"]: t(13), img["c.jpg"]: t(9),
                       img["d.jpg"]: t(15)},
         selected_images=[img["a.jpg"], img["c.jpg"]],
+        near_dup_of={img["b.jpg"]: img["a.jpg"]},          # select_best's similarity check (spec-118 R14)
         scene_cluster_labels={img["a.jpg"]: 4, img["b.jpg"]: 4, img["c.jpg"]: 1, img["d.jpg"]: 2},
         set_aside=[{"image": img["s.jpg"], "reason": "screenshot (filename)"}],
         composite_scores={img["a.jpg"]: 0.8, img["b.jpg"]: 0.5, img["c.jpg"]: 0.7,
@@ -63,7 +64,13 @@ def stage_fake_album(store, job_id: str) -> None:
     store.write_input_manifest(job_id, keys)
 
 
-def fake_pipeline(images, plan, **_):
+def fake_pipeline(images, plan, on_step_start=None, on_step=None, **_):
+    """Runs no step, but reports each planned step through the executor's hooks, as a real run does."""
+    for i, name in enumerate(plan.steps):
+        if on_step_start:
+            on_step_start(i, name, list(plan.steps))
+        if on_step:
+            on_step(SimpleNamespace(step_name=name, success=True, duration_ms=1, error_message=None))
     return _context(images), SimpleNamespace(success=True, total_duration_ms=1.0, failed_step=None,
                                            error_message=None, step_results=[])
 

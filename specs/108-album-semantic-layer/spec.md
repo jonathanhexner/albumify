@@ -1,6 +1,6 @@
 # spec-108 — Album Semantic Layer (theme · captions · semantic scene clustering)
 
-**Status:** In Progress — 2026-10-01. **P0 (semantic tags) DONE** (reuses cached `ram_tags`, no second
+**Status:** Parked 2026-12-28 (was: In Progress) — 2026-10-01. **P0 (semantic tags) DONE** (reuses cached `ram_tags`, no second
 RAM++ pass → `context.semantic_tags`). **VLM decision: MiniCPM-V 4.5 local** (chosen 2026-10-01 for
 $0/token + privacy — strangers' photos never leave the box). **P1 theme: tag-based baseline DONE**
 (pure, reuses P0 facets, validated). **VLM-backed tiers (richer theme, captions P2, relevance P3)

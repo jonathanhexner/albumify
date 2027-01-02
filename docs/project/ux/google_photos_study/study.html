@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Photos Yardstick</title>
+<meta name="description" content="How Google Photos does Albumify's jobs, the personas and 12-task script agent testers use, the parity scorecard, and where mock v7 falls short.">
+<style>
+:root{
+  --bg:#f7f5f1; --surface:#ffffff; --ink:#1d1a16; --muted:#5d564c; --line:#e2ddd4;
+  --accent:#2457c5; --good:#2f7d46; --goodbg:#e4f3e8; --bad:#b3261e; --badbg:#fbe6e4; --warn:#8a5a00; --warnbg:#fbf0d9;
+  --code:#f0ece5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151412; --surface:#1e1c19; --ink:#ece8e1; --muted:#aaa296; --line:#35312b;
+    --accent:#8fb0ff; --good:#7fd19a; --goodbg:#1c3324; --bad:#ff9d94; --badbg:#3a1d1a; --warn:#f0c46a; --warnbg:#35290f;
+    --code:#2a2723;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151412; --surface:#1e1c19; --ink:#ece8e1; --muted:#aaa296; --line:#35312b;
+  --accent:#8fb0ff; --good:#7fd19a; --goodbg:#1c3324; --bad:#ff9d94; --badbg:#3a1d1a; --warn:#f0c46a; --warnbg:#35290f;
+  --code:#2a2723;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:8px 0 6px}
+h2{font-size:22px;margin:40px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:22px 0 8px}
+p,li{max-width:72ch}
+.lede{color:var(--muted);margin:0 0 14px}
+a{color:var(--accent)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+nav.toc a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);text-decoration:none;color:var(--ink);font-size:14px;min-height:36px;display:inline-flex;align-items:center}
+.floor{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.floor b{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{color:var(--muted);font-size:13.5px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--code);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.p{color:var(--good);background:var(--goodbg);padding:1px 7px;border-radius:6px;font-weight:600;white-space:nowrap}
+.f{color:var(--bad);background:var(--badbg);padding:1px 7px;border-radius:6px;font-weight:600;white-space:nowrap}
+.s{color:var(--bad);font-weight:700}
+.m{color:var(--warn);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-all}
+.flows{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:860px){.flows{grid-template-columns:1fr 1fr}}
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto}
+.flow h3{margin:0 0 6px}
+.flow p{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.mermaid{text-align:center}
+.personas{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:760px){.personas{grid-template-columns:repeat(3,1fr)}}
+.persona{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.persona h3{margin:0 0 4px}
+.persona q{color:var(--muted);font-style:italic}
+ul.files{padding-left:18px}
+footer{margin-top:40px;color:var(--muted);font-size:13px}
+.themebtn{float:right;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<button class="themebtn" id="tb" type="button" aria-label="Switch light or dark">Light / dark</button>
+<p class="lede">Albumify website · UI yardstick · 2027-01-01 · ROADMAP decision 34</p>
+<h1>Google Photos is the bar</h1>
+<p class="lede">How Google Photos does each job Albumify does, turned into 3 personas, a 12-task test script with Google's tap counts, a scorecard for each agent round, and an honest walk of mock v7.</p>
+<div class="floor"><b>Owner's floor:</b> "I'm not accepting anything worse." No Albumify task may take more taps than Google Photos, hit a dead end, or be less clear. A round passes only if every task, for every persona and device, meets all three.</div>
+
+<nav class="toc" aria-label="Sections">
+<a href="#verdict">Verdict</a><a href="#tasks">Tasks + baselines</a><a href="#flows">Key flows</a><a href="#gaps">Mock v7 gaps</a><a href="#personas">Personas</a><a href="#study">Google study</a><a href="#files">Files</a>
+</nav>
+
+<h2 id="verdict">Verdict on mock v7</h2>
+<div class="stats">
+<div class="stat"><b>5 / 12</b><span>tasks fail on phone (T2 T4 T8 T9 T10)</span></div>
+<div class="stat"><b>5 / 12</b><span>tasks fail on desktop (T4 T8 T9 T10 T11)</span></div>
+<div class="stat"><b>3</b><span>dead ends: Save photo, Save Best N, Restore</span></div>
+<div class="stat"><b>25 / 40</b><span>Nielsen heuristic score (one reviewer)</span></div>
+</div>
+<p>Where Albumify already wins: opening an album (1 tap vs 3), "why this photo" on open (1 vs 2), fixing faces (2-3 vs 4, with Undo, which Google lacks for merges), Left out (2-3 vs 3-4), and a progress screen with steps, time left and "You can close this page".</p>
+
+<h2 id="tasks">The 12 tasks and Google's tap counts</h2>
+<p>Counts: every tap, click, key or gesture = 1; typing a field = 1; the file picker is left out on both sides. Google counts are reconstructed from its help-page steps (≈ = nearest job).</p>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Task</th><th>GP phone</th><th>GP desktop</th><th>Mock v7 phone</th><th>Mock v7 desktop</th></tr></thead>
+<tbody>
+<tr><td>T1</td><td>Open newest trip, browse to the end</td><td>3</td><td>2</td><td><span class="p">1</span></td><td><span class="p">1</span></td></tr>
+<tr><td>T2</td><td>Photo, next two, back</td><td>4 (swipes)</td><td>4 (arrows, Esc)</td><td><span class="f">4, no swipe</span></td><td><span class="p">4</span></td></tr>
+<tr><td>T3</td><td>Why picked + when taken</td><td>2</td><td>2</td><td><span class="p">1</span></td><td><span class="p">1</span></td></tr>
+<tr><td>T4</td><td>See who was there, open a person</td><td>3</td><td>2</td><td><span class="f">4</span></td><td><span class="f">3</span></td></tr>
+<tr><td>T5</td><td>Rename to Anna</td><td>3</td><td>3</td><td><span class="p">3</span></td><td><span class="p">3</span></td></tr>
+<tr><td>T6</td><td>Merge two groups</td><td>5 (1 per suggestion)</td><td>5</td><td><span class="p">4-5*</span></td><td><span class="p">4-5*</span></td></tr>
+<tr><td>T7</td><td>Fix a wrong photo; remove a statue group</td><td>4 ; ≈5</td><td>≈5</td><td><span class="p">2-3 ; 2*</span></td><td><span class="p">2-3 ; 2*</span></td></tr>
+<tr><td>T8</td><td>Save one photo</td><td>3</td><td>2 (Shift+D)</td><td><span class="f">dead end</span></td><td><span class="f">dead end</span></td></tr>
+<tr><td>T9</td><td>Save Best 30</td><td>≈33 Android, ≈90 iOS</td><td>2 (Download all)</td><td><span class="f">dead end</span></td><td><span class="f">dead end</span></td></tr>
+<tr><td>T10</td><td>Delete, restore, say how long</td><td>≈7</td><td>≈5</td><td><span class="f">4 + dead end</span></td><td><span class="f">4 + dead end</span></td></tr>
+<tr><td>T11</td><td>Upload 200, follow to Ready</td><td>≈4 (auto backup)</td><td>2 + picker</td><td><span class="p">4 + picker</span></td><td><span class="f">3 + picker</span></td></tr>
+<tr><td>T12</td><td>Left out: put one back</td><td>≈4 (Archive)</td><td>≈3</td><td><span class="p">3-4*</span></td><td><span class="p">2*</span></td></tr>
+<tr><td></td><td><b>Sum (Google)</b></td><td><b>75</b></td><td><b>36</b></td><td colspan="2">Target: ≤ 42 phone, ≤ 35 desktop</td></tr>
+</tbody></table></div>
+<p style="font-size:13.5px;color:var(--muted)">* Reachable only with album data. Opened from the repo, the mock has none, so these were scored from its code (gap G6).</p>
+
+<h2 id="flows">Key flows: Google today vs what Albumify must do</h2>
+<div class="flows">
+<div class="flow"><h3>T8 Save one photo</h3>
+<pre class="mermaid">
+flowchart LR
+  subgraph V7["Mock v7"]
+    c1[Grid] -->|tap| c2[Photo] -.->|no Save button| c3[Dead end]
+  end
+  subgraph AL["Albumify target: 2"]
+    b1[Grid] -->|tap| b2[Photo] -->|Save| b4((Saved))
+  end
+  subgraph GP["Google Photos: 3"]
+    a1[Grid] -->|tap| a2[Photo] -->|tap ⋮| a3[More] -->|Download| a4((Saved))
+  end
+</pre><p>Fix G1: a visible Save in the photo bar, plus Shift+D on desktop.</p></div>
+
+<div class="flow"><h3>T10 Delete and restore</h3>
+<pre class="mermaid">
+flowchart LR
+  subgraph V7["Mock v7"]
+    c1[Album ⋯] --> c2[Delete] --> c3["Type name: removed for good"] -.-> c4[No restore]
+  end
+  subgraph AL["Albumify target: ≤ 5"]
+    b1[Album ⋯] -->|Delete| b2["Moved to Deleted · Undo"] --> b3[Albums: Deleted until 31 Jan] -->|Restore| b4((Back))
+  end
+  subgraph GP["Google Photos: ≈7 phone"]
+    a1[Select] -->|Trash| a2[Snackbar Undo] --> a3[Collections] --> a4[Trash] -->|hold| a5[Restore] --> a6((Back))
+  end
+</pre><p>Fix G3: soft delete with Undo and a Deleted list; type the name only for "delete for good now".</p></div>
+
+<div class="flow"><h3>T2 Browse photos on phone</h3>
+<pre class="mermaid">
+flowchart LR
+  subgraph V7["Mock v7: 4, buttons only"]
+    c1[Grid] -->|tap| c2[Photo] -->|tap ›| c3[Next] -->|tap ›| c4[Next] -->|tap X| c5((Grid))
+  end
+  subgraph GP["Google Photos: 4"]
+    a1[Grid] -->|tap| a2[Photo] -->|swipe| a3[Next] -->|swipe| a4[Next] -->|back or swipe down| a5((Grid))
+  end
+</pre><p>Same count, but a missing pattern: Maya swipes and nothing happens (G4).</p></div>
+
+<div class="flow"><h3>T4 Open a person</h3>
+<pre class="mermaid">
+flowchart LR
+  subgraph V7["Mock v7: 4 phone, 3 desktop"]
+    c1[Albums] --> c2[Album] -->|scroll to the end| c3[People tab] --> c4((Person))
+  end
+  subgraph AL["Albumify target: 2"]
+    b1[Albums] --> b2[Album with face strip] --> b4((Person))
+  end
+  subgraph GP["Google Photos: 3 phone, 2 desktop"]
+    a1[Home] --> a2[Collections] --> a3[People and pets] --> a4((Person))
+  end
+</pre><p>Fix G5 (sticky album bar on phone) and G7 (face strip at the top of the album).</p></div>
+
+<div class="flow"><h3>T11 Upload and wait (Spotify lesson)</h3>
+<pre class="mermaid">
+flowchart LR
+  a[Choose photos] --> b[Checks pass, cost line] --> c[Sending: time left, Stop] --> d["Waiting: 2 albums ahead"] --> e[Choosing: step 4 of 7] --> f((Ready: Open the album))
+  c -. phone locked .-> c2[Carries on by itself] --> d
+</pre><p>One state word + a reason + one action at every stage; never a spinner without a time. Start sending on pick to lose the extra click (G8).</p></div>
+
+<div class="flow"><h3>T6 Same person? (Facebook + Google lesson)</h3>
+<pre class="mermaid">
+flowchart LR
+  a[Needs a look card] --> b{"Is this Anna?"}
+  b -->|Yes| c((Merged, Undo))
+  b -->|No| d((Kept apart))
+  b -->|Skip| e((Ask later))
+</pre><p>One tap per small group, matching Google's Same / Different / Not sure cards (G13).</p></div>
+</div>
+
+<h2 id="gaps">Mock v7 gaps, ranked</h2>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Severity</th><th>Gap</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>G1</td><td class="s">serious</td><td>No Save in the photo view (T8)</td><td>Save button + Shift+D: 2 taps, beats Google's 3</td></tr>
+<tr><td>G2</td><td class="s">serious</td><td>"Download album" opens the mock's questions panel (T9)</td><td>"Save Best 30" in the album header; ZIP on desktop, one file each on phone</td></tr>
+<tr><td>G3</td><td class="s">serious</td><td>Delete says "removed for good"; no Undo, Deleted list or Restore; contradicts the 30-day restore (T10)</td><td>Soft delete with Undo + Deleted section + Restore; fix the Account copy</td></tr>
+<tr><td>G4</td><td class="s">serious</td><td>Phone photo view can't be swiped (T2)</td><td>Swipe, swipe down to close, pinch, tap to hide the bars</td></tr>
+<tr><td>G5</td><td class="s">serious</td><td>Phone album header and Photos · People · Left out bar scroll away (T4, T12)</td><td>Make both sticky, as R7 says</td></tr>
+<tr><td>G6</td><td class="s">serious (testing)</td><td>Repo mock has no album data: merge, not a person, Left out can't be reached</td><td>Drawn-data album using the same code paths</td></tr>
+<tr><td>G7</td><td class="m">minor</td><td>Desktop person is 3 clicks vs 2</td><td>Face strip on the album page</td></tr>
+<tr><td>G8</td><td class="m">minor</td><td>Upload has an extra "Make album" click</td><td>Start on pick with an inline Cancel</td></tr>
+<tr><td>G9</td><td class="m">minor</td><td>Controls of 22-40 px</td><td>44 px minimum</td></tr>
+<tr><td>G10</td><td class="m">minor</td><td>"GPU", "Choose again on the GPU", "queued behind 0"</td><td>Plain words: "Re-run in another style", "Your album is next"</td></tr>
+<tr><td>G11-G20</td><td class="m">minor</td><td>One photo per row on phone; hover-only "+ Add back"; no same/different card; no name suggestions; missing error states; Best 10/30/All vs 5-50; phone upload words; no <code>i</code>/Shift+D; no viewport tag (mock only); "no sharing link" vs spec-123</td><td>See mock_v7_gaps.md</td></tr>
+</tbody></table></div>
+
+<h2 id="personas">Personas</h2>
+<div class="personas">
+<div class="persona"><h3>P1 Maya, 24</h3><p>First-timer on an iPhone mini, one hand, patchy 4G. 180 photos from a Lisbon weekend. Wants 20 to post, fast. 10 seconds of patience per screen.</p><q>Why can't I just swipe?</q></div>
+<div class="persona"><h3>P2 Dan, 41</h3><p>Busy parent with 800 photos from two phones. Android to browse, a laptop to upload and save. Wants Best 30 to send to the grandparents tonight and the kids' faces grouped right.</p><q>I don't have time to click 30 times.</q></div>
+<div class="persona"><h3>P3 Ruth, 58</h3><p>Careful and privacy-minded, on a laptop. Reads every word. Wants to know what is kept, who sees it, and to delete it all, with no contradictions.</p><q>So is it deleted or isn't it?</q></div>
+</div>
+
+<h2 id="study">What Google Photos teaches (short)</h2>
+<div class="tw"><table>
+<thead><tr><th>Job</th><th>Google's pattern and words</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Browse</td><td>Collections → Albums; dense grid; swipe in the viewer; Esc and arrows on the web</td><td><a href="https://support.google.com/photos/answer/6128849?hl=en">6128849</a>, <a href="https://9to5google.com/2025/08/25/google-photos-viewer-redesign-android/">viewer 2025</a></td></tr>
+<tr><td>Info</td><td>Swipe up "About" / <code>i</code> panel: date, map, People &amp; Pets (editable), camera</td><td><a href="https://9to5google.com/2022/07/20/google-photos-how-to-check-an-images-data/">9to5Google</a></td></tr>
+<tr><td>People</td><td>"Add a name"; merge by naming + "Yes"; "Same / Different / Not sure" cards; "Remove results"; merges can't be undone</td><td><a href="https://support.google.com/photos/answer/6128838?hl=en&amp;co=GENIE.Platform%3DAndroid">6128838</a></td></tr>
+<tr><td>Save</td><td>⋮ → "Download"; Shift+D; album ⋮ → "Download all" (ZIP); phone weak for many</td><td><a href="https://support.google.com/photos/answer/7652919?hl=en&amp;co=GENIE.Platform%3DDesktop">7652919</a></td></tr>
+<tr><td>Delete</td><td>2 taps + Undo; Trash keeps everything 30 days (since Sept 2026); "Restore"</td><td><a href="https://support.google.com/photos/answer/6128858?hl=en">6128858</a>, <a href="https://9to5google.com/2026/09/08/google-photos-trash-bin-now-deletes-media-after-30-days-down-from-60-days/">30-day change</a></td></tr>
+<tr><td>Upload</td><td>"Upload" → "Computer" or drag; bottom-left panel with time left and "Stop"; phone backup states ("Backing up photos", "Backup paused", "Waiting for Wi-Fi")</td><td><a href="https://9to5google.com/2023/09/26/google-photos-upload-web-ui/">web upload</a>, <a href="https://support.google.com/photos/answer/6174018?hl=en">6174018</a></td></tr>
+<tr><td>Spotify</td><td>A wait is a named state with a reason and one way out ("Waiting", "Download all with mobile data")</td><td><a href="https://support.spotify.com/us/article/listen-offline/">Listen offline</a></td></tr>
+<tr><td>Facebook</td><td>Tag review: approve or ignore each tag; "Remove tag" in 3 taps; no face suggestions since Nov 2021</td><td><a href="https://about.fb.com/news/2021/11/update-on-use-of-face-recognition/">Meta 2021</a></td></tr>
+</tbody></table></div>
+<p style="font-size:13.5px;color:var(--muted)">Public sources only; no Google account used and no Google screenshots copied. Tap counts are reconstructed from help-page steps; six wordings need a real-device check before round 1 (listed at the end of study.md).</p>
+
+<h2 id="files">Files</h2>
+<ul class="files">
+<li><a href="study.md">study.md</a>: the full Google Photos study, jobs (a)-(l), Spotify, Facebook, with sources</li>
+<li><a href="personas.md">personas.md</a>: the three personas and how to play them</li>
+<li><a href="tasks.md">tasks.md</a>: the 12-task script, start states, success conditions, baselines</li>
+<li><a href="scorecard_template.md">scorecard_template.md</a>: one sheet per round, and the pass rule</li>
+<li><a href="mock_v7_gaps.md">mock_v7_gaps.md</a>: the v7 walk, per task, with gaps G1-G20 ranked</li>
+<li>Screenshots: <code>D:\sim-bench-117\docs\project\ux\google_photos_study\screenshots\</code> (drawn placeholders only; untracked)</li>
+</ul>
+<footer>Made 2027-01-01 for the Albumify website (spec-122). The mock walked is docs/project/website_mock.html v7.</footer>
+</main>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
+const root=document.documentElement;
+try{const t=localStorage.getItem("gp-theme");if(t)root.dataset.theme=t;}catch(e){}
+function isDark(){const t=root.dataset.theme;if(t)return t==="dark";return matchMedia("(prefers-color-scheme: dark)").matches;}
+const src=[...document.querySelectorAll(".mermaid")].map(e=>e.textContent);
+async function draw(){
+  document.querySelectorAll(".mermaid").forEach((e,i)=>{e.removeAttribute("data-processed");e.textContent=src[i];});
+  mermaid.initialize({startOnLoad:false,theme:isDark()?"dark":"neutral",securityLevel:"strict",flowchart:{useMaxWidth:true}});
+  await mermaid.run({querySelector:".mermaid"});
+}
+draw();
+document.getElementById("tb").addEventListener("click",()=>{root.dataset.theme=isDark()?"light":"dark";try{localStorage.setItem("gp-theme",root.dataset.theme);}catch(e){}draw();});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(!root.dataset.theme)draw();});
+</script>
+</body>
+</html>

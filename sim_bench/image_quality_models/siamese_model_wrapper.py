@@ -7,6 +7,7 @@ from typing import Dict
 import torch
 
 from sim_bench.image_quality_models.checkpoint_io import load_checkpoint
+from sim_bench.model_hub.models_dir import resolve_model
 import torch.nn.functional as F
 
 from sim_bench.image_quality_models.base_model import BaseQualityModel
@@ -30,7 +31,8 @@ class SiameseQualityModel(BaseQualityModel):
         """
         super().__init__(name='Siamese-E2E', device=device)
         
-        checkpoint = load_checkpoint(checkpoint_path, device)  # portable: Windows-pickled paths OK on Linux
+        # SIGHTING-167: a relative path is under the models folder; portable: Windows-pickled paths OK on Linux
+        checkpoint = load_checkpoint(resolve_model(checkpoint_path), device)
         self.config = checkpoint['config']
         
         # Create model
@@ -81,6 +83,6 @@ class SiameseQualityModel(BaseQualityModel):
     @classmethod
     def from_config(cls, config: Dict) -> 'SiameseQualityModel':
         """Create from config dict."""
-        checkpoint_path = Path(config['checkpoint'])
+        checkpoint_path = Path(config['checkpoint']).resolve()  # benchmark configs: relative to the cwd
         device = config.get('device', 'cpu')
         return cls(checkpoint_path, device)

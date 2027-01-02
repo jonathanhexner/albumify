@@ -1,0 +1,12 @@
+# Google sign-in through Clerk (spec-124). Both values are PUBLIC: the issuer is in every sign-in token and the
+# Google client id is shown to every visitor by Google. The Google client SECRET goes only into the Clerk dashboard
+# (SSO connections -> Google -> Use custom credentials), never into this repo.
+# Read by sim_bench/public_api/signin_probe.py; CLERK_ISSUER / GOOGLE_CLIENT_ID in the environment win.
+
+# Clerk app's issuer, e.g. https://<name>.clerk.accounts.dev (development) or https://clerk.<domain> (production).
+# The same value as CLERK_ISSUER in the Modal secret albumify-cloud.
+clerk_issuer: "https://mighty-tuna-4814.clerk.accounts.dev"
+
+# Albumify's own Google OAuth client id (Google Cloud console -> APIs & Services -> Credentials), ends in
+# .apps.googleusercontent.com
+google_client_id: ""

@@ -122,7 +122,7 @@ class TestRuleBasedIntegration:
 
 
 class TestScoreIQACacheVersion:
-    def test_cache_model_name_is_v2(self):
+    def test_cache_model_name_is_v3(self):
         """spec-098: cache key must NOT be the v1 name, or stale pre-noise scores
         (raw Laplacian, no noise component) would silently be served (spec-079 class)."""
         from sim_bench.pipeline.steps.score_iqa import ScoreIQAStep
@@ -131,4 +131,4 @@ class TestScoreIQACacheVersion:
         ctx = PipelineContext()
         ctx.image_paths = ["dummy.jpg"]
         cache_cfg = ScoreIQAStep()._get_cache_config(ctx, {})
-        assert cache_cfg["model_name"] == "rule_based_v2"
+        assert cache_cfg["model_name"] == "rule_based_v3"   # SIGHTING-170: v2 zeroed sharp 768 px photos

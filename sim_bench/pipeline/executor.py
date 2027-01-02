@@ -12,6 +12,7 @@ from sim_bench.pipeline.context import PipelineContext
 from sim_bench.pipeline.config import PipelineConfig
 from sim_bench.pipeline.registry import StepRegistry
 from sim_bench.pipeline.builder import PipelineBuilder
+from sim_bench.utils.memory_telemetry import StepMemoryProbe
 
 
 # ---------------------------------------------------------------------------
@@ -90,6 +91,7 @@ class StepResult:
     success: bool
     duration_ms: int
     error_message: str = None
+    peak_rss_mb: float = None      # SIGHTING-168: the step's peak process RSS (sampled; parent process only)
 
 
 @dataclass
@@ -122,6 +124,7 @@ class PipelineExecutor:
         step_names: list[str],
         config: PipelineConfig = None,
         on_step_complete=None,
+        on_step_start=None,
     ) -> PipelineResult:
         """
         Execute a pipeline.
@@ -130,6 +133,9 @@ class PipelineExecutor:
             context: Pipeline context with input data
             step_names: List of step names to execute
             config: Pipeline configuration
+            on_step_complete: called with each step's ``StepResult`` when it ends
+            on_step_start: called as ``(index, step_name, all_step_names)`` before each step runs; the names are
+                the list after dependency resolution, i.e. exactly what will execute (spec-120 R17)
 
         Returns:
             PipelineResult with success status and timing info
@@ -147,7 +153,12 @@ class PipelineExecutor:
         start_time = time.time()
 
         for i, step in enumerate(steps):
-            step_result = self._execute_step(step, context, config)
+            if on_step_start:
+                try:
+                    on_step_start(i, step.metadata.name, resolved_names)
+                except Exception as e:
+                    logger.warning(f"on_step_start callback failed: {e}")
+            step_result = self._execute_measured(step, context, config)
             result.step_results.append(step_result)
 
             # Notify caller of per-step completion (for DB persistence)
@@ -190,7 +201,7 @@ class PipelineExecutor:
         error_message = None
 
         for step in steps:
-            step_result = self._execute_step(step, context, config)
+            step_result = self._execute_measured(step, context, config)
             step_results.append(step_result)
             yield step_result
 
@@ -206,6 +217,14 @@ class PipelineExecutor:
             total_duration_ms=int((time.time() - start_time) * 1000),
             error_message=error_message
         )
+
+    def _execute_measured(self, step: PipelineStep, context: PipelineContext, config: PipelineConfig) -> StepResult:
+        """``_execute_step`` with its memory logged (SIGHTING-168): one line per step, peak RSS on the result."""
+        with StepMemoryProbe() as probe:
+            step_result = self._execute_step(step, context, config)
+        step_result.peak_rss_mb = round(probe.peak_rss_mb, 1) if probe.peak_rss_mb is not None else None
+        logger.info(probe.line(step.metadata.name))
+        return step_result
 
     def _execute_step(
         self,
@@ -294,23 +313,16 @@ class PipelineExecutor:
         SURVIVES and reports a failed StepResult instead of dying.
         """
         import multiprocessing as mp
-        from queue import Empty
+
+        from sim_bench.pipeline.isolation import Child, apply_state, crashed_or_failed, drain, stop
 
         step_name = step.metadata.name
         step_config = config.get_step_config(step_name)
         start_time = time.time()
 
-        validation_errors = step.validate(context)
-        if validation_errors:
-            in_summary = _summarize_keys(context, step.metadata.requires)
-            logger.error(
-                "%s: validation failed (in[%s]): %s",
-                step_name, in_summary, "; ".join(validation_errors),
-            )
-            return StepResult(
-                step_name=step_name, success=False, duration_ms=0,
-                error_message=f"Validation failed: {'; '.join(validation_errors)}",
-            )
+        invalid = self._validation_failure(step, context)
+        if invalid is not None:
+            return invalid
 
         mpctx = mp.get_context("spawn")
         queue = mpctx.Queue()
@@ -321,88 +333,32 @@ class PipelineExecutor:
             args=(step_cls.__module__, step_cls.__qualname__, state, step_config, queue),
             name=f"isolated:{step_name}",
         )
+        child = Child(proc=proc, queue=queue, step_name=step_name, start_time=start_time)
         try:
             proc.start()
         except Exception as e:  # e.g. a context value isn't picklable → fails at spawn
-            duration_ms = int((time.time() - start_time) * 1000)
             logger.error("%s: could not start isolated child: %s", step_name, e, exc_info=True)
             return StepResult(
-                step_name=step_name, success=False, duration_ms=duration_ms,
+                step_name=step_name, success=False, duration_ms=child.elapsed_ms(),
                 error_message=f"isolated start failed: {type(e).__name__}: {e}",
             )
 
-        # Drain the queue until the terminal message, firing relayed progress.
-        # We MUST read the (possibly large) result off the queue before join(),
-        # or the child can block on its feeder thread and never exit. A wall-clock
-        # deadline guarantees a hung/stalled child (deadlock, infinite loop, stalled
-        # download) can never hang the parent forever.
         timeout_s = getattr(config, "isolate_step_timeout_s", None)
-        deadline = (start_time + timeout_s) if timeout_s else None
-        result = None
-        timed_out = False
-        while True:
-            if deadline is not None and time.time() > deadline:
-                timed_out = True
-                break
-            try:
-                msg = queue.get(timeout=0.2)
-            except Empty:
-                if not proc.is_alive():
-                    break
-                continue
-            if msg[0] == "progress":
-                if context.on_progress is not None:
-                    try:
-                        context.on_progress(msg[1], msg[2], msg[3])
-                    except Exception:
-                        logger.warning("%s: on_progress relay failed (non-fatal)", step_name, exc_info=True)
-            else:
-                result = msg
-                break
-
+        result, timed_out = drain(child, context, (start_time + timeout_s) if timeout_s else None)
         if timed_out:
-            proc.terminate()               # SIGTERM the hung child
-            proc.join(timeout=5)
-            if proc.is_alive():
-                proc.kill()                # SIGKILL if it ignored terminate
-                proc.join(timeout=5)
-            duration_ms = int((time.time() - start_time) * 1000)
+            stop(proc)
             logger.error("%s: isolated step timed out after %.0fs — child terminated", step_name, timeout_s)
             return StepResult(
-                step_name=step_name, success=False, duration_ms=duration_ms,
+                step_name=step_name, success=False, duration_ms=child.elapsed_ms(),
                 error_message=f"isolated step timed out after {timeout_s:.0f}s",
             )
 
         proc.join(timeout=30)
-        duration_ms = int((time.time() - start_time) * 1000)
-
-        if result is None:
-            # child died without shipping a result → crash / OOM. Parent lives.
-            logger.error(
-                "%s: isolated step crashed (exitcode=%s) after %dms — likely OOM/segfault",
-                step_name, proc.exitcode, duration_ms,
-            )
-            return StepResult(
-                step_name=step_name, success=False, duration_ms=duration_ms,
-                error_message=f"isolated step crashed (exitcode={proc.exitcode})",
-            )
-
-        if result[0] == "error":
-            logger.error("%s: failed in isolated child after %dms: %s\n%s",
-                         step_name, duration_ms, result[1], result[2])
-            return StepResult(
-                step_name=step_name, success=False, duration_ms=duration_ms,
-                error_message=result[1],
-            )
-
-        # success — the payload is pickled bytes (worker pickled it explicitly so a
-        # non-picklable produce fails cleanly there). Apply the child's mutated context
-        # back onto the parent's, preserving the parent-only on_progress callback.
-        import pickle
-        new_state = pickle.loads(result[1])
-        saved_cb = context.on_progress
-        context.__dict__.update(new_state)
-        context.on_progress = saved_cb
+        duration_ms = child.elapsed_ms()
+        error = crashed_or_failed(child, result, duration_ms)
+        if error is not None:
+            return StepResult(step_name=step_name, success=False, duration_ms=duration_ms, error_message=error)
+        apply_state(context, result[1])
 
         in_summary = _summarize_keys(context, step.metadata.requires)
         out_summary = _summarize_keys(context, step.metadata.produces)
@@ -411,6 +367,22 @@ class PipelineExecutor:
             step_name, in_summary, out_summary, duration_ms,
         )
         return StepResult(step_name=step_name, success=True, duration_ms=duration_ms)
+
+    @staticmethod
+    def _validation_failure(step: PipelineStep, context: PipelineContext):
+        """A failed StepResult when the step's inputs do not validate (checked in the parent: cheap); else None."""
+        validation_errors = step.validate(context)
+        if not validation_errors:
+            return None
+        in_summary = _summarize_keys(context, step.metadata.requires)
+        logger.error(
+            "%s: validation failed (in[%s]): %s",
+            step.metadata.name, in_summary, "; ".join(validation_errors),
+        )
+        return StepResult(
+            step_name=step.metadata.name, success=False, duration_ms=0,
+            error_message=f"Validation failed: {'; '.join(validation_errors)}",
+        )
 
     def get_execution_plan(self, step_names: list[str]) -> list[dict]:
         """

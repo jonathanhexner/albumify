@@ -14,6 +14,11 @@ Quickstart (YOU run these — your account/billing):
     .venv/Scripts/python -m modal setup                       # browser auth, one time
     .venv/Scripts/python -m modal run sim_bench/serving/modal_app.py::gpu_smoke   # prove GPU
     # then upload models to the volume + deploy (see sim_bench/serving/README.md)
+
+Size note: this is Modal's deployment manifest. ``modal deploy -m sim_bench.serving.modal_app`` reads the images,
+volumes and functions from this one module, and tests/serving/test_modal_images.py, test_modal_gpu_choice.py and
+test_no_fast_db_schedule.py read the images and schedules from this file's source. The work is in the modules each
+function imports; each function body here is a few lines inside ``log_boundary``.
 """
 from __future__ import annotations
 
@@ -23,6 +28,7 @@ import os
 import modal
 
 from sim_bench.serving.serving_config import load_serving_config
+from sim_bench.utils.boundary_log import log_boundary
 
 APP_NAME = "albumify-curator"
 GPU_TYPE = "L4"  # the smoke test's GPU
@@ -168,7 +174,11 @@ def _curate(images: list[tuple[str, bytes]], pipeline: str, device: str) -> dict
     ctx, result = run_pipeline(work, plan)
     if not result.success:
         return {"ok": False, "failed_step": result.failed_step, "error": result.error_message}
+    return _curate_payload(ctx, result)
 
+
+def _curate_payload(ctx, result) -> dict:
+    """The album result of a successful ``_curate`` run."""
     return {
         "ok": True,
         "selected": [str(p) for p in (ctx.selected_images or [])],
@@ -191,8 +201,10 @@ _INPUT_VOLUMES = {INPUTS_DIR: inputs_vol, JOBS_DIR: jobs_vol}
 @app.function(image=full_image, gpu=GPU_TYPE, timeout=1800, cpu=4.0, memory=16384, volumes=_VOLUMES)
 def curate(images: list[tuple[str, bytes]], pipeline: str = "default") -> dict:
     """Run the real curation pipeline on GPU over uploaded images -> album result."""
+    logging.basicConfig(level=logging.INFO)
     try:
-        return _curate(images, pipeline, device="cuda")
+        with log_boundary("modal curate", f"{len(images)}-images"):
+            return _curate(images, pipeline, device="cuda")
     finally:
         hf_cache_vol.commit()  # persist any model weights downloaded on first run
 
@@ -201,8 +213,10 @@ def curate(images: list[tuple[str, bytes]], pipeline: str = "default") -> dict:
 def curate_cpu(images: list[tuple[str, bytes]], pipeline: str = "default") -> dict:
     """Same pipeline on a CPU container (free tier): proves image + volumes + data path
     before any GPU spend (spec-110 AC3/AC4). Slow (~9 s/img); use on <=20 images."""
+    logging.basicConfig(level=logging.INFO)
     try:
-        return _curate(images, pipeline, device="cpu")
+        with log_boundary("modal curate_cpu", f"{len(images)}-images"):
+            return _curate(images, pipeline, device="cpu")
     finally:
         hf_cache_vol.commit()
 
@@ -229,12 +243,13 @@ def stage_job(job_id: str, images: list[tuple[str, bytes]], replace: bool = True
     from sim_bench.serving.job_store import JobStore
 
     logging.basicConfig(level=logging.INFO)
-    jobs_vol.reload()
-    store = JobStore(JOBS_DIR)
-    written = store.stage_inputs(job_id, images, replace=replace)
-    jobs_vol.commit()
-    return {"job_id": job_id, "staged": [p.name for p in written],
-            "input_dir": str(store.paths(job_id).input_dir)}
+    with log_boundary("modal stage_job", job_id):
+        jobs_vol.reload()
+        store = JobStore(JOBS_DIR)
+        written = store.stage_inputs(job_id, images, replace=replace)
+        jobs_vol.commit()
+        return {"job_id": job_id, "staged": [p.name for p in written],
+                "input_dir": str(store.paths(job_id).input_dir)}
 
 
 def _curate_job(job_id: str, pipeline: str, device: str, keys: list[str] | None = None,
@@ -294,8 +309,11 @@ def _commit_job_volumes() -> None:
 def curate_job(job_id: str, pipeline: str = "default", keys: list[str] | None = None,
                commit: str | None = None, spec: dict | None = None, manifest: dict | None = None) -> dict:
     """Curate a job on a GPU; the worker writes the database and R2 itself (spec-117 R6, R8)."""
+    logging.basicConfig(level=logging.INFO)
     try:
-        return _curate_job(job_id, pipeline, device="cuda", keys=keys, commit=commit, spec=spec, manifest=manifest)
+        with log_boundary("modal curate_job", job_id):
+            return _curate_job(job_id, pipeline, device="cuda", keys=keys, commit=commit, spec=spec,
+                               manifest=manifest)
     finally:
         _commit_job_volumes()
 
@@ -305,8 +323,11 @@ def curate_job(job_id: str, pipeline: str = "default", keys: list[str] | None = 
 def curate_job_cpu(job_id: str, pipeline: str = "default", keys: list[str] | None = None,
                    commit: str | None = None, spec: dict | None = None, manifest: dict | None = None) -> dict:
     """Same, on a CPU container: the free-tier correctness proof. Slow (~9 s/img)."""
+    logging.basicConfig(level=logging.INFO)
     try:
-        return _curate_job(job_id, pipeline, device="cpu", keys=keys, commit=commit, spec=spec, manifest=manifest)
+        with log_boundary("modal curate_job_cpu", job_id):
+            return _curate_job(job_id, pipeline, device="cpu", keys=keys, commit=commit, spec=spec,
+                               manifest=manifest)
     finally:
         _commit_job_volumes()
 
@@ -321,12 +342,13 @@ def purge_inputs() -> dict:
     from sim_bench.serving.input_retention import purge
 
     logging.basicConfig(level=logging.INFO)
-    inputs_vol.reload()
-    jobs_vol.reload()
-    res = purge(Path(INPUTS_DIR), time.time(), legacy_jobs_root=Path(JOBS_DIR))
-    inputs_vol.commit()
-    jobs_vol.commit()
-    return {"deleted": res.deleted, "kept": res.kept}
+    with log_boundary("modal purge_inputs", "daily"):
+        inputs_vol.reload()
+        jobs_vol.reload()
+        res = purge(Path(INPUTS_DIR), time.time(), legacy_jobs_root=Path(JOBS_DIR))
+        inputs_vol.commit()
+        jobs_vol.commit()
+        return {"deleted": res.deleted, "kept": res.kept}
 
 
 @cpu_app.function(image=stage_image, timeout=300, volumes=_INPUT_VOLUMES)
@@ -338,10 +360,12 @@ def delete_inputs(job_id: str, keys: list[str]) -> dict:
 
     from sim_bench.serving.input_retention import release
 
-    inputs_vol.reload()
-    res = release(Path(INPUTS_DIR), job_id, keys, time.time())
-    inputs_vol.commit()
-    return {"deleted": res.deleted, "kept": res.kept}
+    logging.basicConfig(level=logging.INFO)
+    with log_boundary("modal delete_inputs", job_id):
+        inputs_vol.reload()
+        res = release(Path(INPUTS_DIR), job_id, keys, time.time())
+        inputs_vol.commit()
+        return {"deleted": res.deleted, "kept": res.kept}
 
 
 @cpu_app.function(image=stage_image, timeout=300, volumes=_STAGE_VOLUMES)
@@ -351,13 +375,189 @@ def fetch_album(job_id: str) -> dict:
 
     from sim_bench.serving.job_store import JobStore
 
-    jobs_vol.reload()
-    store = JobStore(JOBS_DIR)
-    paths = store.paths(job_id)
-    run = json.loads(paths.run_path.read_text(encoding="utf-8")) if paths.run_path.is_file() else None
-    return {"job_id": job_id, "album": store.read_album(job_id), "run": run,
-            "displays": sorted(p.name for p in paths.display_dir.iterdir())
-            if paths.display_dir.is_dir() else []}
+    logging.basicConfig(level=logging.INFO)
+    with log_boundary("modal fetch_album", job_id):
+        jobs_vol.reload()
+        store = JobStore(JOBS_DIR)
+        paths = store.paths(job_id)
+        run = json.loads(paths.run_path.read_text(encoding="utf-8")) if paths.run_path.is_file() else None
+        return {"job_id": job_id, "album": store.read_album(job_id), "run": run,
+                "displays": sorted(p.name for p in paths.display_dir.iterdir())
+                if paths.display_dir.is_dir() else []}
+
+
+# ---------------------------------------------------------------------------------------------
+# spec-120 W4: the public site's queue, with this PC off.
+#
+#   watch_queue()         spawned by each completed upload: every 60 s a watchdog pass, then start the oldest
+#                         queued public jobs (at most configs/public.yaml max_running at once, none over the spend
+#                         cap); exits when no public job is queued or live (SIGHTING-164: Neon then sleeps)
+#   sweep_queue()         daily: the same, for a job whose kick was lost
+#   stage_upload(job_id)  originals in R2 uploads/<job_id>/ -> 768 px inputs on albumify-inputs and 2048 px view
+#                         copies (no GPS) in R2 jobs/<job_id>/view/ (spec-120 W6a), then the GPU run
+#                         (curate_job, detached) is spawned and its call id put on the job
+#
+# Light image: no models, no torch. Both need the albumify-cloud secret (DATABASE_URL, R2_*).
+# ---------------------------------------------------------------------------------------------
+
+upload_image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install("pillow==11.3.0", "pillow-heif==1.2.1", "SQLAlchemy==2.0.46", "psycopg[binary]==3.3.8",
+                 "boto3==1.43.0", "psutil", "pyyaml", "python-dotenv")
+    .add_local_dir("configs", remote_path="/root/configs")
+    .add_local_python_source("sim_bench", "face_cluster", "geo_cluster")
+)
+
+
+@cpu_app.function(image=upload_image, timeout=1800, cpu=2.0, memory=4096, volumes={INPUTS_DIR: inputs_vol},
+                  secrets=[modal.Secret.from_name(CLOUD_SECRET)])
+def stage_upload(job_id: str) -> str:
+    """Stage one public upload and start its GPU run (spec-120 R10); returns the run's call id."""
+    import time
+    from pathlib import Path
+
+    from sim_bench.control.db import ControlDB
+    from sim_bench.control.jobs import JobRepo
+    from sim_bench.serving.detached_modal import DetachedModalRemote
+    from sim_bench.serving.input_retention import mark_used
+    from sim_bench.serving.input_store import InputStore
+    from sim_bench.serving.runners import require_shared_db
+    from sim_bench.public_api.limits import load_limits
+    from sim_bench.serving.upload_stager import UploadStager, launch_upload_job
+    from sim_bench.storage.object_store import R2ObjectStore
+
+    logging.basicConfig(level=logging.INFO)
+    require_shared_db("modal_cpu")
+    inputs_vol.reload()
+    db = ControlDB()
+    r2 = R2ObjectStore.from_env()
+    # W6a: the 2048 px view copies go to the job store (jobs/<job_id>/view/), made from the same decode
+    stager = UploadStager(r2.under("uploads/"), InputStore(INPUTS_DIR), view_edge=load_limits().view_edge,
+                          views=r2)
+
+    def start(job_id, keys, spec, manifest, pipeline):
+        inputs_vol.commit()                  # the GPU worker must see the photos before it starts
+        gpu = JobRepo(db).get(job_id).runner == "modal_gpu"
+        return DetachedModalRemote(gpu=gpu).start(job_id, keys, spec, manifest, pipeline)
+
+    try:
+        with log_boundary("modal stage_upload", job_id):
+            return launch_upload_job(db, stager, job_id, start=start,
+                                     mark_used=lambda j, k: mark_used(Path(INPUTS_DIR), j, k, time.time()))
+    finally:
+        inputs_vol.commit()
+
+
+def _watch_queue() -> dict:
+    """Shared body of watch_queue / sweep_queue: tick the dispatcher while public jobs are queued or live."""
+    from sim_bench.control.db import ControlDB
+    from sim_bench.public_api.limits import SpendGuard, load_limits
+    from sim_bench.serving.detached_modal import DetachedModalRemote, unreachable
+    from sim_bench.serving.dispatcher import JobDispatcher
+    from sim_bench.serving.queue_watcher import QueueWatcher
+    from sim_bench.serving.run_watchdog import RunWatchdog
+    from sim_bench.serving.runners import require_shared_db
+
+    logging.basicConfig(level=logging.INFO)
+    require_shared_db("modal_cpu")
+    db, limits = ControlDB(), load_limits()
+    dispatcher = JobDispatcher(db, start=lambda job_id: stage_upload.spawn(job_id).object_id,
+                               max_running=limits.max_running, spend=SpendGuard(db, limits),
+                               watchdog=RunWatchdog(db, DetachedModalRemote()), unreachable=unreachable)
+    res = QueueWatcher(dispatcher).run()
+    if res.handoff:
+        watch_queue.spawn()                  # Modal's timeout is near and jobs are still live: a successor
+    return {"ticks": res.ticks, "started": res.started, "ran_s": round(res.ran_s), "handoff": res.handoff}
+
+
+# SIGHTING-164: no schedule here faster than every 10 min touches Neon (it sleeps only after 5 min idle; a 30 s
+# `dispatch` kept it awake 24/7 and used up the free quota). tests/serving/test_no_fast_db_schedule.py guards it.
+@cpu_app.function(image=upload_image, timeout=3600, secrets=[modal.Secret.from_name(CLOUD_SECRET)],
+                  max_containers=1)
+def watch_queue() -> dict:
+    """Start queued public jobs (spec-120 R9) and watch them until the queue is empty. Spawned by
+    ``UploadService.complete`` (``ModalQueueKick``); one at a time, a second kick waits, ticks once and exits."""
+    logging.basicConfig(level=logging.INFO)
+    with log_boundary("modal watch_queue", "kick"):
+        return _watch_queue()
+
+
+@cpu_app.function(image=upload_image, timeout=3600, secrets=[modal.Secret.from_name(CLOUD_SECRET)],
+                  schedule=modal.Period(days=1), max_containers=1)
+def sweep_queue() -> dict:
+    """Daily safety net: starts a job whose kick was lost (the API failed between queueing and kicking)."""
+    logging.basicConfig(level=logging.INFO)
+    with log_boundary("modal sweep_queue", "daily"):
+        return _watch_queue()
+
+
+# ---------------------------------------------------------------------------------------------
+# spec-120 W7: the daily clean-up and the public API.
+#
+#   sweep()        daily: originals older than 7 days deleted from R2 uploads/ (RetentionSweeper, R14; kept while
+#                  a queued or staging job still reads them), then albums and accounts deleted over 30 days ago
+#                  purged everywhere (AlbumDeleter.purge_expired, R13), their claim on albumify-inputs dropped
+#   public_api()   the website's API (sim_bench/public_api/app.py) at a public HTTPS address; /health needs no
+#                  sign-in. Keys only from the albumify-cloud secret: DATABASE_URL, R2_*, CLERK_ISSUER.
+#
+# Both light (no torch). Deploy both apps (the cpu app holds these): `modal deploy -m sim_bench.serving.modal_app`
+# deploys only `app` (the GPU one); then `modal deploy -m sim_bench.serving.modal_app::cpu_app` (proof run 2027-01-01).
+# tests/serving/test_modal_images.py checks each image installs every package its code imports.
+# ---------------------------------------------------------------------------------------------
+
+@cpu_app.function(image=upload_image, timeout=3600, volumes={INPUTS_DIR: inputs_vol},
+                  secrets=[modal.Secret.from_name(CLOUD_SECRET)], schedule=modal.Period(days=1), max_containers=1)
+def sweep() -> dict:
+    """Daily (spec-120 R13, R14): delete expired originals, purge expired deleted albums and accounts."""
+    import time
+    from pathlib import Path
+
+    from sim_bench.control.db import ControlDB
+    from sim_bench.public_api.deleter import AlbumDeleter
+    from sim_bench.public_api.limits import load_limits
+    from sim_bench.serving.input_retention import release
+    from sim_bench.serving.retention import RetentionSweeper
+    from sim_bench.serving.runners import require_shared_db
+    from sim_bench.storage.object_store import R2ObjectStore
+
+    logging.basicConfig(level=logging.INFO)
+    with log_boundary("modal sweep", "daily"):
+        require_shared_db("modal_cpu")
+        inputs_vol.reload()
+        db, limits, r2 = ControlDB(), load_limits(), R2ObjectStore.from_env()
+        uploads = r2.under("uploads/")
+        swept = RetentionSweeper(db, uploads, retention_days=limits.retention_days).calc()
+        purged = AlbumDeleter(db, limits=limits, jobs_store=r2, uploads_store=uploads,
+                              release_inputs=lambda job_id, keys: release(Path(INPUTS_DIR), job_id, keys,
+                                                                          time.time())).purge_expired()
+        inputs_vol.commit()
+    return {"originals_deleted": swept.deleted, "originals_kept": swept.kept, "originals_failed": swept.failed,
+            "albums_purged": purged.albums, "accounts_purged": purged.accounts, "held": purged.held,
+            "purge_failed": purged.failed}
+
+
+api_image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install("fastapi==0.128.0", "pydantic==2.12.5", "PyJWT[crypto]==2.15.1", "SQLAlchemy==2.0.46",
+                 "psycopg[binary]==3.3.8", "boto3==1.43.0", "pyyaml", "python-dotenv", "numpy==1.26.4",
+                 "opencv-python-headless==4.11.0.86", "pillow==11.3.0", "pillow-heif==1.2.1", "psutil",
+                 "python-multipart")
+    .add_local_dir("configs", remote_path="/root/configs")
+    .add_local_python_source("sim_bench", "face_cluster", "geo_cluster")
+)
+
+
+@cpu_app.function(image=api_image, timeout=120, secrets=[modal.Secret.from_name(CLOUD_SECRET)])
+@modal.concurrent(max_inputs=20)
+@modal.asgi_app(label="albumify-api")
+def public_api():
+    """The public API (spec-120 R15): one FastAPI app; containers start on the first request (cold start seconds)
+    and stop when idle. Every route but /health needs a Clerk session token."""
+    from sim_bench.public_api.app import create_app
+
+    logging.basicConfig(level=logging.INFO)
+    with log_boundary("modal public_api", "albumify-api"):     # the app is built here; each request logs itself
+        return create_app()
 
 
 @app.local_entrypoint()

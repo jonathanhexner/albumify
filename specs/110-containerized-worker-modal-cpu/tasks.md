@@ -1,6 +1,6 @@
 # spec-110 — Tasks (Containerized worker on Modal, CPU)
 
-**Status:** In Progress — AC1/AC2 met; **AC3 met** on the owner's 48-photo Modal GPU job run
+**Status:** Parked 2026-12-28 (was: In Progress) — AC1/AC2 met; **AC3 met** on the owner's 48-photo Modal GPU job run
 (storage-reference input to a valid normalized `album.json`). AC4 failed on that run only on pick
 order, the cause (SIGHTING-126) is fixed, and one re-run closes it. AC5 unproven. New gap:
 SIGHTING-128 (album omits photos dropped before scoring). Evidence: [updates](updates.html).

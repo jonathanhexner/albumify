@@ -4,6 +4,351 @@ This file tracks issues that need investigation and resolution.
 
 ---
 
+### SIGHTING-172: staging a public upload takes 1.12 s a photo on large originals: 1,000 photos would take ~19 min (target 15)
+**Status**: RESOLVED 2027-01-02 (branch `fix/172-staging-speed`): 1.07 -> 0.13 s a photo on Modal, 1,000 photos ~2.2 min
+**Severity**: Medium (R10 target missed for big trips; the album still arrives, later)
+**Persona**: Serving / performance
+
+**Problem**: `stage_upload` (Modal, 2 CPU) staged the 50-photo Budapest trial (249 MB, 5.0 MB a photo) in 38 s
+(0.77 s a photo, 1,000 = 12.8 min) but the 200-photo Slovakia26 close-out (1,437 MB, 7.2 MB a photo) in 224 s
+(1.12 s a photo, 1,000 = 18.7 min), although its 768 px copies were already on the volume ("0 new"): the time is
+the R2 download, one decode and the 2048 px view copy.
+**Suspicion**: `UploadStager._stage` downloads and decodes one original at a time on the main thread (only the view
+PUTs run in a pool); full 12-50 MP decodes for a 2048 px copy.
+**Proposed fix**: prefetch originals from R2 in a small thread pool (bounded, like the PUT queue) and decode with
+`Image.draft()` (JPEG DCT scaling to the nearest size >= 2048 px), or give `stage_upload` 4 CPUs; measure again on
+the 200-photo folder. `draft()` changes pixels slightly: check against `STAGING_VERSION`.
+**Reproduction**: `scripts/public_upload_trial.py --src D:/Slovakia26 --n 200 --probe <probe>`; staging = "+N s running
+waiting for gpu" minus "+N s staging".
+**Root cause**: confirmed: one original at a time on the main thread. On Modal a single 7 MB R2 GET is most of
+the time; the CPU part (decode, two resizes, two JPEG encodes) is ~0.3 s a photo on one core, and PIL releases the
+GIL for it, so threads use both CPUs. `draft()` alone would not have helped the measured folders: a 4000x3000 photo
+cannot be halved without going under 2048 px, and pillow-heif has no reduced decode.
+**Fix**: `UploadStager` reads originals (GET + decode + copies) in 4 threads, at most 8 ahead, accepted in upload
+order (same ids, duplicates, skips); photos already staged get their view copy from a reduced JPEG decode
+(`staging.draft_for`, only when it stays >= the copy's size); the 768 px input always from a full decode (byte for
+byte as before, `STAGING_VERSION` unchanged); R2 pool 21 connections.
+**Verified**: `stage_upload` on Modal, 200 Slovakia26 originals already staged (as the failing case): 213.7 s ->
+25.9 s; the same 200 as new photos (throwaway function, empty input store): 24.3 s; 1,000 photos ~2.2 min (the whole
+Modal call 2.9 min) vs the 15 min target. `tests/serving/test_upload_stager.py::ut_FasterStaging` (8); HEAD vs new on
+40 real JPEG + HEIC originals: inputs 40/40 and new-photo view copies 40/40 byte-identical; reduced-decode view copies
+same size and EXIF, mean difference <= 1.46 grey levels. Details: spec-120 updates.md, 2027-01-02.
+**Prevention**: the ordered-parallel test and the old-vs-new byte tests guard the behaviour; the trial script's
+`--start` lets a later check pick photos not staged before.
+
+---
+
+### SIGHTING-171: a re-run in the `minimal` style has no capture times: named by its job's day, no time splits
+**Status**: RESOLVED 2027-01-01 (found and fixed in the spec-120 proof run, check 6; decision 37)
+**Severity**: Medium (every minimal re-run of an unnamed album showed the wrong name; scenes lost time splits)
+**Persona**: Pipeline config / public API
+
+**Problem**: the real re-run of the 50-photo trial album (`22 Aug 2025`) in `minimal` read back as `1 Jan 2027`, with
+0 of 50 photos dated (the default run had 19 of 50).
+**Root cause**: `minimal_pipeline` in `configs/pipeline.yaml` had no `extract_geo_metadata`, the step that reads the
+EXIF capture time. Without it `photos.taken_at` is empty, so the album is named by the job's day (T6.7a rule), and
+`SceneClusterer.split_at_time_gaps` and the near-duplicate time checks do nothing. The unit tests used fake photos
+with dates, so only a real run showed it.
+**Fix**: `extract_geo_metadata` added after `discover_images` in `minimal_pipeline` (EXIF only, no model).
+**Verified**: `tests/serving/test_pipeline_runner.py::ut_SpecBuilder::test_every_rerun_style_reads_capture_times_before_scenes`;
+real re-run after redeploy `up-20270101-231517-38876d`: named `22 Aug 2025`, 21 of 50 photos dated, 6 scenes.
+**Prevention**: the guard test above covers every style in `rerun_styles`.
+
+---
+
+### SIGHTING-170: HEIC photos score sharpness 0.00 and are removed as blurry
+**Status**: RESOLVED 2027-01-01 (branch `fix/170-heic-telemetry`); not a HEIC decode bug: the noise correction zeroed sharp textured photos at 768 px
+**Severity**: High for picks (wanted photos silently removed before scenes; counts against Gate 1)
+**Persona**: Pipeline / quality
+
+**Problem**: in Germany run `4ffee023` (cloud worker), 29 of the 138 photos removed before scenes have sharpness exactly
+0.00; 21 of those 29 are HEIC. A blind review judged several removed photos sharp and worth keeping (pool, boat,
+horse ride, family dinner). Slovakia's baseline also lost 20 wanted photos to the sharpness filter (spec-125).
+**Suspicion (disproved)**: the sharpness step reads HEIC as an empty or failed image.
+**Evidence**: every zero photo has IQA 0.32-0.37, not 0: the pixels were read. 8 of the 29 Germany zeros are JPEG, and
+Slovakia (all JPEG) has 14 zeros. Local re-scoring of the 138 Germany rejects through the same path (staging
+`downsample` -> `RuleBasedQuality.get_detailed_scores`) gives the cloud's sharpness exactly (max difference 0.000).
+`20240819_122657.heic`: original 4624x2084 decoded by pillow-heif: noise sigma 1.85, Laplacian var 486, sharpness
+0.47; the same photo as a full-size JPEG q95: 0.47 (HEIC decoding is fine); its 768 px staged copy: sigma **19.5**,
+Laplacian var 1558 < 5 x 19.5^2 = 1905, so sharpness = max(1558 - 1905, 0) = **0.00**. Same pattern for the JPEG
+`20240825_105109` (sigma 13.1 at 768 px vs 2.0 at full size).
+**Root cause**: spec-098's noise-corrected sharpness (`lap_var - 5 sigma^2`) estimates sigma from the finest wavelet
+band (skimage `estimate_sigma`). It was calibrated on full-resolution crops (SIDD, RealBlur); spec-112 later made every
+run score 768 px staged copies. Downsampling a 12 MP photo 5-6x packs real detail (grass, leaves, water) into that band,
+so sigma reads 11-24 instead of ~2, the correction exceeds the whole Laplacian variance and a sharp photo floors to
+0.0. HEIC is over-represented only because those phone photos (4000x1800, grass and forest scenes) are the most
+textured; the format plays no part. The same inflated sigma also lowered IQA (noise weight 0.30).
+**Fix**: `estimate_sensor_noise_sigma` (`quality_assessment/noise_robust.py`): the 10th percentile of per-block wavelet
+estimates (the flattest blocks, where only noise is left), bias-corrected (pure noise reads the same) and never above
+the global estimate; `RuleBasedQuality` uses it. `score_iqa` cache key `rule_based_v3` so no v2 score is served. Also:
+a photo `score_iqa` cannot read is listed in `context.unscored_images` with no score (never 0.0) and
+`filter_quality` keeps it ("Not scored ... kept, not judged"); both steps now call helpers with `calc()`
+(`photo_scoring.PhotoQualityScorer`, `quality_filter.QualityFilter`); `RuleBasedQuality` and staging's folder
+`downsample` register pillow-heif themselves (a folder run read HEIC only when another module had registered it).
+The worker image already has pillow-heif 1.2.1, PyWavelets 1.9.0 and scikit-image (`modal_app.py`).
+**Verified**: the 29 Germany zeros: 27 now score 0.08-1.0 above 0.2; of the 138 Germany filter rejects 67 pass the
+production thresholds (40 HEIC), of Slovakia's 89, 53 (12 of its 14 zeros); two recovered photos looked at (a
+waterfall, a bike ride): sharp; the two zeros still rejected are a grass close-up and an accidental road shot.
+spec-098 gate A1 (SIDD clean-vs-noisy overall pair accuracy >= 0.95): 0.985 (was 0.994; ISO >= 1600: 0.949, was
+0.983). RealBlur sharp-vs-blurred pairs: 0.9929, unchanged. Tests: `tests/quality_assessment/test_unscored_photos.py`
+(HEIC fixture written by pillow-heif vs its JPEG; a textured 768 px scene scored 0.0 before the fix; unreadable and
+truncated files unscored; unscored kept through the real steps).
+**Prevention**: LEARNINGS 2027-01-01 (a score calibrated at one image size must be re-checked at the size the pipeline
+feeds it). Follow-up: face-crop blur (`face_pipeline/quality_scorer.py`) still uses the plain sigma; check it at crop size.
+
+**Budapest gate after merge (d356dc7)**: `pytest -m budapest tests/face_clustering/e2e_budapest/` 11 passed (6 min 39 s, this PC).
+
+### SIGHTING-169: `test_pipeline_runner_playwright` fails when the PC is busy: a fixed 3 s wait after the first page load
+**Status**: RESOLVED 2027-01-01 (spec-120 gate v2 lane)
+**Severity**: Low (a test, no product code)
+**Persona**: Test infrastructure
+
+**Symptom**: `tests/test_pipeline_runner_playwright.py::ut_PipelineRunnerE2E::test_page_renders_without_error` failed in
+the full suite and 2 of 2 times alone on `lane/120-gate-v2-debt`; at `spec/120-public-api-accounts` (base) it failed 1 of 2
+alone. The file run passed.
+**Root cause**: each test waited a fixed `wait_for_timeout(3000)` after `goto`; the test page's first render (cold
+import of `app.streamlit.components.pipeline_runner`, 3-5 s, plus Streamlit start) took 6-12 s with other lanes' suites
+on the same PC (page dumped at 3 s and 6 s: only "Stop / Deploy"; at 12 s the full page and `PAGE_RENDERED_OK`).
+Not the refactor: the same import took 4.6-5.4 s at the base and 3.1-4.4 s on the branch.
+**Fix**: the five initial waits are `wait_for_selector("text=PAGE_RENDERED_OK", timeout=30000)`: the page's own
+end-of-render marker. Verified: the test 3 of 3 alone, the file 5 of 5.
+**Prevention**: LEARNINGS 2027-01-01 (wait for a marker, never a fixed time, in Playwright tests).
+
+### SIGHTING-168: local album runs crash natively (0xC0000005) on big trips; the PC's commit charge is at 95% and the pipeline logs no memory use
+**Status**: OPEN 2027-01-01 (local recording runs paused by the owner)
+**Severity**: High for local runs and tests on this PC; the cloud worker is not affected so far
+**Persona**: Pipeline / platform
+
+**Problem**: recording runs `af9711de` (Slovakia, 715 photos) and `9dd14460` (Germany) died with exit 3221225477
+(0xC0000005, access violation) and 4294967295, with no Python traceback; Budapest (124 photos) succeeded.
+**Measured at 12:00 local**: commit charge 56.7 GB of a 59.7 GB limit (32 GB RAM + 28.5 GB page file), yet all 521
+processes together hold 26.0 GB private (Chrome 6.1, Python 5.5, Claude sessions 3.6, headless test browsers 2.0,
+node 1.9). About 27 GB is committed outside process private memory (shared sections or drivers; page file used only
+0.3 GB). Kernel non-paged pool 1.18 GB (the USB Wi-Fi driver, TP-Link MU-MIMO, is a candidate for a slow leak; it
+cannot explain 27 GB alone). Uptime 3.7 days.
+**Update 12:40**: the crashes are SIGHTING-127 (RAM++ load access violation on the local CPU venv, open since 2026-10-09):
+the recorder reproduced it at model load with 9.8 GB free, and it is random (Budapest and one 25-minute attempt got through).
+So memory is not the proven cause of the crashes; the 95% commit charge is a separate PC-level problem still being measured.
+Slovakia and Germany move to the cloud worker, where RAM++ loads fine.
+**Telemetry gap**: the pipeline executor logs step times but no memory (no RSS, peak, or system commit); only old
+one-off probes (SIGHTING-117) exist.
+**Telemetry added 2027-01-01 (branch `fix/170-heic-telemetry`)**: the one executor path (`PipelineExecutor`, used by
+`execute_spec`) logs one line per step, `memory after <step>: rss, step peak, process peak, available, free commit`
+(`sim_bench/utils/memory_telemetry.py`: a 0.5 s RSS sampler per step; free commit = Windows `ullAvailPageFile`, n/a
+elsewhere); the step's peak RSS goes on `StepResult.peak_rss_mb` and `run_steps.peak_rss_mb` (nullable column, added on
+start-up). Isolated steps (spec-104) run in a child, so their line shows the parent only. Start guard: the local worker
+(`worker_curator(runner="local")`) refuses a run when free commit < `ALBUMIFY_MIN_FREE_COMMIT_GB` (default 6; 0 = off),
+failing the job with the numbers; Modal runs are not guarded. Tests: `tests/utils/test_memory_telemetry.py`.
+**Next**: a 1-minute sampler of commit, available memory and kernel pools runs to `D:/albumify-lanes/mem/` to see
+whether commit climbs with no runs (driver leak) or only with runs; add per-step memory telemetry and a start guard
+(refuse a local run when free commit is too low); reboot clears the 27 GB.
+
+### SIGHTING-167: a local run in any folder but the original fails at triage_content: the RAM++ model is looked up next to the code
+**Status**: RESOLVED 2027-01-01 (merged into spec/120 as 73f33d3; was worked around by a fresh copy in `D:/albumify-recorded/models/ram/`)
+**Severity**: Medium (every worktree or new checkout fails its first local run; the model is 2.9 GB and git-ignored)
+**Persona**: Pipeline
+
+**Problem**: Budapest recording run `e3e0f783` (local DB `D:/albumify-recorded/db/albumify.db`, code in `D:/sim-bench-117`)
+failed: `triage_content: RuntimeError: checkpoint url or path is invalid` (raised by `ram/models/utils.py::load_checkpoint`).
+**Cause**: `sim_bench/triage/content.py:76` builds the checkpoint path from the code folder
+(`<repo>/models/ram/ram_plus_swin_large_14m.pth`). The live worktree `D:/sim-bench-117` never had the file; only
+`D:/sim-bench/models/ram/` did. Earlier runs either ran from `D:/sim-bench` or hit cached `ram_tags`; the recording used a fresh
+database, so nothing was cached. Also seen: `D:/sim-bench/models/ram/` is empty since ~09:11 local today (the file was hashed
+there at 08:57 during the folder clean-up; not removed by the clean-up's archive scripts; cause unconfirmed, the clean-up
+session has ended). No other copy is on D:; the recording agent downloaded a fresh one (same size).
+**Reproduce**: run any album with triage_content from a worktree without `models/ram/`, on an empty cache.
+**Proposed fix**: one shared model folder set by config or env (e.g. `ALBUMIFY_MODELS_DIR`, default `<repo>/models`), read
+by every model loader (RAM++, AVA, ArcFace, siamese); a start-up check that lists missing model files before a run starts,
+instead of failing mid-run.
+**Root cause**: no single owner of "where do model files live". Each loader built its own path: RAM++ and the
+occlusion probe from the code folder (`Path(__file__).parents[...]`), AVA / siamese / ArcFace from config values
+(`models/album_app/...`) relative to the process's cwd. The models are git-ignored, so any other folder had none, and
+nothing checked before the run; a cache hit hid the gap until a fresh database.
+**Fix**: `sim_bench/model_hub/models_dir.py`: `models_dir()` = `$ALBUMIFY_MODELS_DIR` or `<repo>/models` (unchanged for the
+original folder and for Modal, where it is the `/root/models` Volume); `resolve_model(path)` drops a leading `models/` and
+puts a relative path under it, absolute paths pass through. Used by `triage/content.py` (RamTagger),
+`occlusion_bench/scorer.py`, the AVA and siamese wrappers, `FaceEmbeddingService`, and the `score_ava` / `select_best`
+existence checks. Pre-run check: `sim_bench/pipeline/model_check.py::check_spec_models` asks each step of the run for its
+`model_files(config)` (triage_content, score_ava, score_occlusion, select_best when siamese is enabled) and `PipelineService.start_pipeline` calls it for local
+runs before any run row or job exists: one `ValueError` (HTTP 422) naming every missing file and the env var.
+**Prevention**: one resolver instead of per-loader path code; the pre-run check; tests
+`tests/pipeline/test_model_files.py` (resolution with / without the env var, absolute passthrough, the check names all
+missing files, the occlusion scorer and AVA step read the env folder) and
+`tests/api/test_pipeline_service_runners.py::ut_PreRunModelCheck` (a run with missing models leaves no row). Documented in
+`README.md` (Model files). Not covered by the check: ArcFace (only the non-default `custom` backend;
+`FaceEmbeddingService` still resolves and names the file when it loads); `face_recognition/inference.py` is a training CLI taking an explicit path.
+
+### SIGHTING-166: owner job ids carry a 2-byte random suffix; their collision test fails about 1 run in 50
+**Status**: RESOLVED 2026-12-28 (found while running spec-120 W6c tests; fix applied, see below)
+**Severity**: Low (a flaky test; in production two submits of one folder in one second would very rarely clash)
+**Persona**: Serving
+
+**Problem**: `tests/control/test_job_service.py::ut_ReviewFixes::test_job_ids_of_one_folder_in_one_second_differ`
+failed once in `tests/public_api tests/serving tests/control` and passed alone.
+**Root cause**: `new_job_id` (`sim_bench/serving/job_service.py`) adds `secrets.token_hex(2)`: 65,536 values. The
+test draws 50 ids in one second, so two match with probability 50*49/2/65,536 = 1.9 %. Not a spec-120 change.
+**Fix**: `token_hex(3)` (16.8 M values: the same test now clashes about 7 in 100,000 runs). The longest id is
+40 + 1 + 15 + 1 + 6 = 63 characters, inside `jobs.id` String(64).
+**Prevention**: the test's docstring states the odds; a random-suffix test must show its odds are negligible.
+**Reproduction**: run the test 200 times: about 4 failures before the fix.
+
+### SIGHTING-165: Google sign-in gives no account choice and shows "Access blocked"
+**Status**: OPEN 2026-12-28 (fix: spec-124; check in code, Clerk + Google settings are owner steps)
+**Severity**: High for launch (a person with two Google accounts, or a work account, cannot sign in); no users yet
+**Persona**: Backend / product
+
+**Problem**: on the Clerk app `mighty-tuna-4814`, "Continue with Google" signs in whichever Google account the browser
+has open, offers no way to switch, and Google shows "Access blocked".
+**Symptoms**: `python -m scripts.check_google_signin` (2026-12-28): no `prompt=select_account`; Google client
+`787459168867-...` is Clerk's shared development client; Google returns to `clerk.shared.lcl.dev`, not our host.
+**Root cause**: the Clerk app (created 2026-12-18) was left on Clerk's defaults: shared Google credentials, account
+selector off. Facebook and LinkedIn are also on (not in roadmap decision 11).
+**Why it was missed**: no sign-in of ours is built yet (spec-122), and spec-120 tests sign tokens with a local key.
+**Reproduction**: `.venv/Scripts/python -m scripts.check_google_signin`.
+**Prevention**: spec-124 check against the real app, and spec-122 R1 runs the same check on the site's Google button.
+
+### SIGHTING-164: the 30-second `dispatch` poller keeps Neon awake 24/7 and used up the free compute quota
+**Status**: RESOLVED 2027-01-01 (fix deployed in the spec-120 proof run; after 13 idle minutes a fresh connection found a compute started 0.36 s earlier, i.e. Neon had suspended to 0)
+**Severity**: High (blocks every cloud run until the quota resets ~2026-12-31; at launch it would cost money with zero users)
+**Persona**: Serving / cloud cost
+
+**Problem**: the spec-120 W5 trial (step 1.2) failed at its first query: Neon refused every connection with
+"Your account or project has exceeded the quota". Neon console: 110.56 of 100 CU-hrs used since 2026-12-01, the
+compute chart flat at 0.25 CU with no idle gaps until the lockout.
+**Root cause**: `dispatch` (`sim_bench/serving/modal_app.py:417`, `schedule=modal.Period(seconds=30)`, deployed with
+`albumify-curator-cpu` v3 on 2026-11-28) queries Neon every 30 s. Neon suspends a compute only after 5 min with no
+queries, so it never suspended: 0.25 CU x 24 h = 6 CU-hrs/day x ~18 days = ~108 CU-hrs. No user traffic was involved.
+**Reproduction**: deploy `albumify-curator-cpu`; watch Neon Monitoring -> Compute: never drops to zero.
+**Fix** (applied 2026-12-19, design: https://claude.ai/artifact/X7XLcqtCs7nkTYao9FEnzp): start work from events, not a clock. `UploadService.complete` spawns
+`stage_upload` directly (queue limits checked there); a slow schedule (e.g. every 10-15 min, or only while
+`jobs` has queued/running rows) keeps the queued-job and stuck-run (`RunWatchdog`) sweeps. Target: Neon idles to zero
+when nobody uses the site.
+**Prevention**: a design rule for spec-120 W7 / spec-122: no scheduled job touches Neon more often than every 10 min;
+the deploy checklist reads Neon's compute chart a day after every deploy.
+
+---
+
+### SIGHTING-163: test_alembic_baseline silences every logger for later tests (spend-cap alert test fails in the full suite)
+**Status**: OPEN 2026-12-06 (found running the full suite for spec-118; also fails on the base commit `dcc76cb`, so not spec-118)
+**Severity**: Low (test-only: no production effect; the full suite is red on one test)
+**Persona**: Tests / logging
+
+**Problem**: `tests/public_api/test_limits.py::ut_SpendCap::test_spend_cap_and_alert` passes alone and fails in the
+full suite: `caplog` sees no "spend alert" record (`assert 0 == 1`, line 161).
+**Root cause**: `tests/face_clustering/repositories/test_alembic_baseline.py` builds `Config(alembic.ini)` without
+`cfg.attributes["configure_logger"] = False`, so `alembic/env.py` calls `logging.config.fileConfig()`, whose default
+`disable_existing_loggers=True` disables every logger created so far, including `sim_bench.public_api.limits`
+(imported at collection). Later `caplog` captures nothing from it.
+**Reproduction**: `python -m pytest tests/face_clustering/repositories/test_alembic_baseline.py tests/public_api/test_limits.py -q`
+(1 failed); either file alone passes.
+**Proposed fix** (not applied; out of spec-118's slice): set `cfg.attributes["configure_logger"] = False` in that test
+(the app code already does), or make `alembic/env.py` pass `disable_existing_loggers=False`.
+**Prevention**: a conftest autouse check (a fixture every test gets without asking for it) that fails a test leaving
+`logging.Logger.disabled` set on any `sim_bench.*` logger.
+
+---
+
+### SIGHTING-162: "near-duplicate" means "same scene as a pick", not "same moment"
+**Status**: RESOLVED 2026-12-06 (spec-118 R14, in Code Review, not committed); verified on Slovakia26 re-run `0b8599f6`:
+183 near-duplicates (was 241), 0 with a winner on another day (was 23), every `beaten_by` has 1 entry (was up to 8),
+largest gap to the winner 8.1 min; Budapest `b487c2de`: 20 (old rule 46), all with 1 winner within 1 min
+**Fix**: `select_best` calls `NearDuplicates` (`sim_bench/album/near_duplicates.py`: similarity >= 0.85 to a pick of
+the same scene AND within `near_dup_minutes` 10) and writes `context.near_dup_of`; `classify` labels `near_dup` only
+from that map, `beaten_by` = that pick; the unused `_check_near_duplicate` is removed. Tests
+`tests/album/test_near_duplicates.py`, `tests/album/test_normalizer.py::test_near_dup_only_from_similarity`.
+Learning: LEARNINGS 2026-12-06.
+**Severity**: High for launch (the website's Left out stacks, "the shot we kept instead" and "swap in a similar shot" would show unrelated photos as duplicates)
+**Persona**: Pipeline / album contract
+
+**Problem**: in the album contract every photo that was not picked and sits in a scene that has a pick is
+labelled `near_dup` ("a stronger shot of this moment was kept"), with `beaten_by` = all picks of that scene.
+Nothing checks that the photo looks like the pick or was taken at the same moment.
+**Symptoms** (Slovakia26, job `52776cc5`, run 2026-11-07, read from `GET /jobs/{id}/album` + `/api/v1/results/{id}/subclusters`):
+- 241 `near_dup` photos; `beaten_by` holds up to 8 photos (12 photos list 8 winners);
+- 23 have their first winner on another day, 11 are more than a day away from it
+  (e.g. `20260819_104918` "beaten by" `20260818_160621`; `20260818_083208` "beaten by" two photos of 29 Aug);
+- 73 have their first winner in a different who's-in-it group (level 2) of the same scene, so a photo of
+  two people is "a weaker shot" of a photo of someone else;
+- all 612 `beaten_by` links stay inside one scene, so cross-day scenes (SIGHTING-161) make it worse.
+**Root cause**: `sim_bench/album/normalizer.py` lines 44-49: `cid in clusters_with_pick` → `NEAR_DUP` with
+`winners = all selected photos with the same scene label`. The real similarity check
+(`SelectBestStep._check_near_duplicate`, `pipeline/steps/select_best.py:596`) is defined but never called anywhere.
+**Planned fix**: spec-118 R14 / W7 (launch slice, owner 2026-12-06).
+**Why it was missed**: the album tests check statuses and counts, not that a near-duplicate resembles its winner;
+nobody looked at a near-duplicate next to its winner until the website mock showed them side by side.
+**Reproduction**: `GET /jobs/52776cc5-ced2-4c93-978f-af86236a88b6/album`; for each `dropped` row with reason `near_dup`
+compare its `taken_at` (from `/photos`) with each `beaten_by`; or open the mock's Left out tab (stacks with the kept photo first).
+**Prevention**: write `beaten_by` from the near-duplicate check itself (the pick it was compared with and lost to),
+label other scene members `not_selected`; a test that a `near_dup` and its winner are within N minutes and above
+the similarity threshold; Slovakia26 count of cross-day near-duplicates must be 0.
+
+---
+
+### SIGHTING-161: scenes merge photos from different days (20 of 95)
+**Status**: RESOLVED 2026-12-06 (spec-118 R13, in Code Review, not committed); verified on Slovakia26 re-run `0b8599f6`:
+0 of 100 scenes span days (same code with the split off: 19 of 95), longest scene 1.6 h; Budapest 0 of 13 (was 0)
+**Fix**: `cluster_scenes` passes HDBSCAN's labels through `SceneSplit` (`sim_bench/album/scene_split.py`): a scene is
+cut where consecutive photos are more than `max_gap_hours` (3) apart; undated photos stay; a run of one photo becomes
+noise. Test `tests/album/test_scene_split.py`. GPS is still unused (spec-103's time term stays the alternative).
+**Severity**: Medium-high (scenes drive the per-scene cap for Best 30, the near-duplicate labels (SIGHTING-162) and the website's Scenes view)
+**Persona**: Pipeline / clustering
+
+**Problem**: `cluster_scenes` puts photos taken days apart into one scene. A scene should be one place and time.
+**Symptoms** (Slovakia26, job `52776cc5`): 20 of 95 scenes hold photos from 2-3 days, for example
+scene 7 (11 photos, 22-24 Aug), scene 0 (21, 23 and 25 Aug), scene 60 (20, 24, 28 Aug), scene 5 (18 and 29 Aug),
+scene 20 (19 and 25 Aug). In the mock's Scenes view they show as "spans 2 days" with titles like "19:37-09:02".
+**Suspicion**: scenes are HDBSCAN on image embeddings only (`configs/pipeline.yaml` `cluster_scenes`:
+hdbscan, min_cluster_size 2); time and GPS are not used. The time-aware distance (`build_scene_distance`, spec-103)
+exists but is opt-in and off in the default pipeline, so visually similar views (mountains, a hotel room, a car)
+from different days join. Not yet shown which photos pull scenes together.
+**Reproduction**: `GET /api/v1/results/52776cc5-ced2-4c93-978f-af86236a88b6/subclusters`; for each scene id other
+than -1 count the distinct `taken_at` days of its images (photo dates from `GET /jobs/{id}/photos`).
+**Prevention**: a time limit inside a scene (split a scene where the gap between consecutive photos exceeds a few
+hours, or turn on spec-103's time term); a regression check on Slovakia26 and Budapest that no scene spans days;
+re-check the Best 30 spread and SIGHTING-162 counts after the fix.
+**Planned fix**: spec-118 R13 / W7 (launch slice, owner 2026-12-06).
+
+---
+
+### SIGHTING-160: an uploaded album is made but the public API reads it as empty
+**Status**: RESOLVED 2027-01-01 (spec-120 W5 R16 fix, proven in the proof run: the 50-photo trial `up-20270101-164912-b947a2` read back 20 picks, 50 photos with 50 display and 50 view copies, 3 people, through `PublicAlbumRepo` and the `/v1/albums` routes; the 200-photo close-out `up-20270101-232102-5c1921` 95 picks, 200 + 200 copies, 5 people)
+**Severity**: High for launch (every public album would be empty); no users affected yet
+**Persona**: Backend / data
+
+**Problem**: the spec-120 W4 trial job `up-20261128-232647-8156e1` (50 photos) ended `succeeded` with 25 picks,
+98 faces and 4 people, but `PublicAlbumRepo` returns no photos and no people for it.
+**Symptoms**: on Neon the job tables are filled (`photos` 50, `faces` 98, `job_people` 4, `scenes` 9); the run
+tables are empty (`pipeline_runs`, `image_metric_rows`, `people`: 0 rows).
+**Root cause**: `sim_bench/serving/worker_persister.py` `write_run_rows` (lines 65-67) writes the run tables only
+when a `pipeline_runs` row already exists, and returns False without a log otherwise. The owner's Run button
+creates that row (`pipeline_service.py:127`); `UploadService.complete` (`public_api/uploads.py:196`) does not.
+**Why it was missed**: W4 tests stub the GPU worker; the trial script passed on job status alone.
+**Reproduction**: run `scripts/public_upload_trial.py --n 5`, then `PublicAlbumRepo(...).photos(account, job_id)`.
+**Prevention**: one shared `RunRecords.create` for every entry point; a public job without its run record fails
+loudly; a contract test runs the real `WorkerPersister` and reads through `PublicAlbumRepo`; the trial passes only
+when the album reads back (spec-120 R16).
+
+---
+
+### SIGHTING-159: public API suite failed once on Neon, cause unknown
+**Status**: OPEN 2026-11-28 (watching; not reproduced in 2 re-runs)
+**Severity**: Low until it recurs (a parity failure could hide a Postgres-only bug in spec-120)
+**Persona**: Test infrastructure / data
+
+**Problem**: `tests/storage/test_neon_parity.py::test_public_api_suite_passes_on_postgres` failed once on 2026-11-28
+right after spec-120 W3 was written (run took 558 s). Two later runs of the same code passed (942 s, 946 s).
+**Symptoms**: only "1 failed" is known. The child pytest's error text was in the assertion message, but the command
+kept only the last 15 lines of output, so which test failed and why was lost.
+**Suspicion**: the first run ran at the same time as the local regression run (600 tests), and it finished ~6 min
+faster than the passing runs, so the child may have stopped early (a lock wait, a Neon connection limit, the
+"idle in transaction" lock that `tests/_db.py` ends). Not shown.
+**Reproduction**: `ALBUMIFY_ENV_FILE=D:/sim-bench/.env .venv/Scripts/python -m pytest "tests/storage/test_neon_parity.py::test_public_api_suite_passes_on_postgres" -m needs_neon`,
+optionally while another suite runs. **Always save the full output to a file.**
+**Prevention so far**: every parity run in spec-120 keeps its full output (`> file 2>&1`); if it fails again, the
+saved failure decides the fix.
+
+---
+
 ### SIGHTING-158: deleting a run's job left the run in Albums
 **Status**: RESOLVED 2026-11-20 (found deleting the failed M2 runs)
 **Severity**: Medium (spec-117 R14 "delete a job, its rows and its files" not met for the Albums run)
@@ -204,7 +549,8 @@ string hash changes per process, so it appears on some server starts and not oth
 ---
 
 ### SIGHTING-150: select_best "Best in cluster" / "Rank N" labels are not score order
-**Status**: OPEN 2026-11-13 (found mapping code for spec-118; fix planned there, R10)
+**Status**: RESOLVED 2026-12-06 (spec-118 R10, in Code Review, not committed); verified on `0b8599f6`: "Outranked (rank 1/..." 41 -> 0
+**Fix**: ranks are counted over the score-sorted list. Test `tests/pipeline/test_select_best_reasons.py::test_rank_follows_score`.
 **Severity**: Low (picks are right; only the reason text and the `rank` metric are wrong)
 **Persona**: Pipeline / selection
 
@@ -215,7 +561,10 @@ string hash changes per process, so it appears on some server starts and not oth
 ---
 
 ### SIGHTING-149: Photos removed by filter_quality show "Person detected" as their reason
-**Status**: OPEN 2026-11-13 (found in the Slovakia26 picks review, run `52776cc5`)
+**Status**: RESOLVED 2026-12-06 (spec-118 R9, in Code Review, not committed); verified on Slovakia26 re-run `0b8599f6`:
+photos whose reason reads "Person detected"/"No person detected": 89 -> 0
+**Fix**: `build_reason_by_path` priority: last `select_best` > first `rejected` > first decision of any kind.
+Test `tests/serving/test_run_output.py::ut_ReasonByPath`.
 **Severity**: Medium (Results and the review page hide why 89 photos were dropped)
 **Persona**: Pipeline / run output
 
@@ -2065,7 +2414,7 @@ This times out. The History tab table is rendered as `st.dataframe(on_select="re
 ---
 
 ### SIGHTING-090: `test_executor_step_io_logging` fails only in full-suite run (test pollution)
-**Status**: OPEN
+**Status**: RESOLVED 2026-12-20 — root cause: Alembic `fileConfig` in two tests disabled every existing logger; both opt out now, guard test added
 **Severity**: Low
 **Reported**: 2026-05-30
 **Persona**: Senior SW Engineer
@@ -2090,9 +2439,25 @@ Logging state pollution from an upstream test. Both failing tests use `caplog.at
 - Add `caplog.set_level(logging.NOTSET)` + reset propagate in a conftest autouse fixture under `tests/pipeline/`, see if it isolates.
 - Or bisect upstream: `pytest tests/face_clustering/ tests/pipeline/test_executor_step_io_logging.py -p no:randomly` → fails? Then narrow to a specific file.
 
-**Resolution**: (open)
+**Resolution**: 2026-12-20 (spec-120 W6a fix round, coordinator asked to apply the proposed fix):
+`cfg.attributes["configure_logger"] = False` in `tests/architecture/test_orm_models_in_sync_with_alembic.py` and in
+`tests/face_clustering/repositories/test_alembic_baseline.py` (`command.stamp`, the same flaw). Prevention:
+`tests/architecture/test_alembic_keeps_loggers.py` (every `alembic.command` caller must opt out; the check test leaves
+`sim_bench.*` loggers enabled). Verified: the suspect + both log tests 3/3, and the full suite (see spec-120
+updates.md 2026-12-20 fix round). Learning in `docs/project/LEARNINGS.md`.
 
-**Findings**: (open)
+**Findings**: 2026-12-20 (spec-120 W6a full-suite run): root cause found. `tests/architecture/test_orm_models_in_sync_with_alembic.py`
+calls `alembic.command.check(cfg)` without `cfg.attributes["configure_logger"] = False`, so `alembic/env.py` runs
+`logging.config.fileConfig(alembic.ini)`, whose default `disable_existing_loggers=True` sets `disabled = True` on every
+logger already created (all of them: pytest imports every test module at collection). Any later `caplog` test on such
+a logger sees nothing. Today it fails `tests/public_api/test_limits.py::ut_SpendCap::test_spend_cap_and_alert` and
+`tests/serving/test_queue_watcher.py::ut_QueueKick::test_a_modal_failure_never_reaches_the_caller` in the full suite
+(2 failed, 2066 passed). Reproduce: `pytest tests/architecture/test_orm_models_in_sync_with_alembic.py
+"tests/public_api/test_limits.py::ut_SpendCap::test_spend_cap_and_alert"` -> fails; same result on `4d01093`
+(before W6a), so not caused by W6a. **Proposed fix (one line, checked then reverted):** add
+`cfg.attributes["configure_logger"] = False` after `cfg.set_main_option(...)` in that test (as `ensure_schema` already
+does): the trio then passes 3/3. Prevention: an autouse fixture that fails a test leaving any `sim_bench.*` logger
+`disabled`.
 
 ---
 

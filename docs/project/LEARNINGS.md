@@ -6,6 +6,40 @@ This file tracks lessons learned from bugs and issues to prevent repeating past 
 
 <!-- Add new entries at the top, newest first -->
 
+### 2027-01-01: a score calibrated on full-size images zeroed sharp photos at the pipeline's 768 px (SIGHTING-170)
+**What happened**: "HEIC photos score 0.00" was not decoding: spec-098's `lap_var - 5 sigma^2` read downsampled grass and
+leaves as noise (sigma 12-24 vs ~2 at full size), floored sharp photos to 0.0 and the filter removed them (29 Germany,
+14 Slovakia). It was tuned on full-resolution crops before spec-112 made every run score 768 px copies.
+**Prevention**: when the pipeline's input size changes, re-run the score's calibration at that size; reproduce a bad
+score on the exact bytes the pipeline saw (the staged copy) before blaming the file format.
+
+### 2027-01-01: a Playwright test that waits a fixed time fails when the PC is busy (SIGHTING-169)
+**What happened**: a Streamlit page test waited 3 s after `goto`; with several lanes' suites on one PC the first render
+took 6-12 s and the test failed, though the page was fine.
+**Prevention**: wait for the page's own end marker (`wait_for_selector("text=<MARKER>", timeout=30000)`), never
+`wait_for_timeout` as the readiness check; reproduce a suspected flake at the base before blaming (or clearing) a change.
+
+### 2027-01-01: a git-ignored file must not be found relative to the code folder (SIGHTING-167)
+**What happened**: RAM++ was looked up at `<code folder>/models/ram/...`; the 2.9 GB model is git-ignored, so every worktree or new checkout lacked it, and runs passed only while `ram_tags` were cached. A fresh DB failed mid-run at triage_content.
+**Prevention**: one resolver (`sim_bench/model_hub/models_dir.py`: `ALBUMIFY_MODELS_DIR`, default `<repo>/models`) used by every model loader, and a pre-run check (`sim_bench/pipeline/model_check.py`) that refuses a local run naming every missing file. A cache hit can hide a missing dependency: check inputs before the run, not when the cache misses.
+
+### 2027-01-01: Vercel "Standard Protection" leaves the production .vercel.app address open (spec-122 tester app)
+**What happened**: a new Vercel project defaults to `ssoProtection = all_except_custom_domains`. A data-free probe deploy showed every deployment URL redirected to the Vercel login, but `albumify-tester.vercel.app` (production) answered 500 to anyone. Separately, `vercel curl` silently created a protection-bypass secret on the project, and the root `.gitignore` rule `lib/` (meant for Python) hid `web/lib/` from the first commit.
+**Prevention**: `web/scripts/predeploy.mjs check` refuses to deploy unless protection is `all` and the project has no bypass secret; `verify` curls every domain, alias and deployment URL unauthenticated after each deploy; probe first with a build that holds no data. After adding a new source tree, run `git status --ignored <dir>` before the first commit.
+
+### 2026-12-28: a test over random ids must show its odds are negligible (SIGHTING-166)
+**What happened**: `test_job_ids_of_one_folder_in_one_second_differ` drew 50 ids with a 2-byte random suffix: they clash 1.9 % of the time, so the full suite failed about 1 run in 50 and passed when the test ran alone.
+**Prevention**: suffix 3 bytes (7e-5 for the same test), a test that the longest id fits its column, and the odds written in the test's docstring. For any random-collision test, compute n*(n-1)/2/space before trusting it.
+
+### 2026-12-20: a library's logging setup in one test silences every later log test (SIGHTING-090)
+**What happened**: two `caplog` tests (spend alert, queue kick) passed alone and failed only in the full suite. `test_orm_models_in_sync_with_alembic.py` called `alembic.command.check` without `cfg.attributes["configure_logger"] = False`, so `alembic/env.py` ran `logging.config.fileConfig`, whose default `disable_existing_loggers=True` disabled every logger already created (pytest imports all modules first). Open since 2026-05-30 as "test pollution".
+**Prevention**: both in-process Alembic test callers now opt out (as `ensure_schema` already did); `tests/architecture/test_alembic_keeps_loggers.py` fails any `alembic.command` caller without the opt-out. When a log test fails only in the full run, bisect with the suspect first (`pytest <suspect> <failing test>`) and check `logger.disabled`, not handlers.
+
+### 2026-12-06: a label that claims a relation must be produced by the check for that relation (SIGHTING-161/162)
+**What happened**: the album called every unpicked photo in a scene with a pick a "near-duplicate" of all its picks, while the real similarity check (`_check_near_duplicate`) was never called; scenes were visual-only, so look-alike rooms days apart shared one scene. Slovakia26: 241 near-duplicates, 23 with a winner on another day, `beaten_by` up to 8.
+**Prevention**: `near_dup` / `beaten_by` now come only from `NearDuplicates` (similarity AND time, one winner), and scenes are cut at 3 h gaps. Tests assert the relation itself (a near-dup is similar and close to its winner), not counts; the real-run check counts cross-day pairs (must be 0). Dead helper methods are a smell: grep for callers when a label looks too generous.
+**Also**: running a second API against a shared DB re-syncs the shared `default` config profile from that checkout's yaml at startup; a new key in an `extra="forbid"` step config then breaks runs on older servers/workers. Restore the profile after, and deploy workers before the API that adds a key.
+
 ### 2026-11-20: two records for one run need one owner for the end states (SIGHTING-157/158)
 **What happened**: a run has a job row (serving/control) and a run row (API, what Albums shows). The background watchdog failed the job and the job delete removed the job, but neither touched the run row, because `serving/` cannot import the API tables. Both gaps passed every test: the tests read status through `get_status`, which syncs, not through the Albums list.
 **Prevention**: every background end state (fail, delete) goes through one API-side service that updates both records (`PipelineService.fail_runs_whose_job_failed`, `delete_run`); tests assert on `list_runs()`, what the user sees. Spec-119 (one repository layer) would remove the split.

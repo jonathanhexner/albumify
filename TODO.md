@@ -8,6 +8,43 @@
 - `[x]` DONE - Completed
 - `[!]` BLOCKED - Waiting on something
 
+## spec-122 W1 (tester v0) — REVIEW.md follow-ups (2027-01-01)
+- [ ] spec-122 F1: a person's page can't list their photos; the public API needs a per-person photo route (or people on each photo, spec-120 gap G2), then `web/app/albums/[id]/people/[pid]` shows them. | 2027-01-01 | Claude
+- [ ] spec-122 F5: OpenAPI-typed `web/lib/api.ts` + stub service + contract test (T1.3); `ApiClient.saveLink` waits for the W0 download route (T0.3). | 2027-01-01 | Claude
+- [ ] spec-122 F6: `/impeccable teach` with the owner to write `PRODUCT.md`, then run the impeccable critique on the tester screens (its setup gate refused without it). | 2027-01-01 | Claude
+
+## spec-125 W1-W3 — REVIEW.md follow-ups (2027-01-01)
+- [ ] spec-125 F1: pass capture time into `TierPick.taken_at` in `score_review._tier_picks` so score ties break like the app (no effect on Slovakia; matters for burst shots with equal scores). | 2027-01-01 | Claude
+- [ ] spec-125 F2: `PicksReviewBuilder._photo_entry` names thumbnails by stem, so `a.jpg` + `a.heic` in one run share one thumbnail; name by key when stems collide, or fail loudly. | 2027-01-01 | Claude
+- [ ] spec-125 F3: build the Germany and Budapest labelling pages when their recorded runs finish (`--db D:/albumify-recorded/db/albumify.db`); the Budapest attempt `e3e0f783` failed at `triage_content` ("checkpoint url or path is invalid"). | 2027-01-01 | Claude
+- [x] spec-125 F4 (done 2027-01-01 by the integrator): save the baseline `report.html` + `summary.md` and the `reports/EXPERIMENTS.md` entry (text in the lane hand-off; the implementing agent could not write report files). | 2027-01-01 | Claude
+
+## spec-126 review gate v2 — REVIEW.md follow-ups (2027-01-01)
+- [ ] spec-126 F1 (SOLID S=3): split `scripts/review_gate_lib/telemetry.py` into boundary detection (`boundaries.py`: routes, Modal, job handlers) and log coverage (`missing_parts`), so a new boundary kind does not touch the log rules. | 2027-01-01 | Claude
+- [x] spec-126 F2 (done 2027-01-01, spec-120 gate v2 pass): `sim_bench/utils/boundary_log.py` `log_boundary`, `public_api/request_log.py` middleware; the 22 telemetry FAILs fixed. Was: a shared boundary-logging helper (`log_boundary(kind, id)` context manager in a generic module, name already in `TELEMETRY_WRAPPERS`) so routes do not each grow 3 log lines; then fix the 22 new-boundary telemetry FAILs of the baseline (`public_api/app.py` routes first). Needs a spec. | 2027-01-01 | Claude
+- [x] spec-126 F3 (done 2027-01-01, spec-120 gate v2 pass: every baseline FAIL fixed, not only the worst 10). Was: ticket the baseline's worst 10 (`specs/126-review-gate-v2/updates.md`), starting with `serving/run_output.build_image_metrics` (complexity 43) and `public_api/deleter.py:247` importing the frozen owner API. | 2027-01-01 | Owner
+- [x] spec-126 F4 (done 2027-01-01): `.claude/agents/spec-implementer.md` still says "walk all 8 sections"; make it 9 (agent config, left for the owner to change). | 2027-01-01 | Owner
+
+## spec-120 gate v2 — REVIEW.md follow-ups (2027-01-01, SOLID threes and WARNs)
+- [ ] spec-120 G1 (SOLID 3, `sim_bench/pipeline/context.py`): `PipelineContext` imports face_cluster `FilterContext`; the gate pass took `pipeline.context` out of the engine contract (pyproject) instead. Lift it: move the generic decision log out of `face_cluster/filter_context.py` and inject the filter registry, then list `pipeline.context` in the engine contract again. Owner may prefer to keep the reclassification. | 2027-01-01 | Owner
+- [ ] spec-120 G2 (SOLID I=3, gate WARN "params"): group the >4-parameter functions into typed request objects: `scripts/picks_review/run_source._from_results`, `album/normalizer.classify`, `control/jobs.JobRepo.create`, `control/run_steps.end`, `pipeline/run.run_pipeline`, `public_api/deleter.AlbumDeleter.__init__`, `serving/curate_job.run_pipeline`, `serving/db_progress.__init__` (64 WARNs left, list in `specs/120-public-api-accounts/scorecard_gate_v2.md`). | 2027-01-01 | Claude
+- [ ] spec-120 G3 (SOLID D=3, `sim_bench/album/best_picker.py`): `PickInputs.scores` is the pipeline context, because `sim_bench/pipeline/scoring` strategies read it; give the strategies typed score maps so the helper takes plain data. | 2027-01-01 | Claude
+- [ ] spec-120 G4 (SOLID S/O=3, frozen owner API): `api/services/pipeline_service.py` facade and the 7 unlogged routes of `api/routers/pipeline.py`; add `install_boundary_logging` to the owner app only if the owner API is touched again. | 2027-01-01 | Owner
+- [ ] spec-120 G5 (SOLID S=3): `public_api/app.py` (20 route closures in `create_app`: move to `APIRouter` modules per area), `public_api/uploads.py` (split create/complete from re-run), `serving/job_service.py` (split cancel/delete from the run flow), `serving/modal_app.py` (manifest: accept, or move image definitions once the tests stop reading its source). | 2027-01-01 | Claude
+- [ ] spec-120 G6 (SOLID D=3, `public_api/people_edits.py`): the `PeopleEdits` mixin reads its host's `_sessions`, `_clock`, `limits`, `wording`; make it a class the repo holds (and adapt `test_people.py`'s `_editable` patch). | 2027-01-01 | Claude
+- [x] spec-120 G7 (done 2027-01-01, `fix/170-heic-telemetry`: logs "skipped N of M files: <reason> xN", test `test_skipped_files_are_logged_as_counts_never_names`): `UploadStager` logs a skipped file's name (`serving/upload_stager.py`, "job %s: skipped %s"), against the telemetry rule "no photo file names"; log the count and reasons only (the job log row keeps the names for the user). | 2027-01-01 | Claude
+
+## spec-120 W6c / T6.7a / W7 — REVIEW.md follow-ups (2026-12-28)
+- [ ] spec-120 R1: one `_now()` / `_utc()` helper for `public_api/` and `serving/retention.py` (now 8 copies of `_now`, 2 of `_utc`; was hyg L6). | 2026-12-28 | Claude
+- [ ] spec-120 R2 (F1 still open): move the people edits out of `album_repo.py` (611 LOC) into `public_api/people_edits.py`. | 2026-12-28 | Claude
+- [ ] spec-120 R3: a deleted account still sees an album queued in the moment it was deleted (it is never started and is purged with the account); hide it in the reads too if the website shows it. | 2026-12-28 | Claude
+
+## spec-118 launch slice — REVIEW.md follow-ups (2026-12-06)
+- [ ] spec-118 F1: split `sim_bench/pipeline/steps/select_best.py` (635 lines) into a thin step + a `face_cluster`-style selection helper with `calc()` (spec-053 convention; pre-existing size). | 2026-12-06 | Claude
+- [ ] spec-118 F2: release note — deploy the Modal worker before an API whose `pipeline.yaml` adds `cluster_scenes.max_gap_hours` (`extra="forbid"` in older workers); never start a second-branch API against the shared DB without restoring the `default` profile after. | 2026-12-06 | Claude
+- [ ] spec-118 F3: decide whether a near-duplicate must also share the pick's who's-in-it group (level-2 face subcluster); today only same scene + similarity + time. | 2026-12-06 | Owner
+- [ ] spec-118 F4: wire `AlbumTiers` into `PublicAlbumRepo.photos(tier="best30")` (spec-120) and into W2 `top=N`. | 2026-12-06 | Claude
+
 ## spec-115 album workbench — REVIEW.md follow-ups (2026-10-23)
 - [ ] spec-115 F1: split `sim_bench/serving/modal_app.py` (worker functions vs retention) and `app/streamlit/pages/jobs.py` (run tools vs album view); both > 300 lines. | 2026-10-23 | Claude
 - [ ] spec-115 F2: serve the settings diff from the API (`GET /jobs/{b}/compare` or a settings route) instead of importing `run_settings` in the Compare page. | 2026-10-23 | Claude

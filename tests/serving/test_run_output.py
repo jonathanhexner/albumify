@@ -148,3 +148,42 @@ class ut_Worker:
 
         res = JobCurator(store, runner=failing).calc(CurateJobInputs(job_id="j1"))
         assert not res.ok and store.read_run_output("j1") is None
+
+
+class ut_ReasonByPath:
+    """spec-118 R9 / SIGHTING-149: the reason shown for a photo is the one that decided its fate."""
+
+    @staticmethod
+    def _d(step: str, decision: str, reason: str, item_id: str = A, item_type: str = "image"):
+        return SimpleNamespace(item_id=item_id, item_type=item_type, step=step, decision=decision, reason=reason)
+
+    def test_a_rejection_reason_wins_over_detection(self):
+        from sim_bench.serving.run_output import build_reason_by_path
+
+        reasons = build_reason_by_path([
+            self._d("detect_persons", "detected", "Person detected (conf 0.91)"),
+            self._d("insightface_detect_faces", "detected_1", "1 face"),
+            self._d("filter_quality", "rejected", "Sharpness 0.05 < threshold 0.2"),
+        ])
+        assert reasons[A] == "Sharpness 0.05 < threshold 0.2"
+
+    def test_the_first_rejection_wins_and_select_best_is_still_last(self):
+        from sim_bench.serving.run_output import build_reason_by_path
+
+        reasons = build_reason_by_path([
+            self._d("detect_persons", "detected", "Person detected"),
+            self._d("filter_quality", "rejected", "IQA 0.10 < threshold 0.2"),
+            self._d("some_later_filter", "rejected", "later"),
+            self._d("detect_persons", "detected", "Person detected", item_id=B),
+            self._d("filter_quality", "passed", "Passed", item_id=B),
+            self._d("select_best", "selected", "Best in cluster (score 0.81)", item_id=B),
+            self._d("a_note_after_selection", "noted", "ignored", item_id=B),
+        ])
+        assert reasons[A] == "IQA 0.10 < threshold 0.2"
+        assert reasons[B] == "Best in cluster (score 0.81)"
+
+    def test_face_decisions_are_not_image_reasons(self):
+        from sim_bench.serving.run_output import build_reason_by_path
+
+        reasons = build_reason_by_path([self._d("filter_faces", "rejected", "small face", item_type="face")])
+        assert reasons == {}

@@ -1,0 +1,4 @@
+[
+  {"job_id": "run-alpha", "name": "Alpha Trip", "status": "succeeded", "state": "done", "created_at": "2027-01-01T07:50:20", "n_photos": 4, "n_picks": 3, "error": null, "progress": null, "style": "default", "rerun_of": null, "rerun_until": null, "rerun_styles": [], "deleted_at": null, "restore_until": null},
+  {"job_id": "run-missing", "name": "Slovakia", "status": "succeeded", "state": "done", "created_at": "2027-01-01T06:00:00", "n_photos": 700, "n_picks": 50, "error": null, "progress": null, "style": "default", "rerun_of": null, "rerun_until": null, "rerun_styles": [], "deleted_at": null, "restore_until": null}
+]

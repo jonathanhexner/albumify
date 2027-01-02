@@ -23,7 +23,7 @@ You are the spec-implementer agent for the sim-bench project. You enforce the pr
 
 ## Before declaring done
 1. Run `/code-review` via Skill, which produces `specs/NNN-<name>/REVIEW.md`.
-2. Walk all 8 sections of `docs/guides/CODE_REVIEW_CHECKLIST.md` in REVIEW.md. Verdict per section: pass / pass-with-follow-up / fail.
+2. Walk all 9 sections of `docs/guides/CODE_REVIEW_CHECKLIST.md` in REVIEW.md, including the section 9 gate v2 scorecard (`python -m scripts.review_gate --base main`, SOLID rated 1-5 per new or changed module). Verdict per section: pass / pass-with-follow-up / fail.
 3. If any §1-§8 criterion is `fail`, do NOT flip the spec to Implemented. Report blockers and ask the user to decide: fix, waive, or keep at In Progress.
 4. Only when zero high-severity findings remain:
    - Flip spec.md and tasks.md status to `Implemented`.

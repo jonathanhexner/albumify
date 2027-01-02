@@ -8,6 +8,7 @@ import pytest
 
 from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import JobRepo
+from sim_bench.control.run_steps import RunStepRepo
 from sim_bench.serving.curate_job import CurateJobInputs, JobCurator
 from sim_bench.serving.db_progress import DbProgressWriter
 from sim_bench.serving.job_store import JobStore
@@ -46,7 +47,8 @@ class ut_DbProgressWriter:
         assert job.progress["current_step"] == "triage_content"
         assert (job.progress["step_fraction"], job.progress["photos_done"], job.progress["photos_total"]) == \
             (0.43, 307, 715)
-        assert [d["step"] for d in job.progress["completed_steps"]] == ["discover_images"]
+        assert "completed_steps" not in job.progress                         # spec-120 R17: steps live in run_steps
+        assert [d["step"] for d in RunStepRepo(db).done("j1")] == ["discover_images"]
         assert job.heartbeat_at is not None
 
     def test_fractions_are_throttled_to_one_write_per_interval(self, db):
@@ -114,8 +116,7 @@ def test_curator_writes_progress_to_the_job_row_not_a_file(tmp_path, control_db_
 
     JobCurator(store, runner=runner, db=db).calc(CurateJobInputs(job_id="j1", run_spec={
         "steps": ["discover_images", "select_best"], "step_configs": {}}))
-    assert snapshots[0] == {"stage": "running", "current_step": "discover_images", "completed_steps": [],
-                            "photos_total": 1}
+    assert snapshots[0] == {"stage": "running", "current_step": "discover_images", "photos_total": 1}
     assert snapshots[1]["current_step"] == "select_best"
-    assert snapshots[1]["completed_steps"][0]["step"] == "discover_images"
+    assert RunStepRepo(db).done("j1")[0]["step"] == "discover_images"
     assert not list((tmp_path / "jobs").rglob("progress.json"))

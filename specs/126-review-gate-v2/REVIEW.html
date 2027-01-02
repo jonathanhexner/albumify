@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>REVIEW</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="REVIEW.md">REVIEW.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-126--code-review-2027-01-01"
+id="toc-spec-126--code-review-2027-01-01">spec-126 — Code review
+(2027-01-01)</a>
+<ul>
+<li><a href="#part-1--how-it-works" id="toc-part-1--how-it-works">Part 1
+· How it works</a></li>
+<li><a href="#part-2--findings-per-checklist-section"
+id="toc-part-2--findings-per-checklist-section">Part 2 · Findings per
+checklist section</a></li>
+<li><a href="#part-3--verdict-and-follow-ups"
+id="toc-part-3--verdict-and-follow-ups">Part 3 · Verdict and
+follow-ups</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-126--code-review-2027-01-01">spec-126 — Code review
+(2027-01-01)</h1>
+<p><strong>Spec:</strong> <a href="spec.html">spec.md</a> ·
+<strong>Scope:</strong> <code>git diff 2073a65...HEAD</code> (this lane
+only; the branch sits on spec-120) · <strong>Checklist:</strong>
+<code>docs/guides/CODE_REVIEW_CHECKLIST.md</code> sections 1-9 ·
+<strong>Verdict:</strong> <strong>Accept, 0 High</strong>, 4 follow-ups
+in TODO.md</p>
+<h2 id="part-1--how-it-works">Part 1 · How it works</h2>
+<pre><code>python -m scripts.review_gate --base main [--head REF] --out card.md
+        |
+ReviewGate.calc(GateInputs)                          scripts/review_gate.py
+  |-- ChangedFiles.calc -&gt; [ModuleFile(path, lang, text, base_text)]      changed_files.py (git only)
+  |-- for check in [Size, Complexity, Exception, TypeScript, Duplicate, Leak, Telemetry]:
+  |       check.calc(CheckInputs) -&gt; CheckResult(findings, metrics)      one file each
+  |           Complexity: radon + ast      Leak: import-linter subprocess + pyproject contracts
+  |           Duplicate: jscpd (local / --allow-npx-download) else line windows
+  |           Exception + Telemetry share pyast.log_level
+  |-- ScorecardWriter.calc -&gt; ASCII Markdown (modules, findings, context, empty SOLID table)
+  `-- exit 1 if a changed module has a FAIL</code></pre>
+<p>Dependency direction: <code>review_gate.py</code> -&gt;
+<code>review_gate_lib/*</code> -&gt; <code>model.py</code> (+
+<code>pyast.py</code>). No lib module imports
+<code>review_gate.py</code>; no product package (<code>sim_bench</code>,
+<code>face_cluster</code>) is imported. 13 new modules, 751 source
+lines.</p>
+<h2 id="part-2--findings-per-checklist-section">Part 2 · Findings per
+checklist section</h2>
+<h3 id="1-structure--pass">§1 Structure — pass</h3>
+<ul>
+<li>Largest module <code>telemetry.py</code> 119 source lines; every
+module under 300; one responsibility per file (see SOLID).</li>
+<li>No function over 4 parameters (gate: 0 WARN). Dead code:
+<code>changed_files.module_name</code> was unused; removed in this
+review.</li>
+<li>Layering recorded above and checked by hand: lib modules import only
+<code>model</code> / <code>pyast</code> /
+<code>size.is_step_file</code>.</li>
+</ul>
+<h3 id="2-code-quality--pass">§2 Code quality — pass</h3>
+<ul>
+<li>try/except: 5 blocks, all narrow (<code>SyntaxError</code>,
+<code>ValueError</code>), each returns a defined value; no broad
+except.</li>
+<li>Max nesting 3 (<code>duplicates</code>, <code>exceptions</code>,
+<code>typescript</code>); max complexity 10 (3 functions at the
+limit).</li>
+<li>Silent defaults: an import-linter report that says "N broken" but
+parses to nothing now raises a WARN (<code>read_report</code>, added in
+this review) instead of passing silently.</li>
+</ul>
+<h3 id="3-naming-and-package-structure--pass">§3 Naming and package
+structure — pass</h3>
+<ul>
+<li><code>scripts/review_gate_lib/</code> groups 12 files with one
+concern; names match contents. <code>__all__</code> not used (project
+convention: none of <code>scripts/</code> uses it).</li>
+</ul>
+<h3 id="4-layering-and-coupling--pass">§4 Layering and coupling —
+pass</h3>
+<ul>
+<li>No duplicated logic (gate duplicate check: 0 lines). The log-call
+rule lives once in <code>pyast.py</code>.</li>
+<li>Single writer: the gate only writes the <code>--out</code>
+file.</li>
+</ul>
+<h3 id="5-testability--pass">§5 Testability — pass</h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Count</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit on fixture modules</td>
+<td>14</td>
+<td><code>tests/scripts/test_review_gate.py</code> (complexity, nesting,
+excepts, size, TS, duplicates, telemetry, scorecard, report
+parsing)</td>
+</tr>
+<tr>
+<td>Git / subprocess integration (throwaway repos, real
+import-linter)</td>
+<td>4</td>
+<td>changed files incl. a non-ASCII name, exit code, CLI, leak
+contract</td>
+</tr>
+<tr>
+<td>Real data</td>
+<td>2 runs</td>
+<td>baseline over spec-120 (56 modules, finds the 4 known leaks and the
+43-complexity function); the gate over itself</td>
+</tr>
+</tbody>
+</table>
+<p>Failure-mode walk-through: method scored twice -&gt;
+<code>test_each_method_and_closure_is_scored_once</code> (this bug
+happened while building); <code>elif</code> counted as nesting -&gt;
+<code>test_complexity_and_nesting</code> (<code>chain</code> passes);
+lookalike route / id names -&gt;
+<code>test_lookalike_names_are_not_routes_or_ids</code>; unreadable leak
+report -&gt;
+<code>test_unreadable_report_with_broken_contracts_warns</code>; quoted
+git paths -&gt; <code>test_changed_files_since_base</code>. No mocks. 18
+passed;
+<code>tests/scripts tests/architecture tests/test_prd_lint.py</code> 180
+passed.</p>
+<h3 id="6-boundary-contracts--pass">§6 Boundary contracts — pass</h3>
+<ul>
+<li>Boundaries are CLI args, git output and import-linter / jscpd
+output. Typed dataclasses (frozen where shared). import-linter output is
+read with <code>COLUMNS=1000</code> (it wraps otherwise) and guarded as
+above; jscpd output is JSON.</li>
+<li>No Pydantic / Pandera / DB / config knob involved.</li>
+</ul>
+<h3 id="7-documentation--pass">§7 Documentation — pass</h3>
+<ul>
+<li>spec.md, tasks.md, updates.md, brief.html, this REVIEW.md present;
+checklist section 9 and <code>/code-review</code> updated.</li>
+<li>No product class, schema, DB column or pipeline step changed, so no
+<code>docs/architecture/*.html</code> update is due.</li>
+<li>CHANGES_LOG: intended entry at the end of updates.md (the integrator
+adds it on merge, per the lane brief).</li>
+</ul>
+<h3 id="8-risk-register--pass-with-followup">§8 Risk register —
+pass-with-followup</h3>
+<ul>
+<li>Heuristics: telemetry and swallow rules read code shape. The
+reviewer can overrule in REVIEW.md (section 9 says so).</li>
+<li>Stricter offline duplicate finder: exact lines only; on spec-120
+jscpd found 1 block, the fallback 0. Documented.</li>
+<li><code>--head</code> mode: changed files and their text come from the
+commit, but import-linter and jscpd read the working tree. Same result
+when the tree is clean at that commit (true for the baseline);
+documented here.</li>
+<li>TypeScript scanner: an arrow function <code>{</code> right after
+<code>if (...)</code> counts as a control level (possible false FAIL).
+No TS exists in the repo yet; revisit when spec-122's website
+lands.</li>
+<li>Cost: 2.5 s offline on 56 modules, 18 s with jscpd.</li>
+</ul>
+<h3 id="9-gate-v2-scorecard--pass">§9 Gate v2 scorecard — pass</h3>
+<p><code>scorecard.md</code>: 13 modules, <strong>0 FAIL, 0
+WARN</strong>, exit 0. Context: 4 leaks outside the change (listed as
+INFO).</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>S</th>
+<th>O</th>
+<th>L</th>
+<th>I</th>
+<th>D</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/review_gate.py</code></td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>S: gate + thin CLI in one file; O: checks injected as a list; L/I:
+any <code>Check</code> works; D: <code>default_checks</code> names
+concrete classes, but <code>ReviewGate(checks=...)</code> takes any</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/__init__.py</code></td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>empty marker</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/changed_files.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>S: only "which files changed"; D: calls git directly (it is the git
+adapter)</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/complexity.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>S: three function-shape rules (CC, nesting, params) in one class; D:
+radon imported directly</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/duplicates.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>S: one job, two strategies (jscpd, fallback) behind one
+<code>calc</code>; O: fallback swappable by flag</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/exceptions.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>S: except rules only; O: new kinds go in <code>MESSAGES</code></td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/leaks.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>S: run tool + read report + attribute; contracts live in pyproject,
+not code</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/model.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>types only; <code>Check</code> is a Protocol (checks depend on it,
+not on each other)</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/pyast.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>one question: is this a log call</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/scorecard.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>rendering only; a new metric column is one <code>COLUMNS</code>
+entry</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/size.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>S: also hosts <code>is_step_file</code>, which telemetry reuses</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/telemetry.py</code></td>
+<td><strong>3</strong></td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>S: boundary detection, log coverage and new-vs-existing in one file
+-&gt; TODO spec-126 F1</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate_lib/typescript.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>S: three TS rules over one scan</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-3--verdict-and-follow-ups">Part 3 · Verdict and
+follow-ups</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§1-§7, §9</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>§8</td>
+<td>pass-with-followup</td>
+</tr>
+</tbody>
+</table>
+<p>No High findings. Fixed during this review: dead
+<code>module_name</code>; git path quoting (non-ASCII names);
+<code>valid</code> read as an id; <code>mapper.get</code> read as a
+route; silent pass on an unreadable import-linter report.</p>
+<p>Follow-ups filed in <code>TODO.md</code> (section "spec-126 review
+gate v2"): <strong>F1</strong> split <code>telemetry.py</code> (the one
+SOLID 3); <strong>F2</strong> a shared <code>log_boundary</code> helper,
+then fix the 22 new-boundary telemetry FAILs (needs a spec);
+<strong>F3</strong> ticket the baseline's worst 10; <strong>F4</strong>
+the spec-implementer agent text still says 8 sections (agent config,
+owner's call).</p>
+</div>
+</body>
+</html>

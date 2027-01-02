@@ -1,7 +1,7 @@
 # Feature Specification: Unified Pipeline Framework
 
 **Created**: 2026-05-16
-**Status**: In Progress — Phases 0, 2, 6 fully done; Phases 1, 3, 4, 5 **partially complete** (scaffolding shipped, load-bearing pieces gapped — see "Open findings" below and `REVIEW.md`). Phase 7 (legacy retirement) gated on closing those gaps + 2-week equivalence-test burn-in; Phase 8 (final doc collapse) deferred until Phase 7 lands.
+**Status**: Parked 2026-12-28 (was: In Progress) — Phases 0, 2, 6 fully done; Phases 1, 3, 4, 5 **partially complete** (scaffolding shipped, load-bearing pieces gapped — see "Open findings" below and `REVIEW.md`). Phase 7 (legacy retirement) gated on closing those gaps + 2-week equivalence-test burn-in; Phase 8 (final doc collapse) deferred until Phase 7 lands.
 **Resolves**: the structural root cause behind SIGHTING-058 / -059 / -060 / -061 / -062 / -064 / -065 / -066 and the spec-033 follow-up backlog
 **Branch**: `unification/spec-040` (active — created 2026-05-16 off main `740403d`)
 

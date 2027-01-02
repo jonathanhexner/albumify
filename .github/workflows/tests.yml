@@ -74,6 +74,33 @@ jobs:
           # Both deselected tests import the worker's pipeline (step registry -> ultralytics, insightface,
           # torch): heavy stack, so full lane + local suite only.
 
+  web-unit:
+    # spec-122 T1.11: the website (web/) type check, lint (complexity <= 10) and unit tests. No photos needed:
+    # the recorded-feed tests use a tiny made-up JSON fixture; the Playwright e2e needs the recorded albums
+    # (D:\albumify-recorded, private) and skips itself where they are absent, so it is not run here.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install (locked versions)
+        run: npm ci --no-audit --no-fund
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Lint (complexity limit 10)
+        run: npx eslint .
+      - name: Unit tests
+        run: npx vitest run
+
   full-tests:
     # Nightly + manual only — the full ML stack is heavy to install and the model
     # tests are slow. NOT a merge gate (fast-tests is). Runs everything a clean

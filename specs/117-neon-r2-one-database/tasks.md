@@ -1,6 +1,6 @@
 # spec-117 — Tasks (One cloud database: Neon + R2)
 
-**Status:** In Progress 2026-11-06 — owner approved; W1-W6 built in worktree `D:/sim-bench-117` (branch `spec/117-neon-r2`).
+**Status:** Implemented 2026-11-20 (was: In Progress) 2026-11-06 — owner approved; W1-W6 built in worktree `D:/sim-bench-117` (branch `spec/117-neon-r2`).
 **Spec:** [spec.md](spec.html) · [updates](updates.html) · roadmap stage **C** · [ROADMAP.md](../../ROADMAP.html)
 
 Design lives in the spec (§3 plan, §4 class diagram, §5-§6 file tables). This file orders the work.

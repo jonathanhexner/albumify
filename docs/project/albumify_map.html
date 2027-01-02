@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albumify Map</title>
+<style>
+/* Layout: one column. Legend -> 1 the whole system (diagram) -> 2 a user's path with the plan behind each step -> 3 one card per plan (what it does, build steps, classes, decisions, links) -> 4 decision points ahead -> 5 link index. */
+:root{
+  --bg:#f5f6f4;--surface:#fff;--sunk:#eceeea;--fg:#1c2421;--muted:#5d6a65;--line:#d9dfdb;
+  --accent:#1f6f5c;--soft:#e2f0eb;--ok:#2f7d4f;--warn:#a86b00;--bad:#b23a3a;--todo:#8a948f;
+  --body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141917;--surface:#1c2320;--sunk:#232b28;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+  --accent:#5cc2a4;--soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#7a8580;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917;--surface:#1c2320;--sunk:#232b28;--fg:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;
+  --accent:#5cc2a4;--soft:#1f332c;--ok:#5fbf86;--warn:#e0a640;--bad:#e07070;--todo:#7a8580;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding:0 16px 64px}
+main{max-width:1040px;margin:0 auto;display:grid;gap:40px}
+main>*{min-width:0}
+header{padding:28px 0 12px;border-bottom:2px solid var(--fg)}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:21px;margin:0 0 6px}h3{font-size:16px;margin:16px 0 6px}
+p{margin:0 0 8px;max-width:78ch}.meta{color:var(--muted);font-size:13px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);align-items:center}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:2px solid}
+.sw.d{background:#e3f2e8;border-color:#2f7d4f}.sw.n{background:#fbf0d9;border-color:#a86b00}.sw.t{background:#f1f3f2;border-color:#8a948f;border-style:dashed}
+.diagram{background:var(--surface);border:1px solid var(--line);padding:14px;overflow-x:auto}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.steps .s{flex:1 1 150px;max-width:220px;border:2px solid #8a948f;border-style:dashed;background:#f1f3f2;color:#1c2421;padding:8px 10px;font-size:13.5px;border-radius:4px;position:relative}
+.steps .s.d{border:2px solid #2f7d4f;background:#e3f2e8}.steps .s.n{border:2px solid #a86b00;background:#fbf0d9}
+.steps .s b{display:block;font:600 11px var(--mono);letter-spacing:.04em}
+.steps .s small{display:block;color:#5d6a65;font-size:12px;margin-top:2px}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+.diagram .mermaid{text-align:center}
+.diagram .mermaid svg{max-width:none}
+.card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--todo);padding:18px;display:grid;gap:10px}
+.card.d{border-top-color:var(--ok)}.card.n{border-top-color:var(--warn)}
+.card>*{min-width:0}
+.card .diagram{background:var(--bg)}
+.cardhead{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+.pill{font:600 11px var(--mono);padding:3px 8px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.todo{color:var(--todo)}.bad{color:var(--bad)}
+.plain{font-size:15.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;color:var(--muted)}
+.wrap{overflow-x:auto;border:1px solid var(--line)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{font-size:13.5px;border:1px solid var(--line);padding:5px 10px;border-radius:4px;text-decoration:none;background:var(--bg)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;font-size:13.5px}
+nav.toc a{padding:4px 10px;border:1px solid var(--line);border-radius:14px;text-decoration:none;background:var(--surface)}
+details{border:1px solid var(--line);padding:10px 14px;background:var(--surface)}
+summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Albumify map: what each plan does and how they fit</h1>
+  <p class="meta">28 Dec 2026 · every plan ("spec" = a feature plan, also called a PRD) with its diagrams and decisions · status page: <a href="productization_status_2026-12-28.html">productization_status_2026-12-28.html</a></p>
+  <div class="legend" style="margin-top:10px">
+    <span><i class="sw d"></i>built and tested</span>
+    <span><i class="sw n"></i>being built now</span>
+    <span><i class="sw t"></i>planned</span>
+  </div>
+  <nav class="toc" style="margin-top:12px">
+    <a href="#system">1 · The whole system</a><a href="#journey">2 · A user's path</a>
+    <a href="#s120">Album service</a><a href="#s118">Better picks</a><a href="#s124">Google sign-in</a><a href="#s122">Website</a><a href="#s123">Share links</a>
+    <a href="#decisions">4 · Decision points</a><a href="#links">5 · All links</a>
+  </nav>
+</header>
+
+<section id="system">
+  <h2>1 · The whole system in one picture</h2>
+  <p>A person uses the <b>website</b>. The website talks only to the <b>album service</b> (our server). The album service stores photos, queues the work, and the <b>engine</b> runs on a rented cloud GPU and writes the album into the <b>database</b>. Each box is labelled with the plan that builds it.</p>
+  <div class="diagram"><pre class="mermaid">
+flowchart TD
+  U(["Person on phone or laptop"]) --> W["Website<br/>spec-122"]
+  W -- "sign in" --> CK["Clerk sign-in service<br/>Google check: spec-124"]
+  W -- "every request, with a sign-in token" --> API["Album service<br/>spec-120"]
+  W -. "share link, no account" .-> SH["Share links<br/>spec-123"]
+  SH -.-> API
+  API -- "photos go straight to storage" --> R2[("File storage R2<br/>originals 7 days,<br/>album copies kept")]
+  API -- "new album = queue a job" --> Q["Queue starter<br/>spec-120 W7"]
+  Q --> GPU["Cloud GPU worker on Modal<br/>runs the engine"]
+  GPU -- "reads photos" --> R2
+  GPU -- "picks, reasons, people" --> DB[("Database Neon<br/>accounts, albums, people")]
+  API -- "reads album" --> DB
+  ENG["Engine: scenes, quality, faces, picks<br/>better picks: spec-118"] --- GPU
+  classDef d fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  classDef n fill:#fbf0d9,stroke:#a86b00,stroke-width:2px,color:#1c2421
+  classDef t fill:#f1f3f2,stroke:#8a948f,stroke-dasharray:5 4,color:#1c2421
+  class API,GPU,ENG,R2,DB d
+  class Q d
+  class W,SH,CK t
+  </pre></div>
+  <p class="meta">The album service is green although its last pieces are amber: most of it is built. The website is grey: approved, not started.</p>
+</section>
+
+<section id="journey">
+  <h2>2 · A user's path, and which plan makes each step work</h2>
+  <div class="diagram"><pre class="mermaid">
+flowchart TD
+  A["1 · Visit: how it works, privacy, example album<br/><i>Website W2</i>"]:::t --> B["2 · Sign in with Google or email<br/><i>Website W1 · Google sign-in spec-124 · Album service: accounts</i>"]:::t
+  B --> C{"Invited?"}
+  C -- "no" --> C2["Waiting list<br/><i>Album service: invite list</i>"]:::d
+  C -- "yes, first time" --> D["Agree to face grouping + beta terms<br/><i>Album service: consent</i>"]:::d
+  D --> E["3 · Upload up to 1,000 photos<br/><i>Website W3 · Album service: uploads, limits, quota, $50 cap</i>"]:::d
+  E --> F["4 · Watch progress while the GPU works<br/><i>Website W3 · Album service: queue, run record</i>"]:::d
+  F --> G["5 · Album: Best 5-50 with reasons, full-size photo, left out<br/><i>Website W4 · Album service: album reads · Better picks spec-118</i>"]:::d
+  G --> H["6 · People: rename, merge, 'not a person'; re-run in another style<br/><i>Website W5 · Album service: people edits</i>"]:::d
+  H --> I["7 · Save photos; share a link<br/><i>Website W4 · Share links spec-123</i>"]:::t
+  H --> J["8 · Delete album, restore within 30 days<br/><i>Album service W6c</i>"]:::d
+  E --> K["Day 7: originals deleted automatically<br/><i>Album service W7</i>"]:::d
+  classDef d fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  classDef n fill:#fbf0d9,stroke:#a86b00,stroke-width:2px,color:#1c2421
+  classDef t fill:#f1f3f2,stroke:#8a948f,stroke-dasharray:5 4,color:#1c2421
+  </pre></div>
+  <p class="meta">Colour = the server side of that step. Every screen is built by the website plan, which hasn't started yet.</p>
+</section>
+
+<section style="display:grid;gap:22px">
+<h2>3 · The plans, one by one</h2>
+
+<article class="card n" id="s120">
+  <div class="cardhead"><h2>Album service <span class="meta">spec-120</span></h2><span class="pill warn">BUILT · REAL CHECKS ~31 DEC</span></div>
+  <p class="plain"><b>What it is:</b> the server behind the website. It knows who is signed in, accepts uploads within the limits, queues the GPU work, serves the finished album and people, and handles edits and deletes. The website can't do anything without it.</p>
+  <p class="plain"><b>Why now:</b> the website is built on top of it, so it has to be finished and proven on the real cloud first.</p>
+
+  <h3>Build steps (W = work step)</h3>
+  <div class="steps"><div class="s d"><b>W1 · built</b>Accounts + sign-in</div><div class="s d"><b>W2 · built</b>Private albums, fast reads</div><div class="s d"><b>W3 · built</b>Uploads, limits, quota, $50 cap</div><div class="s d"><b>W4 · built</b>GPU queue</div><div class="s d"><b>W5 · built</b>One run record per album<small>real check ~31 Dec</small></div><div class="s d"><b>W6a · built</b>Album reads, full-size view, photo links<small>real check ~31 Dec</small></div><div class="s d"><b>W6b · built</b>People edits, re-run<small>real check ~31 Dec</small></div><div class="s d"><b>W6c · built</b>Delete + 30-day restore<small>real check ~31 Dec</small></div><div class="s d"><b>W7 · built</b>Auto-delete originals, report a photo, queue starter<small>go live ~31 Dec</small></div><div class="s n"><b>~31 Dec</b>Real proof run<small>the one launch blocker</small></div><div class="s "><b>Then</b>Merge: you click</div></div>
+  <p class="meta">W5-W6b are built and tested; each waits for its real check on the cloud (~31 Dec). The proof run checks the one launch blocker: uploaded albums read back empty (SIGHTING-160).</p>
+
+  <h3>Main parts of the code (class diagram, simplified)</h3>
+  <p class="hint">Wide diagram: scroll sideways inside the box. All parts are built and tested; the real cloud checks run ~31 Dec.</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class PublicApp {
+    &lt;&lt;API&gt;&gt;
+    the routes the website calls
+  }
+  class AuthVerifier {
+    checks the sign-in token
+  }
+  class AccountRepo {
+    accounts · invite list · consent
+  }
+  class UploadService {
+    start · finish · re-run
+  }
+  class QuotaGuard {
+    3 albums and 3000 photos a month
+  }
+  class SpendGuard {
+    $50 a month for everyone
+  }
+  class PublicAlbumRepo {
+    album · photos · people · edits
+  }
+  class AlbumTiers {
+    Best 5-50
+  }
+  class AlbumDeleter {
+    delete · 30-day copy · restore
+  }
+  class RetentionSweeper {
+    originals gone after 7 days
+  }
+  class QueueWatcher {
+    starts work when an upload arrives
+  }
+  class JobDispatcher {
+    sends jobs to the GPU
+  }
+  class UploadStager {
+    prepares photos for the GPU
+  }
+  class WorkerPersister {
+    GPU writes results to the database
+  }
+  class R2ObjectStore {
+    file storage
+  }
+  PublicApp --> AuthVerifier
+  PublicApp --> AccountRepo
+  PublicApp --> UploadService
+  PublicApp --> PublicAlbumRepo
+  PublicApp --> AlbumDeleter
+  UploadService --> QuotaGuard
+  UploadService --> SpendGuard
+  UploadService --> R2ObjectStore
+  PublicAlbumRepo --> AlbumTiers
+  AlbumDeleter --> R2ObjectStore
+  RetentionSweeper --> R2ObjectStore
+  QueueWatcher --> JobDispatcher
+  JobDispatcher --> UploadStager
+  UploadStager --> R2ObjectStore
+  JobDispatcher ..> WorkerPersister : GPU run
+  style PublicApp fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style AuthVerifier fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style AccountRepo fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style UploadService fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style QuotaGuard fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style SpendGuard fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style PublicAlbumRepo fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style AlbumTiers fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style JobDispatcher fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style UploadStager fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style WorkerPersister fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style R2ObjectStore fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style AlbumDeleter fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style RetentionSweeper fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  style QueueWatcher fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  </pre></div>
+
+  <div class="two">
+    <div><h3>Decided</h3><ul class="meta" style="margin:0;padding-left:18px;font-size:14px;color:var(--fg)">
+      <li>Invite list; 3 albums / 3,000 photos a month; 1,000 photos an upload; $50 monthly cap (22 Nov)</li>
+      <li>Originals deleted after 7 days, for privacy (22 Nov, re-confirmed 28 Dec)</li>
+      <li>Every upload runs on the GPU (28 Nov)</li>
+      <li>Edits: rename, merge, "not a person"; re-run within 7 days; delete keeps a 30-day copy (19 Dec)</li>
+      <li>Full-size 2048 px view; save and share at launch (20 Dec)</li>
+      <li>Trip name optional, named by dates when empty (28 Dec)</li>
+      <li>Merge after the proof run; you click merge (28 Dec)</li>
+    </ul></div>
+    <div><h3>Waiting for you</h3><p style="font-size:14px">Only the merge click, about the first week of January.</p></div>
+  </div>
+  <div class="links"><a href="../../specs/120-public-api-accounts/spec.html">Plan (spec)</a><a href="../../specs/120-public-api-accounts/brief.html">Brief</a><a href="../../specs/120-public-api-accounts/updates.html">Progress log</a><a href="../../specs/120-public-api-accounts/tasks.html">Tasks</a></div>
+</article>
+
+<article class="card d" id="s118">
+  <div class="cardhead"><h2>Better picks for launch <span class="meta">spec-118, launch part</span></h2><span class="pill ok">BUILT</span></div>
+  <p class="plain"><b>What it is:</b> changes to the engine so the album you see first is good. Your review of the Slovakia trip kept 93% of the top 30 picks but only 73% of all of them, so the site opens on <b>Best 30</b>. This part also stops photos from different days being treated as one scene, and only calls two photos near-duplicates when they really are the same moment.</p>
+  <div class="steps"><div class="s d"><b>1</b>Split into scenes at gaps over 3 hours</div><div class="s d"><b>2</b>Near-duplicates: really similar and within 10 minutes; keep one</div><div class="s d"><b>3</b>Score and pick the best</div><div class="s d"><b>4</b>Honest reason per photo</div><div class="s d"><b>5</b>Rank Best 5-50 (default 30)</div></div>
+  <p class="meta">Result on the Slovakia trip: 0 scenes spanning days (was 20), 0 near-duplicates across days (was 23). The rest of spec-118 (formal quality verdict, more quality fixes) comes after launch.</p>
+  <div class="links"><a href="../../specs/118-album-tiers-gate1/spec.html">Plan (spec)</a><a href="../../specs/118-album-tiers-gate1/updates.html">Progress log</a></div>
+</article>
+
+<article class="card n" id="s124">
+  <div class="cardhead"><h2>Google sign-in <span class="meta">spec-124</span></h2><span class="pill warn">CHECK BUILT · SETTINGS IN JANUARY</span></div>
+  <p class="plain"><b>What it is:</b> makes "Continue with Google" let the person pick their account and stop showing "Access blocked". The fix is two settings only you can change (Google Cloud, Clerk). The code part is a check that tells us in seconds whether those settings are right.</p>
+  <div class="diagram"><pre class="mermaid">
+flowchart LR
+  G["Continue with Google"] --> C["Clerk"] --> X{"Which Google client?"}
+  X -- "today: Clerk's shared test client" --> BAD["Open account used,<br/>or 'Access blocked'"]:::bad
+  X -- "after your settings: our own client" --> PK["'Choose an account'"]:::d --> OK["Signed in"]:::d
+  CHK["Check script: 7 tests on the real app<br/>today 4 pass, 3 fail"]:::d -. "reads" .-> C
+  classDef d fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  classDef bad fill:#f7e2e2,stroke:#b23a3a,color:#1c2421
+  </pre></div>
+  <div class="links"><a href="../../specs/124-google-sign-in/brief.html">Brief with your 15-minute steps</a><a href="../../specs/124-google-sign-in/spec.html">Plan (spec)</a><a href="../../specs/124-google-sign-in/updates.html">Progress log</a></div>
+</article>
+
+<article class="card" id="s122">
+  <div class="cardhead"><h2>Website <span class="meta">spec-122</span></h2><span class="pill todo">APPROVED · STARTS EARLY JANUARY</span></div>
+  <p class="plain"><b>What it is:</b> the site people actually use, on their phone or laptop: sign in, upload a trip, watch it being made, get the album, fix people, save. Visitors who aren't signed in see how it works, a privacy page and example albums. It's a new code base (Next.js, hosted on Vercel) that only talks to the album service.</p>
+  <h3>The screens (page map)</h3>
+  <div class="diagram"><pre class="mermaid">
+flowchart LR
+  subgraph PUB["No account needed"]
+    L["Landing"] --- HW["How it works"] --- PR["Privacy"] --- EX["Example album"]
+  end
+  subgraph ACC["Signed in"]
+    AL["My albums"] --> UP["Upload"] --> PG["Progress"] --> AB["Album: Best N"]
+    AB --> PH["Photo, full size"]
+    AB --> LO["Left out"]
+    AB --> PE["People"]
+    AL --> AC["Account: usage,<br/>delete everything"]
+  end
+  L --> SI["Sign in"] --> WL{"Invited?"}
+  WL -- "no" --> WAIT["Waiting list"]
+  WL -- "yes" --> WEL["Welcome: consent"] --> AL
+  </pre></div>
+  <h3>Build steps (about 31 working days)</h3>
+  <div class="steps"><div class="s "><b>W0 · 3 days</b>Small server additions</div><div class="s "><b>W1 · 4 days</b>Skeleton, sign-in, safety</div><div class="s "><b>W2 · 3.5 days</b>Public pages, examples</div><div class="s "><b>W3 · 6.5 days</b>Upload + progress</div><div class="s "><b>W4 · 6.5 days</b>Album, photo, left out</div><div class="s "><b>W5 · 4 days</b>People, actions, account</div><div class="s "><b>W6 · 3.5 days</b>Phone, dark mode, access, friends' trial</div></div>
+  <h3>Main parts of the code</h3>
+  <p class="hint">Grey = planned; green = the album service it talks to.</p>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+  direction LR
+  class Pages {
+    &lt;&lt;page&gt;&gt;
+    landing · albums · upload · album · people · account
+  }
+  class Middleware {
+    signed-in pages need a session
+  }
+  class ApiClient {
+    one call per album-service route · fresh token
+  }
+  class Uploader {
+    uploads that survive a sleeping phone
+  }
+  class Poller {
+    progress while the GPU works
+  }
+  class Showcase {
+    example albums · read-only · no sign-in
+  }
+  class AlbumService {
+    &lt;&lt;API&gt;&gt;
+    spec-120
+  }
+  Pages --> Middleware
+  Pages --> ApiClient
+  Pages --> Uploader
+  Pages --> Poller
+  Pages --> Showcase
+  ApiClient --> AlbumService
+  Uploader --> AlbumService
+  Poller --> AlbumService
+  style Pages fill:#f1f3f2,stroke:#8a948f,color:#1c2421
+  style Middleware fill:#f1f3f2,stroke:#8a948f,color:#1c2421
+  style ApiClient fill:#f1f3f2,stroke:#8a948f,color:#1c2421
+  style Uploader fill:#f1f3f2,stroke:#8a948f,color:#1c2421
+  style Poller fill:#f1f3f2,stroke:#8a948f,color:#1c2421
+  style Showcase fill:#f1f3f2,stroke:#8a948f,color:#1c2421
+  style AlbumService fill:#e3f2e8,stroke:#2f7d4f,color:#1c2421
+  </pre></div>
+  <div class="two">
+    <div><h3>Decided</h3><ul style="margin:0;padding-left:18px;font-size:14px">
+      <li>Plan approved (28 Dec)</li>
+      <li>Developer view for anyone; small people groups shown (5 Dec)</li>
+      <li>Album wording left to the team (27 Dec)</li>
+      <li>Clerk's own sign-in screens; English only; trip name optional</li>
+    </ul></div>
+    <div><h3>Waiting for you (not yet)</h3><ul style="margin:0;padding-left:18px;font-size:14px">
+      <li>Example album trip · by 19 Jan</li>
+      <li>How people in examples agree · by 19 Jan</li>
+      <li>Privacy and terms text · by 19 Jan</li>
+      <li>Website address (domain) · by 15 Feb</li>
+    </ul></div>
+  </div>
+  <div class="links"><a href="../../specs/122-public-website/spec.html">Plan (spec)</a><a href="../../reports/2026-12-27_website_plan_guide/guide.html">Guide page (drawn screens)</a><a href="../../specs/122-public-website/updates.html">Progress log</a><a href="../../specs/122-public-website/tasks.html">Tasks</a></div>
+</article>
+
+<article class="card" id="s123">
+  <div class="cardhead"><h2>Share links <span class="meta">spec-123</span></h2><span class="pill todo">NOT WRITTEN YET</span></div>
+  <p class="plain"><b>What it is:</b> a link family can open without an account, and you can switch it off. You decided on 20 Dec it ships at launch. About 4-6 days; I'll write the plan after the website's first steps.</p>
+</article>
+</section>
+
+<section id="decisions">
+  <h2>4 · Decision points from here to launch</h2>
+  <p>Diamonds are checkpoints. Orange boxes are decisions only you can make. Everything else I do without asking (your 28 Dec answer).</p>
+  <div class="diagram"><pre class="mermaid">
+flowchart TD
+  N(["Now: album service built; real checks next"]) --> P{"~31 Dec<br/>Proof run passes?"}
+  P -- "no" --> FIX["I fix and re-run<br/>(within $5/day)"] --> P
+  P -- "yes" --> MR["You: click merge"]:::you
+  MR --> W1["Website W1: sign-in"]
+  W1 --> GS["You: Google + Clerk settings, 15 min"]:::you
+  GS --> W2["Website W2: public pages"]
+  W2 --> D1["You, by 19 Jan: example trip,<br/>consent, privacy text"]:::you
+  D1 --> W36["Website W3-W6"]
+  W36 --> D2["You, by 15 Feb: domain"]:::you
+  D2 --> SL["Share links"] --> HD{"Hardening checks pass?<br/>1,000 photos, security, friends' trial"}
+  HD -- "yes" --> GO["You: go public"]:::you --> L(["Launch ~17-23 Mar"])
+  classDef you fill:#fbf0d9,stroke:#a86b00,stroke-width:2px,color:#1c2421
+  </pre></div>
+  <details><summary>All decisions made so far (ROADMAP decisions table)</summary>
+    <div class="wrap" style="margin-top:8px"><table>
+      <tr><th>When</th><th>Decision</th></tr>
+      <tr><td>22 Nov</td><td>Ship first with the top 30 picks; accounts with invite list; new small API; Next.js website; originals 7 days</td></tr>
+      <tr><td>28 Nov</td><td>Every upload runs on the GPU</td></tr>
+      <tr><td>5 Dec</td><td>Re-run uses one of the 3 monthly albums; developer view for anyone; small people groups shown</td></tr>
+      <tr><td>19 Dec</td><td>Launch edits: rename, merge, "not a person"; delete keeps a 30-day copy</td></tr>
+      <tr><td>20 Dec</td><td>Full-size view; save and share at launch</td></tr>
+      <tr><td>27 Dec</td><td>Album wording left to the team</td></tr>
+      <tr><td>28 Dec</td><td>Website plan approved; ask once then build; $5/day test spend; wait for the database reset; merge after proof run; trip name optional; stale plans parked</td></tr>
+    </table></div>
+  </details>
+</section>
+
+<section id="links">
+  <h2>5 · All links</h2>
+  <div class="wrap"><table>
+    <tr><th>What</th><th>Links</th></tr>
+    <tr><td>Where we are (status)</td><td><a href="productization_status_2026-12-28.html">Status page</a></td></tr>
+    <tr><td>Album service · spec-120</td><td><a href="../../specs/120-public-api-accounts/spec.html">plan</a> · <a href="../../specs/120-public-api-accounts/brief.html">brief</a> · <a href="../../specs/120-public-api-accounts/updates.html">progress</a></td></tr>
+    <tr><td>Better picks · spec-118</td><td><a href="../../specs/118-album-tiers-gate1/spec.html">plan</a> · <a href="../../specs/118-album-tiers-gate1/updates.html">progress</a></td></tr>
+    <tr><td>Google sign-in · spec-124</td><td><a href="../../specs/124-google-sign-in/spec.html">plan</a> · <a href="../../specs/124-google-sign-in/brief.html">brief</a> · <a href="../../specs/124-google-sign-in/updates.html">progress</a></td></tr>
+    <tr><td>Website · spec-122</td><td><a href="../../specs/122-public-website/spec.html">plan</a> · <a href="../../reports/2026-12-27_website_plan_guide/guide.html">guide</a> · <a href="../../specs/122-public-website/updates.html">progress</a></td></tr>
+    <tr><td>Roadmap (everything)</td><td><a href="../../ROADMAP.html">ROADMAP</a></td></tr>
+    <tr><td>Parked plans</td><td><a href="stale_specs_2026-12-28.html">list</a></td></tr>
+  </table></div>
+  <p class="meta">All files are in <code>D:\sim-bench-117</code>. Also reachable from Product Desk: Albumify (live) → Launch Albumify card.</p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+(function(){
+  var dark=document.documentElement.dataset.theme==="dark"||(document.documentElement.dataset.theme!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+  if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:dark?"dark":"default",securityLevel:"loose",flowchart:{htmlLabels:true,useMaxWidth:false},classDiagram:{useMaxWidth:true}});}
+})();
+</script>
+</body>
+</html>

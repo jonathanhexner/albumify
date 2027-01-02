@@ -53,6 +53,8 @@ class RunWatchdog:
             job = self._repo.get(job_id)
             if job is None or job.status not in LIVE:
                 continue                       # the worker finished meanwhile
+            if job.call_id != call_id:
+                continue                       # spec-120: staging handed the job to its GPU run meanwhile
             self._repo.fail(job_id, reason)
             failed += 1
             logger.warning("job %s: %s", job_id, reason)

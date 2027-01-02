@@ -4,7 +4,8 @@ The worker returns results only (``album.json``, ``run.json``, ``results/``); pi
 already holds every photo at 768 px (the input store), and the results bundle carries each face's box, so it
 cuts what the app shows itself:
 
-    display/<photo>.jpg   the picks, a copy of the staged input (browsers apply its EXIF orientation)
+    display/<photo>.jpg   every staged photo (spec-120 W6a, owner D4), re-encoded from the staged input without the
+                          location (GPS block); Orientation and capture time kept (browsers apply the orientation)
     faces/<face_id>.jpg   the face box plus a margin, cut from the photo read upright
 
 Boxes come from the detector, which reads photos EXIF-transposed (``image_cache``), so crops are cut from the
@@ -21,12 +22,13 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Sequence
 
 from PIL import Image, ImageOps
 
 from sim_bench.serving.job_store import JobStore
-from sim_bench.storage.object_store import UPLOAD_WORKERS, job_key
+from sim_bench.serving.staging import ANALYSIS_EDGE, downsample_image
+from sim_bench.storage.object_store import DISPLAY_DIR, FACES_DIR, UPLOAD_WORKERS, job_key
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +52,42 @@ class LocalRendersResult:
     bad_boxes: List[int] = field(default_factory=list)          # face ids whose box could not be cut
 
 
+def _upright(raw: Image.Image, name: str) -> Image.Image:
+    """The photo turned as its EXIF says, like the detector reads it; as stored if the EXIF cannot be read (the
+    detector could not turn it either), so a damaged EXIF never costs the face crops."""
+    try:
+        return ImageOps.exif_transpose(raw).convert("RGB")
+    except Exception as e:
+        logger.warning("EXIF of %s unreadable (%s): face crops cut from the photo as stored", name, e)
+        return raw.convert("RGB")
+
+
+def _faces_by_photo(bundle: Dict) -> Dict[str, List[Dict]]:
+    """Photo id -> its faces that have a box."""
+    by_photo: Dict[str, List[Dict]] = {}
+    for face in bundle.get("faces", []):
+        if face.get("bbox"):
+            by_photo.setdefault(face["photo_id"], []).append(face)
+    return by_photo
+
+
+@dataclass
+class _Run:
+    """One ``calc``: the job, what the store holds already, the result so far and the uploads in flight."""
+    inputs: LocalRendersInputs
+    job_id: str
+    present: set
+    res: LocalRendersResult
+    uploads: ThreadPoolExecutor
+    pending: list
+
+    def face_key(self, face: Dict) -> str:
+        return job_key(self.job_id, f"{FACES_DIR}/{int(face['face_id'])}.jpg")
+
+    def put(self, put, key: str, data: bytes) -> None:
+        self.pending.append(self.uploads.submit(put, key, data))
+
+
 class LocalRenders:
     """Config in ``__init__``; one job per :meth:`calc`."""
 
@@ -61,11 +99,12 @@ class LocalRenders:
         objects = self._store.objects
         sources = {p.stem: p for p in self._store.input_images(job_id)}
         res = LocalRendersResult()
-        present = set(objects.list(f"{job_id}/display/")) | set(objects.list(f"{job_id}/faces/"))   # one listing each
+        # one listing each
+        present = set(objects.list(f"{job_id}/{DISPLAY_DIR}/")) | set(objects.list(f"{job_id}/{FACES_DIR}/"))
         with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="upload") as uploads:
-            pending = []
-            self._render_all(inputs, job_id, sources, present, res, uploads, pending)
-            for done in pending:
+            run = _Run(inputs=inputs, job_id=job_id, present=present, res=res, uploads=uploads, pending=[])
+            self._render_all(run, sources)
+            for done in run.pending:
                 done.result()            # the first failed upload fails the load, as before
         if res.missing_photos:
             logger.warning("job %s: %d photo(s) named in the results are not staged: %s", inputs.job_id,
@@ -74,58 +113,58 @@ class LocalRenders:
                     res.n_displays, res.n_crops, res.n_kept)
         return res
 
-    def _render_all(self, inputs: LocalRendersInputs, job_id: str, sources: Dict[str, Path], present: set,
-                    res: LocalRendersResult, uploads: ThreadPoolExecutor, pending: list) -> None:
-        """Cut every missing display and crop here, in order; ``uploads`` sends them to the object store."""
-        for pick in inputs.album.get("picks", []):
-            src = sources.get(pick["id"])
-            if src is None:
-                res.missing_photos.append(pick["id"])
-                continue
-            key = job_key(job_id, f"display/{src.name}")
-            if key in present:
-                res.n_kept += 1
-                continue
-            pending.append(uploads.submit(self._store.objects.put_file, key, src))
-            res.n_displays += 1
+    def _render_all(self, run: "_Run", sources: Dict[str, Path]) -> None:
+        """Make every missing display and crop here, one decode per photo; ``run.uploads`` sends them to the
+        store."""
+        run.res.missing_photos.extend(p["id"] for p in run.inputs.album.get("picks", []) if p["id"] not in sources)
+        by_photo = _faces_by_photo(run.inputs.bundle)
+        run.res.missing_photos.extend(pid for pid in by_photo if pid not in sources)
+        for photo_id, src in sorted(sources.items()):
+            self._render_photo(run, photo_id, src, by_photo.get(photo_id, []))
 
-        by_photo: Dict[str, List[Dict]] = {}
-        for face in inputs.bundle.get("faces", []):
-            if face.get("bbox"):
-                by_photo.setdefault(face["photo_id"], []).append(face)
-        for photo_id, faces in by_photo.items():
-            src = sources.get(photo_id)
-            if src is None:
-                res.missing_photos.append(photo_id)
-                continue
-            todo = [f for f in faces if job_key(job_id, f"faces/{int(f['face_id'])}.jpg") not in present]
-            res.n_kept += len(faces) - len(todo)
-            if not todo:
-                continue
-            try:
-                with Image.open(src) as raw:
-                    upright = ImageOps.exif_transpose(raw).convert("RGB")
-            except Exception as e:   # one unreadable photo must not sink the job's load; it is reported
-                res.unreadable_photos.append(photo_id)
-                logger.warning("job %s: cannot read %s for face crops: %s", inputs.job_id, src.name, e)
-                continue
-            for f in todo:
-                try:
-                    data = self.crop_bytes(upright, f["bbox"])
-                    pending.append(uploads.submit(self._store.objects.put,
-                                                  job_key(job_id, f"faces/{int(f['face_id'])}.jpg"), data))
-                    res.n_crops += 1
-                except (ValueError, OSError) as e:      # one bad box must not sink the load (review M6)
-                    res.bad_boxes.append(int(f["face_id"]))
-                    logger.warning("job %s: face %s box %s not rendered: %s", inputs.job_id, f["face_id"],
-                                   f["bbox"], e)
+    def _render_photo(self, run: "_Run", photo_id: str, src: Path, faces: List[Dict]) -> None:
+        """One photo's display (if missing) and its missing face crops, from one decode."""
+        display_key = job_key(run.job_id, f"{DISPLAY_DIR}/{src.name}")
+        need_display = display_key not in run.present
+        if not need_display:
+            run.res.n_kept += 1
+        todo = [f for f in faces if run.face_key(f) not in run.present]
+        run.res.n_kept += len(faces) - len(todo)
+        if not need_display and not todo:
+            return
+        decoded = self._decode(run, src, need_display, bool(todo))
+        if decoded is None:
+            return
+        display, upright = decoded
+        if display is not None:
+            run.put(self._store.objects.put, display_key, display)
+            run.res.n_displays += 1
+        for f in todo:
+            self._crop_face(run, upright, f)
 
-    def render_display(self, src: Path, key: str) -> None:
-        self._store.objects.put_file(key, src)   # atomic in both stores: never a half-written file (review M6)
+    @staticmethod
+    def _decode(run: "_Run", src: Path, need_display: bool, need_upright: bool):
+        """(display bytes or None, upright image or None) from one decode; None (reported) if unreadable."""
+        try:
+            with Image.open(src) as raw:
+                display = downsample_image(raw, ANALYSIS_EDGE, drop_gps=True) if need_display else None
+                upright = _upright(raw, src.name) if need_upright else None
+        except Exception as e:   # one unreadable photo must not sink the job's load; it is reported
+            run.res.unreadable_photos.append(src.stem)          # the photo id (sources are keyed by stem)
+            logger.warning("job %s: cannot read %s for its display and face crops: %s", run.inputs.job_id,
+                           src.name, e)
+            return None
+        return display, upright
 
-    def render_crop(self, upright: Image.Image, box: Sequence[float], key: str) -> None:
-        """``box`` is ``[x1, y1, x2, y2]`` in the upright image's pixels."""
-        self._store.objects.put(key, self.crop_bytes(upright, box))
+    def _crop_face(self, run: "_Run", upright: Image.Image, f: Dict) -> None:
+        try:
+            data = self.crop_bytes(upright, f["bbox"])
+            run.put(self._store.objects.put, run.face_key(f), data)
+            run.res.n_crops += 1
+        except (ValueError, OSError) as e:      # one bad box must not sink the load (review M6)
+            run.res.bad_boxes.append(int(f["face_id"]))
+            logger.warning("job %s: face %s box %s not rendered: %s", run.inputs.job_id, f["face_id"],
+                           f["bbox"], e)
 
     def crop_bytes(self, upright: Image.Image, box: Sequence[float]) -> bytes:
         """The face crop as JPEG bytes; ``box`` is ``[x1, y1, x2, y2]`` in the upright image's pixels."""

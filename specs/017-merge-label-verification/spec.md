@@ -1,7 +1,7 @@
 # Feature Specification: Merge Label Verification Tab
 
 **Created**: 2026-04-25
-**Status**: In Progress
+**Status**: Parked 2026-12-28 (was: In Progress)
 **Depends on**: `specs/016-merge-eda-validation/`
 **UI Mock**: [mock.html](mock.html) (open in browser)
 

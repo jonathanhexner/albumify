@@ -1,6 +1,6 @@
 # spec-034 — Pipeline Context Contract
 
-**Status**: In Progress
+**Status**: Parked 2026-12-28 (was: In Progress)
 **Date**: 2026-05-15
 **Triggered by**: spec-033 P-B (master plan: `specs/033-data-integrity/MASTER_PLAN.md`)
 **Related**: spec-012 (StepDecision), spec-030 (Storage Ownership), spec-032 (FilterContext)
@@ -51,7 +51,8 @@ The intent is bidirectional drift protection — code-and-spec stay aligned, or 
 | `iqa_scores` | `dict[str, float]` | float[0,1] | `score_iqa` | `filter_quality`, `select_best`, `cluster_by_identity` | NOT YET — spec-033 P-C adds `faces.iqa_score` | from `score_iqa` → end | currently dropped at export (SIGHTING-059) |
 | `ava_scores` | `dict[str, float]` | float[0,1] | `score_ava` | `select_best`, `filter_quality` | NOT YET — spec-033 P-C adds `faces.ava_score` | from `score_ava` → end | currently dropped at export |
 | `sharpness_scores` | `dict[str, float]` | float[0,1] | (legacy MediaPipe path) | `filter_quality` | NOT YET — spec-033 P-C adds `faces.sharpness_score` | computed once, used at filter time | NULL on InsightFace pipeline runs today |
-| `noise_scores` | `dict[str, float]` | float[0,1] higher=cleaner | `score_iqa` (spec-098) | Image Analysis Studio "Noise" column | `universal_cache` (`iqa_scores`, model `rule_based_v2`) | from `score_iqa` → end | wavelet sigma via `noise_sigma_to_score`; cache bumped v2 so stale v1 rows aren't served |
+| `noise_scores` | `dict[str, float]` | float[0,1] higher=cleaner | `score_iqa` (spec-098) | Image Analysis Studio "Noise" column | `universal_cache` (`iqa_scores`, model `rule_based_v3`, SIGHTING-170) | from `score_iqa` → end | wavelet sigma via `noise_sigma_to_score`; cache bumped v2 so stale v1 rows aren't served |
+| `unscored_images` | `set[str]` | image paths | `score_iqa` (SIGHTING-170) | `filter_quality` (kept, "Not scored") | not cached (retried next run) | from `score_iqa` → end | photos that could not be read: no score, never 0.0, never removed as blurry |
 | `method_scores` | `dict[str, dict[str, float]]` | float (higher=better) | `score_quality` (spec-093) | Image Analysis Studio (spec-094) | `universal_cache` per (image, `quality_<method>`) | from `score_quality` → end | path → {method: score}; in-run hand-off, cache is the store |
 | `geo_metadata` | `dict[str, GeoMetadata]` | lat/lon/time | `extract_geo_metadata` (spec-022) | `geo_temporal_segment`, studio geo view | `universal_cache` (`geo_exif`) | producer → end | absent fields None (graceful) |
 | `geo_segments` | `list` | — | `geo_temporal_segment` | trip detection | not persisted | run-scoped | winning-axis segments (empty if FLAT) |
@@ -144,6 +145,7 @@ The intent is bidirectional drift protection — code-and-spec stay aligned, or 
 | `person_penalties` | `dict[str, float]` | float (≤0) | `select_best` | API (Results table) | yes (`image_metrics.person_penalty`) | select → end | spec-084: penalty half of composite |
 | `siamese_comparisons` | `list[dict]` | n/a | `select_best` (siamese refinement) | API (debug) | ephemeral | select → end | debug log |
 | `selected_images` | `list[str]` | path | `select_best` | API | yes (`run_metadata.selected_images` JSON) | select → end | final selection |
+| `near_dup_of` | `dict[str, str]` | path → path | `select_best` (spec-118 R14, `NearDuplicates`) | `album.normalizer.classify` | yes (album.json `dropped[].beaten_by` / `picks[].beat` → `photos.beaten_by` / `photos.beat`) | select → end | unpicked photo → the one pick of its scene it duplicates (similarity ≥ `dissimilarity_threshold` and within `near_dup_minutes`) |
 
 ### 3.11 Plumbing
 

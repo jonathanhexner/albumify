@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albumify Open Decisions</title>
+<style>
+/* Layout: one column. Verdict + ask -> where we are (progress strip) -> decisions that block work now -> quick confirms -> January decisions -> developer footer. */
+:root{
+  --bg:#f4f5f7;--surface:#fff;--sunk:#e9ecf1;--fg:#17202b;--muted:#59667a;--line:#d4dae3;
+  --accent:#2448a8;--rec:#e6f3ea;--recline:#22744a;--warn:#9a6200;--warnbg:#fff6e0;--bad:#a83232;
+  --done:#22744a;--now:#c98a1b;--todo:#a7b0bd;
+  --body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151d;--surface:#171e29;--sunk:#1e2734;--fg:#e4e9f1;--muted:#97a3b6;--line:#2c3746;
+  --accent:#8eaaf5;--rec:#163324;--recline:#6cc595;--warn:#e2ad55;--warnbg:#3a2f17;--bad:#ee8a8a;
+  --done:#6cc595;--now:#e2ad55;--todo:#4a5566;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151d;--surface:#171e29;--sunk:#1e2734;--fg:#e4e9f1;--muted:#97a3b6;--line:#2c3746;
+  --accent:#8eaaf5;--rec:#163324;--recline:#6cc595;--warn:#e2ad55;--warnbg:#3a2f17;--bad:#ee8a8a;
+  --done:#6cc595;--now:#e2ad55;--todo:#4a5566;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding:0 16px 56px}
+main{max-width:920px;margin:0 auto;display:grid;gap:30px}
+header{padding:28px 0 12px;border-bottom:2px solid var(--fg)}
+h1{font-size:26px;margin:0 0 6px;text-wrap:balance}h2{font-size:19px;margin:0 0 4px}
+p{margin:0 0 8px;max-width:75ch}.meta{color:var(--muted);font-size:13px}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);padding:14px 16px}
+.verdict b{font-size:16px}
+/* progress strip */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line)}
+.st{padding:12px;border-right:1px solid var(--line);display:grid;gap:5px;align-content:start;min-width:0}
+.st:last-child{border-right:0}.st b{font-size:14px}.st span{font-size:12.5px;color:var(--muted)}
+.bar{height:6px;background:var(--sunk);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%}
+.here{outline:2px solid var(--now);outline-offset:-2px}
+.tag{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+@media (max-width:700px){.strip{grid-template-columns:1fr}.st{border-right:0;border-bottom:1px solid var(--line)}}
+/* decision cards */
+.group{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);padding:16px;display:grid;gap:10px}
+.card h3{font-size:16px;margin:0}
+.num{display:inline-block;min-width:26px;font:700 13px var(--mono);color:var(--accent)}
+.why{font-size:14px;color:var(--muted)}
+.blocks{font-size:13px;background:var(--warnbg);color:var(--warn);padding:6px 10px;border-radius:4px;justify-self:start}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.opt{border:1px solid var(--line);padding:10px 12px;font-size:14px;display:grid;gap:4px;align-content:start}
+.opt.rec{background:var(--rec);border:2px solid var(--recline)}
+.opt b{font-size:14px}.opt .pick{font:600 11px var(--mono);color:var(--recline);letter-spacing:.06em}
+.opt span{color:var(--muted);font-size:13px}
+.means{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;font-size:13.5px}
+.means div{background:var(--sunk);padding:8px 10px}
+.means b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;color:var(--muted)}
+.wrap{overflow-x:auto;border:1px solid var(--line)}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>What I need from you to keep building Albumify</h1>
+  <p class="meta">28 Dec 2026 · 4 answers unblock the next two weeks of work · 5 quick confirms · 4 more can wait until January</p>
+</header>
+
+<div class="verdict">
+  <b>The ask:</b> answer decisions 1-4 (5 minutes). Then I can finish the album service (the server behind the website), prove it on real cloud runs after 31 Dec and get it merged, without stopping to ask at every step. Each question has my pick in a green box; choosing it is fine.
+  <p class="meta" style="margin:8px 0 0">Answer in Product Desk: open <b>Albumify (live)</b> → card <b>"Decisions to release Claude"</b>, one tap per question. Or reply in chat with "1A 2A 3A …".</p>
+</div>
+
+<section>
+  <h2>Where we are</h2>
+  <div class="strip" role="img" aria-label="Engine done; album service mostly done, you are here; website approved, not started; testing and launch not started">
+    <div class="st"><span class="tag" style="color:var(--done)">Done</span><b>Engine</b><div class="bar"><i style="width:100%;background:var(--done)"></i></div><span>Photos in, album out. Runs on the cloud GPU, cloud database and file store.</span></div>
+    <div class="st here"><span class="tag" style="color:var(--now)">You are here</span><b>Album service</b><div class="bar"><i style="width:80%;background:var(--now)"></i></div><span>Accounts, uploads, limits, albums, people edits: built and tested. Left: delete + restore, auto-delete of originals, going live, one real proof run.</span></div>
+    <div class="st"><span class="tag" style="color:var(--muted)">Approved today</span><b>Website</b><div class="bar"><i style="width:0;background:var(--todo)"></i></div><span>7 steps, ~31 working days, from early January.</span></div>
+    <div class="st"><span class="tag" style="color:var(--muted)">Later</span><b>Test + launch</b><div class="bar"><i style="width:0"></i></div><span>Share links, ~3 weeks of hardening, friends' trial. Launch likely 17-23 March.</span></div>
+  </div>
+</section>
+
+<section class="group">
+  <h2>Block work now</h2>
+
+  <div class="card">
+    <h3><span class="num">1</span>How much can I do without asking?</h3>
+    <p class="why">Today I stop for approval at almost every step, which is why progress stalls between your sessions. Product Desk already runs on "ask once, then build".</p>
+    <div class="opts">
+      <div class="opt rec"><span class="pick">MY PICK</span><b>A · Ask once, then build</b><span>I finish the planned album-service work (delete + restore, auto-delete, going live), commit and push to the work branch as each piece lands, and show it in a daily update. I still stop for: merging to the main branch, going public, deleting real data, spending over the cap (question 2), legal or privacy text.</span></div>
+      <div class="opt"><b>B · Same, but no pushing</b><span>Work stays on this PC until you look. Risk: a disk problem loses it; 5 weeks of work is already unmerged.</span></div>
+      <div class="opt"><b>C · Keep asking per step</b><span>Nothing changes; expect the same stop-start pace.</span></div>
+    </div>
+    <div class="means"><div><b>Approve means</b>I work through the already-approved plan alone and report daily.</div><div><b>Doesn't mean</b>New features, merging to main, or anything public. Those still come to you.</div></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">2</span>Cloud spending for test runs</h3>
+    <p class="why">The real proof run needs the cloud GPU and database: 50 photos cost a few cents, and a 715-photo trip about $0.13 on the GPU. I'd like a standing cap so I don't ask each time. The public $50/month cap for users is separate and unchanged.</p>
+    <div class="opts">
+      <div class="opt rec"><span class="pick">MY PICK</span><b>A · Up to $5 a day</b><span>Enough for a few full trips plus retries. Every run is logged in the daily update.</span></div>
+      <div class="opt"><b>B · Up to $2 a day</b><span>Enough for the 50-photo proof runs and one full trip.</span></div>
+      <div class="opt"><b>C · Ask every time</b><span>Each real run waits for you.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">3</span>The database ran out of free hours: wait or pay?</h3>
+    <p class="why">The cloud database's free plan ran out on 18 Dec (a background check woke it every 30 seconds; fixed in code). The proof run that shows uploaded albums aren't empty (the one launch blocker) needs it.</p>
+    <div class="blocks">Blocks: the proof run and every real check of the album service</div>
+    <div class="opts">
+      <div class="opt rec"><span class="pick">MY PICK</span><b>A · Wait for the reset (~31 Dec)</b><span>$0. I build delete + restore and auto-delete meanwhile on the local database, then run every real check on the 31st. Costs ~3 days of waiting on the proof, not on the build.</span></div>
+      <div class="opt"><b>B · Switch to a paid plan now</b><span>Proof run tomorrow. Price is usage-based; I'd check Neon's pricing page and tell you the monthly figure before you switch. You switch it in your Neon account.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="num">4</span>When does the work branch merge into main?</h3>
+    <p class="why">Nothing has merged since 20 Nov. About 5 weeks of work (album service, launch picks, wording) sits on one branch. It's backed up on GitHub, but the longer it waits, the harder the merge.</p>
+    <div class="opts">
+      <div class="opt rec"><span class="pick">MY PICK</span><b>A · When the album service is proven</b><span>After the real proof run passes and the code review has no serious findings, I open the merge request and you click merge. Likely the first week of January.</span></div>
+      <div class="opt"><b>B · Same, and I merge it myself</b><span>Saves you a click, but merging is the one step you said should stay yours.</span></div>
+      <div class="opt"><b>C · Merge now, as is</b><span>Main gets code whose real-run proof hasn't passed yet.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="group">
+  <h2>Quick confirms (my pick is ready; say if you disagree)</h2>
+  <div class="wrap"><table>
+    <tr><th>#</th><th>Question</th><th>My pick</th><th>Other options</th></tr>
+    <tr><td>5</td><td><b>Trip name at upload.</b> The album service waits on this for one small task.</td><td>Optional; when left empty, the album is named by its dates ("12-19 Jul 2026"). Your approved website plan already says "trip name optional".</td><td>Always ask for a name · no name, dates only</td></tr>
+    <tr><td>6</td><td><b>Originals kept 7 days.</b> You asked why. It's privacy: full-size photos carry GPS location, and we hold strangers' uploads for days, not forever. It isn't about cost: 1,000 photos cost a few cents a month.</td><td>Keep 7 days. The album keeps its own location-free copies (768 px and 2048 px) until deleted.</td><td>30 days (re-make in another style for longer) · keep until the album is deleted</td></tr>
+    <tr><td>7</td><td><b>Google sign-in settings</b> (the account picker and our own Google client).</td><td>Do your ~15 minutes when the website's sign-in is built (early January). The check is ready.</td><td>Do it now</td></tr>
+    <tr><td>8</td><td><b>~20 old plans still say "In progress"</b>, some from months ago, so the desk shows 24 in progress when 3 are real.</td><td>Mark them "Parked", one line each; a list of every change goes into the daily update.</td><td>Review each first and close the finished ones properly (about a day) · leave them</td></tr>
+    <tr><td>9</td><td><b>Albumify in Product Desk.</b> Feature cards with stages and diagrams on the home page, plans shown as drawn pages instead of text files, the list trimmed to active work.</td><td>Yes, all of it (docs and settings only)</td><td>Only the feature cards</td></tr>
+  </table></div>
+  <p class="meta">About removing <code>D:\sim-bench</code> from the desk: it isn't a different project. It's the same code, opened on a branch that was finished and merged on 20 Nov, so the desk shows a roadmap frozen on 7 Nov. Nothing would be deleted from disk. If you'd rather keep it, I'll rename it in the desk to <b>"Albumify (old branch)"</b> so it can't be mistaken for the live one. That's now my pick; say if you want it removed instead.</p>
+</section>
+
+<section class="group">
+  <h2>Can wait until January (from the website plan)</h2>
+  <div class="wrap"><table>
+    <tr><th>#</th><th>Question</th><th>My pick</th><th>Decide by</th></tr>
+    <tr><td>10</td><td>The website's address</td><td>A short <code>.app</code> name (~$15-20 a year); I check it's free, you buy it</td><td>15 Feb</td></tr>
+    <tr><td>11</td><td>Which trip is the example album</td><td>Slovakia26 (you reviewed every pick), plus Germany or Austria once we know who is in it</td><td>19 Jan</td></tr>
+    <tr><td>12</td><td>How people in the examples agree</td><td>Ask friends and family in them, blur anyone else</td><td>19 Jan</td></tr>
+    <tr><td>13</td><td>Privacy and terms text</td><td>I draft it for the invite-only beta, a lawyer checks it before opening to everyone</td><td>19 Jan</td></tr>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>Moved to Product Desk: one way of documenting across projects</h2>
+  <p>You asked for alignment across projects (plans, feature requests, bug reports, architecture and system docs). Albumify and Product Desk already differ: plans with 6 sections vs 8, a bug log vs issues, an architecture folder vs generated views. That's a design question for the desk itself, so it's not on this page. Raise it in the <b>product-desk</b> project's chat and it gets its own plan there.</p>
+</section>
+
+<footer>
+  For the developer: work branch <code>spec/120-public-api-accounts</code> in <code>D:\sim-bench-117</code>. Album service = spec-120 (W6c delete/restore, W7 retention + deploy + event queue, T6.7a trip name). Proof run = SIGHTING-160. Database quota = SIGHTING-164. Website = spec-122. Google sign-in = spec-124. Desk card: <code>D:\sim-bench-117\.desk\status\release-decisions.json</code>; answers land in <code>release-decisions.answers.json</code>.
+</footer>
+</main>
+</body>
+</html>

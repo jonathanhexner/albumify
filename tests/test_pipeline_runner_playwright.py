@@ -118,7 +118,7 @@ class ut_PipelineRunnerE2E:
             browser = p.chromium.launch(headless=True)
             page = browser.new_page()
             page.goto(app_server, wait_until="networkidle")
-            page.wait_for_timeout(3000)
+            page.wait_for_selector("text=PAGE_RENDERED_OK", timeout=30000)   # first render: 6-12 s under load (SIGHTING-169)
 
             # Check for Streamlit error elements
             errors = page.locator(".stException, .element-container .stAlert [data-testid='stExceptionMessage']")
@@ -138,7 +138,7 @@ class ut_PipelineRunnerE2E:
             browser = p.chromium.launch(headless=True)
             page = browser.new_page()
             page.goto(app_server, wait_until="networkidle")
-            page.wait_for_timeout(3000)
+            page.wait_for_selector("text=PAGE_RENDERED_OK", timeout=30000)   # first render: 6-12 s under load (SIGHTING-169)
 
             # Find and click Advanced Configuration expander
             expander = page.locator("text=Advanced Configuration")
@@ -158,7 +158,7 @@ class ut_PipelineRunnerE2E:
             browser = p.chromium.launch(headless=True)
             page = browser.new_page()
             page.goto(app_server, wait_until="networkidle")
-            page.wait_for_timeout(3000)
+            page.wait_for_selector("text=PAGE_RENDERED_OK", timeout=30000)   # first render: 6-12 s under load (SIGHTING-169)
 
             # Open Advanced Configuration
             expander = page.locator("text=Advanced Configuration")
@@ -184,7 +184,7 @@ class ut_PipelineRunnerE2E:
             browser = p.chromium.launch(headless=True)
             page = browser.new_page()
             page.goto(app_server, wait_until="networkidle")
-            page.wait_for_timeout(3000)
+            page.wait_for_selector("text=PAGE_RENDERED_OK", timeout=30000)   # first render: 6-12 s under load (SIGHTING-169)
 
             # Open Advanced Configuration
             expander = page.locator("text=Advanced Configuration")
@@ -214,7 +214,7 @@ class ut_PipelineRunnerE2E:
             browser = p.chromium.launch(headless=True)
             page = browser.new_page()
             page.goto(app_server, wait_until="networkidle")
-            page.wait_for_timeout(3000)
+            page.wait_for_selector("text=PAGE_RENDERED_OK", timeout=30000)   # first render: 6-12 s under load (SIGHTING-169)
 
             # Open Advanced Configuration
             expander = page.locator("text=Advanced Configuration")

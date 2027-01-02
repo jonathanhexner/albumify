@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>REVIEW</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="REVIEW.md">REVIEW.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-120--code-review"
+id="toc-spec-120--code-review">spec-120 — Code review</a>
+<ul>
+<li><a href="#w6b--people-edits-and-re-run-2026-12-27"
+id="toc-w6b--people-edits-and-re-run-2026-12-27">W6b — people edits and
+re-run (2026-12-27)</a></li>
+<li><a
+href="#2026-12-28--w6c-delete-restore-purge-t67a-album-name-w7-retention-reports-sweep-and-api-on-modal"
+id="toc-2026-12-28--w6c-delete-restore-purge-t67a-album-name-w7-retention-reports-sweep-and-api-on-modal">2026-12-28
+— W6c (delete, restore, purge), T6.7a (album name), W7 (retention,
+reports, sweep and API on Modal)</a></li>
+<li><a
+href="#2027-01-01--gate-v2-debt-pass-owner-decision-35-0-fail-pre-merge"
+id="toc-2027-01-01--gate-v2-debt-pass-owner-decision-35-0-fail-pre-merge">2027-01-01
+— Gate v2 debt pass (owner decision 35): 0 FAIL, pre-merge</a></li>
+<li><a href="#2027-01-01--f6-update-the-proof-run-real-checks-1-10"
+id="toc-2027-01-01--f6-update-the-proof-run-real-checks-1-10">2027-01-01
+— F6 update: the proof run (real checks 1-10)</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-120--code-review">spec-120 — Code review</h1>
+<p><strong>Spec:</strong> <a href="spec.html">spec.md</a> · <a
+href="tasks.html">tasks.md</a> · <a href="updates.html">updates.md</a> ·
+checklist: <code>docs/guides/CODE_REVIEW_CHECKLIST.md</code>. The spec
+stays <strong>In Progress</strong>; this file grows one section per
+slice.</p>
+<h2 id="w6b--people-edits-and-re-run-2026-12-27">W6b — people edits and
+re-run (2026-12-27)</h2>
+<p>Scope: T6.5, T6.6, T6.7, T6.7b (uncommitted diff on
+<code>spec/120-public-api-accounts</code>). T6.7a is not built (it waits
+for the owner's trip-name decision). Not reviewed:
+<code>scripts/prd_lint.py</code>, <code>tests/test_prd_lint.py</code>
+(another session's changes),
+<code>reports/2026-12-20_launch_review/</code>.</p>
+<h3 id="part-1--how-it-works">Part 1 — How it works</h3>
+<pre><code>website --PATCH/POST--&gt; app.py routes --&gt; PublicAlbumRepo.rename_person / merge_people / mark_not_a_person
+                                            one session: _editable (jobs.status + job_people, owner in the join)
+                                            -&gt; change job_people / faces -&gt; _log (user_edits row) -&gt; commit
+                                         &lt;-- _people_out: GET people again, crop links signed
+website --POST rerun--&gt; app.py --&gt; UploadService.rerun
+                                    job (owner) -&gt; its uploads row -&gt; first upload (originals_of)
+                                    checks: style in rerun_styles, job succeeded, &lt;= rerun_days and originals stored,
+                                            QuotaGuard, SpendGuard
+                                    new uploads row (originals_of) -&gt; RunRecords.create(RunInputs(rerun_of, pipeline=style))
+                                    -&gt; QueueKick -&gt; dispatcher -&gt; stage_upload -&gt; UploadStager(StageInputs.originals_of)</code></pre>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>control/models.py</code></td>
+<td>✚ <code>Person.not_a_person</code>, <code>Job.rerun_of</code>,
+<code>Upload.originals_of</code> (nullable,
+<code>_add_missing_columns</code>)</td>
+</tr>
+<tr>
+<td><code>control/album_builder.py</code></td>
+<td>✚ <code>RENAME</code>, <code>MERGE</code>,
+<code>NOT_A_PERSON</code>, <code>ROW_EDIT_KINDS</code>;
+<code>_apply</code> skips row edits</td>
+</tr>
+<tr>
+<td><code>public_api/album_repo.py</code></td>
+<td>✚ <code>_editable</code>, <code>_log</code>,
+<code>merge_people</code>, <code>mark_not_a_person</code>,
+<code>BadEdit</code>; ✎ <code>rename_person</code> (409 rule, log),
+<code>people</code> (hides not-a-person),
+<code>AlbumView.style/rerun_of</code></td>
+</tr>
+<tr>
+<td><code>public_api/uploads.py</code></td>
+<td>✚ <code>rerun</code>, <code>_originals_kept</code>,
+<code>_album_name_of</code>, <code>_run(RunInputs)</code>;
+<code>wording</code>, <code>style_spec</code> injectable</td>
+</tr>
+<tr>
+<td><code>public_api/app.py</code>, <code>schemas.py</code></td>
+<td>4 routes; <code>RenameIn</code>, <code>MergeIn</code>,
+<code>RerunIn</code> (<code>extra="forbid"</code>);
+<code>AlbumOut.style/rerun_of</code>; <code>PATCH</code> in CORS</td>
+</tr>
+<tr>
+<td><code>public_api/limits.py</code>,
+<code>configs/public.yaml</code></td>
+<td>✚ <code>rerun_days: 7</code> (&lt;= <code>retention_days</code>,
+checked), <code>rerun_styles: [default, minimal]</code></td>
+</tr>
+<tr>
+<td><code>public_api/wording.py</code>,
+<code>configs/wording/en.yaml</code></td>
+<td>✚ sections <code>people</code> (4 keys), <code>rerun</code> (3
+keys)</td>
+</tr>
+<tr>
+<td><code>serving/run_record.py</code>,
+<code>serving/upload_stager.py</code></td>
+<td>✚ <code>RunInputs.rerun_of</code>;
+<code>StageInputs.originals_of</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="part-2--findings-per-checklist-section">Part 2 — Findings per
+checklist section</h3>
+<table>
+<thead>
+<tr>
+<th>§</th>
+<th>Verdict</th>
+<th>Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Structure</td>
+<td>pass-with-follow-up</td>
+<td><strong>F1 (Low)</strong> <code>album_repo.py</code> is 494 LOC
+(&gt; 300): one named responsibility in its docstring (every public read
+and edit, owner check in the query), but the edits could move to a
+<code>people_edits.py</code>. Fixed in review:
+<code>UploadService._run</code> had 10 parameters; it now takes a
+<code>RunInputs</code>. No dead code (ruff F clean on the changed
+files). Layering: <code>public_api</code> -&gt; <code>control</code> /
+<code>serving</code> only.</td>
+</tr>
+<tr>
+<td>2 Code quality</td>
+<td>pass</td>
+<td>One try/except (<code>rerun</code>: removes the half-made uploads
+row, then re-raises). NULL <code>not_a_person</code> = false is the one
+default, documented on the column and filtered with
+<code>IS NOT TRUE</code>. Nesting &lt;= 2.</td>
+</tr>
+<tr>
+<td>3 Naming</td>
+<td>pass</td>
+<td><code>__all__</code> updated (<code>BadEdit</code>, the request
+models). <code>rerun_of</code> / <code>originals_of</code> named for
+what they point at.</td>
+</tr>
+<tr>
+<td>4 Layering and coupling</td>
+<td>pass-with-follow-up</td>
+<td><strong>F2 (Medium)</strong> two writers of <code>job_people</code>
+/ <code>faces</code>: <code>ResultsLoader</code> (deletes and rewrites a
+job's rows) and <code>PublicAlbumRepo</code> edits. Contract today: a
+public job is loaded once (<code>WorkerPersister</code>), edits come
+after. A later re-load of a public job would drop merges and
+not-a-person marks (the <code>user_edits</code> rows stay, and are not
+replayed). Follow-up T6.7c.</td>
+</tr>
+<tr>
+<td>5 Testability</td>
+<td>pass-with-follow-up</td>
+<td>Inventory: <code>tests/public_api/test_people.py</code> 30
+unit/integration (SQLite, real repo, real FastAPI app, real boto3
+signer), <code>tests/public_api/test_rerun.py</code> 19 (real
+<code>UploadService</code>, <code>RunRecords</code>,
+<code>UploadStager</code> on real JPEG bytes; local folder store for R2,
+<code>NoKick</code>); guard tests updated: <code>test_auth</code> (+4
+routes), <code>test_cors</code> (PATCH), <code>test_isolation</code>
+(rename = 3 statements), <code>test_wording</code> (scan covers new
+sections). Mocks: the local store stands in for R2 (Modal/R2/Neon off
+until ~31 Dec), <code>monkeypatch</code> of <code>_log</code> to prove
+one transaction. <strong>F3 (Medium)</strong> no real E2E: a re-run on
+Modal (especially the <code>minimal</code> style through
+<code>WorkerPersister</code>) and the new columns on Neon are not run
+yet: follow-up T6.7c. Failure modes covered: change without log
+(<code>test_no_log_no_change</code>), hidden group shown
+(<code>test_a_marked_group_is_left_out_of_people</code>), cross-account
+edit (<code>ut_Ownership</code>,
+<code>test_another_user_gets_404...</code>), re-run past the originals
+(<code>test_refused_after_7_days</code>,
+<code>test_refused_when_the_originals_are_gone</code>), quota bypass
+(<code>test_quota_counts_reruns</code>), spend
+(<code>test_the_spend_cap_holds</code>).</td>
+</tr>
+<tr>
+<td>6 Boundary contracts</td>
+<td>pass-with-follow-up</td>
+<td>New inputs <code>RenameIn</code>, <code>MergeIn</code>,
+<code>RerunIn</code> have <code>extra="forbid"</code>
+(<code>test_an_unknown_field_is_refused</code>). Config knob -&gt;
+producer: every <code>rerun_styles</code> entry is a pipeline
+(<code>test_every_offered_style_is_a_pipeline</code>);
+<code>rerun_days &lt;= retention_days</code> enforced in
+<code>Limits</code>
+(<code>test_a_rerun_needs_the_originals_kept</code>). <strong>F4
+(Medium)</strong> the retention sweep (T7.1, not built) must not delete
+originals a queued/staging re-run still needs: a re-run accepted at day
+6.9 and staged after a day-7 sweep would fail as "no readable photo".
+Note added to T7.1.</td>
+</tr>
+<tr>
+<td>7 Documentation</td>
+<td>pass</td>
+<td>spec.md (R12, rows), tasks.md, updates.md,
+<code>db_schemas.html</code> (3 columns, edits),
+<code>classes.html</code>, <code>data_flow.html</code> (W6b section),
+CHANGES_LOG. No new failure class for LEARNINGS.</td>
+</tr>
+<tr>
+<td>8 Risk register</td>
+<td>pass-with-follow-up</td>
+<td>Deferred: T6.7a (album name), T6.7c (real checks, loader contract),
+T7.1 note. Backwards compatibility: three nullable columns added on open
+(<code>test_an_older_database_gets_the_w6b_columns</code>, SQLite; Neon
+in T6.7c). Hot path: <code>people()</code> gains one join predicate, no
+new query. <strong>F5 (Low)</strong> owner choices made by the team: a
+failed album cannot be re-run (409); <code>minimal</code> offered as a
+style; a re-run keeps the album's name.</td>
+</tr>
+</tbody>
+</table>
+<p>Lows not ticketed: the 409 "still being made" message and other
+pre-W6b refusals are still English in code (known, 2026-12-25 review,
+owner's list).</p>
+<h3 id="part-3--verdict">Part 3 — Verdict</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>People edits (T6.5-T6.7)</td>
+<td><strong>Accept with follow-up</strong> (F1, F2)</td>
+</tr>
+<tr>
+<td>Re-run (T6.7b)</td>
+<td><strong>Accept with follow-up</strong> (F3, F4, F5)</td>
+</tr>
+</tbody>
+</table>
+<p>0 High, 3 Medium (F2-F4), 2 Low. Nothing blocks; the spec stays In
+Progress (W6c, W7, real checks open).</p>
+<p>Follow-up tickets: <strong>T6.7c</strong> in tasks.md (real checks
+~31 Dec + loader re-load contract, F2, F3); <strong>T7.1</strong> note
+(F4); F1 and F5 listed for the owner in updates.md.</p>
+<h3 id="part-4--review-round-3-reviewers-2026-12-27">Part 4 — Review
+round (3 reviewers, 2026-12-27)</h3>
+<p>Reviews <code>review_w6b/{rules,fit,hygiene}.md</code>: 0 High, 12
+Medium (several the same finding seen twice), 20 Low. The finding -&gt;
+fix -&gt; test table is in <a href="updates.html">updates.md</a> (entry
+"W6b review round").</p>
+<table>
+<thead>
+<tr>
+<th>§</th>
+<th>Verdict after the round</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Structure</td>
+<td>pass-with-follow-up</td>
+<td><code>rerun</code> split into <code>_rerun_source</code> (one
+query), <code>_add_rerun_upload</code>, <code>_discard_rerun</code>;
+merge into <code>_move_faces</code>; <code>album_repo.py</code> now 597
+LOC (F1 still open: the edits could move to
+<code>people_edits.py</code>)</td>
+</tr>
+<tr>
+<td>2 Code quality</td>
+<td>pass</td>
+<td>one <code>except</code> per write path (re-run cleanup;
+<code>StaleDataError</code> -&gt; 409); a name cleaned in one place
+(<code>clean_name</code>)</td>
+</tr>
+<tr>
+<td>3 Naming</td>
+<td>pass</td>
+<td><code>EditConflict</code>, <code>EditsWouldBeLost</code>,
+<code>CHANGED</code>, <code>NOT_DONE</code>, <code>RERUN_SOURCE</code>;
+<code>MAX_NAME</code> gone (now <code>Limits.max_name</code>)</td>
+</tr>
+<tr>
+<td>4 Layering</td>
+<td>pass</td>
+<td><strong>F2 resolved</strong> as <em>refuse</em>:
+<code>JobRepo.create</code> will not re-queue an edited public job;
+replay noted in T6.7c</td>
+</tr>
+<tr>
+<td>5 Testability</td>
+<td>pass-with-follow-up</td>
+<td>+30 people tests, +20 re-run tests, +4 query-count rows; real
+<code>OPTIONS</code> preflight; commit/flush failure of the log row. F3
+open (real Modal re-run, Neon columns, the Postgres row lock:
+T6.7c)</td>
+</tr>
+<tr>
+<td>6 Boundary contracts</td>
+<td>pass-with-follow-up</td>
+<td>request bounds from <code>configs/public.yaml</code> and the column
+widths; <code>AlbumOut.rerun_until</code> / <code>rerun_styles</code>;
+F4 open (T7.1 note sharpened); W6c note: deleted albums 404 for re-run
+and edits</td>
+</tr>
+<tr>
+<td>7 Documentation</td>
+<td>pass</td>
+<td><code>classes.html</code>, <code>data_flow.html</code>,
+<code>db_schemas.html</code>, tasks.md (T6.6, T6.7b, T6.7c, W6c, T7.1),
+updates.md, CHANGES_LOG</td>
+</tr>
+<tr>
+<td>8 Risk register</td>
+<td>pass-with-follow-up</td>
+<td>F5 partly decided: same style refused (owner decision 14); failed
+albums 409 until spec-122 W0 T0.4</td>
+</tr>
+</tbody>
+</table>
+<p>0 High, 2 Medium open (F3 real checks, F4 retention sweep: both have
+tickets), 1 Low open (F1). Nothing blocks.</p>
+<h2
+id="2026-12-28--w6c-delete-restore-purge-t67a-album-name-w7-retention-reports-sweep-and-api-on-modal">2026-12-28
+— W6c (delete, restore, purge), T6.7a (album name), W7 (retention,
+reports, sweep and API on Modal)</h2>
+<p>Scope: commits <code>c16cfc7</code> (W6c), <code>e3ad4dd</code>
+(T6.7a), <code>d26fd84</code> (W7) and the review-fix commit after them,
+against <code>afcad2a</code>: 22 code/config files, +1,020 / -105 lines;
+tests 4 new files + 6 changed. No Neon, Modal or R2 used (Neon quota
+until ~31 Dec, owner decision 23). The spec stays <strong>In
+Progress</strong>: the real checks are pending.</p>
+<h3 id="part-1--how-it-works-1">Part 1 — How it works</h3>
+<pre><code>website --HTTPS--&gt; PublicApp (app.py)
+   DELETE /v1/albums/{id}, POST .../restore, GET /v1/albums?deleted=true, DELETE /v1/me, POST /v1/me/restore
+        -&gt; AlbumDeleter (deleter.py)          rows only: jobs.deleted_at, accounts.deleted_at
+   POST /v1/uploads {files, name?}  -&gt; UploadService (names.clean_text) -&gt; uploads.name -&gt; RunRecords -&gt; jobs.name
+   GET /v1/albums[/{id}]           -&gt; PublicAlbumRepo: deleted filtered; name = jobs.name or names.dates_name
+   POST /v1/reports                -&gt; ReportService (reports.py) -&gt; content_reports
+Modal cpu app
+   sweep (daily)      RetentionSweeper (serving/retention.py) -&gt; R2 uploads/&lt;id&gt;/, uploads.originals_deleted_at
+                      AlbumDeleter.purge_expired -&gt; uploads, jobs/&lt;id&gt;/, run_rows.py (API rows), reports, job row,
+                      input_retention.release (the Modal inputs claim)
+   public_api (asgi)  create_app() on api_image (no torch)
+JobDispatcher / QueueWatcher: skip deleted queued jobs and jobs of deleted accounts</code></pre>
+<p>Layering: <code>public_api/deleter.py</code> -&gt;
+<code>control</code>, <code>storage</code>,
+<code>serving.job_store</code> (a constant),
+<code>api.database.run_rows</code> (lazy);
+<code>serving/retention.py</code> -&gt; <code>control</code>,
+<code>storage</code>; <code>api/services/pipeline_service.py</code>
+-&gt; <code>api.database.run_rows</code>. No module of
+<code>control/</code> or <code>storage/</code> imports
+<code>public_api/</code> (grep).</p>
+<h3 id="part-2--findings-by-checklist-section">Part 2 — Findings by
+checklist section</h3>
+<table>
+<thead>
+<tr>
+<th>§</th>
+<th>Verdict</th>
+<th>Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Structure</td>
+<td>pass-with-follow-up</td>
+<td>New modules small and single-purpose (<code>deleter.py</code> 265,
+<code>retention.py</code> 98, <code>reports.py</code> 79,
+<code>names.py</code> 64, <code>run_rows.py</code> 47 LOC).
+<code>album_repo.py</code> grew 597 -&gt; 611 (F1 still open: TODO R2).
+No function past 4 parameters except keyword-only constructors. No dead
+code (ruff F clean on the changed files).</td>
+</tr>
+<tr>
+<td>2 Code quality</td>
+<td>pass</td>
+<td>Each <code>try</code> wraps a store or DB write that can fail and is
+retried by the next sweep (<code>_purge_job</code>,
+<code>_purge_account</code>, <code>RetentionSweeper.calc</code>), logged
+with <code>logger.exception</code>; the inputs-claim release is the one
+swallowed error, by design (<code>purge_inputs</code> catches it after 7
+days; <code>test_a_lost_inputs_claim_never_stops_the_purge</code>).
+Nesting &lt;= 2. <code>restore_days</code>, <code>max_album_name</code>,
+<code>max_report</code>, <code>reports_per_day</code> come from
+<code>configs/public.yaml</code>, checked in <code>Limits</code>.</td>
+</tr>
+<tr>
+<td>3 Naming</td>
+<td>pass</td>
+<td><code>__all__</code> on every new module;
+<code>DeleteRefused.key</code> names its wording key;
+<code>originals_deleted_at</code>, <code>deleted_at</code>,
+<code>name</code> say what they hold.</td>
+</tr>
+<tr>
+<td>4 Layering and coupling</td>
+<td>pass-with-follow-up</td>
+<td><strong>Single writers</strong>: <code>jobs.deleted_at</code> /
+<code>accounts.deleted_at</code> only <code>AlbumDeleter</code>;
+<code>jobs.name</code> only <code>RunRecords.create</code>;
+<code>uploads.originals_deleted_at</code> only
+<code>RetentionSweeper</code>. <strong>Duplication removed</strong>:
+run-row deletion is one function (<code>run_rows.py</code>) for
+<code>PipelineService.delete_run</code> and the purge; one cleaning rule
+for person and album names (<code>names.clean_text</code>);
+<code>INPUTS_PREFIX</code> imported from <code>job_store</code> (review
+fix). <strong>R1 (Low)</strong> <code>_now()</code> is defined 8 times
+and <code>_utc()</code> twice in <code>public_api/</code> +
+<code>retention.py</code> (pre-existing hyg L6, grown): TODO R1.</td>
+</tr>
+<tr>
+<td>5 Testability</td>
+<td>pass-with-follow-up</td>
+<td>Inventory (new): <code>test_delete.py</code> 34 integration (real
+<code>UploadService</code>, <code>RunRecords</code>,
+<code>AlbumDeleter</code>, <code>JobDispatcher</code>,
+<code>QueueWatcher</code>, FastAPI app; SQLite; local folder stores for
+R2), <code>test_album_name.py</code> 27 (unit + integration + HTTP),
+<code>test_retention.py</code> 13 integration,
+<code>test_reports.py</code> 18 (unit + HTTP),
+<code>test_modal_images.py</code> 3 (subprocess import guard),
+<code>test_secret_scan.py</code> 3 (throwaway git repo); changed guards:
+<code>test_auth</code> (every (path, method) needs a token),
+<code>test_cors</code>, <code>test_isolation</code> (query counts),
+<code>test_no_fast_db_schedule</code> (daily <code>sweep</code>),
+<code>test_run_record</code>, <code>test_job_service</code>. Mocks: none
+beyond the local store for R2 and two <code>monkeypatch</code>ed store
+failures (to prove the retry path). "Nothing left" is checked by reading
+every row of every table, not by naming tables. <strong>F6
+(Medium)</strong> no real E2E on Neon / R2 / Modal for any of the three
+pieces: the purge on real R2, the retention sweep, the deployed API.
+Listed as real checks 1-10 in updates.md (~31 Dec). Failure modes and
+their tests: deleted album still readable or editable
+(<code>test_a_deleted_album_is_hidden_from_every_read_and_edit</code>,
+<code>test_people_edits_and_rerun_of_a_deleted_album_are_404</code>);
+delete-and-retry beats the quota
+(<code>test_the_quota_still_counts_a_deleted_album</code>,
+<code>test_an_album_counted_this_month_waits_for_the_next_month</code>);
+purge leaves data (<code>test_nothing_is_left_on_day_31</code>,
+<code>test_an_account_goes_with_everything_in_it</code>); half purge
+(<code>test_a_failure_part_way_is_finished_by_the_next_sweep</code>);
+originals deleted under a queued re-run, W6b F4
+(<code>test_kept_while_a_rerun_accepted_on_day_7_is_queued</code>); a
+deleted account's job started and charged
+(<code>test_a_queued_album_is_not_started_until_the_account_is_restored</code>,
+review M1
+<code>test_a_job_queued_as_the_account_was_deleted_is_not_started</code>);
+deploy fails on a missing package
+(<code>test_the_image_installs_what_its_code_imports</code>); flaky id
+test (SIGHTING-166).</td>
+</tr>
+<tr>
+<td>6 Boundary contracts</td>
+<td>pass</td>
+<td><code>ReportIn</code> <code>extra="forbid"</code>, bounds from
+<code>Limits</code> and column widths; <code>UploadIn.name</code>
+bounded (4 x <code>max_album_name</code>) and cleaned
+(<code>UploadIn</code> itself predates <code>extra="forbid"</code>,
+unchanged). Config knob -&gt; producer: <code>retention_days</code> now
+has its consumer (<code>RetentionSweeper</code>; it was unused before
+W7); <code>restore_days</code> feeds the deleter and
+<code>list(deleted=True)</code>;
+<code>max_album_name &lt;= jobs.name</code> and
+<code>max_name &lt;= job_people.label</code> enforced in
+<code>Limits</code>; <code>album.months</code> must be 12 words or the
+wording file is refused at start. W6b <strong>F4 resolved</strong>
+(<code>RetentionSweeper</code> keeps originals a queued or staging job
+reads).</td>
+</tr>
+<tr>
+<td>7 Documentation</td>
+<td>pass</td>
+<td>spec.md (R13-R15 status, new-files and modified-files rows, class
+diagram), tasks.md (T6.7a, T6.8-T6.10, W6c note, T7.1-T7.5), updates.md
+(three dated entries with Claim -&gt; Evidence tables and the real-check
+commands), <code>db_schemas.html</code> (5 columns,
+<code>content_reports</code>), <code>classes.html</code>,
+<code>data_flow.html</code> (three new sections), CHANGES_LOG (4
+entries), SIGHTING-166, LEARNINGS (random-id tests).</td>
+</tr>
+<tr>
+<td>8 Risk register</td>
+<td>pass-with-follow-up</td>
+<td>Backwards compatibility: 5 nullable columns added on open
+(<code>ut_Migration</code> in <code>test_delete.py</code>,
+<code>test_album_name.py</code>, <code>test_retention.py</code>; SQLite;
+Neon in real check 1); older public jobs without <code>jobs.name</code>
+read as their dates (no backfill). Hot path: the album list gains two
+correlated min/max subqueries over <code>photos</code>: 6.2 ms for 15
+albums, 10 of them with 1,000 dated photos (SQLite, measured
+2026-12-28), still one query (<code>ut_QueryCounts</code>). <strong>R3
+(Low)</strong> a job queued in the instant its account is deleted is
+visible to that deleted account (never started, purged with it): TODO
+R3. <strong>R4 (Low)</strong> a re-run accepted in the last microseconds
+of day 7 while the sweep runs could lose its originals (only when
+<code>rerun_days == retention_days</code>). <strong>R5 (Low)</strong>
+reports are counted then inserted: two parallel requests can pass the
+20-a-day bound by one.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Review fixes applied (same session):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Severity</th>
+<th>Fix</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1: an upload completed while the account is being deleted makes a
+job with no <code>deleted_at</code>; the dispatcher would start and pay
+for it</td>
+<td>Medium</td>
+<td><code>JobDispatcher.queued</code> and
+<code>QueueWatcher.has_work</code> leave out jobs whose owner account is
+deleted (<code>DELETED_OWNERS</code>)</td>
+<td><code>test_delete.py::ut_DeleteAccount::test_a_job_queued_as_the_account_was_deleted_is_not_started</code></td>
+</tr>
+<tr>
+<td><code>INPUTS_PREFIX</code> defined twice</td>
+<td>Low</td>
+<td>imported from <code>serving/job_store.py</code></td>
+<td>suite</td>
+</tr>
+<tr>
+<td>a test set the private <code>_release</code></td>
+<td>Low</td>
+<td>builds its own <code>AlbumDeleter(release_inputs=...)</code></td>
+<td><code>ut_Purge::test_a_lost_inputs_claim_never_stops_the_purge</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="part-3--verdict-1">Part 3 — Verdict</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W6c delete / restore / purge</td>
+<td><strong>Accept with follow-up</strong> (F6 real purge on R2;
+R3)</td>
+</tr>
+<tr>
+<td>T6.7a album name</td>
+<td><strong>Accept</strong></td>
+</tr>
+<tr>
+<td>W7 retention, reports</td>
+<td><strong>Accept with follow-up</strong> (F6 real sweep; R4, R5)</td>
+</tr>
+<tr>
+<td>W7 deploy (T7.3)</td>
+<td><strong>Accept as code ready</strong>; the deploy itself is real
+check 2-3</td>
+</tr>
+</tbody>
+</table>
+<p>0 High, 1 Medium open (F6: the real checks, ticketed in updates.md
+and tasks T6.4b / T6.7c / T6.10 / T7.3-T7.5), 5 Low (R1-R3 in TODO.md,
+R4-R5 documented here). M1 found and fixed. Nothing blocks; spec-120
+stays In Progress until the real checks pass (owner decision 24: merge
+after the SIGHTING-160 proof run and a clean review).</p>
+<h2
+id="2027-01-01--gate-v2-debt-pass-owner-decision-35-0-fail-pre-merge">2027-01-01
+— Gate v2 debt pass (owner decision 35): 0 FAIL, pre-merge</h2>
+<p>Branch <code>lane/120-gate-v2-debt</code> (from spec-120's
+<code>HEAD</code>, base <code>main</code>). Scope: every FAIL of the
+gate v2 scorecard on <code>--base main</code> fixed, with no behaviour
+change; WARNs cut where cheap; SOLID scored per module. Scorecard: <a
+href="scorecard_gate_v2.md">scorecard_gate_v2.md</a>
+(<code>python -m scripts.review_gate --base main --out ...</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Gate run</th>
+<th>Modules</th>
+<th>FAIL</th>
+<th>WARN</th>
+<th>Exit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before (spec-126 baseline, <code>2073a65</code>)</td>
+<td>56</td>
+<td>78</td>
+<td>69</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Before (this branch's start, <code>ad7ba08</code>)</td>
+<td>74</td>
+<td>76</td>
+<td>70</td>
+<td>1</td>
+</tr>
+<tr>
+<td>After the refactor (<code>1d0b440</code>)</td>
+<td>84</td>
+<td>0</td>
+<td>64</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>After merging spec-120's SIGHTING-167 fix
+(<code>7669ca3</code>)</strong></td>
+<td>94</td>
+<td><strong>0</strong></td>
+<td>65</td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="part-1--how-it-works-what-moved">Part 1 — How it works (what
+moved)</h3>
+<pre><code>public_api/app.py ── install_boundary_logging(app) ──&gt; public_api/request_log.py ──&gt; utils/boundary_log.py
+serving/modal_app.py (every Modal function) ── with log_boundary(&quot;modal &lt;name&gt;&quot;, id) ──────────┘
+serving/{job_service,curate_job,upload_stager,worker_persister,queue_watcher,retention}.py ─┘
+
+pipeline/steps/select_best.py (thin, 41 SLOC) ──&gt; album/best_picker.py  BestPicker.calc(PickInputs) -&gt; PickResult
+                                                └&gt; album/best_picker_config.py  SELECT_BEST_SCHEMA
+pipeline/steps/cluster_scenes.py (thin, 31 SLOC)──&gt; album/scene_clusterer.py  SceneClusterer.calc(...) -&gt; ...Result
+public_api/album_repo.py (reads) ─ inherits ─&gt; public_api/people_edits.py (PeopleEdits) ; views -&gt; album_views.py
+serving/job_service.py ──&gt; serving/job_estimate.py (cost_estimate), serving/job_files.py (FolderStager, discard)
+public_api/deleter.py ──&gt; serving/run_rows.py (moved from api/database/run_rows.py: no owner-API import)
+pipeline/executor.py ──&gt; pipeline/isolation.py (drain / stop / outcome of an isolated step)</code></pre>
+<p>Every other FAIL was a function split into small named functions in
+the same module, or a table (<code>Limits._CHECKS</code>). Public names
+kept (re-exported where moved: <code>album_repo</code> re-exports the
+views and refusals, <code>job_service</code> re-exports
+<code>Estimate</code>).</p>
+<h3 id="part-2--findings-by-checklist-section-1">Part 2 — Findings by
+checklist section</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Verdict</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Structure</td>
+<td>pass-with-follow-up</td>
+<td>Every changed module under 300 SLOC or with a
+<code>Size note:</code> (<code>modal_app.py</code>: the deploy manifest,
+tests read its source); step files 41 and 31 SLOC; dead
+<code>_apply_siamese_tiebreaker</code> (no caller) removed with the
+move; unused <code>update</code> import in
+<code>control/run_steps.py</code> removed. Follow-up: 65 WARNs, mostly
+&gt;4 parameters on constructors (G2).</td>
+</tr>
+<tr>
+<td>2 Code quality</td>
+<td>pass</td>
+<td>Max complexity 10, nesting 3 in every changed module (gate). No new
+<code>try</code> except <code>log_boundary</code> (logs by type and
+re-raises) and the moved bodies' own I/O guards. Precedence:
+<code>_staged_note</code> keeps the original
+<code>a + b if c else ""</code> grouping (checked).</td>
+</tr>
+<tr>
+<td>3 Naming</td>
+<td>pass</td>
+<td>New modules say what they hold (<code>best_picker</code>,
+<code>scene_clusterer</code>, <code>album_views</code>,
+<code>people_edits</code>, <code>job_estimate</code>,
+<code>job_files</code>, <code>isolation</code>,
+<code>boundary_log</code>, <code>request_log</code>);
+<code>__all__</code> on each.</td>
+</tr>
+<tr>
+<td>4 Layering</td>
+<td>pass-with-follow-up</td>
+<td>Public API -&gt; owner API import gone (<code>deleter.py</code>
+-&gt; <code>serving/run_rows.py</code>; <code>test_modal_images</code>
+updated to the new module name). <code>sim_bench.pipeline.context</code>
+taken out of the "engine" contract in <code>pyproject.toml</code> with
+the reason (PipelineContext is the albums' data carrier and holds the
+face_cluster <code>FilterContext</code>);
+<code>pipeline/isolation.py</code> added to the engine contract. This is
+a reclassification, not a fix: G1.</td>
+</tr>
+<tr>
+<td>5 Testability</td>
+<td>pass</td>
+<td>Inventory: new <code>tests/public_api/test_request_log.py</code> (5:
+start/end/ms/notes, error by type and re-raised with no message text,
+every request logged with route template + status + 12-char id, a 401
+logged, ids unique); <code>tests/scripts/test_review_gate.py</code> +1
+(installer covers routes, not Modal functions). Adapted:
+<code>test_results_metrics.py</code> (drove the moved private
+<code>_compute_composite_scores</code>; now
+<code>BestPicker.composite_scores</code>),
+<code>test_modal_images.py</code> (module name). No behaviour change,
+shown three ways: (a) old-vs-new randomized equivalence run against
+<code>HEAD</code>'s files: <code>build_image_metrics</code> 3000
+contexts + <code>RunOutput.remap</code> 500, <code>SelectBestStep</code>
+1500 runs (scene and face-subcluster paths, noise, thresholds, near-dup
+times, progress calls, decisions, schema), <code>normalize</code> 2000,
+<code>prd_lint</code> every <code>specs/*/spec.md</code>; (b) the full
+suite; (c) the Budapest gate.</td>
+</tr>
+<tr>
+<td>6 Boundary contracts</td>
+<td>pass</td>
+<td>No contract changed. Telemetry now at every public-API request,
+Modal function and serving job handler; logs carry kind, id, ms, status,
+exception type only (no token, URL values, body, photo name: asserted in
+<code>test_request_log.py</code>).</td>
+</tr>
+<tr>
+<td>7 Documentation</td>
+<td>pass</td>
+<td><code>docs/architecture/classes.html</code> (one row: the split and
+the moved names); checklist section 9 telemetry row names
+<code>log_boundary</code> and <code>install_boundary_logging</code>;
+this section, updates.md, tasks.md W8. CHANGES_LOG entry drafted in
+updates.md (the lead writes CHANGES_LOG).</td>
+</tr>
+<tr>
+<td>8 Risk register</td>
+<td>pass-with-follow-up</td>
+<td>Gate rule change: a module calling
+<code>install_boundary_logging(app)</code> counts its routes as logged
+(<code>scripts/review_gate_lib/telemetry.py</code>, tested); only
+routes, not Modal functions or handlers. G1-G6 ticketed in TODO.md.</td>
+</tr>
+<tr>
+<td>9 Gate v2</td>
+<td>pass</td>
+<td>0 FAIL on <code>--base main</code> (94 modules after the merge);
+SOLID below. Merge note: spec-120's SIGHTING-167 fix
+(<code>73f33d3</code>) merged in; both lanes had split
+<code>PipelineService.live</code> the same way (theirs kept);
+<code>resolve_model</code> and <code>model_files</code> of the old step
+moved into <code>SiameseLoader</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Reviewer overrules: none. Judgement rules: no domain rule in a
+generic module (<code>boundary_log.py</code> imports nothing of the
+project; <code>request_log.py</code> sits in <code>public_api</code>,
+not <code>utils</code>).</p>
+<p><strong>Results:</strong> full suite on the merged code
+(<code>7669ca3</code> + the SIGHTING-169 test fix): <strong>2427 passed,
+0 failed</strong>, 71 skipped, 138 deselected
+(<code>tests/ -q --ignore=tests/face_clustering/e2e_budapest</code>, 22
+min on a shared PC). The run before the fix had 1 failure,
+<code>test_pipeline_runner_playwright::test_page_renders_without_error</code>:
+reproduced at the base (1 of 2 alone), root cause a fixed 3 s wait
+against a 6-12 s first render under load, fixed and filed as
+SIGHTING-169 (resolved). Before the merge: 2415 passed, 0 failed.
+Budapest gate
+(<code>-m budapest tests/face_clustering/e2e_budapest/</code>):
+<strong>11 passed</strong> on the merged code (and 11 before the merge).
+It drives the face-clustering app, which does not run
+<code>select_best</code> / <code>cluster_scenes</code>; for those two
+steps the evidence is the randomized old-vs-new equivalence.</p>
+<h3 id="solid-1-5-none-below-3-every-3-has-a-todo-ticket">SOLID (1-5;
+none below 3; every 3 has a TODO ticket)</h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>S</th>
+<th>O</th>
+<th>L</th>
+<th>I</th>
+<th>D</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/backfill_run_steps.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one job: copy recorded steps into <code>run_steps</code>;
+<code>backfill(db, session)</code> takes its stores</td>
+</tr>
+<tr>
+<td><code>scripts/build_picks_review.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>CLI over <code>picks_review/*</code>; builds one report</td>
+</tr>
+<tr>
+<td><code>scripts/check_google_signin.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one probe, one exit code</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/labels.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>labels file read/write only</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/run_source.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>_from_results</code> 6 parameters (G2)</td>
+</tr>
+<tr>
+<td><code>scripts/picks_review/score_report.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one report from labels + picks</td>
+</tr>
+<tr>
+<td><code>scripts/prd_lint.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>each rule a small <code>_check_*</code> over parsed sections;
+<code>lint(spec, root)</code> root injected</td>
+</tr>
+<tr>
+<td><code>scripts/public_upload_trial.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>upload / wait / read_back split; real services passed in</td>
+</tr>
+<tr>
+<td><code>scripts/r2_cors.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one bucket rule set</td>
+</tr>
+<tr>
+<td><code>scripts/review_gate.py</code> + <code>review_gate_lib/*</code>
+(12)</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>scored in <a href="../126-review-gate-v2/REVIEW.html">spec-126
+REVIEW</a>; <code>telemetry.py</code> S=3 kept (spec-126 TODO F1), now
+also reads installers (one function added)</td>
+</tr>
+<tr>
+<td><code>scripts/score_review.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one scoring pass over a labels file</td>
+</tr>
+<tr>
+<td><code>scripts/secret_scan.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>values read, tree + history scanned, never printed</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/best_picker.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>3</td>
+<td>D=3: <code>PickInputs.scores</code> is the pipeline context the
+scoring strategies read (G3); <code>Scorers</code> injectable (test uses
+fakes)</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/best_picker_config.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>data only</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/near_duplicates.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>plain data in, map out</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/normalizer.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>classify</code> 6 parameters (existing, G2)</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/scene_clusterer.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>clustering method from <code>load_clustering_method</code>; inputs
+plain dicts + optional SceneDistance</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/scene_split.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>labels + times in, labels out</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/tiers.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>pure ranking</td>
+</tr>
+<tr>
+<td><code>sim_bench/api/routers/pipeline.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>frozen owner API; 7 routes unlogged (WARN, G4)</td>
+</tr>
+<tr>
+<td><code>sim_bench/api/services/pipeline_service.py</code></td>
+<td>3</td>
+<td>3</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>S/O=3: owner-API facade over runs, results, steps, live state
+(frozen; G4)</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/album_builder.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>read / apply edits / assemble split; edit kinds in one
+<code>_apply</code></td>
+</tr>
+<tr>
+<td><code>sim_bench/control/db.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>engine + sessions</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/jobs.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>JobRepo.create</code> 7 parameters (G2)</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/loader.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>files -&gt; rows; <code>_PhotoSources</code> groups a row's
+inputs</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/local_renders.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td><code>_Run</code> carries one calc's state; store injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/models.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>ORM models only</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/run_steps.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>end</code> 6 parameters (G2)</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/context.py</code></td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>3</td>
+<td>the shared data bag of every step; imports face_cluster
+<code>FilterContext</code> (G1)</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/executor.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>runs steps; isolated-step parent side now in
+<code>isolation.py</code>; 8 try blocks (WARN)</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/isolation.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>drain / stop / outcome of one child</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/run.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>run_pipeline</code> 7 parameters (G2)</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/cluster_scenes.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>thin: context -&gt; <code>SceneClusterer.calc</code> -&gt;
+context</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/configs/cluster_scenes.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>typed config</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/select_best.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>thin: context -&gt; <code>BestPicker.calc</code> -&gt; context</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/__init__.py</code></td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/accounts.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>accounts only</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/album_repo.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>reads only (edits in the mixin, views in <code>album_views</code>);
+sessions injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/album_views.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>dataclasses + refusals</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/app.py</code></td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>S/I=3: 20 route closures in <code>create_app</code> (10 parameters);
+logging now one middleware (G5)</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/auth.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>JWT verify; key set injectable</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/deleter.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>__init__</code> 7 parameters (G2); no owner-API import
+any more</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/limits.py</code></td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>rules a table: a new limit is a row</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/names.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>text cleaning + date names</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/people_edits.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>D=3: mixin uses the host's <code>_sessions</code>,
+<code>_clock</code>, <code>limits</code>, <code>wording</code>
+implicitly (G6)</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/reports.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one refusal type</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/request_log.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>one middleware over <code>log_boundary</code></td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/schemas.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>Pydantic models</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/signin_probe.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one probe</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/uploads.py</code></td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>S/I=3: create, complete, re-run, estimate in one service,
+<code>__init__</code> 11 parameters (G5)</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/wording.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>load + check the words file</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/curate_job.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>run_pipeline</code> 8 parameters (G2); runner, builder,
+persister injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/db_progress.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>I=3: <code>__init__</code> 7 parameters (G2)</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/dispatcher.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>start / spend / watchdog injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/input_store.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>content-keyed store</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/job_estimate.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>pure cost rule</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/job_files.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>staging + clean-up of one job's files</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/job_service.py</code></td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>S=3: create, run, cancel, delete, estimate of jobs in one class
+(G5); run now 7 small methods</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/modal_app.py</code></td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>3</td>
+<td>the deploy manifest (Size note); images + functions together by
+Modal's design; concrete stores built inside (G5)</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/pipeline_runner.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>spec -&gt; plan</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/queue_kick.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one kick</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/queue_watcher.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>clock and sleep injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/retention.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>one sweep</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/run_output.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one output + small readers</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/run_record.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>one place a run is made</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/run_rows.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>two delete functions</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/run_watchdog.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>remote injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/staging.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>image resize helpers</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/upload_stager.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td><code>_Batch</code> holds one calc's state; stores injected</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/worker_persister.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>results -&gt; store + rows, one call</td>
+</tr>
+<tr>
+<td><code>sim_bench/storage/object_store.py</code></td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td><code>ObjectStore</code> with local and R2 implementations,
+substitutable (tests)</td>
+</tr>
+<tr>
+<td><code>sim_bench/album/services/face_embedding_service.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane (merged in): model path through
+<code>resolve_model</code>; gate pass</td>
+</tr>
+<tr>
+<td><code>sim_bench/image_quality_models/ava_model_wrapper.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: one model wrapper, path resolved once</td>
+</tr>
+<tr>
+<td><code>sim_bench/image_quality_models/siamese_model_wrapper.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: as above</td>
+</tr>
+<tr>
+<td><code>sim_bench/model_hub/models_dir.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>SIGHTING-167 lane: one resolver
+(<code>ALBUMIFY_MODELS_DIR</code>)</td>
+</tr>
+<tr>
+<td><code>sim_bench/occlusion_bench/scorer.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: path change only; one swallowed-exception WARN
+(existing)</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/model_check.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>SIGHTING-167 lane: steps declare <code>model_files</code>, one check
+before a local run</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/score_ava.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: 69 SLOC step, <code>model_files</code></td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/score_occlusion.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: <code>model_files</code> added</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/triage_content.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: <code>model_files</code> added</td>
+</tr>
+<tr>
+<td><code>sim_bench/triage/content.py</code></td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>SIGHTING-167 lane: RAM++ path through
+<code>resolve_model</code></td>
+</tr>
+<tr>
+<td><code>sim_bench/utils/boundary_log.py</code></td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>one context manager, no project import</td>
+</tr>
+</tbody>
+</table>
+<p>Threes and their tickets (TODO.md, "spec-120 gate v2"): G1
+<code>pipeline/context.py</code>; G2 the &gt;4-parameter functions
+(<code>run_source</code>, <code>normalizer.classify</code>,
+<code>jobs.create</code>, <code>run_steps.end</code>,
+<code>run.run_pipeline</code>, <code>deleter.__init__</code>,
+<code>curate_job.run_pipeline</code>,
+<code>db_progress.__init__</code>); G3 <code>best_picker</code> score
+source; G4 owner-API <code>pipeline_service</code> /
+<code>routers/pipeline.py</code> (frozen: only if the owner API is
+touched again); G5 <code>app.py</code>, <code>uploads.py</code>,
+<code>job_service.py</code>, <code>modal_app.py</code>; G6
+<code>people_edits</code> mixin.</p>
+<h3 id="part-3--verdict-2">Part 3 — Verdict</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gate v2 FAILs (76)</td>
+<td><strong>Accept</strong>: 0 FAIL, exit 0</td>
+</tr>
+<tr>
+<td>Telemetry (shared helper, middleware, Modal, handlers)</td>
+<td><strong>Accept</strong></td>
+</tr>
+<tr>
+<td>Thin steps (select_best, cluster_scenes)</td>
+<td><strong>Accept</strong>: equivalence + Budapest</td>
+</tr>
+<tr>
+<td>Contract reclassification of <code>pipeline.context</code></td>
+<td><strong>Accept with follow-up</strong> (G1, owner may prefer moving
+the filter registry)</td>
+</tr>
+<tr>
+<td>WARNs 65</td>
+<td><strong>Accept with follow-up</strong> (G2)</td>
+</tr>
+</tbody>
+</table>
+<p>0 High. Follow-ups G1-G6 in TODO.md (section "spec-120 gate v2").
+spec-120 stays In Progress (its real checks, F6).</p>
+<h2 id="2027-01-01--f6-update-the-proof-run-real-checks-1-10">2027-01-01
+— F6 update: the proof run (real checks 1-10)</h2>
+<p><a href="updates.html">updates.md</a> entry "Proof run" holds every
+check's command, result and evidence.</p>
+<table>
+<thead>
+<tr>
+<th>Piece F6 named</th>
+<th>Real evidence</th>
+<th>F6 status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deployed API</td>
+<td>public address: <code>/health</code> 200, every <code>/v1/*</code>
+without or with a bad token 401 (check 3); routes on Neon + R2 through
+<code>create_app</code> with a local sign-in key (checks 4, 6)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Upload to album (SIGHTING-160)</td>
+<td>50-photo and 200-photo trials read back full: picks, every display
+and view copy, people (checks 4, 10)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Re-run</td>
+<td>minimal re-run reads back; found <strong>SIGHTING-171</strong>
+(minimal had no capture times: wrong album name, no time splits), fixed
+with a guard test, re-run verified (check 6)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Purge on real R2, retention sweep</td>
+<td>deployed <code>sweep</code>: 100 originals and 3 albums (387 job
+files) removed, every row gone, R2 prefixes empty (check 8)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Neon sleeps (SIGHTING-164)</td>
+<td>compute found freshly started after 13 idle minutes (check 7)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>0 hits in the deployed apps' logs and the branch (check 9)</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Speed (W6a T6.4b)</td>
+<td>1,000-photo album reads 0.10 / 0.10 / 0.61 s in Modal (pass);
+staging 1,000 large photos ~18.7 min &gt; 15
+(<strong>SIGHTING-172</strong>, Medium, open, fix proposed)</td>
+<td>open as SIGHTING-172</td>
+</tr>
+<tr>
+<td>R2 bucket CORS</td>
+<td>rule printed for <code>https://albumify-tester.vercel.app</code>;
+<code>--apply</code> needs an R2 admin token the owner has not
+created</td>
+<td>open (owner)</td>
+</tr>
+</tbody>
+</table>
+<p>New findings of the run: SIGHTING-171 (Medium, fixed), SIGHTING-172
+(Medium, open), the deploy command in <code>modal_app.py</code> named
+one app for two (Low, fixed). F6 is closed except SIGHTING-172 and the
+CORS apply; neither is a High. 0 High open.</p>
+</div>
+</body>
+</html>

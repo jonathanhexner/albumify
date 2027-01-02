@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#spec-120--accounts-and-a-public-api-signed-in-users-upload-a-trip-and-get-their-album"
+id="toc-spec-120--accounts-and-a-public-api-signed-in-users-upload-a-trip-and-get-their-album">spec-120
+— Accounts and a public API: signed-in users upload a trip and get their
+album</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-requirements" id="toc-2-requirements">2.
+Requirements</a></li>
+<li><a href="#3-plan" id="toc-3-plan">3. Plan</a></li>
+<li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
+diagram</a></li>
+<li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
+<li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
+files</a></li>
+<li><a href="#decisions-risks-non-goals"
+id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="spec-120--accounts-and-a-public-api-signed-in-users-upload-a-trip-and-get-their-album">spec-120
+— Accounts and a public API: signed-in users upload a trip and get their
+album</h1>
+<p><strong>Status:</strong> In Progress (W1-W2 done 2026-11-22, W3-W4
+done 2026-11-28; re-planned 2026-11-29: new W5 one run record, code and
+tests done 2026-11-29, real trial pending; W6 re-planned 2026-12-19 for
+owner decisions D3, D4 and roadmap 13-16, then for the owner's W6
+answers: delete keeps a 30-day copy, Best 5/10/20/30/50, re-run at
+launch; W6a code and tests done 2026-12-20, real checks wait for Neon
+~31 Dec; W6b code and tests done 2026-12-27 (people edits, re-run), the
+album-name move T6.7a waits for the trip-name decision) ·
+<strong>Created:</strong> 2026-11-22 · <strong>Roadmap:</strong> Stage
+C, next (productization plan steps 3-4) · <strong>Plan:</strong> <a
+href="../../docs/project/productization_plan_2026-11-22.html">productization
+plan</a> · <strong>Continues:</strong> <a
+href="../106-albumify-web-showcase/spec.html">spec-106</a> (public
+service), <a href="../119-repository-layer/spec.md">spec-119</a>
+(repository slice)</p>
+<p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
+
+<h2 id="1-objective">1. Objective</h2>
+<p>A signed-in user (invite only at launch) uploads up to 1,000 trip
+photos, the GPU curates them, and the album stays in their account until
+they delete it. A new small public API serves the coming Next.js
+website; today's FastAPI stays frozen for the owner's Streamlit app.
+Costs are capped per account and in total.</p>
+<h2 id="2-requirements">2. Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Status</th>
+<th>Requirement</th>
+<th>How we know it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>◐ partly</td>
+<td>Every endpoint except <code>/health</code> needs a valid sign-in
+token from the hosted provider (Clerk); a missing, expired or forged
+token gets 401</td>
+<td><code>tests/public_api/test_auth.py</code> (signed test keys: valid,
+expired, wrong issuer, tampered)</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>● done</td>
+<td>Only invited emails get an account (anyone else 403 "on the waiting
+list"), and no upload is accepted until the account has recorded
+face-grouping consent (was R2 + R3)</td>
+<td><code>tests/public_api/test_accounts.py::test_uninvited_email_is_waitlisted</code>,
+<code>test_upload_needs_face_consent</code>,
+<code>tests/public_api/test_uploads.py::test_no_upload_without_face_consent</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>◐ partly</td>
+<td>A user sees, edits and deletes only their own albums, people and
+photos; another user's answers 404</td>
+<td><code>tests/public_api/test_isolation.py</code> (two users, every
+endpoint, W6 routes added), also in the <code>needs_neon</code> parity
+run</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>● done</td>
+<td>Uploads go straight to R2 with signed URLs; limits are checked
+before any compute: ≤ 1,000 photos, ≤ 25 MB each, ≤ 6 GB total,
+JPEG/HEIC/PNG/WebP</td>
+<td><code>tests/public_api/test_uploads.py</code>; real R2:
+<code>tests/storage/test_object_store.py::test_real_r2_signed_put</code>
+(signed PUT accepted, other size or type refused)</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>● done</td>
+<td>Creating an upload returns the expected wait (upload + processing
+minutes) and where it runs; every upload runs on the GPU (owner,
+2026-11-28: the CPU takes 16.8 s a photo)</td>
+<td><code>tests/public_api/test_uploads.py::test_estimate_and_runner_by_size</code></td>
+</tr>
+<tr>
+<td>R7</td>
+<td>● done</td>
+<td>Quota per account per calendar month: 3 albums and 3,000 photos,
+over it 429 with the reset date; global spend cap $50 a month, a job
+that would pass it is refused, alert logged at 80 % (was R7 + R8)</td>
+<td><code>tests/public_api/test_limits.py::test_monthly_quota</code>,
+<code>test_spend_cap_and_alert</code></td>
+</tr>
+<tr>
+<td>R9</td>
+<td>◐ re-done (SIGHTING-164)</td>
+<td>Jobs wait in the database and a dispatcher starts them in order, at
+most N at once, restarting loses nothing; it is woken by an upload's
+completion and stops when the queue is empty, so Neon sleeps when nobody
+uses the site (no schedule touching Neon faster than every 10 min);
+uploaded originals become 768 px inputs (EXIF kept) on Modal's CPU
+before the GPU run (was R9 + R10)</td>
+<td><code>tests/serving/test_dispatcher.py</code>,
+<code>tests/serving/test_queue_watcher.py</code>,
+<code>tests/serving/test_no_fast_db_schedule.py</code>,
+<code>tests/serving/test_upload_stager.py</code>; real: 50 uploaded
+photos staged and run to a succeeded job (album not readable: R16)</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>◐ partly (code + tests 2026-12-20; real trial ~31 Dec)</td>
+<td>Every photo of a finished album has a 768 px display copy
+(<code>jobs/&lt;job&gt;/display/</code>, owner D4: every photo) and a
+2048 px view copy for the full-size view
+(<code>jobs/&lt;job&gt;/view/</code>, owner 2026-12-20 choice B), and
+every face in a person a crop (<code>jobs/&lt;job&gt;/faces/</code>).
+View copies are made while staging, the only step that holds the
+originals; the location (GPS) is removed from every copy a user sees,
+display and view alike; each job owns its copies. The API hands out
+signed links that expire after 1 hour, never a public URL</td>
+<td><code>tests/control/test_local_renders.py::test_every_photo_gets_a_display_copy</code>,
+<code>tests/serving/test_upload_stager.py::test_view_copy_is_2048_px_without_gps</code>,
+<code>tests/control/test_loader_builder.py::ut_ResultsLoader::test_view_keys_recorded</code>,
+<code>tests/public_api/test_album_reads.py::test_photo_links_are_signed_and_expire</code>;
+real: the 50-photo trial finds 50 display and 50 view copies in R2</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>◐ partly</td>
+<td>Reads: album list and one album (with its live progress from
+<code>run_steps</code> while it runs); this month's usage on
+<code>/v1/me</code>; photos <code>?best=N</code>, N one of 5, 10, 20,
+30, 50 (default 30: the spec-118 ranking across scenes, up to 2 per
+scene; the website shows one button per size, owner 2026-12-19) or
+<code>all</code>, each with a true reason from one wording rule (built
+from the photo's own facts, never naming faces or light), scene and
+capture time; people, with small groups listed under "Smaller groups"
+(never hidden) and "not a person" groups left out (W6b); developer data
+(scores, per-photo decisions, step timings) for any album the user owns
+(roadmap 13, 16). Each takes at most 2 database queries besides the
+sign-in account lookup; under 1 s on Neon for 1,000 photos. The browser
+can call the API and fetch from R2 from the website's address only
+(CORS)</td>
+<td><code>tests/public_api/test_album_reads.py</code>,
+<code>tests/public_api/test_isolation.py::ut_QueryCounts</code>,
+<code>tests/public_api/test_cors.py</code>; real: a 1,000-photo album on
+a probe account opens in under 1 s on Neon</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>◐ partly (code and tests done 2026-12-27; a real re-run on Modal
+waits for ~31 Dec)</td>
+<td>Launch edits (owner D3, reverses "rename only"): rename a person,
+merge people, mark a group "not a person"; each changes the rows at once
+and is logged in <code>user_edits</code>. Re-run an album with another
+style (roadmap 14, at launch per owner 2026-12-19): same photos, a new
+album, counts against the quota, allowed while the originals are kept (7
+days). Split off, move a photo and undo come after launch</td>
+<td><code>tests/public_api/test_people.py</code> (rename, merge, not a
+person, another user's person 404, every edit logged),
+<code>tests/public_api/test_rerun.py</code> (new album from the same
+inputs, quota counted, refused after 7 days, another user's album
+404)</td>
+</tr>
+<tr>
+<td>R13</td>
+<td>◐ partly (code and tests done 2026-12-28; real R2 purge ~31
+Dec)</td>
+<td>Deleting an album hides it at once (reads 404, gone from the list)
+and keeps a copy for 30 days, during which the user can restore it;
+after 30 days the daily sweep removes its rows, display copies, face
+crops, original uploads and its claim on the Modal inputs (owner
+2026-12-19). Deleting the account hides every album the same way and
+removes the account after 30 days. A deleted album still counts against
+the month's quota; one still running answers 409; after the purge a
+listing finds nothing left</td>
+<td><code>tests/public_api/test_delete.py</code> (hidden at once,
+restored on day 29, purged on day 31 with nothing left in any table or
+the store); real R2 listing after the purge</td>
+</tr>
+<tr>
+<td>R14</td>
+<td>◐ partly (code and tests done 2026-12-28; real sweep ~31 Dec)</td>
+<td>Original uploads are deleted 7 days after upload (kept while a
+queued or staging job, its own or a re-run, still reads them); the 768
+px working copies on Modal are deleted 7 days after their last use (the
+existing daily <code>purge_inputs</code>,
+<code>serving/input_retention.py</code>
+<code>RETENTION_DAYS = 7</code>); albums and their 768 px and 2048 px
+copies stay until the user deletes them</td>
+<td><code>tests/serving/test_retention.py</code> (clock moved 8
+days)</td>
+</tr>
+<tr>
+<td>R16</td>
+<td>◐ partly</td>
+<td>Every run, the owner's or an upload, gets its run record when it is
+created, from one shared function: the job, its album and run rows, and
+its planned steps. An uploaded album is readable through the public API
+once the worker ends; a public job without its run record fails loudly;
+public albums never appear in the owner's Albums page</td>
+<td><code>tests/serving/test_run_record.py</code> (the real
+<code>WorkerPersister</code> on a saved run output, then
+<code>PublicAlbumRepo</code>); real:
+<code>scripts/public_upload_trial.py</code> passes only if album, photos
+and people read back</td>
+</tr>
+<tr>
+<td>R17</td>
+<td>◐ partly</td>
+<td>One table, <code>run_steps</code>, holds each run's steps: a row per
+planned step at creation, updated when the step starts and ends (status,
+start, end, duration, error). It is the only per-step record:
+<code>jobs.progress</code> keeps only the live in-step fraction,
+<code>pipeline_runs.completed_steps</code> is no longer written; older
+runs are copied in once (runs with no job, from before spec-116, keep
+theirs read-only)</td>
+<td><code>tests/serving/test_run_steps.py</code> (plan, success,
+failure, a crash leaves a started step); real GPU run: 38 rows, all
+completed</td>
+</tr>
+<tr>
+<td>R15</td>
+<td>◐ partly (report route done 2026-12-28; deploy code ready, real
+deploy ~31 Dec)</td>
+<td>A user can report an album photo; the public API runs on Modal at a
+public URL with a health check, keys only from the Modal secret</td>
+<td><code>tests/public_api/test_reports.py</code>; real deploy:
+<code>/health</code> 200, secret scan 0 hits</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of done:</strong> every requirement ● with their
+checks green on SQLite and Neon, one real invited account takes 200
+photos from upload to album on the deployed API,
+<code>/code-review</code> REVIEW.md has no High open, Budapest gate
+11/11.</p>
+<h2 id="3-plan">3. Plan</h2>
+<pre class="mermaid"><code>flowchart TD
+  S1[&quot;&lt;b&gt;● W1: Accounts and sign-in&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/auth.py, public_api/accounts.py (new); control/models.py&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R2 R3&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;● W2: Ownership and fast reads&lt;/b&gt;&lt;br/&gt;&lt;i&gt;control/models.py (Job.owner_id); public_api/album_repo.py (new)&lt;/i&gt;&quot;]
+  S2 --&gt; C2{{&quot;check R4 R11&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;● W3: Uploads, limits, quota, spend cap&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/uploads.py, public_api/limits.py (new); storage/object_store.py&lt;/i&gt;&quot;]
+  S3 --&gt; C3{{&quot;check R5 R6 R7&quot;}}
+  C3 --&gt; S4[&quot;&lt;b&gt;● W4: Job queue and staging on Modal&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/dispatcher.py, serving/upload_stager.py (new); serving/modal_app.py, serving/run_watchdog.py&lt;/i&gt;&quot;]
+  S4 --&gt; C4{{&quot;check R9&quot;}}
+  C4 --&gt; S5[&quot;&lt;b&gt;◐ W5: One run record and step telemetry&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/run_record.py (new); control/models.py (run_steps); serving/db_progress.py, serving/worker_persister.py, api/services/pipeline_service.py, public_api/uploads.py&lt;/i&gt;&quot;]
+  S5 --&gt; C5{{&quot;check R16 R17&quot;}}
+  C5 --&gt; S6[&quot;&lt;b&gt;◐ W6a: Album reads, view copies, photo links&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/album_repo.py, public_api/schemas.py, public_api/app.py; serving/upload_stager.py, serving/staging.py; control/local_renders.py, control/loader.py, control/models.py; album/tiers.py (used)&lt;/i&gt;&quot;]
+  S6 --&gt; C6{{&quot;check R10 R11&quot;}}
+  C6 --&gt; S6b[&quot;&lt;b&gt;○ W6b: Launch edits and re-run&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/album_repo.py, public_api/uploads.py, public_api/app.py; control/models.py&lt;/i&gt;&quot;]
+  S6b --&gt; C6b{{&quot;check R4 R12&quot;}}
+  C6b --&gt; S6c[&quot;&lt;b&gt;◐ W6c: Delete with a 30-day copy, restore, purge&lt;/b&gt;&lt;br/&gt;&lt;i&gt;public_api/deleter.py (new), public_api/accounts.py, public_api/app.py; control/models.py&lt;/i&gt;&quot;]
+  S6c --&gt; C6c{{&quot;check R13&quot;}}
+  C6c --&gt; S7[&quot;&lt;b&gt;◐ W7: Retention, reports, deploy; event-started queue (deploy ~31 Dec)&lt;/b&gt;&lt;br/&gt;&lt;i&gt;serving/retention.py, serving/queue_watcher.py, serving/queue_kick.py (new); serving/modal_app.py&lt;/i&gt;&quot;]
+  S7 --&gt; C7{{&quot;check R9 R14 R15&quot;}}
+  classDef done fill:#FFFFFF,stroke:#1B1714,stroke-width:3px,color:#1B1714
+  classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
+  classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
+  class S1,S2,S3,S4 done
+  class S5,S6,S6b,S6c,S7 todo
+  class C1,C2,C3,C4,C5,C6,C6b,C6c,C7 check</code></pre>
+<h2 id="4-class-diagram">4. Class diagram</h2>
+<pre class="mermaid"><code>classDiagram
+  direction TB
+  class PublicApp {
+    &lt;&lt;API&gt;&gt;
+    ✚ /v1/me  GET · DELETE
+    ✚ /v1/uploads  POST · complete
+    ✚ /v1/albums  list · one · DELETE · restore
+    ✚ /v1/albums/id  photos?best · people · developer · rerun
+    ✚ /v1/albums/id/people  rename · merge · not-a-person
+    ✚ /v1/reports  POST
+  }
+  class AuthVerifier {
+    ✚ verify(token) Claims
+  }
+  class AccountRepo {
+    ✚ get_or_create(claims) Account
+    ✚ record_consent(account_id)
+    ✚ require_active(account)
+  }
+  class UploadService {
+    ✚ create(account, files) UploadTicket
+    ✚ complete(account, upload_id) str
+    ✚ rerun(account, job_id, style) str
+  }
+  class PublicAlbumRepo {
+    ✚ album(account_id, job_id) AlbumView
+    ✚ photos(account_id, job_id, best) List
+    ✚ people(account_id, job_id) List
+    ✚ developer(account_id, job_id) DeveloperView
+    ✚ rename_person(account_id, job_id, person_id, name)
+    ✚ merge_people(account_id, job_id, into, others)
+    ✚ mark_not_a_person(account_id, job_id, person_id)
+  }
+  class AlbumTiers {
+    calc(inputs) TierResult
+  }
+  class AlbumDeleter {
+    ✚ delete_album(account_id, job_id)
+    ✚ restore_album(account_id, job_id)
+    ✚ delete_account(account_id)
+    ✚ restore_account(account_id) int
+    ✚ purge_expired(now) PurgeResult
+  }
+  class LocalRenders {
+    ✎ calc(inputs) LocalRendersResult
+  }
+  class Person {
+    label: str
+    ✚ not_a_person: bool
+  }
+  class UserEdit {
+    ✎ kind: str
+    payload: dict
+  }
+  class QueueWatcher {
+    ✚ run() WatchResult
+  }
+  class QuotaGuard {
+    ✚ check(account_id, n_photos)
+  }
+  class SpendGuard {
+    ✚ allows(dollars) bool
+  }
+  class JobDispatcher {
+    ✚ tick() int
+    ✚ live() int
+    ✚ queued(limit) List
+  }
+  class UploadStager {
+    ✎ calc(StageInputs) StageResult
+  }
+  class Photo {
+    display_key: str
+    ✚ view_key: str
+  }
+  class RetentionSweeper {
+    ✚ calc(SweepInputs) SweepResult
+  }
+  class Job {
+    status: str
+    ✚ owner_id: str
+    ✚ deleted_at: datetime
+  }
+  class R2ObjectStore {
+    delete_prefix(prefix) int
+    ✚ presigned_put(key, size, content_type) str
+    ✚ presigned_get(key) str
+    ✚ sizes(prefix) Dict
+    ✚ under(base) R2ObjectStore
+  }
+  class RunWatchdog {
+    ✎ reconcile() int
+  }
+  class InputStore {
+    ✚ key_for_bytes(data, stem) str
+  }
+  class JobRepo {
+    create(job_id, runner) Job
+  }
+  class RunRecords {
+    ✚ create(inputs, api_session) str
+  }
+  class RunStepRepo {
+    ✚ plan(job_id, steps)
+    ✚ start(job_id, position, step)
+    ✚ end(job_id, position, step)
+    ✚ done(job_id) List
+  }
+  class PipelineExecutor {
+    ✎ execute(context, step_names)
+  }
+  class DbProgressWriter {
+    ✚ on_start(position, step, steps)
+    ✎ on_step(step_result)
+  }
+  class WorkerPersister {
+    ✎ calc(inputs) PersistResult
+  }
+  class DetachedModalRemote {
+    start(job_id, keys, spec, manifest)
+  }
+  class PipelineService {
+    delete_run(run_id) Dict
+    ✎ start_pipeline(album_id) str
+    ✎ list_runs() List
+    ✎ live(run) Dict
+  }
+  PublicApp --&gt; AuthVerifier
+  PublicApp --&gt; AccountRepo
+  PublicApp --&gt; UploadService
+  PublicApp --&gt; PublicAlbumRepo
+  PublicApp --&gt; AlbumDeleter
+  PublicAlbumRepo --&gt; AlbumTiers
+  PublicAlbumRepo --&gt; Person
+  PublicAlbumRepo --&gt; UserEdit
+  AccountRepo --&gt; AlbumDeleter
+  AlbumDeleter --&gt; R2ObjectStore
+  WorkerPersister --&gt; LocalRenders
+  QueueWatcher --&gt; JobDispatcher
+  UploadService --&gt; QuotaGuard
+  UploadService --&gt; SpendGuard
+  UploadService --&gt; RunRecords
+  PipelineService --&gt; RunRecords
+  RunRecords --&gt; JobRepo
+  DbProgressWriter --&gt; RunStepRepo
+  RunRecords --&gt; RunStepRepo
+  PipelineExecutor --&gt; DbProgressWriter
+  WorkerPersister --&gt; DbProgressWriter
+  UploadService --&gt; R2ObjectStore
+  PublicAlbumRepo --&gt; Job
+  AccountRepo --&gt; PipelineService
+  JobDispatcher --&gt; SpendGuard
+  JobDispatcher --&gt; RunWatchdog
+  JobDispatcher --&gt; DetachedModalRemote
+  UploadStager --&gt; R2ObjectStore
+  PublicAlbumRepo --&gt; Photo
+  UploadStager --&gt; InputStore
+  UploadStager --&gt; DetachedModalRemote
+  RetentionSweeper --&gt; R2ObjectStore
+  RetentionSweeper --&gt; AlbumDeleter
+  style PublicApp fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AuthVerifier fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AccountRepo fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style UploadService fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style PublicAlbumRepo fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style QuotaGuard fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style SpendGuard fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style JobDispatcher fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style UploadStager fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style RetentionSweeper fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AlbumDeleter fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style QueueWatcher fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AlbumTiers fill:#F2F0EC,stroke:#A89F92
+  style LocalRenders fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style Person fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style UserEdit fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style Job fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style R2ObjectStore fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style RunWatchdog fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style InputStore fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style JobRepo fill:#F2F0EC,stroke:#A89F92
+  style RunRecords fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style RunStepRepo fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style PipelineExecutor fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style DbProgressWriter fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style WorkerPersister fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style DetachedModalRemote fill:#F2F0EC,stroke:#A89F92
+  style PipelineService fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px</code></pre>
+<p>Also new, not drawn: tables <code>Account</code>,
+<code>Invite</code>, <code>ContentReport</code>, <code>Upload</code>,
+<code>RunStep</code> (<code>run_steps</code>, W5) (in
+<code>control/models.py</code>), <code>Limits</code> (values from
+<code>configs/public.yaml</code>), <code>SubmitInputs.owner_id</code>.
+<code>JobService</code> needs no change:
+<code>UploadService.complete</code> queues the job through
+<code>JobRepo.create(owner_id)</code> (T4.1).</p>
+<h2 id="5-new-files">5. New files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Methods</th>
+<th>Attributes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/public_api/app.py</code></td>
+<td><code>PublicApp</code> (FastAPI app)</td>
+<td>The ~11 public routes; every route resolves the account first
+(built: <code>/health</code>, <code>/v1/me</code>,
+<code>/v1/me/consent</code>, <code>/v1/uploads</code>,
+<code>/v1/uploads/{id}/complete</code>; album routes in W6a-W6c)</td>
+<td>route functions</td>
+<td><code>app</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/auth.py</code></td>
+<td><code>AuthVerifier</code></td>
+<td>Verify the provider's JWT against its published keys (JWKS); return
+the claims</td>
+<td><code>verify(token)</code></td>
+<td><code>issuer</code>, <code>jwks_url</code>, cached keys</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/accounts.py</code></td>
+<td><code>AccountRepo</code></td>
+<td>Account from claims, invite check, consent, delete everything
+(built: all but <code>delete_everything</code>, W5)</td>
+<td><code>get_or_create</code>, <code>record_consent</code>,
+<code>delete_everything</code></td>
+<td><code>db</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/limits.py</code></td>
+<td><code>Limits</code>, <code>QuotaGuard</code>,
+<code>SpendGuard</code></td>
+<td>Upload limits, monthly quota, monthly spend cap and 80 % alert;
+counted over completed uploads</td>
+<td><code>load_limits</code>, <code>check</code>,
+<code>used_this_month</code>, <code>spent_this_month</code>,
+<code>allows</code></td>
+<td>values from <code>configs/public.yaml</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/uploads.py</code></td>
+<td><code>UploadService</code></td>
+<td>Signed upload URLs, size/type/count checks, estimate, then a queued
+job</td>
+<td><code>create</code>, <code>complete</code>,
+<code>estimate</code></td>
+<td><code>store</code>, <code>jobs</code>, <code>limits</code>,
+<code>quota</code>, <code>spend</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/album_repo.py</code></td>
+<td><code>PublicAlbumRepo</code></td>
+<td>Every public read, owner-filtered, at most 2 queries each (spec-119
+slice); W6 changes in the modified-files table</td>
+<td><code>list</code>, <code>album</code>, <code>photos</code>,
+<code>people</code>, <code>rename_person</code></td>
+<td><code>session</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/schemas.py</code></td>
+<td>response models</td>
+<td>What the website receives: account, upload ticket, album, photo,
+person (built: account, upload ticket; W6 in the modified-files
+table)</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/deleter.py</code></td>
+<td><code>AlbumDeleter</code>, <code>DeleteRefused</code>,
+<code>PurgeResult</code></td>
+<td>Delete hides an album (<code>jobs.deleted_at</code>), restore clears
+it within 30 days; the account the same (its albums share its
+<code>deleted_at</code>); <code>purge_expired</code> removes albums
+deleted over 30 days ago everywhere (<code>uploads/&lt;id&gt;/</code>
+and the row, <code>jobs/&lt;id&gt;/</code>, the run and album rows via
+<code>run_rows.py</code>, reports, the job row last, its Modal inputs
+claim) and accounts deleted over 30 days ago; holds an album still
+counted this month or being made; 409 while being made</td>
+<td><code>delete_album</code>, <code>restore_album</code>,
+<code>delete_account</code>, <code>restore_account</code>,
+<code>purge_expired</code>, <code>restore_until</code></td>
+<td><code>db</code>, <code>limits</code>, <code>jobs_store</code>,
+<code>uploads_store</code>, <code>release_inputs</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/api/database/run_rows.py</code></td>
+<td>—</td>
+<td>A run's rows in the API tables and its album once unused, removed
+one way (light: the purge on Modal's small image and
+<code>PipelineService.delete_run</code> share it)</td>
+<td><code>delete_run_rows</code>,
+<code>delete_album_if_empty</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/r2_cors.py</code></td>
+<td>—</td>
+<td>Set the R2 bucket's browser-access rule for signed PUT and GET from
+the website's addresses; admin token from the environment; dry run by
+default</td>
+<td><code>main</code>, <code>cors_rules</code>,
+<code>apply_rules</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/copy_run_to_account.py</code></td>
+<td>—</td>
+<td>Copy a real run (rows and R2 objects) under a new job id owned by a
+probe account, for the 1,000-photo timing check; dry run by default</td>
+<td><code>main</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/dispatcher.py</code></td>
+<td><code>JobDispatcher</code></td>
+<td>Start queued public jobs in order, at most <code>max_running</code>,
+within the spend cap; one atomic claim per job; watchdog first</td>
+<td><code>tick</code>, <code>live</code>, <code>queued</code></td>
+<td><code>max_running</code>, <code>spend</code>,
+<code>watchdog</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/queue_watcher.py</code></td>
+<td><code>QueueWatcher</code>, <code>WatchResult</code></td>
+<td>Call <code>JobDispatcher.tick()</code> every <code>poll_s</code>
+while public jobs are queued or live; exit when the queue is empty; hand
+off to a successor at <code>max_s</code> (SIGHTING-164)</td>
+<td><code>has_work</code>, <code>run</code></td>
+<td><code>dispatcher</code>, <code>poll_s</code>,
+<code>max_s</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/queue_kick.py</code></td>
+<td><code>QueueKick</code>, <code>ModalQueueKick</code>,
+<code>NoKick</code></td>
+<td>Wake the queue watcher without waiting; a failed kick is logged,
+never fails the upload (the daily sweep catches it)</td>
+<td><code>kick</code></td>
+<td><code>app_name</code>, <code>kicks</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/upload_stager.py</code></td>
+<td><code>UploadStager</code>, <code>launch_upload_job</code></td>
+<td>Originals in R2 → 768 px inputs + manifest, EXIF kept; unreadable
+files skipped; then mark running and start the GPU run</td>
+<td><code>calc(StageInputs)</code>, <code>launch_upload_job</code></td>
+<td><code>uploads</code>, <code>inputs</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/public_upload_trial.py</code></td>
+<td>—</td>
+<td>Real trial: probe account, signed PUTs to R2, complete, wait for the
+deployed <code>dispatch</code>; passes only when the album, photos and
+people read back (W5)</td>
+<td><code>main</code>, <code>read_back</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/run_record.py</code></td>
+<td><code>RunRecords</code>, <code>RunInputs</code></td>
+<td>The one place a run is created, for every entry point: the
+<code>jobs</code> row (or the caller's own job checks), the fixed run
+spec, one <code>run_steps</code> row per planned step, the
+<code>albums</code> + <code>pipeline_runs</code> rows; undone if any
+part fails</td>
+<td><code>create(RunInputs, api_session, create_job=None) -&gt; run id</code></td>
+<td><code>db</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/run_steps.py</code></td>
+<td><code>RunStepRepo</code></td>
+<td>The <code>run_steps</code> rows: plan, step start and end, read
+back, copy older runs in</td>
+<td><code>plan</code>, <code>start</code>, <code>end</code>,
+<code>rows</code>, <code>done</code>, <code>has_rows</code>,
+<code>backfill</code></td>
+<td><code>db</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/backfill_run_steps.py</code></td>
+<td>—</td>
+<td>One-shot: older jobs' recorded steps into <code>run_steps</code>
+(dry run by default)</td>
+<td><code>backfill</code>, <code>main</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/retention.py</code></td>
+<td><code>RetentionSweeper</code>, <code>SweepInputs</code>,
+<code>SweepResult</code></td>
+<td>Delete originals 7 days after upload, never while a queued or
+staging job (its own, or a re-run through <code>originals_of</code>)
+still reads them; mark <code>uploads.originals_deleted_at</code></td>
+<td><code>calc(SweepInputs)</code>, <code>due(now)</code></td>
+<td><code>db</code>, <code>uploads</code>, <code>retention_days</code>,
+<code>clock</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/reports.py</code></td>
+<td><code>ReportService</code>, <code>ReportRefused</code></td>
+<td><code>POST /v1/reports</code>: one <code>content_reports</code> row
+for a photo of the account's own album; reason bounded, 20 a day</td>
+<td><code>report</code></td>
+<td><code>db</code>, <code>limits</code>, <code>wording</code>,
+<code>clock</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>scripts/secret_scan.py</code></td>
+<td>—</td>
+<td>Search the tree and a branch's history for an env file's secret
+values; prints key names and counts only</td>
+<td><code>secrets_of</code>, <code>scan</code>, <code>main</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>configs/public.yaml</code></td>
+<td>—</td>
+<td>Limits, quota, spend cap, concurrency, retention days</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-modified-files">6. Modified files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>Today</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sim_bench/control/models.py</code></td>
+<td><code>Job</code>; new <code>Account</code>, <code>Invite</code>,
+<code>ContentReport</code>, <code>Upload</code>,
+<code>RunStep</code></td>
+<td>jobs have no owner; no account tables; steps only in
+<code>jobs.progress</code> JSON</td>
+<td><code>Job.owner_id</code> (indexed); new tables
+(<code>uploads</code>: W3, quota and spend are counted over it);
+<code>Job.run_spec</code>; <code>run_steps</code> (job_id, position,
+step, status, started_at, ended_at, duration_ms, error), deleted with
+its job (W5)</td>
+<td>R2 R3 R4 R7 R15 R16 R17</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/jobs.py</code></td>
+<td><code>JobRepo.create</code></td>
+<td>job made without an owner</td>
+<td>✚ <code>owner_id</code>, <code>n_inputs</code>, set in the same
+transaction as the row; W6b review: a public job with
+<code>user_edits</code> is never re-queued in place
+(<code>EditsWouldBeLost</code>)</td>
+<td>R4 R12</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/storage/object_store.py</code></td>
+<td><code>R2ObjectStore</code>, <code>ObjectStore</code></td>
+<td>put / get / list / delete only</td>
+<td>✚ <code>presigned_put</code>, ✚ <code>presigned_get</code> (size and
+type fixed in the signature; SigV4 only, refused otherwise), ✚
+<code>sizes</code>, ✚ <code>under</code></td>
+<td>R5 R11</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/staging.py</code></td>
+<td><code>downsample</code>, ✚ <code>open_photo</code>, ✚
+<code>downsample_image</code></td>
+<td>resizes a file on disk</td>
+<td>the same resize from bytes in memory (an upload, opened once by
+<code>open_photo</code>; HEIC registered lazily), several sizes from one
+decode by <code>downsample_image</code>; W3's
+<code>downsample_bytes</code> and <code>pixel_size</code> removed in W6a
+(no callers left)</td>
+<td>R9 R10</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/input_store.py</code></td>
+<td><code>InputStore</code></td>
+<td>key from a file on disk</td>
+<td>✚ <code>key_for_bytes</code>: the same key for the same bytes</td>
+<td>R9</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/db_progress.py</code></td>
+<td><code>DbProgressWriter.on_step</code>, ✚ <code>on_start</code></td>
+<td>appends each finished step to the <code>jobs.progress</code>
+JSON</td>
+<td>writes the step's <code>run_steps</code> row when it starts and ends
+(rows fixed to the executed list at the first start);
+<code>jobs.progress</code> keeps only the live fraction and
+heartbeat</td>
+<td>R17</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/executor.py</code>,
+<code>sim_bench/pipeline/run.py</code>,
+<code>sim_bench/serving/curate_job.py</code></td>
+<td><code>PipelineExecutor.execute</code>, <code>execute_spec</code>,
+<code>run_pipeline</code>, <code>JobCurator.calc</code></td>
+<td>only a step-complete callback</td>
+<td>✚ <code>on_step_start(index, step, executed_steps)</code>, passed
+through to the worker's progress writer</td>
+<td>R17</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/pipeline_runner.py</code></td>
+<td><code>SpecBuilder.calc</code>, ✚ <code>spec</code></td>
+<td>reads <code>pipeline.yaml</code> and places devices in one call</td>
+<td><code>spec(pipeline)</code> reads the steps and parameters alone (no
+step imports), so a run is fixed when created</td>
+<td>R16</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/upload_stager.py</code></td>
+<td><code>launch_upload_job</code></td>
+<td>starts the GPU run with no spec (the worker reads
+<code>pipeline.yaml</code> itself)</td>
+<td>passes <code>jobs.run_spec</code>, fixed at creation</td>
+<td>R16</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/jobs.py</code></td>
+<td><code>JobRepo.runners</code>, ✚ <code>public_ids</code></td>
+<td>every job</td>
+<td><code>owners_only</code>; the ids of public jobs</td>
+<td>R16</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/worker_persister.py</code></td>
+<td><code>write_run_rows</code>, <code>WorkerPersister.calc</code></td>
+<td>no <code>pipeline_runs</code> row: returns False silently; copies
+step timings into <code>pipeline_runs.completed_steps</code></td>
+<td>a public job without its run record fails with the reason; step
+timings stay in <code>run_steps</code></td>
+<td>R16 R17</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/api/services/pipeline_service.py</code>,
+<code>sim_bench/api/routers/pipeline.py</code></td>
+<td><code>start_pipeline</code>, <code>list_runs</code>,
+<code>live</code>, run status route</td>
+<td>creates <code>jobs</code> and <code>pipeline_runs</code> itself;
+lists every run; steps from
+<code>pipeline_runs.completed_steps</code></td>
+<td>creates the run through <code>RunRecords.create</code>; lists only
+the owner's runs (<code>owner_id</code> NULL); steps and step count from
+<code>run_steps</code> (✚ <code>steps</code>, ✚
+<code>n_steps</code>)</td>
+<td>R16 R17</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/uploads.py</code></td>
+<td><code>UploadService.complete</code></td>
+<td>creates only the <code>jobs</code> row</td>
+<td>creates the run through <code>RunRecords.create</code>; T6.7a: the
+trip name given at <code>create</code> (optional,
+<code>uploads.name</code>) goes to <code>jobs.name</code>; none = the
+album is named by its photos' dates (<code>names.py</code>)</td>
+<td>R16</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/names.py</code> (new)</td>
+<td><code>clean_text</code>, <code>dates_name</code></td>
+<td>person names cleaned inside <code>album_repo.py</code>; albums named
+"Upload, <date>"</td>
+<td>one cleaning rule for person and album names; an album without a
+trip name named "12-19 Jul 2026" from its photos' dates (months from the
+wording file)</td>
+<td>R11</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/uploads.py</code></td>
+<td><code>UploadService</code></td>
+<td>no re-run</td>
+<td>✚ <code>rerun</code>: the owner's album, originals still kept (7
+days), quota and spend checked, a new job with <code>rerun_of</code>
+through <code>RunRecords.create</code>, then a queue kick; the re-run's
+own <code>uploads</code> row (<code>originals_of</code> = the first
+upload) is what quota and spend count, and the stager reads the first
+upload's originals; <code>style</code> = one of
+<code>rerun_styles</code> (pipelines of
+<code>configs/pipeline.yaml</code>: default, minimal); 409 not finished,
+410 originals past 7 days or gone, 422 style</td>
+<td>R12</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/run_watchdog.py</code></td>
+<td><code>RunWatchdog.reconcile</code></td>
+<td>fails a live job whose call is dead</td>
+<td>skips a job whose call id changed meanwhile (staging handed it to
+the GPU run)</td>
+<td>R9</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/modal_app.py</code></td>
+<td>Modal functions</td>
+<td><code>curate_job</code>, <code>stage_job</code> (photos sent from
+this PC), <code>purge_inputs</code></td>
+<td>✚ <code>stage_upload</code>, ✚ <code>watch_queue</code> started by
+each upload + <code>sweep_queue</code> daily (W4; was
+<code>dispatch</code> every 30 s, SIGHTING-164); ✚
+<code>public_api</code> web endpoint (<code>api_image</code>, no torch),
+✚ <code>sweep</code> daily: retention + purge (W7; code ready, deploy
+~31 Dec)</td>
+<td>R9 R13 R14 R15</td>
+<td>◐</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/album_repo.py</code></td>
+<td><code>PublicAlbumRepo</code></td>
+<td>reads the owner app's tables (<code>image_metric_rows</code>,
+<code>people</code>); Best 30 = first 30 picks by score; no photo links;
+rename only</td>
+<td>reads the job's own tables (<code>photos</code>, <code>faces</code>,
+<code>job_people</code>: display and crop keys, capture time, canonical
+scene, reasons); Best N (5/10/20/30/50) from <code>AlbumTiers</code>;
+deleted albums left out; the album name from <code>jobs.name</code> or
+its dates (T6.7a: no read touches the API tables); signed links; ✚
+<code>developer</code>, ✚ <code>merge_people</code>, ✚
+<code>mark_not_a_person</code>, each edit logged in
+<code>user_edits</code> in the same transaction (W6b done: 409 while the
+album is being made, "not a person" groups left out of
+<code>people</code>; deleted albums left out comes with W6c)</td>
+<td>R10 R11 R12</td>
+<td>◐</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/schemas.py</code>,
+<code>sim_bench/public_api/app.py</code></td>
+<td>response models, routes</td>
+<td>account and upload routes</td>
+<td>✚ album, photo (signed link, reason, scene, time), person (small
+flag), developer models; album, people-edit, re-run, delete and restore
+routes, <code>DELETE /v1/me</code> (W6b done:
+<code>PATCH .../people/{pid}</code>, <code>POST .../people/merge</code>,
+<code>POST .../people/{pid}/not-a-person</code> answer with the people
+after the edit; <code>POST .../rerun</code> 201;
+<code>AlbumOut.style</code>, <code>rerun_of</code>; <code>PATCH</code>
+in <code>CORS_METHODS</code>)</td>
+<td>R4 R11 R12 R13</td>
+<td>◐</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/accounts.py</code></td>
+<td><code>AccountRepo</code></td>
+<td>no delete</td>
+<td>✚ <code>require_active</code> (<code>AccountDeleted</code>, 409), ✚
+<code>get</code>; deleting everything is
+<code>AlbumDeleter.delete_account</code> (one place;
+<code>delete_everything</code> folded into it)</td>
+<td>R13</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/local_renders.py</code></td>
+<td><code>LocalRenders.calc</code></td>
+<td>display copies for picks only, copied byte for byte</td>
+<td>a display copy for every photo of the album (owner D4: about 0.1 GB
+per 1,000 photos), re-encoded without the GPS block, Orientation and
+capture time kept</td>
+<td>R10</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/upload_stager.py</code>,
+<code>sim_bench/serving/staging.py</code></td>
+<td><code>UploadStager.calc</code>, ✚ <code>downsample_image</code>, ✚
+<code>open_photo</code></td>
+<td>originals → 768 px inputs only</td>
+<td>✚ also a 2048 px view copy per photo into
+<code>jobs/&lt;job&gt;/view/&lt;photo&gt;.jpg</code>; each original
+opened once, both sizes from it, GPS block removed from the view copy;
+view-copy uploads in parallel and finished before the GPU run; a failed
+upload fails the job; about 0.8 GB per 1,000 photos; staging 1,000
+photos under 15 min (measured)</td>
+<td>R10</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/job_service.py</code></td>
+<td><code>_discard_partial_results</code></td>
+<td>clears <code>results/</code>, <code>display/</code>,
+<code>faces/</code></td>
+<td>also <code>view/</code></td>
+<td>R10</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/loader.py</code>,
+<code>sim_bench/control/models.py</code></td>
+<td><code>ResultsLoader</code>, <code>Photo</code></td>
+<td><code>display_key</code> from the <code>display/</code> listing</td>
+<td>✚ <code>Photo.view_key</code> from the <code>view/</code> listing,
+the same way (added to existing tables by
+<code>_add_missing_columns</code>)</td>
+<td>R10</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/app.py</code></td>
+<td>CORS, <code>create_app</code></td>
+<td>no CORS; repo and signer not injectable</td>
+<td>✚ CORS for the website's addresses (<code>site_origins</code>,
+<code>site_origin_regex</code>; GET and POST until W6b/W6c add PATCH and
+DELETE); R2 bucket rule by <code>scripts/r2_cors.py</code>;
+<code>create_app(..., albums, links, limits)</code>;
+<code>AlbumOut</code> names the album <code>name</code> (not
+<code>title</code>), its failure <code>error</code> in fixed words</td>
+<td>R11</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/modal_app.py</code></td>
+<td><code>stage_upload</code></td>
+<td>stager gets uploads + inputs</td>
+<td>passes the job store for view copies</td>
+<td>R10</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/public_api/limits.py</code></td>
+<td><code>Limits</code></td>
+<td>upload, quota and spend fields</td>
+<td>✚ <code>view_edge</code>, <code>link_minutes</code>,
+<code>small_group_faces</code>, <code>best_sizes</code>,
+<code>best_default</code>, <code>max_per_moment</code>,
+<code>site_origins</code> (<code>$ALBUMIFY_SITE_ORIGINS</code>
+overrides), <code>site_origin_regex</code>,
+<code>cors_max_age_s</code></td>
+<td>R10 R11</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>sim_bench/control/models.py</code></td>
+<td><code>Person</code> (<code>job_people</code>),
+<code>UserEdit</code>, <code>Job</code>, <code>Account</code></td>
+<td>no way to hide a group; edit kinds promote, demote, rename; no soft
+delete</td>
+<td>✚ <code>Person.not_a_person</code>, ✚ <code>Job.rerun_of</code>, ✚
+<code>Upload.originals_of</code> (W6b, done), ✚
+<code>Job.deleted_at</code>, ✚ <code>Account.deleted_at</code> (W6c)
+(added to existing tables by <code>_add_missing_columns</code>); ✎ kinds
++ merge, not_a_person (<code>album_builder.ROW_EDIT_KINDS</code>:
+logged, already applied to the rows)</td>
+<td>R12 R13</td>
+<td>◐</td>
+</tr>
+<tr>
+<td><code>configs/public.yaml</code>,
+<code>sim_bench/public_api/limits.py</code></td>
+<td><code>Limits</code></td>
+<td>GPU from 300 photos; CPU 3 s a photo (a guess)</td>
+<td><code>gpu_min_photos: 0</code> (owner decision);
+<code>cpu_seconds_per_photo: 16.8</code> (measured, spec-110); W6: ✚
+<code>link_minutes: 60</code>, ✚ <code>view_edge: 2048</code>, ✚
+<code>site_origins: []</code>, ✚ <code>site_origin_regex</code>, ✚
+<code>cors_max_age_s: 3600</code>, ✚ <code>small_group_faces: 3</code>,
+✚ <code>best_sizes: [5, 10, 20, 30, 50]</code>, ✚
+<code>best_default: 30</code>, ✚ <code>max_per_moment: 2</code>, ✚
+<code>restore_days: 30</code> (W6c), ✚ <code>rerun_days: 7</code>, ✚
+<code>rerun_styles: [default, minimal]</code>, ✚
+<code>max_name: 80</code>, ✚ <code>max_merge: 100</code> (W6b;
+<code>rerun_days</code> may not pass <code>retention_days</code>;
+<code>max_name</code> not past the <code>job_people.label</code>
+column)</td>
+<td>R6 R10 R11 R12 R13</td>
+<td>◐</td>
+</tr>
+<tr>
+<td><code>sim_bench/serving/upload_stager.py</code>,
+<code>sim_bench/serving/run_record.py</code>,
+<code>sim_bench/public_api/wording.py</code>,
+<code>configs/wording/en.yaml</code></td>
+<td><code>StageInputs</code>, <code>RunInputs</code>,
+<code>Wording</code></td>
+<td>the stager reads only the job's own upload; no re-run on a run
+record; wording sections picked, left_out, errors</td>
+<td>✚ <code>StageInputs.originals_of</code> (a re-run reads the first
+upload's originals, writes its own view copies); ✚
+<code>RunInputs.rerun_of</code> (written to <code>jobs.rerun_of</code>
+in the same transaction as the run spec); ✚ wording sections
+<code>people</code> (bad_name, merge_none, merge_self, cannot_merge) and
+<code>rerun</code> (not_finished, originals_gone, unknown_style)</td>
+<td>R12</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>—</td>
+<td>no JWT library</td>
+<td>✚ <code>PyJWT[crypto]</code> (JWKS verification)</td>
+<td>R1</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>docs/architecture/db_schemas.html</code>,
+<code>docs/architecture/classes.html</code></td>
+<td>—</td>
+<td>no public tables or classes</td>
+<td>public accounts and uploads section; public API row</td>
+<td>R2-R8</td>
+<td>●</td>
+</tr>
+</tbody>
+</table>
+<h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
+<ul>
+<li><strong>W6 re-plan 2026-12-19</strong> (owner answers on the <a
+href="https://claude.ai/artifact/5HFGPJWWY31SPxUiuLkie9">status
+page</a>): D3 "core" = rename, merge, "not a person" at launch, split /
+move a photo / undo after; D4 = display copies for every photo; roadmap
+13 (developer view for anyone), 16 (small groups shown under "Smaller
+groups"). Best 30 uses spec-118's <code>AlbumTiers</code> here, not in
+the old API (spec-118 W2 moved). <strong>Public reads and edits use the
+job's own tables</strong> (<code>photos</code>, <code>faces</code>,
+<code>job_people</code>): they already hold display keys, crop keys,
+capture time, canonical scene, reasons and decisions, and a person is
+one <code>faces.person_id</code> per face, so merge is one UPDATE. The
+owner app keeps its <code>people</code> / metric tables; public albums
+never appear there (R16).</li>
+<li><strong>Owner W6 answers 2026-12-19</strong> (<a
+href="https://claude.ai/artifact/HHYJTTZM41XviPrk2ei2ja">sign-off
+page</a>): approved with one change: delete keeps a copy for 30 days,
+restorable by the user, then purged by the daily sweep. D5: spec-118's
+ranking stays, but the user picks Best 5, 10, 20, 30 or 50 (one button
+each, default 30) instead of a fixed Best 30. Re-run with another style
+at launch (+~1 day, in W6b). Deleted albums still count against the
+month's quota, so delete-and-retry cannot get round it.</li>
+<li><strong>Open:</strong> D9 (where the developer switch lives) is a
+website question; the API serves the data to every owner.</li>
+<li><strong>Owner decisions 2026-11-29</strong> (<a
+href="w4_gap_review.html">review</a>): every run gets its run record
+when it is created, from one place, with its planned steps; per-step
+telemetry goes in one <code>run_steps</code> table. Resuming a crashed
+run from its last finished step is a possible future spec (it needs each
+step's context saved and reloaded); this design leaves room for it (a
+checkpoint column on the step row). Still open: display copies for every
+photo or only the best 30 at launch; a trip name at upload.</li>
+<li><strong>Owner decisions 2026-11-22:</strong> invite list; 3 albums /
+3,000 photos a month; $50 a month cap; 1,000 photos per upload;
+originals 7 days, albums until deleted; face consent + delete
+everything; US region; private albums; rename only.</li>
+<li><strong>Clerk</strong> for sign-in: it works natively with Next.js,
+has a free tier and Google + email-link built in; the API only verifies
+its tokens, so switching to Auth.js later touches <code>auth.py</code>
+alone.</li>
+<li><strong>Originals go to R2, staged on Modal's CPU.</strong> Resizing
+in the browser would cut a 4 GB upload to ~0.3 GB but needs a HEIC
+decoder in the browser; left to the website spec as an
+optimisation.</li>
+<li><strong>The public API is a second FastAPI app,</strong> not new
+routes on the old one: none of the old routes are reachable from the
+internet. The old API and Streamlit app keep working, frozen.</li>
+<li><strong>Risks:</strong> 3-5 GB uploads take 20-40 min at home speeds
+(the website warns, R6); Neon's free 0.5 GB fills at roughly 300 albums
+(today 89 MB for 59 runs), so watch it; Modal web endpoints cold-start
+in seconds.</li>
+<li><strong>Not in this spec:</strong> the website (next spec),
+payments, split / move a photo / undo (right after launch), picking
+quality. <strong>Share links moved in scope 2026-12-20</strong> (ROADMAP
+decision 18): planned separately with <code>/prd</code> (API part: share
+codes, a no-sign-in read route, turning a link off) and reviewed before
+building (after launch), the privacy-policy text (website spec; it
+states photos are never used for training).</li>
+</ul>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

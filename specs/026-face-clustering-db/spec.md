@@ -1,6 +1,6 @@
 # spec-026: Face Clustering Results DB
 
-**Status**: In Progress
+**Status**: Parked 2026-12-28 (was: In Progress)
 **Date**: 2026-05-04
 **Replaces**: CSV + JSON + numpy flat file exports
 **Design doc**: `docs/design/app/2026-05-04_face_clustering_db_data_model.md`

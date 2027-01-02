@@ -20,14 +20,16 @@ from typing import Dict, List, Optional
 from sqlalchemy import func
 from sqlalchemy.orm import Session, contains_eager
 
-from sim_bench.api.database.models import (Album, FaceMetricRow, ImageMetricRow, Person, PipelineRun,
+from sim_bench.api.database.models import (Album, Person, PipelineRun,
                                            PipelineResult)
 from sim_bench.api.schemas.pipeline import RunRow
 from sim_bench.api.services.config_service import ConfigService
 from sim_bench.control.jobs import FAILED, SUCCEEDED, TERMINAL
+from sim_bench.pipeline.model_check import check_spec_models
 from sim_bench.pipeline.run_spec import RunSpec
 from sim_bench.pipeline.spec import validate_spec_or_raise
 from sim_bench.serving.job_service import Estimate, JobService, SubmitInputs
+from sim_bench.serving.run_record import RunInputs, RunRecords
 from sim_bench.serving.worker_persister import write_run_rows
 
 # No more hardcoded pipeline - loaded from config service
@@ -98,7 +100,8 @@ class PipelineService:
             runner: Where it runs: local | modal_gpu | modal_cpu
 
         Returns the run id, which is also the id of its job (R11). Raises ``ValueError`` when the album or the
-        spec is bad, or the L4 spend cap refuses it (R1); then nothing is left behind.
+        spec is bad, a local run's model files are missing (SIGHTING-167), or the L4 spend cap refuses it (R1); then
+        nothing is left behind.
         """
         self._logger.info(f"Starting pipeline for album {album_id} on {runner}")
 
@@ -117,24 +120,19 @@ class PipelineService:
         # Before anything is created, so a bad spec costs neither a run row nor L4 time.
         spec = RunSpec.build(steps, step_configs, fail_fast=fail_fast, album_name=album.name)
         validate_spec_or_raise(spec.to_pipeline_spec())
+        if runner == "local":            # SIGHTING-167: missing model files fail here, not mid-run (L4: its Volume)
+            check_spec_models(spec.to_pipeline_spec())
 
         run_id = str(uuid.uuid4())
         self._logger.info(f"Created pipeline run {run_id} with steps: {steps}")
+        pipeline = pipeline_name.removesuffix("_pipeline")
         inputs = SubmitInputs(source=Path(album.source_path), job_id=run_id, runner=runner,
-                              pipeline=pipeline_name.removesuffix("_pipeline"), run_spec=spec.to_dict())
-        self._service.create(inputs)     # the spend cap lives here
-
-        run = PipelineRun(
-            id=run_id,
-            album_id=album_id,
-            pipeline_name=pipeline_name,
-            steps=steps,
-            step_configs=step_configs or {},
-            fail_fast=fail_fast,
-            status="pending"
-        )
-        self._session.add(run)
-        self._session.commit()
+                              pipeline=pipeline, run_spec=spec.to_dict())
+        # spec-120 R16: the one place a run is made; JobService.create makes the job (the spend cap lives there)
+        RunRecords(self._service.db).create(
+            RunInputs(run_id=run_id, runner=runner, spec=spec, pipeline=pipeline, album_id=album_id,
+                      source=album.source_path, shown_step_configs=step_configs or {}),
+            self._session, create_job=lambda: self._service.create(inputs))
 
         _jobs[run_id] = JobState(run_id=run_id, album_id=album_id, inputs=inputs)
         return run_id
@@ -227,11 +225,26 @@ class PipelineService:
             raise KeyError(run_id)
         files = self._service.delete_job(run_id) if has_job else 0     # refuses a live job, before any delete
         if run is not None:
-            for model in (FaceMetricRow, ImageMetricRow):       # no ORM cascade from the run to these
-                self._session.query(model).filter(model.run_id == run_id).delete(synchronize_session=False)
-            self._session.delete(run)                           # result, people, events, overrides cascade
+            from sim_bench.serving.run_rows import delete_run_rows
+            delete_run_rows(self._session, run_id)              # shared with the public site's purge (spec-120)
             self._session.commit()
         return {"run_id": run_id, "deleted_files": files, "deleted_run": run is not None}
+
+    def steps(self, run: PipelineRun) -> List[Dict]:
+        """The run's finished steps (step, duration_ms, status, error): from ``run_steps`` (spec-120 R17); runs
+        from before spec-116 have no job, so their steps stay where they were recorded."""
+        from sim_bench.control.run_steps import RunStepRepo
+
+        rows = RunStepRepo(self._service.db).done(run.id)
+        return rows if rows else list(run.completed_steps or [])
+
+    def n_steps(self, run: PipelineRun) -> Optional[int]:
+        """How many steps the run executes: its ``run_steps`` rows (the list after dependency resolution), else the
+        planned list."""
+        from sim_bench.control.run_steps import RunStepRepo
+
+        n = len(RunStepRepo(self._service.db).rows(run.id))
+        return n or (len(run.steps) if run.steps else None)
 
     def live(self, run: PipelineRun) -> Dict:
         """What the job row says about a run in flight (spec-117 R5): machine, stage, step, in-step fraction and
@@ -243,16 +256,19 @@ class PipelineService:
         if job.gpu:
             out["gpu"] = job.gpu
         if run.status in ("pending", "running") and job.status not in TERMINAL:
-            progress = job.progress or {}
-            out["stage"] = progress.get("stage") or job.status if job.status == "running" else job.status
-            out["current_step"] = progress.get("current_step")
-            out["completed_steps"] = progress.get("completed_steps") or []
-            out["started_at"] = job.started_at or run.started_at
-            for key in ("step_fraction", "photos_done", "photos_total"):
-                if progress.get(key) is not None:
-                    out[key] = progress[key]
-            if job.heartbeat_at is not None:
-                out["heartbeat_at"] = job.heartbeat_at
+            out.update(self._in_flight(run, job))
+        return out
+
+    def _in_flight(self, run: PipelineRun, job) -> Dict:
+        """``live``'s fields of a run still going: stage, step, start, progress counts, heartbeat."""
+        progress = job.progress or {}
+        out: Dict = {"stage": progress.get("stage") or job.status if job.status == "running" else job.status,
+                     "current_step": progress.get("current_step"), "completed_steps": self.steps(run),
+                     "started_at": job.started_at or run.started_at}
+        out.update({k: progress[k] for k in ("step_fraction", "photos_done", "photos_total")
+                    if progress.get(k) is not None})
+        if job.heartbeat_at is not None:
+            out["heartbeat_at"] = job.heartbeat_at
         return out
 
     def list_runs(self) -> List[RunRow]:
@@ -267,8 +283,11 @@ class PipelineService:
                 .outerjoin(people, people.c.run_id == PipelineRun.id)
                 .order_by(PipelineRun.created_at.desc()).all())
         jobs = self._service.repo.runners()
+        public = self._service.repo.public_ids()     # spec-120 R16: public accounts' albums stay off this page
         rows = []
         for run, photos, picks, n_people in runs:
+            if run.id in public:
+                continue
             runner, job_status = jobs.get(run.id, ("local", None))
             rows.append(RunRow(
                 run_id=run.id, album_id=run.album_id, album_name=run.album.name, folder=run.album.source_path,

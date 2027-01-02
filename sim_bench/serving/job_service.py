@@ -27,28 +27,24 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import (FAILED, LOADING, QUEUED, RUNNING, STAGING, SUCCEEDED, TERMINAL,
                                     JobRepo, this_worker)
 from sim_bench.control.loader import LoadInputs, ResultsLoader
+from sim_bench.serving.job_estimate import Estimate, cost_estimate
+from sim_bench.serving.job_files import FolderStager, discard_partial_results
 from sim_bench.serving.job_store import JobStore
 from sim_bench.serving.runners import CANCELLED, Runner, make_runner
 from sim_bench.serving.serving_config import ServingConfig
-from sim_bench.serving.staging import downsample, select_images
+from sim_bench.serving.staging import select_images
+from sim_bench.utils.boundary_log import log_boundary
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["SubmitInputs", "SubmitResult", "Estimate", "JobService", "RemoteError", "new_job_id"]
 
 
-def _pixel_size(photo: Path) -> list:
-    """[width, height] of the original as stored (no EXIF turn), read from its header only."""
-    from PIL import Image
-
-    with Image.open(photo) as img:
-        return [int(img.size[0]), int(img.size[1])]
-
-
 def new_job_id(source: Path) -> str:
     slug = re.sub(r"[^A-Za-z0-9]+", "-", Path(source).name).strip("-")[:40] or "job"
-    # random suffix: two submits of one folder in the same second must not collide (review L4)
-    return f"{slug}-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
+    # random suffix: two submits of one folder in the same second must not collide (review L4); 3 bytes, not 2
+    # (SIGHTING-166: 2 bytes made 50 ids in one second clash 1.9 % of the time); longest id 63 <= jobs.id 64
+    return f"{slug}-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(3)}"
 
 
 class RemoteError(RuntimeError):
@@ -79,18 +75,6 @@ class SubmitResult:
     job_id: str
     status: str
     error: Optional[str] = None
-
-
-@dataclass(frozen=True, slots=True)
-class Estimate:
-    """What a job would cost before it starts (spec-115 R2). GPU figures only for the L4 runner."""
-
-    runner: str
-    n_photos: int
-    gpu_minutes: Optional[float] = None
-    dollars: Optional[float] = None
-    allowed: bool = True
-    reason: Optional[str] = None
 
 
 RunnerFactory = Callable[[str, JobStore, str, str], Runner]
@@ -137,17 +121,7 @@ class JobService:
             raise ValueError(f"source folder not found: {source}")
         else:
             count = len(select_images(Path(source), start, n))
-        if cfg.runner != "modal_gpu":
-            return Estimate(runner=cfg.runner, n_photos=count)
-        minutes = round((cfg.l4_fixed_seconds + count * cfg.l4_seconds_per_photo) * cfg.slowest_slowdown / 60, 1)
-        dollars = round(minutes / 60 * cfg.dearest_dollars_per_hour, 2)   # spec-117 R10 + M6: slowest, dearest GPU
-        reason = None
-        if count > cfg.max_photos_l4:
-            reason = f"{count} photos is over the L4 limit of {cfg.max_photos_l4}; choose a smaller range"
-        elif minutes > cfg.max_gpu_minutes:
-            reason = f"about {minutes} GPU minutes is over the limit of {cfg.max_gpu_minutes:g}"
-        return Estimate(runner=cfg.runner, n_photos=count, gpu_minutes=minutes, dollars=dollars,
-                        allowed=reason is None, reason=reason)
+        return cost_estimate(cfg, count)
 
     def cancel(self, job_id: str) -> None:
         """Stop a queued or running job (spec-115 R4). It ends ``failed`` / "cancelled by owner"."""
@@ -204,17 +178,6 @@ class JobService:
         if job_id in self._cancel_requested:
             raise _Cancelled()
 
-    def _discard_partial_results(self, job_id: str) -> None:
-        """A cancelled job keeps its staged photos (shared) and nothing else it produced."""
-        paths = self.store.paths(job_id)
-        for f in (paths.album_path, paths.run_path):
-            f.unlink(missing_ok=True)
-        for d in (paths.results_dir, paths.display_dir, paths.faces_dir):
-            shutil.rmtree(d, ignore_errors=True)
-        if not self.store.objects.is_local:            # spec-117: and what the worker put in R2
-            for sub in ("results/", "display/", "faces/"):
-                self.store.objects.delete_prefix(f"{job_id}/{sub}")
-
     def delete_job(self, job_id: str) -> int:
         """Delete a finished job: its rows (photos, faces, people, events, edits go with it) and every file
         under ``<job_id>/`` in the object store (spec-117 R14). Its staged photos stay (shared by content).
@@ -236,23 +199,10 @@ class JobService:
 
     def create(self, inputs: SubmitInputs) -> str:
         """Record the job (queued) and return its id; ``run`` does the work."""
-        if inputs.rerun_of is not None:
-            if self.repo.get(inputs.rerun_of) is None:
-                raise ValueError(f"no job {inputs.rerun_of!r} to re-run")
-            if not self.store.input_keys(inputs.rerun_of):
-                raise ValueError(f"job {inputs.rerun_of!r} predates shared staging; re-run it from its folder")
-        elif inputs.source is None and not inputs.job_id:
-            raise ValueError("either a source folder, a job to re-run, or an already-staged job_id is required")
-        if inputs.source is not None and not Path(inputs.source).is_dir():
-            raise ValueError(f"source folder not found: {inputs.source}")
+        self._check_create(inputs)
         cfg = self.config.with_runner(inputs.runner)
-        if cfg.runner == "modal_gpu":      # every L4 path is checked against the spend cap (review L2)
-            est = self.estimate(inputs.source, inputs.start, inputs.n, cfg.runner,
-                                rerun_of=inputs.rerun_of or (inputs.job_id if inputs.source is None else None))
-            if not est.allowed:
-                raise ValueError(est.reason)
-        source = inputs.source if inputs.source is not None else (
-            self.repo.get(inputs.rerun_of).source if inputs.rerun_of else None)
+        self._check_spend(inputs, cfg)
+        source = self._source_of(inputs)
         job_id = inputs.job_id or new_job_id(Path(source) if source else Path(inputs.rerun_of or "job"))
         self.store.paths(job_id)   # validates the id before anything is written
         self.repo.create(job_id, runner=cfg.runner, pipeline=inputs.pipeline or cfg.pipeline,
@@ -261,103 +211,142 @@ class JobService:
             self.repo.log(job_id, f"re-run of {inputs.rerun_of}")
         return job_id
 
+    def _check_create(self, inputs: SubmitInputs) -> None:
+        """A job to re-run that exists and has shared inputs, or a folder that exists, or a staged job id."""
+        if inputs.rerun_of is not None:
+            self._check_rerun(inputs.rerun_of)
+        elif inputs.source is None and not inputs.job_id:
+            raise ValueError("either a source folder, a job to re-run, or an already-staged job_id is required")
+        if inputs.source is not None and not Path(inputs.source).is_dir():
+            raise ValueError(f"source folder not found: {inputs.source}")
+
+    def _check_rerun(self, rerun_of: str) -> None:
+        if self.repo.get(rerun_of) is None:
+            raise ValueError(f"no job {rerun_of!r} to re-run")
+        if not self.store.input_keys(rerun_of):
+            raise ValueError(f"job {rerun_of!r} predates shared staging; re-run it from its folder")
+
+    def _check_spend(self, inputs: SubmitInputs, cfg: ServingConfig) -> None:
+        """Every L4 path is checked against the spend cap (review L2)."""
+        if cfg.runner != "modal_gpu":
+            return
+        staged = inputs.job_id if inputs.source is None else None
+        est = self.estimate(inputs.source, inputs.start, inputs.n, cfg.runner, rerun_of=inputs.rerun_of or staged)
+        if not est.allowed:
+            raise ValueError(est.reason)
+
+    def _source_of(self, inputs: SubmitInputs):
+        """The photos' folder: the given one, else the re-run job's; None for an already-staged job."""
+        if inputs.source is not None:
+            return inputs.source
+        return self.repo.get(inputs.rerun_of).source if inputs.rerun_of else None
+
     def _stage(self, job_id: str, source: Path, start: int, n: Optional[int]) -> None:
-        """Put the folder's photos in the shared input store (only new ones are resized) and point
-        the job at them (spec-112 A2)."""
-        keys, originals, sizes, fresh = [], {}, {}, 0
-        for photo in select_images(source, start, n):
-            try:
-                key = self.store.inputs.key_for(photo)
-                if not self.store.inputs.has(key):
-                    self.store.inputs.put_bytes(key, downsample(photo))
-                    fresh += 1
-                keys.append(key)
-                originals[key] = str(photo)
-                sizes[key] = _pixel_size(photo)
-            except Exception as e:   # one unreadable file must not sink the job; it is logged
-                logger.warning("skipping unreadable image %s: %s", photo, e)
-        if not keys:
-            raise ValueError(f"no readable images in {source}")
-        self.store.write_input_manifest(job_id, keys, originals, sizes)
-        self.repo.log(job_id, f"staged {len(keys)} photos ({fresh} new, {len(keys) - fresh} already staged)")
+        """Put the folder's photos in the shared input store and point the job at them (spec-112 A2)."""
+        FolderStager(self.store, self.repo).stage(job_id, source, start, n)
 
     def run(self, job_id: str, inputs: SubmitInputs) -> SubmitResult:
         """Stage -> run -> load. Never leaves the job in a live status (AC4)."""
         cfg = self.config.with_runner(inputs.runner)
         pipeline = inputs.pipeline or cfg.pipeline
+        with log_boundary("job run", job_id) as notes:
+            try:
+                result = self._run(job_id, inputs, cfg, pipeline)
+            except _Cancelled:
+                result = self._cancelled(job_id)
+            except Exception as e:  # any crash ends in `failed` with the error recorded
+                result = self._crashed(job_id, e)
+            finally:
+                self._cancel_requested.discard(job_id)
+            notes["status"] = result.status
+        return result
+
+    def _run(self, job_id: str, inputs: SubmitInputs, cfg: ServingConfig, pipeline: str) -> SubmitResult:
+        self._check_cancel(job_id)
+        self.repo.transition(job_id, STAGING, worker=this_worker())
+        n = self._stage_inputs(job_id, inputs)
+        self._check_cancel(job_id)
+        self.repo.transition(job_id, RUNNING, f"{n} photos on {cfg.runner} ({pipeline})", n_inputs=n)
+        outcome = self._run_runner(job_id, cfg, pipeline)
+        for note in outcome.notes:
+            self.repo.log(job_id, note)
+        if outcome.error == CANCELLED or job_id in self._cancel_requested:
+            raise _Cancelled()
+        if outcome.wall_s is not None:
+            self.repo.log(job_id, f"pipeline {outcome.wall_s}s")
+        return self._after_run(job_id, inputs, outcome)
+
+    def _stage_inputs(self, job_id: str, inputs: SubmitInputs) -> int:
+        """The job's inputs (a re-run's manifest, or the folder staged) and run spec; returns how many photos."""
+        if inputs.rerun_of is not None:
+            keys = self.store.input_keys(inputs.rerun_of)
+            self.store.write_input_manifest(job_id, keys, self.store.input_originals(inputs.rerun_of),
+                                            self.store.input_sizes(inputs.rerun_of))
+            self.repo.log(job_id, f"staged {len(keys)} photos (the same photos as {inputs.rerun_of})")
+        elif inputs.source is not None:
+            self._stage(job_id, Path(inputs.source), inputs.start, inputs.n)
+        if inputs.run_spec:
+            self.store.write_run_spec(job_id, inputs.run_spec)
+        n = len(self.store.input_images(job_id))
+        if n == 0:
+            raise ValueError(f"job {job_id!r} has no staged inputs")
+        return n
+
+    def _run_runner(self, job_id: str, cfg: ServingConfig, pipeline: str):
+        """The runner's outcome; Modal runners one at a time, and a cancel is seen until the runner starts."""
+        runner = self._factory(cfg.runner, self.store, pipeline, cfg.device)
+        gated = cfg.runner.startswith("modal")
+        if gated:
+            self._wait_for_modal(job_id)
         try:
             self._check_cancel(job_id)
-            self.repo.transition(job_id, STAGING, worker=this_worker())
-            if inputs.rerun_of is not None:
-                keys = self.store.input_keys(inputs.rerun_of)
-                self.store.write_input_manifest(job_id, keys, self.store.input_originals(inputs.rerun_of),
-                                                self.store.input_sizes(inputs.rerun_of))
-                self.repo.log(job_id, f"staged {len(keys)} photos (the same photos as {inputs.rerun_of})")
-            elif inputs.source is not None:
-                self._stage(job_id, Path(inputs.source), inputs.start, inputs.n)
-            if inputs.run_spec:
-                self.store.write_run_spec(job_id, inputs.run_spec)
-            n = len(self.store.input_images(job_id))
-            if n == 0:
-                raise ValueError(f"job {job_id!r} has no staged inputs")
-            self._check_cancel(job_id)
-            self.repo.transition(job_id, RUNNING, f"{n} photos on {cfg.runner} ({pipeline})",
-                                 n_inputs=n)
-
-            runner = self._factory(cfg.runner, self.store, pipeline, cfg.device)
-            gated = cfg.runner.startswith("modal")
-            if gated:
-                self._wait_for_modal(job_id)
+            self._active[job_id] = runner
             try:
-                self._check_cancel(job_id)
-                self._active[job_id] = runner
-                try:
-                    outcome = runner.run(job_id)
-                finally:
-                    self._active.pop(job_id, None)
+                return runner.run(job_id)
             finally:
-                if gated:
-                    self._modal.release()
-            for note in outcome.notes:
-                self.repo.log(job_id, note)
-            if outcome.error == CANCELLED or job_id in self._cancel_requested:
-                raise _Cancelled()
-            if outcome.wall_s is not None:
-                self.repo.log(job_id, f"pipeline {outcome.wall_s}s")
-            after = self.repo.get(job_id)
-            if after.status == SUCCEEDED:          # the worker wrote its results (spec-117 R6)
-                return SubmitResult(job_id, SUCCEEDED)
-            if after.status == FAILED:             # ... or recorded its own failure
-                return SubmitResult(job_id, FAILED, after.error)
-            if not outcome.ok:
-                self.repo.fail(job_id, outcome.error or "run failed", outcome.failed_step)
-                return SubmitResult(job_id, FAILED, outcome.error)
-
-            self.repo.transition(job_id, LOADING)
-            res = ResultsLoader(self.db, self.store).calc(LoadInputs(job_id))
-            for w in res.warnings:
-                self.repo.log(job_id, w, kind="warning")
-            if inputs.on_loaded is not None:
-                inputs.on_loaded(job_id)
-            self.repo.transition(job_id, SUCCEEDED,
-                                 f"{res.n_picks} picks of {res.n_photos} photos, "
-                                 f"{res.n_faces} faces, {res.n_people} people")
-            return SubmitResult(job_id, SUCCEEDED)
-        except _Cancelled:
-            self._discard_partial_results(job_id)
-            if self.repo.get(job_id).status not in TERMINAL:
-                self.repo.fail(job_id, CANCELLED)
-            return SubmitResult(job_id, FAILED, CANCELLED)
-        except Exception as e:  # any crash ends in `failed` with the error recorded
-            if job_id in self._cancel_requested and self.repo.get(job_id).status in TERMINAL:
-                return SubmitResult(job_id, FAILED, CANCELLED)   # cancelled while queued (review L3)
-            logger.exception("job %s failed", job_id)
-            msg = f"{type(e).__name__}: {e}"
-            if self.repo.get(job_id).status not in TERMINAL:
-                self.repo.fail(job_id, msg)
-            return SubmitResult(job_id, FAILED, msg)
+                self._active.pop(job_id, None)
         finally:
-            self._cancel_requested.discard(job_id)
+            if gated:
+                self._modal.release()
+
+    def _after_run(self, job_id: str, inputs: SubmitInputs, outcome) -> SubmitResult:
+        """The worker's own end (spec-117 R6), the runner's failure, or the files loaded here."""
+        after = self.repo.get(job_id)
+        if after.status == SUCCEEDED:          # the worker wrote its results (spec-117 R6)
+            return SubmitResult(job_id, SUCCEEDED)
+        if after.status == FAILED:             # ... or recorded its own failure
+            return SubmitResult(job_id, FAILED, after.error)
+        if not outcome.ok:
+            self.repo.fail(job_id, outcome.error or "run failed", outcome.failed_step)
+            return SubmitResult(job_id, FAILED, outcome.error)
+        return self._load(job_id, inputs)
+
+    def _load(self, job_id: str, inputs: SubmitInputs) -> SubmitResult:
+        self.repo.transition(job_id, LOADING)
+        res = ResultsLoader(self.db, self.store).calc(LoadInputs(job_id))
+        for w in res.warnings:
+            self.repo.log(job_id, w, kind="warning")
+        if inputs.on_loaded is not None:
+            inputs.on_loaded(job_id)
+        self.repo.transition(job_id, SUCCEEDED,
+                             f"{res.n_picks} picks of {res.n_photos} photos, "
+                             f"{res.n_faces} faces, {res.n_people} people")
+        return SubmitResult(job_id, SUCCEEDED)
+
+    def _cancelled(self, job_id: str) -> SubmitResult:
+        discard_partial_results(self.store, job_id)
+        if self.repo.get(job_id).status not in TERMINAL:
+            self.repo.fail(job_id, CANCELLED)
+        return SubmitResult(job_id, FAILED, CANCELLED)
+
+    def _crashed(self, job_id: str, e: Exception) -> SubmitResult:
+        if job_id in self._cancel_requested and self.repo.get(job_id).status in TERMINAL:
+            return SubmitResult(job_id, FAILED, CANCELLED)   # cancelled while queued (review L3)
+        logger.exception("job %s failed", job_id)
+        msg = f"{type(e).__name__}: {e}"
+        if self.repo.get(job_id).status not in TERMINAL:
+            self.repo.fail(job_id, msg)
+        return SubmitResult(job_id, FAILED, msg)
 
     def _wait_for_modal(self, job_id: str) -> None:
         """One Modal job at a time; a job waiting its turn can still be cancelled (review M1)."""

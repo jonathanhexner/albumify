@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#feature-specification-ml-merge-interface"
+id="toc-feature-specification-ml-merge-interface">Feature Specification:
+ML Merge Interface</a>
+<ul>
+<li><a href="#overview" id="toc-overview">Overview</a></li>
+<li><a href="#user-scenarios--testing"
+id="toc-user-scenarios--testing">User Scenarios &amp; Testing</a></li>
+<li><a href="#requirements" id="toc-requirements">Requirements</a></li>
+<li><a href="#success-criteria" id="toc-success-criteria">Success
+Criteria</a></li>
+<li><a href="#assumptions" id="toc-assumptions">Assumptions</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="feature-specification-ml-merge-interface">Feature Specification:
+ML Merge Interface</h1>
+<p><strong>Feature</strong>: <code>010-ml-merge-interface</code>
+<strong>Created</strong>: 2026-04-21 <strong>Status</strong>: Parked
+2026-12-28 (was: In Progress)</p>
+<h2 id="overview">Overview</h2>
+<p>Replace the flat-table "Apply to Current Run" in the ML Training tab
+with a full visual merge interface integrated into the existing Merge
+Analysis tab. The ML model becomes an alternative merge proposer —
+predicting approve/reject for every candidate pair — shown through the
+same grouped gallery with face crops, confidence tiers, and Apply +
+Remerge workflow. Simultaneously, introduce a three-state decision model
+(Approve / Reject / Undecided) that improves both the heuristic and ML
+workflows.</p>
+<hr />
+<h2 id="user-scenarios--testing">User Scenarios &amp; Testing</h2>
+<h3 id="user-story-1--three-state-merge-decisions-priority-p1">User
+Story 1 — Three-State Merge Decisions (Priority: P1)</h3>
+<p>A user opens the Merge Analysis tab to review merge candidates.
+Instead of seeing pre-filled approve/reject decisions (which they never
+verified), all candidates start as <strong>Undecided</strong>. The user
+explicitly approves or rejects pairs they've reviewed. Undecided pairs
+are not merged and not saved as training data — they carry forward to
+the next remerge round for re-evaluation.</p>
+<p><strong>Why this priority</strong>: Foundational change that improves
+data quality for both heuristic and ML workflows. Without this,
+ML-as-first-guess would inherit the training data pollution problem from
+heuristic pre-filling.</p>
+<p><strong>Independent Test</strong>: Can be tested entirely within the
+existing heuristic workflow (no ML model needed). Load a run, verify all
+pairs start undecided, approve some, apply + remerge, verify undecided
+pairs reappear in the next round.</p>
+<p><strong>Acceptance Scenarios</strong>:</p>
+<ol type="1">
+<li><p><strong>Given</strong> a loaded run with merge candidates,
+<strong>When</strong> the user opens the Merge Analysis tab,
+<strong>Then</strong> all candidate pairs/groups show "Undecided" state
+(no pre-filled approve/reject).</p></li>
+<li><p><strong>Given</strong> a pair in "Undecided" state,
+<strong>When</strong> the user clicks "Approve" or "Reject",
+<strong>Then</strong> the pair's state changes to the selected decision
+and the summary bar updates (e.g., "5 approved | 2 rejected | 41
+undecided").</p></li>
+<li><p><strong>Given</strong> 10 approved, 3 rejected, and 35 undecided
+pairs, <strong>When</strong> the user clicks "Apply + Remerge",
+<strong>Then</strong> only the 10 approved pairs are merged. The 3
+rejected pairs are recorded as explicit rejections (not shown again).
+The 35 undecided pairs are re-evaluated in the next round with updated
+evidence.</p></li>
+<li><p><strong>Given</strong> the user clicks "Apply + Remerge",
+<strong>When</strong> training data is saved, <strong>Then</strong> only
+the 10 approved and 3 rejected pairs are written to
+<code>merge_training_data</code> (label=1 and label=0 respectively). The
+35 undecided pairs are NOT saved as training samples.</p></li>
+<li><p><strong>Given</strong> merge candidates exist,
+<strong>When</strong> the user clicks "Smart Approve",
+<strong>Then</strong> only high-confidence groups (all pairs with 4/4
+gates in heuristic mode) are set to "Approve". All other groups remain
+in their current state (undecided or previously set).</p></li>
+<li><p><strong>Given</strong> merge candidates exist,
+<strong>When</strong> the user clicks "Smart Reject",
+<strong>Then</strong> only low-confidence groups (all pairs with &lt;= 1
+gate in heuristic mode) are set to "Reject". All other groups remain
+unchanged.</p></li>
+</ol>
+<hr />
+<h3 id="user-story-2--ml-model-as-merge-proposer-priority-p1">User Story
+2 — ML Model as Merge Proposer (Priority: P1)</h3>
+<p>A user has a trained ML merge model and wants to apply it to a run's
+merge candidates. They select the ML model in the Merge Analysis tab.
+The model scores every candidate pair with a probability. The gallery
+shows ML predictions with face crops, confidence badges, and the same
+approve/reject/undecided workflow. The ML model serves as the "first
+guess" — pre-filling high-confidence predictions while leaving
+borderline cases undecided for human review.</p>
+<p><strong>Why this priority</strong>: This is the core value
+proposition — reducing manual merge review from 200+ pairs to ~10
+borderline cases by leveraging the trained model.</p>
+<p><strong>Independent Test</strong>: Load a run, select a trained
+model, verify predictions appear with probability scores. Override one
+prediction, apply + remerge, verify overrides are saved as training data
+but untouched ML suggestions are not.</p>
+<p><strong>Acceptance Scenarios</strong>:</p>
+<ol type="1">
+<li><p><strong>Given</strong> a loaded run and at least one saved ML
+model, <strong>When</strong> the user switches the merge source to "ML
+Model" and selects a model, <strong>Then</strong> features are computed
+for all candidate pairs and the model predicts merge probability for
+each pair.</p></li>
+<li><p><strong>Given</strong> ML predictions are computed,
+<strong>When</strong> the gallery renders, <strong>Then</strong> each
+pair/group shows: ML probability badge (color-coded), face crops for
+both clusters, per-pair probability, and the heuristic's 4-gate status
+(read-only, for reference).</p></li>
+<li><p><strong>Given</strong> a probability threshold slider (default
+0.5), <strong>When</strong> the user adjusts the threshold and clicks
+"Apply threshold", <strong>Then</strong> pairs are re-classified: prob
+&gt;= threshold → pre-filled as "Approve (ML)", prob &lt; (1 -
+threshold) → pre-filled as "Reject (ML)", otherwise → "Undecided". Group
+counts update accordingly.</p></li>
+<li><p><strong>Given</strong> ML pre-filled decisions,
+<strong>When</strong> the user changes an ML-suggested decision (e.g.,
+overrides "Approve ML" to "Reject"), <strong>Then</strong> the pair is
+now marked as a human decision (ML badge removed). When saved as
+training data, this override IS included as a training sample.</p></li>
+<li><p><strong>Given</strong> ML pre-filled decisions,
+<strong>When</strong> the user clicks "Apply + Remerge" without
+reviewing some ML suggestions, <strong>Then</strong> ML-suggested
+"Approve" pairs ARE merged (trusted by default). ML-suggested "Reject"
+pairs are NOT merged. But neither untouched ML suggestion is saved as
+training data — only human-touched decisions are saved.</p></li>
+<li><p><strong>Given</strong> a model trained on feature version 3,
+<strong>When</strong> the current run has feature version 3,
+<strong>Then</strong> prediction proceeds normally.
+<strong>Given</strong> a feature version mismatch, <strong>Then</strong>
+the system shows an error and blocks prediction.</p></li>
+</ol>
+<hr />
+<h3
+id="user-story-3--ml-probability-overview-and-threshold-tuning-priority-p2">User
+Story 3 — ML Probability Overview and Threshold Tuning (Priority:
+P2)</h3>
+<p>A user wants to understand the ML model's confidence distribution
+across all candidates before reviewing individual pairs. They see a
+probability histogram showing how many pairs fall into high-confidence
+merge, high-confidence reject, and borderline zones. A threshold slider
+lets them tune the merge cutoff, with live count updates.</p>
+<p><strong>Why this priority</strong>: Enhances user confidence in the
+ML model and enables threshold tuning without trial-and-error on
+individual pairs.</p>
+<p><strong>Independent Test</strong>: Load a run, select ML model,
+verify histogram renders and threshold slider updates group counts.</p>
+<p><strong>Acceptance Scenarios</strong>:</p>
+<ol type="1">
+<li><p><strong>Given</strong> ML predictions are computed,
+<strong>When</strong> the overview panel renders, <strong>Then</strong>
+it shows: model name, training metrics (AUC, F1), candidate count, a
+probability histogram, and a summary line ("Merge: N | Reject: M |
+Borderline: K").</p></li>
+<li><p><strong>Given</strong> the threshold slider is set to 0.5,
+<strong>When</strong> the user drags it to 0.7 and clicks "Apply
+threshold", <strong>Then</strong> fewer pairs are pre-filled as
+"Approve" (only those with prob &gt;= 0.7), more pairs become
+"Undecided", and the group counts in the summary update.</p></li>
+<li><p><strong>Given</strong> a bimodal probability distribution (clear
+merge vs reject), <strong>Then</strong> the histogram shows two peaks
+with a valley near the threshold. <strong>Given</strong> a flat/unimodal
+distribution, <strong>Then</strong> a warning badge appears: "Model
+shows low separation — consider retraining with more data."</p></li>
+</ol>
+<hr />
+<h3 id="user-story-4--per-pair-feature-contributions-priority-p2">User
+Story 4 — Per-Pair Feature Contributions (Priority: P2)</h3>
+<p>A user reviewing an ML prediction wants to understand WHY the model
+predicted merge or reject for a specific pair. Expanding a pair's detail
+section shows the top contributing features with their values and
+direction.</p>
+<p><strong>Why this priority</strong>: Builds trust in ML decisions and
+helps users make informed overrides.</p>
+<p><strong>Independent Test</strong>: Expand a pair detail, verify top-3
+features are shown with values and direction.</p>
+<p><strong>Acceptance Scenarios</strong>:</p>
+<ol type="1">
+<li><p><strong>Given</strong> a pair with ML prediction,
+<strong>When</strong> the user expands its detail section,
+<strong>Then</strong> the top 3 contributing features are shown with:
+feature name, value, and direction arrow (e.g.,
+<code>min_exemplar_dist = 0.22 -&gt; merge</code>,
+<code>size_ratio = 8.5 -&gt; reject</code>).</p></li>
+<li><p><strong>Given</strong> a logistic regression model,
+<strong>When</strong> feature contributions are computed,
+<strong>Then</strong> contribution = coefficient * scaled_feature_value.
+For XGBoost/MLP, use global feature importance as a proxy.</p></li>
+<li><p><strong>Given</strong> both ML and heuristic data,
+<strong>When</strong> the detail section renders, <strong>Then</strong>
+the 4-gate heuristic status is shown below the ML features as read-only
+context (e.g., "Heuristic: 3/4 gates pass — margin gate
+failed").</p></li>
+</ol>
+<hr />
+<h3 id="user-story-5--heuristic-vs-ml-comparison-priority-p3">User Story
+5 — Heuristic vs ML Comparison (Priority: P3)</h3>
+<p>A user wants to see where the ML model and heuristic disagree to
+understand if the model is better or worse at borderline cases.</p>
+<p><strong>Why this priority</strong>: Useful for model evaluation and
+debugging but not required for the core merge workflow.</p>
+<p><strong>Independent Test</strong>: Toggle comparison mode, verify
+disagreement rows are highlighted with both decisions visible.</p>
+<p><strong>Acceptance Scenarios</strong>:</p>
+<ol type="1">
+<li><p><strong>Given</strong> both ML and heuristic decisions,
+<strong>When</strong> the user enables "Show heuristic comparison",
+<strong>Then</strong> each pair shows both decisions and an agreement
+indicator (Agree / ML-only merge / Heuristic-only merge / Both
+reject).</p></li>
+<li><p><strong>Given</strong> disagreements exist, <strong>When</strong>
+the user filters to "Disagreements only", <strong>Then</strong> only
+pairs where ML and heuristic disagree are shown, sorted by ML
+probability (most uncertain first).</p></li>
+</ol>
+<hr />
+<h3 id="user-story-6--wider-candidate-discovery-priority-p3">User Story
+6 — Wider Candidate Discovery (Priority: P3)</h3>
+<p>A user suspects the heuristic's candidate threshold (0.45) is too
+restrictive and some valid merges are being missed. They enable "Wider
+candidates" to let the ML model evaluate pairs up to a higher distance
+threshold.</p>
+<p><strong>Why this priority</strong>: Advanced feature for power users;
+the default threshold works for most cases.</p>
+<p><strong>Independent Test</strong>: Enable wider candidates, verify
+additional pairs appear that weren't in the default candidate list.</p>
+<p><strong>Acceptance Scenarios</strong>:</p>
+<ol type="1">
+<li><p><strong>Given</strong> the default merge_candidate_threshold is
+0.45, <strong>When</strong> the user enables "Wider candidates"
+(threshold raised to e.g. 0.60), <strong>Then</strong> additional
+candidate pairs are discovered and scored by the ML model.</p></li>
+<li><p><strong>Given</strong> wider candidates are enabled,
+<strong>When</strong> the gallery renders, <strong>Then</strong> pairs
+beyond the default threshold are visually marked as "Extended range" so
+the user knows these wouldn't have been proposed by the
+heuristic.</p></li>
+</ol>
+<hr />
+<h3 id="edge-cases">Edge Cases</h3>
+<ul>
+<li><strong>No ML model saved</strong>: ML mode selector is disabled
+with message "Train and save a model in the ML Training tab first."</li>
+<li><strong>Feature version mismatch</strong>: Model trained on V3
+features but current FeatureComputer is V4 → block prediction, show
+error with model's version and current version.</li>
+<li><strong>All pairs high-confidence</strong>: If model predicts all
+pairs &gt; 0.9, show info "Model is very confident — consider
+spot-checking a few predictions before applying."</li>
+<li><strong>All pairs undecided at Apply time</strong>: "Apply +
+Remerge" button disabled with message "Approve at least one pair to
+merge."</li>
+<li><strong>Model predicts 0 merges</strong>: Show info "Model
+recommends no merges at this threshold. Try lowering the threshold or
+reviewing undecided pairs."</li>
+<li><strong>Empty merge_log</strong>: Run has no merge stage → show
+"This run has no merge data. Run the pipeline with
+merge_enabled=True."</li>
+<li><strong>Remerge produces same candidates</strong>: After Apply +
+Remerge, if the same undecided pairs reappear with identical evidence,
+show info "No new evidence — remaining candidates are stable."</li>
+</ul>
+<hr />
+<h2 id="requirements">Requirements</h2>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<p><strong>Three-State Decisions (US1):</strong></p>
+<ul>
+<li><strong>FR-001</strong>: All merge candidate pairs MUST start in
+"Undecided" state when the Merge Analysis tab loads. No auto-pre-filling
+on load.</li>
+<li><strong>FR-002</strong>: Each pair/group MUST support three explicit
+states: Approve (green), Reject (red), Undecided (grey).</li>
+<li><strong>FR-003</strong>: The summary bar MUST show counts for all
+three states at all times: "N approved | M rejected | K undecided".</li>
+<li><strong>FR-004</strong>: "Smart Approve" MUST only set
+high-confidence groups to Approve. It MUST NOT change Reject or
+Undecided states of other groups.</li>
+<li><strong>FR-005</strong>: "Smart Reject" MUST be a separate button
+that only sets low-confidence groups to Reject. It MUST NOT change
+Approve or Undecided states of other groups.</li>
+<li><strong>FR-006</strong>: "Apply + Remerge" MUST only merge Approved
+pairs. Undecided and Rejected pairs MUST NOT be merged.</li>
+<li><strong>FR-007</strong>: Training data MUST only include pairs with
+explicit human decisions (Approve or Reject). Undecided pairs MUST be
+excluded from training data.</li>
+<li><strong>FR-008</strong>: Undecided pairs MUST carry forward across
+remerge rounds: if their clusters still exist as candidates after
+merging, they reappear for review. Rejected pairs MUST NOT
+reappear.</li>
+</ul>
+<p><strong>ML Mode (US2):</strong></p>
+<ul>
+<li><strong>FR-009</strong>: The Merge Analysis tab MUST have a mode
+selector: "Heuristic (4-gate)" or "ML Model".</li>
+<li><strong>FR-010</strong>: When ML mode is selected, the user MUST be
+able to choose from saved models via a dropdown.</li>
+<li><strong>FR-011</strong>: The system MUST compute features for all
+candidate pairs using <code>FeatureComputer</code> and run
+<code>MergeTrainer.predict()</code> to get probabilities.</li>
+<li><strong>FR-012</strong>: ML predictions MUST pre-fill decisions
+based on the probability threshold: prob &gt;= threshold → "Approve
+(ML)", prob &lt; (1 - threshold) → "Reject (ML)", otherwise →
+"Undecided".</li>
+<li><strong>FR-013</strong>: ML-suggested decisions MUST be visually
+distinct from human decisions (e.g., "ML" badge).</li>
+<li><strong>FR-014</strong>: When the user changes an ML-suggested
+decision, it MUST become a human decision (ML badge removed).</li>
+<li><strong>FR-015</strong>: ML-suggested "Approve" pairs that the user
+did not review MUST be merged when "Apply + Remerge" is clicked (trusted
+execution).</li>
+<li><strong>FR-016</strong>: ML-suggested decisions that the user did
+not explicitly confirm or change MUST NOT be saved as training
+data.</li>
+<li><strong>FR-017</strong>: Human overrides of ML suggestions MUST be
+saved as training data (highest-value signal).</li>
+</ul>
+<p><strong>Threshold and Overview (US3):</strong></p>
+<ul>
+<li><strong>FR-018</strong>: A probability threshold slider (range
+0.1–0.9, default 0.5) MUST be shown in ML mode with an "Apply threshold"
+button to recompute pre-fills.</li>
+<li><strong>FR-019</strong>: A probability distribution panel MUST show:
+model name, key metrics (AUC, F1), candidate count, histogram of
+probabilities, and merge/reject/borderline counts.</li>
+<li><strong>FR-020</strong>: A warning MUST be shown when the
+probability distribution indicates poor model separation.</li>
+</ul>
+<p><strong>Feature Contributions (US4):</strong></p>
+<ul>
+<li><strong>FR-021</strong>: In ML mode, each pair's expandable detail
+section MUST show the top 3 contributing features with name, value, and
+direction.</li>
+<li><strong>FR-022</strong>: The 4-gate heuristic status MUST be shown
+as read-only context in ML mode detail sections.</li>
+</ul>
+<p><strong>Comparison (US5):</strong></p>
+<ul>
+<li><strong>FR-023</strong>: A "Show heuristic comparison" toggle MUST
+show both ML and heuristic decisions per pair with an agreement
+indicator.</li>
+<li><strong>FR-024</strong>: A "Disagreements only" filter MUST be
+available when comparison mode is active.</li>
+</ul>
+<p><strong>Wider Candidates (US6):</strong></p>
+<ul>
+<li><strong>FR-025</strong>: A "Wider candidates" toggle MUST allow
+raising the candidate threshold beyond the default (e.g., 0.45 →
+0.60).</li>
+<li><strong>FR-026</strong>: Extended-range pairs MUST be visually
+distinguished from default-range pairs.</li>
+</ul>
+<h3 id="key-entities">Key Entities</h3>
+<ul>
+<li><strong>MergeDecision</strong>: A candidate pair's state — one of
+Approve, Reject, Undecided — with source indicator (Human or ML).</li>
+<li><strong>MLPrediction</strong>: Model output for a candidate pair —
+probability, predicted class, top feature contributions.</li>
+<li><strong>MergeMode</strong>: The active merge proposer — Heuristic
+(4-gate ConservativeMerger) or ML Model (trained classifier).</li>
+</ul>
+<hr />
+<h2 id="success-criteria">Success Criteria</h2>
+<h3 id="measurable-outcomes">Measurable Outcomes</h3>
+<ul>
+<li><strong>SC-001</strong>: All merge candidate pairs start in
+Undecided state on tab load — zero pre-filled decisions.</li>
+<li><strong>SC-002</strong>: Training data contains only explicit human
+decisions — no auto-filled or ML-suggested labels saved without user
+interaction.</li>
+<li><strong>SC-003</strong>: When an ML model is applied, the user can
+complete merge review for 200+ candidate pairs in under 5 minutes (vs
+30+ minutes with pair-by-pair heuristic review), by reviewing only
+borderline cases (~10-20 pairs).</li>
+<li><strong>SC-004</strong>: ML predictions are shown with face crops in
+the same gallery format as heuristic merge analysis — no flat
+tables.</li>
+<li><strong>SC-005</strong>: The threshold slider updates group counts
+within 2 seconds of clicking "Apply threshold" for datasets up to 500
+candidate pairs.</li>
+<li><strong>SC-006</strong>: Undecided pairs from round N reappear in
+round N+1 after remerge (carry-forward works).</li>
+<li><strong>SC-007</strong>: Human overrides of ML suggestions are saved
+as training data and can be used for model retraining.</li>
+</ul>
+<hr />
+<h2 id="assumptions">Assumptions</h2>
+<ul>
+<li>At least one ML model has been trained and saved via the ML Training
+tab before ML mode can be used.</li>
+<li>The existing <code>FeatureComputer</code> (version 3) and
+<code>MergeTrainer</code> classes provide the necessary compute and
+predict APIs — no new ML infrastructure is needed.</li>
+<li>The session chain model (spec 009) will record merge step metadata
+including mode (heuristic/ML), model name, and threshold.</li>
+<li>The existing <code>group_merge_candidates()</code> function can be
+reused for ML-mode grouping by passing probability-derived gate
+counts.</li>
+<li>Feature contribution display uses model coefficients (logistic
+regression) or global feature importance (XGBoost/MLP) — not
+per-prediction SHAP values (too expensive for Streamlit).</li>
+<li>The "Wider candidates" threshold is bounded (max 0.70) to prevent
+evaluating obviously irrelevant pairs.</li>
+</ul>
+</div>
+</body>
+</html>

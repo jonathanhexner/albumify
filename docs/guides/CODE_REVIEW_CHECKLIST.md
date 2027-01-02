@@ -1,6 +1,6 @@
 # Code Review Checklist
 
-Generic, reusable checklist applied to every spec before its status flips from `In Progress` to `Implemented`. Lives here so the criteria are spec-agnostic; per-spec findings go in the spec's own `REVIEW.md`.
+Generic, reusable checklist (sections 1-8 by reading, section 9 measured by `scripts/review_gate.py`) applied to every spec before its status flips from `In Progress` to `Implemented`. Lives here so the criteria are spec-agnostic; per-spec findings go in the spec's own `REVIEW.md`.
 
 **Invoke via**: `/code-review` slash command (see `.claude/commands/code-review.md`).
 **Enforcement gate**: WORKFLOW.md lifecycle — no spec moves to `Implemented` without a green-or-justified review against this list.
@@ -101,6 +101,45 @@ A feature isn't reviewable without these. Reviewer checks each is present in the
 - [ ] **Workarounds named and tested**: any temporary pin / hack is covered by an architecture test that fails if someone "fixes" it without first lifting the constraint that motivated the workaround.
 - [ ] **Backwards-compat surface**: list what breaks on legacy data; either fix or document.
 - [ ] **Hot-path performance**: if a hot path now does work it didn't before (validation, schema checks), measure overhead on a representative input.
+
+## 9 · Gate v2 scorecard
+
+Owner decision 35 (2027-01-01, spec-126). **Every REVIEW.md includes the gate's scorecard** for the spec's
+branch, with the SOLID table filled. Run it from the repo root:
+
+```bash
+.venv/Scripts/python -m scripts.review_gate --base main --out specs/<NNN>-<name>/scorecard.md
+```
+
+It reviews every `.py` / `.ts` / `.tsx` file changed since the merge base with `main` (committed, uncommitted and
+untracked; tests, specs, reports, notebooks and archives left out) and exits 1 on any FAIL. Thresholds:
+
+| Rule | FAIL | WARN |
+|---|---|---|
+| Cyclomatic complexity per function (radon) | > 10 | — |
+| Nesting depth per function (if / for / while / try / match; an `elif` chain is one level; `with` is not a level) | > 3 | — |
+| Parameters per function (without `self` / `cls`) | — | > 4 |
+| `except:` with no type | any | — |
+| Broad `except Exception` that only passes / continues | any | — |
+| Broad `except Exception` that only logs and carries on (reviewer: FAIL it on load-bearing code) | — | any |
+| try blocks per module | — | > 5 |
+| Module size (radon source lines) | > 300, unless the top 30 lines carry `Size note: <why>` | — |
+| Pipeline step file (`sim_bench/pipeline/steps/*.py`) | > 80 | — |
+| Duplicate block within or across changed files (jscpd when installed, else exact-line windows) | ≥ 11 lines | — |
+| Domain leak: import-linter contracts in `pyproject.toml` (generic storage / utils / config / logging / pipeline engine import no domain package; the public API does not import the frozen owner API) | a break in a changed module | a break elsewhere is INFO |
+| Boundary telemetry: FastAPI route, Modal function, job handler needs start + end log, an error log, an id in a log (`with log_boundary(kind, id)` from `sim_bench/utils/boundary_log.py` covers all four; a module that calls `install_boundary_logging(app)` covers its routes) | a **new** boundary missing any | an existing one |
+| TypeScript: control nesting, empty `catch {}` | nesting > 3, any empty catch | try blocks > 5 |
+
+Reviewer duties:
+
+- [ ] **Scorecard pasted** (or linked) in REVIEW.md; every FAIL is fixed, or waived in the verdict with the reason.
+- [ ] **SOLID rated 1-5 per new / changed module** (S single responsibility, O open/closed, L substitutable
+      subtypes, I small interfaces, D depends on abstractions), one line of evidence each. **No score below 3.**
+      **Every 3 gets a TODO ticket** naming the module and what would lift it.
+- [ ] **Heuristics checked by a human**: telemetry and swallow rules read code shape; a reviewer may overrule a
+      finding in REVIEW.md with one line of evidence.
+- [ ] **Judgement rules the script cannot measure**: domain logic in a generic block that imports nothing domain
+      (e.g. photo rules hard-coded in a storage helper), single responsibility of each class, dead code.
 
 ---
 

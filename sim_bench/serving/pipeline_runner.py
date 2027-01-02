@@ -60,19 +60,24 @@ class SpecBuilder:
         self._config_path = config_path
 
     def calc(self, inputs: SpecInputs) -> SpecResult:
+        return self.place(self.spec(inputs.pipeline, inputs.config_path), inputs.device)
+
+    def spec(self, pipeline: str = "default", config_path: Optional[Path] = None) -> RunSpec:
+        """The pipeline's steps and parameters from ``configs/pipeline.yaml``, before device placement. Light (no
+        step imports), so a run can be fixed when it is created, away from the worker (spec-120 R16)."""
         import yaml
 
-        path = Path(inputs.config_path or self._config_path or default_config_path())
+        path = Path(config_path or self._config_path or default_config_path())
         doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        key = "default_pipeline" if inputs.pipeline == "default" else f"{inputs.pipeline}_pipeline"
+        key = "default_pipeline" if pipeline == "default" else f"{pipeline}_pipeline"
         if key not in doc:
-            raise KeyError(f"pipeline '{inputs.pipeline}' not found in {path} (looked for '{key}')")
+            raise KeyError(f"pipeline '{pipeline}' not found in {path} (looked for '{key}')")
 
         steps = list(doc[key])
         step_configs: Dict[str, dict] = {s: dict(doc.get(s) or {}) for s in steps}
         if doc.get("people_clustering"):       # spec-116 R2: one interpreter, or the job path ignores this block
             step_configs["people_clustering"] = dict(doc["people_clustering"])
-        return self.place(RunSpec.build(steps, step_configs), inputs.device)
+        return RunSpec.build(steps, step_configs)
 
     def place(self, spec: RunSpec, device: str) -> SpecResult:
         """Resolve device placement for a spec built elsewhere (spec-116 R2: the app's own steps + parameters)."""

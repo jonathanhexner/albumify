@@ -2,7 +2,27 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · [architecture.html](architecture.html) · [plan.html](plan.html) · roadmap stage: **C–D (the product)** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress — P0 done; P1 L4 smoke and inline-byte pipeline proof passed. Storage-reference result, full-size latency and cost remain open.
+**Status:** Superseded 2026-12-28 by spec-122 (was: In Progress) — P0 done; P1 L4 smoke and inline-byte pipeline proof passed. Storage-reference result, full-size latency and cost remain open.
+
+## 2026-12-28 — Superseded by spec-122 (owner decision 28)
+
+Not active; status was 'In Progress'. New status: Superseded 2026-12-28 by spec-122. Reason: ROADMAP: control plane done by 115-117 + 120; front end and AC1-AC10 continue in spec-122. List: [stale specs 2026-12-28](../../docs/project/stale_specs_2026-12-28.html).
+
+## 2026-12-04 — Status check against the roadmap (management review)
+
+Roadmap: [ROADMAP](../../ROADMAP.html) · review: [status 2026-12-04](../../docs/project/productization_status_2026-12-04.html) · plan: [productization plan 2026-11-22](../../docs/project/productization_plan_2026-11-22.html).
+
+This spec is partly superseded; what of it still holds:
+
+| Part of spec-106 | Where it went |
+|---|---|
+| P0 album contract (`album.json`) | done here, used by every run |
+| Control plane, job state machine, storage | delivered by spec-115, 116, 117 (merged) and spec-120 (public queue, in progress) |
+| Anonymous upload, no accounts | **superseded** 2026-11-22: accounts with an invite list (spec-120) |
+| Next.js front end | moves to the website spec (not yet written; next after spec-120) |
+| AC1-AC10 (plan.html §11) | still the SHIP GATE in the roadmap |
+
+Status line updated accordingly. No code change.
 
 ## 2026-10-09 — The album contract gained an ordering guarantee (from spec-110)
 

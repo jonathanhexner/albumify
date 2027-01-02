@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#spec-041--fc-app-v2-configuration-container--run-tab-parity"
+id="toc-spec-041--fc-app-v2-configuration-container--run-tab-parity">spec-041
+— FC App v2 Configuration Container &amp; Run Tab Parity</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-why-now" id="toc-2-why-now">2. Why now</a></li>
+<li><a href="#3-scope" id="toc-3-scope">3. Scope</a></li>
+<li><a href="#4-design" id="toc-4-design">4. Design</a></li>
+<li><a href="#5-testing-strategy" id="toc-5-testing-strategy">5. Testing
+strategy</a></li>
+<li><a href="#6-plan--execution-order"
+id="toc-6-plan--execution-order">6. Plan — execution order</a></li>
+<li><a href="#7-risks--mitigations" id="toc-7-risks--mitigations">7.
+Risks &amp; mitigations</a></li>
+<li><a href="#8-open-questions" id="toc-8-open-questions">8. Open
+questions</a></li>
+<li><a href="#9-definition-of-done" id="toc-9-definition-of-done">9.
+Definition of Done</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="spec-041--fc-app-v2-configuration-container--run-tab-parity">spec-041
+— FC App v2 Configuration Container &amp; Run Tab Parity</h1>
+<p>Status: Parked 2026-12-28 (owner; was: <strong>Code Review</strong>
+(pending <code>/code-review</code> slash command — user-triggered))
+Author: Jonathan Hexner Created: 2026-05-22 Predecessor: <a
+href="../040-unified-pipeline-framework/spec.md">spec-040</a> (Unified
+Pipeline Framework)</p>
+<hr />
+<h2 id="1-objective">1. Objective</h2>
+<p>Make the FC App v2 (<code>app/face_clustering_v2/</code>) drivable
+end-to-end with the same configurability as the original FC App
+(<code>app/face_clustering/</code>) — without re-introducing the
+per-knob, per-widget threading that spec-040 was designed to
+eliminate.</p>
+<p>Concrete goals:</p>
+<ol type="1">
+<li>Introduce <strong><code>FCParams</code></strong> — a single Pydantic
+v2 container holding every clustering knob (35+ fields). This becomes
+the contract between the UI, the test suite, profile JSONs, and the
+algorithm layer.</li>
+<li>Migrate <code>run_v2_pipeline</code>, the Run tab, the e2e tests,
+and the equivalence sweep to consume <code>FCParams</code> instead of
+free-form dicts.</li>
+<li>Delete <code>_build_fc_config</code> from
+<code>face_clustering_steps.py</code> — the 8 per-step
+<code>.get(..., default)</code> blocks become obsolete because the
+container guarantees full population.</li>
+<li>Collapse <code>scripts/migrate_fc_profiles.py</code> to a 5-line
+wrapper around
+<code>FCParams.model_validate(flat).model_dump_json()</code>.</li>
+</ol>
+<p>Non-goal:</p>
+<ul>
+<li>Re-port the other 5 tabs from the original FC App (Recluster, Merge
+Analysis, Merge ML, Quality, Gallery). Tracked separately; this spec
+only touches the <strong>Run</strong> and <strong>Clusters</strong> tabs
+already shipped in spec-040 T4.</li>
+<li>Replacing the <code>face_cluster.config.PipelineConfig</code>
+dataclass (<code>FCConfig</code>). It remains the algorithm-layer
+contract; <code>FCParams.to_fc_config()</code> is the one boundary
+translator.</li>
+</ul>
+<hr />
+<h2 id="2-why-now">2. Why now</h2>
+<h3 id="21-the-trigger">2.1 The trigger</h3>
+<p>User feedback during spec-040 burn-in:</p>
+<blockquote>
+<p>"Run failed: Clustering chain failed: Step 'build_face_knn_graph'
+failed: ValueError: setting an array element with a sequence. The
+requested array has an inhomogeneous shape after 1 dimensions. The
+detected shape was (186,) + inhomogeneous part. I don't quite understand
+the approach. I need to be able to run the app in my way to verify it
+works."</p>
+</blockquote>
+<p>Two distinct complaints, same root cause: v2's config surface is too
+narrow and too untyped to let the user drive it. The numpy crash was a
+path-key mismatch in the A1 dual-write (fixed in this branch on
+2026-05-21), but the underlying frustration — "I can't tune this like
+the original" — is a real product gap.</p>
+<h3 id="22-the-structural-cost-of-the-current-shape">2.2 The structural
+cost of the current shape</h3>
+<p><code>run_v2_pipeline</code> currently accepts
+<code>step_configs: dict[str, dict]</code>. Today the UI builds
+<strong>one</strong> dict and broadcasts it to every step. Each step
+then calls <code>_build_fc_config(config)</code> which does ~25
+<code>.get("...", default)</code> lookups. Defaults live in two places
+(the UI's literal and the helper's defaults) and drift silently.</p>
+<p>If we added the 25 missing knobs by my original plan (3-commit
+Streamlit-widget-per-field), we'd be:</p>
+<ul>
+<li>adding 25 <code>st.session_state</code> keys,</li>
+<li>adding 25 widget bindings,</li>
+<li>adding 25 dict-key insertions,</li>
+<li>relying on <code>_build_fc_config</code> to know all 25 names by
+name.</li>
+</ul>
+<p>That's exactly the per-knob threading spec-040 set out to eliminate.
+The locked decision was "no translator-in-disguise"; this would
+re-introduce one.</p>
+<h3 id="23-the-structural-payoff-of-fcparams">2.3 The structural payoff
+of <code>FCParams</code></h3>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Today (post-spec-040)</th>
+<th>After spec-041</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default values</td>
+<td>In <code>_build_fc_config</code> AND UI literals</td>
+<td>One source: <code>FCParams</code> field defaults</td>
+</tr>
+<tr>
+<td>Adding a knob</td>
+<td>Edit UI + helper + (sometimes) step</td>
+<td>Add field to <code>FCParams</code>; bind widget</td>
+</tr>
+<tr>
+<td>Profile save/load</td>
+<td><code>scripts/migrate_fc_profiles.py</code> (115 LOC, 6 tests)</td>
+<td><code>params.model_dump_json()</code></td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>None (silent <code>.get(default)</code>)</td>
+<td>Pydantic <code>Field(ge=..., le=...)</code> + validators</td>
+</tr>
+<tr>
+<td>Test config construction</td>
+<td>Untyped dicts; equivalence sweep duplicates field names</td>
+<td><code>FCParams(...)</code> literal shared by both sides</td>
+</tr>
+<tr>
+<td>Drift between UI &amp; algorithm</td>
+<td>Detected at run time as crashes or silent wrong-defaults</td>
+<td>Detected at import time by drift test</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-scope">3. Scope</h2>
+<h3 id="in-scope">In scope</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>New module</strong></td>
+<td><code>face_cluster/fc_params.py</code> (Pydantic v2 model)</td>
+</tr>
+<tr>
+<td><strong>Pipeline entry</strong></td>
+<td><code>run_v2_pipeline</code> gains a <code>params: FCParams</code>
+kwarg (preferred); legacy <code>step_configs</code> kwarg kept for one
+release for backward-compat</td>
+</tr>
+<tr>
+<td><strong>Steps</strong></td>
+<td><code>face_clustering_steps.py</code> — drop
+<code>_build_fc_config</code>; each step does
+<code>FCConfig(**config)</code> directly</td>
+</tr>
+<tr>
+<td><strong>Run tab</strong></td>
+<td>Tier 1–4 knobs (11 + 3 + 3 + 18 ≈ 35) bound via
+<code>FCParams</code> constructor at click time</td>
+</tr>
+<tr>
+<td><strong>Tests</strong></td>
+<td>New <code>tests/face_clustering/test_fcparams.py</code>; migrate
+<code>test_fc_app_v2_e2e.py</code> and
+<code>test_legacy_vs_v2_equivalence.py</code> to FCParams literals</td>
+</tr>
+<tr>
+<td><strong>Profile script</strong></td>
+<td><code>scripts/migrate_fc_profiles.py</code> collapsed to a 5-line
+wrapper; existing 6 tests trimmed/repointed</td>
+</tr>
+<tr>
+<td><strong>CLI</strong></td>
+<td>New <code>scripts/run_v2.py</code> for headless A/B runs
+(<code>--src --out --profile</code>)</td>
+</tr>
+<tr>
+<td><strong>Drift guard</strong></td>
+<td><code>tests/architecture/test_fcparams_fcconfig_parity.py</code> —
+asserts the two field sets match</td>
+</tr>
+</tbody>
+</table>
+<h3 id="out-of-scope">Out of scope</h3>
+<ul>
+<li>The 5 remaining FC App tabs (Recluster, Merge Analysis, Merge ML,
+Quality, Gallery).</li>
+<li>Async worker + live-log machinery in the v2 Run tab (the original's
+<code>_AsyncState</code>).</li>
+<li>Replacing <code>FCConfig</code> dataclass with <code>FCParams</code>
+algorithm-side.</li>
+<li>The Albumify-side <code>cluster_people</code> step still calling the
+deprecated <code>face_cluster_bridge</code> (that's spec-040 Phase
+7).</li>
+</ul>
+<hr />
+<h2 id="4-design">4. Design</h2>
+<h3 id="41-the-fcparams-contract">4.1 The <code>FCParams</code>
+contract</h3>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># face_cluster/fc_params.py</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pydantic <span class="im">import</span> BaseModel, ConfigDict, Field</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> typing <span class="im">import</span> Optional</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> FCParams(BaseModel):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;User-facing configuration container for FC App v2.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">    Single source of truth for every clustering knob. Bound to UI widgets</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">    in app/face_clustering_v2/tabs/run_tab.py and to profile JSON files.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">    The algorithm layer continues to consume face_cluster.config.PipelineConfig</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">    (`FCConfig`); FCParams.to_fc_config() is the one boundary translator.</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    model_config <span class="op">=</span> ConfigDict(extra<span class="op">=</span><span class="st">&#39;forbid&#39;</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- Cluster ---</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    K: <span class="bu">int</span> <span class="op">=</span> Field(<span class="dv">5</span>, ge<span class="op">=</span><span class="dv">1</span>, le<span class="op">=</span><span class="dv">100</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    distance_threshold: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">0.35</span>, ge<span class="op">=</span><span class="fl">0.01</span>, le<span class="op">=</span><span class="fl">1.0</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    min_cluster_size: <span class="bu">int</span> <span class="op">=</span> Field(<span class="dv">2</span>, ge<span class="op">=</span><span class="dv">1</span>, le<span class="op">=</span><span class="dv">50</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- Quality gates ---</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    blur_min: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">50.0</span>, ge<span class="op">=</span><span class="fl">0.0</span>, le<span class="op">=</span><span class="fl">500.0</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    max_faces_per_image_core: <span class="bu">int</span> <span class="op">=</span> Field(<span class="dv">3</span>, ge<span class="op">=</span><span class="dv">1</span>, le<span class="op">=</span><span class="dv">50</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    min_face_area: Optional[<span class="bu">int</span>] <span class="op">=</span> Field(<span class="va">None</span>, ge<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    det_score_min: Optional[<span class="bu">float</span>] <span class="op">=</span> Field(<span class="va">None</span>, ge<span class="op">=</span><span class="fl">0.0</span>, le<span class="op">=</span><span class="fl">1.0</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    yaw_max: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">30.0</span>, ge<span class="op">=</span><span class="fl">5.0</span>, le<span class="op">=</span><span class="fl">90.0</span>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    pitch_max: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">25.0</span>, ge<span class="op">=</span><span class="fl">5.0</span>, le<span class="op">=</span><span class="fl">90.0</span>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    roll_max: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">25.0</span>, ge<span class="op">=</span><span class="fl">5.0</span>, le<span class="op">=</span><span class="fl">90.0</span>)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    require_pose: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- Exemplars ---</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    N_exemplars_max: <span class="bu">int</span> <span class="op">=</span> Field(<span class="dv">10</span>, ge<span class="op">=</span><span class="dv">1</span>, le<span class="op">=</span><span class="dv">100</span>)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    exemplars_d10_threshold: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">0.35</span>, ge<span class="op">=</span><span class="fl">0.01</span>, le<span class="op">=</span><span class="fl">1.0</span>)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    exemplar_suppression_radius: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">0.2</span>, ge<span class="op">=</span><span class="fl">0.01</span>, le<span class="op">=</span><span class="fl">1.0</span>)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- Optional stages ---</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    split_enabled: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    merge_enabled: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    attach_enabled: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- Merge ---</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    merge_candidate_threshold: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">0.45</span>, ge<span class="op">=</span><span class="fl">0.01</span>, le<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    merge_exemplar_threshold: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">0.45</span>, ge<span class="op">=</span><span class="fl">0.01</span>, le<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    use_adaptive_merge_threshold: <span class="bu">bool</span> <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    exemplar_percentile: <span class="bu">int</span> <span class="op">=</span> Field(<span class="dv">90</span>, ge<span class="op">=</span><span class="dv">0</span>, le<span class="op">=</span><span class="dv">100</span>)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    global_percentile: <span class="bu">int</span> <span class="op">=</span> Field(<span class="dv">75</span>, ge<span class="op">=</span><span class="dv">0</span>, le<span class="op">=</span><span class="dv">100</span>)</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    alpha: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">1.0</span>, ge<span class="op">=</span><span class="fl">0.0</span>, le<span class="op">=</span><span class="fl">3.0</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    beta: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">0.5</span>, ge<span class="op">=</span><span class="fl">0.0</span>, le<span class="op">=</span><span class="fl">3.0</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    merge_use_cross_gate: <span class="bu">bool</span> <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>    merge_cross_threshold: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">0.40</span>, ge<span class="op">=</span><span class="fl">0.01</span>, le<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    merge_cross_max_size: <span class="bu">int</span> <span class="op">=</span> Field(<span class="dv">5</span>, ge<span class="op">=</span><span class="dv">1</span>, le<span class="op">=</span><span class="dv">20</span>)</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    merge_support_frac: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">0.3</span>, ge<span class="op">=</span><span class="fl">0.0</span>, le<span class="op">=</span><span class="fl">1.0</span>)</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    merge_support_min: <span class="bu">int</span> <span class="op">=</span> Field(<span class="dv">2</span>, ge<span class="op">=</span><span class="dv">1</span>, le<span class="op">=</span><span class="dv">20</span>)</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    merge_support_unique: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    merge_margin: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">0.0</span>, ge<span class="op">=</span><span class="fl">0.0</span>, le<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    merge_diameter_expansion_factor: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">1.5</span>, ge<span class="op">=</span><span class="fl">1.0</span>, le<span class="op">=</span><span class="fl">5.0</span>)</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- Diameter cap (spec-031) ---</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    cluster_diameter_cap_enabled: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>    max_full_diameter: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">1.2</span>, ge<span class="op">=</span><span class="fl">0.3</span>, le<span class="op">=</span><span class="fl">2.0</span>)</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>    max_exemplar_diameter: <span class="bu">float</span> <span class="op">=</span> Field(<span class="fl">0.8</span>, ge<span class="op">=</span><span class="fl">0.2</span>, le<span class="op">=</span><span class="fl">2.0</span>)</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- Translations ---</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> to_fc_config(<span class="va">self</span>) <span class="op">-&gt;</span> <span class="st">&quot;FCConfig&quot;</span>:</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>        <span class="co">&quot;&quot;&quot;Boundary translator: FCParams → algorithm-layer FCConfig.&quot;&quot;&quot;</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>        <span class="im">from</span> face_cluster.config <span class="im">import</span> PipelineConfig <span class="im">as</span> FCConfig</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> FCConfig(<span class="op">**</span><span class="va">self</span>.model_dump())</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> to_step_configs(<span class="va">self</span>) <span class="op">-&gt;</span> <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">dict</span>]:</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>        <span class="co">&quot;&quot;&quot;Broadcast: every unified step gets the full param dict.&quot;&quot;&quot;</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>        <span class="im">from</span> face_cluster.fc_app_runner <span class="im">import</span> UNIFIED_CLUSTERING_STEPS</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>        d <span class="op">=</span> <span class="va">self</span>.model_dump()</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {name: d <span class="cf">for</span> name <span class="kw">in</span> UNIFIED_CLUSTERING_STEPS}</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>    <span class="at">@classmethod</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> load(cls, path) <span class="op">-&gt;</span> <span class="st">&quot;FCParams&quot;</span>:</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>        <span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> cls.model_validate_json(Path(path).read_text(encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>))</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> save(<span class="va">self</span>, path) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>        <span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>        Path(path).write_text(<span class="va">self</span>.model_dump_json(indent<span class="op">=</span><span class="dv">2</span>), encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>)</span></code></pre></div>
+<h3 id="42-call-sites-that-change">4.2 Call sites that change</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Today</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/face_clustering_v2/pipeline.py</code></td>
+<td><code>run_v2_pipeline(..., step_configs: dict = None)</code></td>
+<td><code>run_v2_pipeline(..., params: FCParams = None, step_configs: dict = None)</code>.
+If <code>params</code> given, derive
+<code>step_configs = params.to_step_configs()</code>.</td>
+</tr>
+<tr>
+<td><code>app/face_clustering_v2/tabs/run_tab.py</code></td>
+<td>Builds <code>cfg = {...}</code> dict, broadcasts to every step
+name</td>
+<td>Builds <code>params = FCParams(**widget_values)</code>, calls
+<code>run_v2_pipeline(params=params)</code></td>
+</tr>
+<tr>
+<td><code>sim_bench/pipeline/steps/face_clustering_steps.py</code></td>
+<td>Each step: <code>fc_cfg = _build_fc_config(config)</code></td>
+<td>Each step: <code>fc_cfg = FCConfig(**config)</code>. Helper
+deleted.</td>
+</tr>
+<tr>
+<td><code>tests/face_clustering/test_fc_app_v2_e2e.py</code></td>
+<td>Builds <code>cfg</code> dict in fixture</td>
+<td>Builds <code>FCParams(...)</code> literal in fixture</td>
+</tr>
+<tr>
+<td><code>tests/face_clustering/test_legacy_vs_v2_equivalence.py</code></td>
+<td>4 dict literals parametrized</td>
+<td>4 <code>FCParams(...)</code> literals parametrized</td>
+</tr>
+<tr>
+<td><code>scripts/migrate_fc_profiles.py</code></td>
+<td>115 LOC, custom
+<code>is_v2_shape</code>/<code>reshape_v1_to_v2</code></td>
+<td>5-line wrapper: <code>FCParams(**flat).save(path)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-drift-guard">4.3 Drift guard</h3>
+<p>Single test in
+<code>tests/architecture/test_fcparams_fcconfig_parity.py</code>:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_fcparams_fields_match_fcconfig_fields():</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    fc_fields <span class="op">=</span> {f.name <span class="cf">for</span> f <span class="kw">in</span> dataclasses.fields(FCConfig)}</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    p_fields <span class="op">=</span> <span class="bu">set</span>(FCParams.model_fields)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> fc_fields <span class="op">==</span> p_fields, (</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f&quot;missing in FCParams: </span><span class="sc">{</span>fc_fields <span class="op">-</span> p_fields<span class="sc">}</span><span class="ch">\n</span><span class="ss">&quot;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f&quot;missing in FCConfig:  </span><span class="sc">{</span>p_fields <span class="op">-</span> fc_fields<span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div>
+<p>If anyone adds a knob to one without the other, CI fails.</p>
+<h3 id="44-backward-compatibility">4.4 Backward compatibility</h3>
+<ul>
+<li><code>run_v2_pipeline(step_configs=...)</code> continues to work for
+one release.</li>
+<li>Existing v2 profiles (output of <code>migrate_fc_profiles.py</code>
+from spec-040) load via
+<code>FCParams.model_validate({**legacy_flat})</code> because field
+names match.</li>
+<li><code>_build_fc_config</code> deletion is internal; no external
+caller imports it.</li>
+</ul>
+<hr />
+<h2 id="5-testing-strategy">5. Testing strategy</h2>
+<h3 id="51-test-pyramid">5.1 Test pyramid</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>File</th>
+<th>What it asserts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (FCParams)</td>
+<td><code>tests/face_clustering/test_fcparams.py</code></td>
+<td>Defaults, range validation, <code>extra='forbid'</code>, JSON
+round-trip, <code>to_fc_config()</code>,
+<code>to_step_configs()</code></td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td><code>tests/architecture/test_fcparams_fcconfig_parity.py</code></td>
+<td>Field-set equality with <code>FCConfig</code></td>
+</tr>
+<tr>
+<td>Integration</td>
+<td><code>tests/face_clustering/test_fc_app_v2_e2e.py</code></td>
+<td>End-to-end run via <code>FCParams</code> literal</td>
+</tr>
+<tr>
+<td>Equivalence</td>
+<td><code>tests/face_clustering/test_legacy_vs_v2_equivalence.py</code>
+(slow, 50 imgs)</td>
+<td>4-config sweep ≥ 95% agreement, parametrized over
+<code>FCParams</code> literals</td>
+</tr>
+<tr>
+<td>Profile</td>
+<td><code>tests/face_clustering/test_profile_migration.py</code></td>
+<td>Updated for the collapsed migration</td>
+</tr>
+<tr>
+<td>CLI smoke</td>
+<td><code>tests/face_clustering/test_run_v2_script.py</code></td>
+<td>New: <code>scripts/run_v2.py --profile</code> runs against the 6-jpg
+fixture</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-non-ui-verification-path">5.2 Non-UI verification path</h3>
+<p>Critically, <strong>every test path runs without Streamlit</strong>.
+The Streamlit Run tab is verified only by manual smoke + the existing
+Playwright check (FCParams adds no new UI logic to test — widgets are
+just bindings).</p>
+<p>A typical headless A/B looks like:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save a profile from a known-good run</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/Scripts/python</span> scripts/run_v2.py <span class="at">--src</span> D:/album <span class="at">--out</span> runs/baseline <span class="dt">\</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">--K</span> 5 <span class="at">--distance_threshold</span> 0.35 <span class="at">--save-profile</span> profiles/baseline.json</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Re-run from profile, compare</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/Scripts/python</span> scripts/run_v2.py <span class="at">--src</span> D:/album <span class="at">--out</span> runs/repro <span class="dt">\</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">--profile</span> profiles/baseline.json</span></code></pre></div>
+<hr />
+<h2 id="6-plan--execution-order">6. Plan — execution order</h2>
+<p>One commit per step. Each step is independently reviewable and leaves
+the tree green.</p>
+<h3
+id="step-1--fcparams-container--unit-tests-150-loc--80-loc-tests">Step 1
+— <code>FCParams</code> container + unit tests (~150 LOC + 80 LOC
+tests)</h3>
+<ul>
+<li>Add <code>face_cluster/fc_params.py</code> (the model in §4.1).</li>
+<li>Add <code>tests/face_clustering/test_fcparams.py</code>:
+<ul>
+<li>default values</li>
+<li><code>extra='forbid'</code> rejects unknown keys</li>
+<li><code>Field(ge=..., le=...)</code> rejects out-of-range</li>
+<li><code>model_dump_json()</code> round-trip preserves equality</li>
+<li><code>to_fc_config()</code> returns an <code>FCConfig</code> with
+all fields populated</li>
+<li><code>to_step_configs()</code> returns a dict keyed by every entry
+in <code>UNIFIED_CLUSTERING_STEPS</code></li>
+<li><code>load()</code> / <code>save()</code> round-trip through a
+<code>tmp_path</code></li>
+</ul></li>
+<li>Add <code>tests/architecture/test_fcparams_fcconfig_parity.py</code>
+(drift guard).</li>
+<li>Run:
+<code>pytest tests/face_clustering/test_fcparams.py tests/architecture/test_fcparams_fcconfig_parity.py</code>.</li>
+</ul>
+<p><strong>Acceptance:</strong> All new tests green.
+<code>FCParams.to_fc_config()</code> produces an <code>FCConfig</code>
+identical to today's <code>_build_fc_config({...defaults})</code>.</p>
+<h3
+id="step-2--run_v2_pipeline-accepts-params-30-loc--20-loc-tests">Step 2
+— <code>run_v2_pipeline</code> accepts <code>params</code> (~30 LOC + 20
+LOC tests)</h3>
+<ul>
+<li>Add <code>params: Optional[FCParams] = None</code> kwarg to
+<code>run_v2_pipeline</code> in
+<code>app/face_clustering_v2/pipeline.py</code>.</li>
+<li>Internal: if <code>params</code> provided,
+<code>step_configs = params.to_step_configs()</code>; else preserve
+current behaviour.</li>
+<li>Update <code>test_fc_app_v2_e2e.py</code> fixture to build an
+<code>FCParams</code> literal and call
+<code>run_v2_pipeline(params=params)</code>.</li>
+<li>Run:
+<code>pytest tests/face_clustering/test_fc_app_v2_e2e.py</code>.</li>
+</ul>
+<p><strong>Acceptance:</strong> Existing 4 e2e tests pass via the new
+param path; old <code>step_configs</code> path still works (we don't
+remove it yet).</p>
+<h3
+id="step-3--drop-_build_fc_config-60-loc-removed-no-tests-change">Step 3
+— Drop <code>_build_fc_config</code> (~60 LOC removed, no tests
+change)</h3>
+<ul>
+<li>Replace <code>fc_cfg = _build_fc_config(config)</code> with
+<code>fc_cfg = FCConfig(**config)</code> in all 8 step classes of
+<code>face_clustering_steps.py</code>.</li>
+<li>Delete the <code>_build_fc_config</code> helper.</li>
+<li>Run: full clustering test suite —
+<code>pytest tests/face_clustering/ -k "not slow"</code>.</li>
+</ul>
+<p><strong>Acceptance:</strong> No test regressions.
+<code>face_clustering_steps.py</code> LOC drops by ~60.</p>
+<h3 id="step-4--equivalence-sweep-on-fcparams-40-loc-tests-only">Step 4
+— Equivalence sweep on <code>FCParams</code> (~40 LOC, tests only)</h3>
+<ul>
+<li>Migrate <code>test_legacy_vs_v2_equivalence.py</code>
+parametrization to <code>FCParams</code> literals. The legacy side calls
+<code>params.to_fc_config()</code>; the v2 side calls
+<code>params.to_step_configs()</code>.</li>
+<li>Run:
+<code>pytest -m slow tests/face_clustering/test_legacy_vs_v2_equivalence.py</code>.</li>
+</ul>
+<p><strong>Acceptance:</strong> All 4 configs still ≥ 95% agreement. (If
+a config drifts: investigate before proceeding — it means a knob
+defaults differ between sides.)</p>
+<h3 id="step-5--run-tab-parity-200-loc-widget-block--tests">Step 5 — Run
+tab parity (~200 LOC widget block + tests)</h3>
+<ul>
+<li>Replace the 7-widget block in
+<code>app/face_clustering_v2/tabs/run_tab.py</code> with a full block
+covering all 35 fields:
+<ul>
+<li>Group with <code>st.expander</code> sections matching the original's
+stage layout (Quality / Cluster / Exemplars / Optional / Merge).</li>
+<li>At click time: <code>params = FCParams(**widget_values)</code> —
+Pydantic validates; <code>st.error(e)</code> on
+<code>ValidationError</code>.</li>
+<li>Replace today's <code>step_configs=...</code> call with
+<code>params=params</code>.</li>
+</ul></li>
+<li>Reuse <code>app/shared/merge_controls.render_merge_params</code> for
+the Merge sub-panel (keys prefixed <code>v2_run_</code>).</li>
+<li>Manual Playwright smoke: confirm form renders, default run
+succeeds.</li>
+</ul>
+<p><strong>Acceptance:</strong> Run tab exposes the same 35 knobs as the
+original; the user can drive a run end-to-end with non-default settings;
+widget validation surfaces on invalid combinations.</p>
+<h3
+id="step-6--collapse-profile-migration-script-110-loc-removed-5-loc-added">Step
+6 — Collapse profile migration script (~110 LOC removed, ~5 LOC
+added)</h3>
+<ul>
+<li>Rewrite <code>scripts/migrate_fc_profiles.py</code> to use
+<code>FCParams</code>:
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> migrate_one(p: Path, dry_run<span class="op">=</span><span class="va">False</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        flat <span class="op">=</span> json.loads(p.read_text(encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">Exception</span>:</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;invalid&quot;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        params <span class="op">=</span> FCParams.model_validate(flat)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> ValidationError:</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;invalid&quot;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">&quot;K&quot;</span> <span class="kw">not</span> <span class="kw">in</span> flat <span class="kw">and</span> <span class="st">&quot;step_configs&quot;</span> <span class="kw">in</span> flat:</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;already_v2&quot;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> dry_run:</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;migrated&quot;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    p.with_suffix(<span class="st">&quot;.v1.json&quot;</span>).write_text(json.dumps(flat, indent<span class="op">=</span><span class="dv">2</span>), encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    params.save(p)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;migrated&quot;</span></span></code></pre></div></li>
+<li>Trim <code>test_profile_migration.py</code> to match (some tests
+collapse — e.g., the v2-shape detector goes away).</li>
+<li>Run:
+<code>pytest tests/face_clustering/test_profile_migration.py</code>.</li>
+</ul>
+<p><strong>Acceptance:</strong> Migration is still idempotent, still
+writes <code>.v1.json</code> backup, still handles invalid JSON.</p>
+<h3 id="step-7--headless-cli-runner-80-loc--30-loc-tests">Step 7 —
+Headless CLI runner (~80 LOC + 30 LOC tests)</h3>
+<ul>
+<li>Add <code>scripts/run_v2.py</code>:
+<ul>
+<li><code>--src</code>, <code>--out</code>,
+<code>--profile path/to.json</code> (alternative: <code>--K</code>,
+<code>--distance_threshold</code>, ...).</li>
+<li>Constructs <code>FCParams</code>, calls
+<code>run_v2_pipeline(params=params)</code>.</li>
+<li>Logs result counts to stdout; exit 0 on success, 1 on failure.</li>
+<li><code>--save-profile &lt;path&gt;</code> writes the final params as
+a profile.</li>
+</ul></li>
+<li>Add <code>tests/face_clustering/test_run_v2_script.py</code>:
+subprocess-call against the 6-jpg fixture.</li>
+</ul>
+<p><strong>Acceptance:</strong> Headless run produces the same v5 DB
+shape as the UI path. Profile round-trip works.</p>
+<h3 id="step-8--code-review--docs">Step 8 — Code review + docs</h3>
+<ul>
+<li>Run <code>/code-review</code> slash command to produce
+<code>specs/041-fc-params-container/REVIEW.md</code>.</li>
+<li>Update <code>docs/architecture/classes.html</code> with
+<code>FCParams</code> (Pydantic) added.</li>
+<li>Append <code>CHANGES_LOG.md</code> entry per step (CLAUDE.md mandate
+is per-change, not per-spec).</li>
+<li>Flip spec status <code>Draft</code> → <code>Code Review</code> →
+<code>Implemented</code>.</li>
+</ul>
+<p><strong>Acceptance:</strong> Code review checklist green;
+high-severity findings closed.</p>
+<hr />
+<h2 id="7-risks--mitigations">7. Risks &amp; mitigations</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Equivalence sweep drifts</strong> after FCParams migration
+(defaults differ from <code>_build_fc_config</code>'s defaults)</td>
+<td>Step 1 unit test compares <code>FCParams().to_fc_config()</code>
+against a known-good <code>FCConfig()</code> literal; Step 4 runs the
+slow sweep as gate.</td>
+</tr>
+<tr>
+<td><strong>Profile JSON breakage</strong> for users with v2-shape
+profiles from spec-040</td>
+<td><code>FCParams.model_validate(flat)</code> works for both
+legacy-flat and v2 shapes because field names are identical; backup
+<code>.v1.json</code> is preserved.</td>
+</tr>
+<tr>
+<td><strong>Pydantic range constraints reject historically-used
+values</strong> (e.g., someone has <code>K=150</code> in a profile)</td>
+<td>First-pass ranges chosen to match the original Streamlit slider
+min/max. Edge cases handled by a "loose" mode
+(<code>Field(..., le=None)</code>) — defer unless a real user hits
+it.</td>
+</tr>
+<tr>
+<td><strong><code>FCConfig</code> algorithm-layer dataclass adds a new
+field</strong> without a corresponding <code>FCParams</code> field</td>
+<td>Drift test in Step 1 catches it at import time / CI; fails
+loud.</td>
+</tr>
+<tr>
+<td><strong><code>step_configs=</code> kwarg deprecation
+timing</strong></td>
+<td>Keep both signatures for one release; emit
+<code>DeprecationWarning</code> on <code>step_configs=</code> after
+spec-041 ships. Remove in spec-042 or later.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-open-questions">8. Open questions</h2>
+<ol type="1">
+<li><strong><code>FCConfig</code> retirement?</strong> Long-term, should
+the algorithm layer consume <code>FCParams</code> directly (Pydantic
+everywhere) and <code>FCConfig</code> go away? This spec says
+<strong>no, defer</strong> — keep <code>FCConfig</code> as the
+algorithm-layer dataclass and <code>FCParams.to_fc_config()</code> as
+the one boundary. Revisit in a future spec if the duality becomes a
+maintenance burden.</li>
+<li><strong>Validator for merge-gated fields?</strong> E.g., when
+<code>merge_enabled=False</code>, should setting
+<code>merge_candidate_threshold=0.99</code> be a warning, an error, or
+silently ignored? Recommended: silently ignored, matching today's
+behaviour. Document explicitly in the <code>merge_enabled</code> field's
+docstring.</li>
+<li><strong>Should <code>FCParams</code> live in
+<code>face_cluster/</code> or in <code>sim_bench/</code>?</strong>
+Recommended: <code>face_cluster/fc_params.py</code> — it mirrors
+<code>FCConfig</code> location and the FC App imports it. No
+<code>sim_bench/</code> dependency.</li>
+</ol>
+<hr />
+<h2 id="9-definition-of-done">9. Definition of Done</h2>
+<ul class="task-list">
+<li><label><input
+type="checkbox" /><code>face_cluster/fc_params.py</code> exists with 35
+fields matching <code>FCConfig</code>.</label></li>
+<li><label><input
+type="checkbox" /><code>tests/face_clustering/test_fcparams.py</code>
+passes (≥ 8 tests).</label></li>
+<li><label><input
+type="checkbox" /><code>tests/architecture/test_fcparams_fcconfig_parity.py</code>
+passes.</label></li>
+<li><label><input type="checkbox" /><code>_build_fc_config</code>
+deleted; all 8 steps use <code>FCConfig(**config)</code>
+directly.</label></li>
+<li><label><input
+type="checkbox" /><code>run_v2_pipeline(params=FCParams(...))</code> is
+the documented call shape.</label></li>
+<li><label><input type="checkbox" />Run tab exposes all 35 knobs; manual
+run with non-defaults succeeds.</label></li>
+<li><label><input type="checkbox" />Slow equivalence sweep ≥ 95%
+agreement across all 4 configs.</label></li>
+<li><label><input type="checkbox" /><code>scripts/run_v2.py</code> runs
+the v2 pipeline headless from a profile JSON.</label></li>
+<li><label><input
+type="checkbox" /><code>scripts/migrate_fc_profiles.py</code> collapsed
+to a 5-line wrapper; tests still pass.</label></li>
+<li><label><input type="checkbox" /><code>REVIEW.md</code> produced;
+high-severity findings closed.</label></li>
+<li><label><input type="checkbox" /><code>CHANGES_LOG.md</code> entries
+per commit.</label></li>
+<li><label><input type="checkbox" />Spec status flipped to
+<strong>Implemented</strong>.</label></li>
+</ul>
+</div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # spec-109 — Tasks (Parallel GPU Execution)
 
-**Status:** In Progress — CPU baseline and 12-photo GPU proof complete; full-size latency/cost and parallelism gates pending. Evidence: [updates](updates.html).
+**Status:** Parked 2026-12-28 (was: In Progress) — CPU baseline and 12-photo GPU proof complete; full-size latency/cost and parallelism gates pending. Evidence: [updates](updates.html).
 
 ## P0 — Baseline & defer-embedding (CPU, measurable now)
 - [x] T0.1 Re-run the **full** `default_pipeline` (incl. rotation/occlusion) on the Slovakia subset for true per-step timing. | 2026-10-04: 57 scored images, 512 s, 9.0 s/img; `reports/2026-10-04_spec109_baseline/timing.json`

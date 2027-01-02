@@ -110,7 +110,7 @@ return type must update this document in the same PR</b> (CODE_REVIEW_CHECKLIST 
     detect_persons (YOLOv8) → insightface_detect_faces (SCRFD) → filter_faces<br>
     score_iqa, score_ava, <b>score_occlusion</b> (spec-097), <b>score_tilt</b> (spec-099/100) → detect_persons → insightface_detect_faces<br>
     align_faces → insightface_score_{expression,eyes,pose} → … → select_best → <b>straighten_images</b> (spec-101 A, TERMINAL: straightens the winners)<br>
-    filter_quality → cluster_scenes → extract_face_embeddings → <b>quality_gate … assign_people_clusters</b> (8-step people-clustering chain, spec-079) → identity_refinement → cluster_by_identity → select_best<br>
+    filter_quality → cluster_scenes (HDBSCAN, then <b>SceneSplit</b> at gaps over 3 h, spec-118 R13) → extract_face_embeddings → <b>quality_gate … assign_people_clusters</b> (8-step people-clustering chain, spec-079) → identity_refinement → cluster_by_identity → select_best (then <b>NearDuplicates</b> → <code>context.near_dup_of</code>, spec-118 R14; the album's <code>near_dup</code>/<code>beaten_by</code> come only from it)<br>
     <span style="opacity:.8">scene distance (spec-103, OPT-IN, NOT in default_pipeline): <code>build_scene_distance</code>
     — inserted between <code>extract_scene_embedding</code> and <code>cluster_scenes</code>, fuses DINOv2
     visual distance with a one-sided SHORT-RANGE capture-time boost (Path A: <code>d = visual·(1−boost·exp(−dt/τ))</code>)
@@ -460,6 +460,113 @@ RunPersister writes a run -&gt; result_cache.evict(run); deleting an album -&gt;
 <p>A job's rows and its album run's rows are two transactions (two databases without <code>DATABASE_URL</code>); a
 failure in either fails the job and leaves no partial run rows. The face clustering app's stores stay local
 (spec non-goal).</p>
+
+<h2>spec-120 W6a &mdash; public album reads, view copies and signed photo links</h2>
+<pre>
+browser --signed PUT--&gt; R2 uploads/&lt;job&gt;/&lt;nnnn&gt;.&lt;ext&gt;  (originals, deleted after 7 days)
+Modal stage_upload -&gt; UploadStager.calc: each original opened ONCE (staging.open_photo), two sizes from that decode
+   SIGHTING-172: READ_WORKERS (4) threads GET + decode + copy, at most 8 ahead; accepted in upload order. A photo
+   already on albumify-inputs: view copy only, from a reduced JPEG decode (staging.draft_for, DCT 1/2-1/8, never
+   under 2048 px); the 768 px input always from a full decode
+   staging.downsample_image(img, 768)                 -&gt; albumify-inputs &lt;sha16&gt;/&lt;photo&gt;.jpg  (EXIF kept, GPS too:
+                                                         scene clustering uses it; bytes unchanged, STAGING_VERSION kept)
+   staging.downsample_image(img, 2048, drop_gps=True) -&gt; R2 jobs/&lt;job&gt;/view/&lt;photo&gt;.jpg  (GPS block 0x8825 removed,
+                                                         Orientation + capture time kept; parallel PUTs, bounded queue;
+                                                         at most MAX_QUEUED_UPLOADS waiting; all finished before
+                                                         the GPU run; a failed PUT fails the job)
+GPU run -&gt; WorkerPersister -&gt; ResultsLoader.calc
+   LocalRenders: display/&lt;photo&gt;.jpg for EVERY staged photo (owner D4), re-encoded without GPS; faces/&lt;id&gt;.jpg
+   photos rows: display_key from the display/ listing, view_key from the view/ listing (None = no view copy)
+
+GET /v1/albums/{id}/photos?best=30   (sign-in lookup, then ONE query: jobs.status + photos, owner in the join)
+   409 while queued / staging / running / loading; failed -&gt; 200, empty
+   Best N = AlbumTiers(max_per_scene=2).calc(picks, top=N)  |  all = picks in rank order, then the rest by score
+   reason = Wording.pick / Wording.left (one rule, from the photo's own facts; words from configs/wording/en.yaml)
+   display_url / view_url = R2ObjectStore.presigned_get(jobs/&lt;job&gt;/&lt;key&gt;, link_minutes*60)   (never a public URL)
+GET /v1/albums/{id}           album + progress {state, steps (run_steps, in order), done, total, fraction}   2 queries
+GET /v1/albums/{id}/people    job_people + faces in one query; thumbnail = a core face's crop, then highest det_score
+GET /v1/albums/{id}/developer photos' scores + decisions, run_steps timings                               2 queries
+GET /v1/me                    account + usage (QuotaGuard.used_this_month)                                   1 query
+Browser access: CORSMiddleware(site_origins, site_origin_regex; GET + POST + PATCH, DELETE with W6c); R2 bucket rule by
+                scripts/r2_cors.py (GET + PUT); one max age (cors_max_age_s) for both
+Failed album: AlbumOut.error = Wording.error(failed_step), fixed words (configs/wording/en.yaml) from the failed_step code; the stored text stays in logs and DB
+</pre>
+
+<h2>spec-120 W6b &mdash; people edits and re-run</h2>
+<pre>
+PATCH /v1/albums/{id}/people/{pid} {name}         PublicAlbumRepo.rename_person -&gt; job_people.label
+POST  /v1/albums/{id}/people/merge {into, others}  PublicAlbumRepo.merge_people  -&gt; faces.person_id moved to into's
+                                                    cluster; into.face_count counted again from the faces rows,
+                                                    sample_ids united; others deleted; log moved_faces {pid: [face ids]}
+POST  /v1/albums/{id}/people/{pid}/not-a-person    PublicAlbumRepo.mark_not_a_person -&gt; job_people.not_a_person = true
+   each: ONE transaction = find (job_people JOIN jobs, owner in the join, rows locked FOR UPDATE on Postgres)
+         + change + user_edits row; the same name again / marking twice: nothing written, 200
+   bodies bounded first (schemas.py): name &lt;= 4 x Limits.max_name, others &lt;= Limits.max_merge, ids &lt;= the
+         job_people.person_id column; the name cleaned (controls and direction overrides removed, &lt;= max_name)
+   404 another account's album or person (or one marked not a person); 409 while the album is being made;
+   409 EditConflict: the album failed (people.album_failed) or a group was merged away meanwhile
+         (people.changed_meanwhile; on SQLite a StaleDataError at commit); 422 BadEdit (words: people)
+   answer = GET .../people after the edit
+JobRepo.create(same id) refuses (EditsWouldBeLost) to re-queue a public job that has user_edits: a re-load
+   would rewrite job_people / faces and drop the edits
+GET /v1/albums/{id}/people leaves out not_a_person groups (R11)
+GET /v1/albums/{id} (and the list): AlbumOut.rerun_until = the originals' upload completed_at + rerun_days
+   (null unless succeeded and still inside it), rerun_styles = rerun_styles minus the album's own; same query
+   (uploads outer-joined twice)
+
+POST /v1/albums/{id}/rerun {style}   UploadService.rerun
+   job (owner in the query) -&gt; its uploads row -&gt; the FIRST upload (originals_of, for a re-run of a re-run)
+   _rerun_source: ONE query = job + its uploads row + the FIRST upload + a re-run in this style still on its way
+   404 not the account's | 422 style not in rerun_styles, or the album's own style (rerun.same_style)
+   | 409 not succeeded | a re-run in this style queued/staging/running/loading -&gt; that job id again (no charge)
+   | 410 past rerun_days or an original gone
+   QuotaGuard.check + SpendGuard.check (429 / 503)
+   uploads row (new id, files of the first upload, originals_of = first, completed_at = now at insert: counted
+      from the insert, so a crash can over-count but never run free)
+   QuotaGuard.check + SpendGuard.check again, this row excluded (a parallel re-run took the last slot -&gt; 429)
+   RunRecords.create(RunInputs(pipeline=style, spec=SpecBuilder.spec(style), rerun_of=id))  -&gt; jobs.rerun_of
+   any failure -&gt; the uploads row and any job row removed
+   QueueKick.kick -&gt; JobDispatcher -&gt; Modal stage_upload -&gt; launch_upload_job
+      UploadStager.calc(StageInputs(new id, files, originals_of)) reads R2 uploads/&lt;first&gt;/..., writes
+      jobs/&lt;new id&gt;/view/... (each job owns its copies); 768 px inputs found by content, not redone
+
+W7 (R14, R15): retention, reports, the API on Modal
+Modal sweep (daily, cpu app; albumify-cloud secret; albumify-inputs mounted)
+   RetentionSweeper.calc: uploads rows with own originals, not swept, completed (or started) &gt; 7 days ago
+      kept while their own job or a re-run reading them (originals_of) is queued / staging
+      else R2 uploads/&lt;id&gt;/ deleted, uploads.originals_deleted_at = now (no re-run offered any more)
+   AlbumDeleter.purge_expired (W6c below); input claims released on the mounted volume (input_retention.release)
+POST /v1/reports {job_id, photo_id, reason}   ReportService.report
+   409 deleted account | 422 reason empty or &gt; max_report | 429 &gt; reports_per_day in 24 h
+   | 404 the photo is not in one of your (not deleted) albums | 201 content_reports row {id, created_at}
+Modal public_api (@modal.asgi_app, label albumify-api): create_app() with CLERK_ISSUER, DATABASE_URL, R2_* from
+   the albumify-cloud secret; containers start on a request, stop when idle (no schedule: Neon sleeps)
+
+T6.7a: the album's name (owner decision 25: optional at upload; empty = by its dates)
+POST /v1/uploads {files, name?}   UploadService.album_name: clean_text (controls, direction overrides out),
+   "" or nothing visible -&gt; None; &gt; max_album_name (80) -&gt; 422 album.bad_name; stored on uploads.name
+complete -&gt; RunInputs(name=uploads.name) -&gt; jobs.name (same transaction as the run spec); re-run copies jobs.name
+GET /v1/albums[/{id}]   name = jobs.name, else names.dates_name(min, max photos.taken_at, jobs.created_at):
+   "12 Jul 2026" | "12-19 Jul 2026" | "28 Jul - 3 Aug 2026" | "28 Dec 2026 - 3 Jan 2027" (same one query)
+
+W6c (R13): delete with a 30-day copy, restore, purge     AlbumDeleter (sim_bench/public_api/deleter.py)
+DELETE /v1/albums/{id}     jobs.deleted_at = now (204; 409 while queued/staging/running/loading; 404 not yours)
+   every read, edit and re-run filters jobs.deleted_at IS NULL -&gt; 404; quota still counts it (uploads row)
+GET /v1/albums?deleted=true   the deleted ones inside restore_days, with deleted_at + restore_until
+POST /v1/albums/{id}/restore  within restore_days (30) -&gt; jobs.deleted_at = NULL; later 410 (album.too_late)
+DELETE /v1/me              accounts.deleted_at = now, and every album not yet deleted gets the SAME time
+   a running album goes on and finishes hidden (spec-122 T0.5); a queued one is never started
+   (JobDispatcher.queued and QueueWatcher.has_work skip deleted queued jobs); uploads, re-runs, consent -&gt; 409
+POST /v1/me/restore        within restore_days: the account + the albums whose deleted_at equals the account's
+daily sweep -&gt; AlbumDeleter.purge_expired(now)
+   albums deleted &gt; restore_days ago (held while staging/running/loading, or while their upload counts this month)
+      uploads/&lt;id&gt;/ objects -&gt; jobs/&lt;id&gt;/ objects -&gt; pipeline_runs + albums rows (run_rows.py) -&gt; uploads row,
+      content_reports -&gt; the jobs row LAST (photos, faces, job_people, scenes, user_edits, run_steps, job_events
+      cascade) -&gt; release_inputs(job, keys) (Modal input claim; a failure is logged, purge_inputs catches it)
+      any error -&gt; failed, the job row stays, the next sweep finishes it
+   accounts deleted &gt; restore_days ago: every job as above, every uploads row + files (never-completed too),
+      reports, the account row (the invite stays)
+</pre>
 
 <h2>Related documents</h2>
 <ul>

@@ -54,6 +54,7 @@ def _alembic_upgrade(db_path: Path) -> None:
 def _alembic_stamp_head(db_path: Path) -> None:
     cfg = Config(str(alembic_ini_path()))
     cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
+    cfg.attributes["configure_logger"] = False   # SIGHTING-090: fileConfig would disable every existing logger
     command.stamp(cfg, "head")
 
 

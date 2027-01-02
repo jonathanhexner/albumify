@@ -1,7 +1,7 @@
 # spec-070 — Face debug overlays (bbox + landmarks + pose axes)
 
 **Created**: 2026-06-05
-**Status**: Code Review (core implemented + verified 2026-06-05; opt-in render step deferred — see tasks.md)
+**Status**: Parked 2026-12-28 (owner; was: Code Review (core implemented + verified 2026-06-05; opt-in render step deferred — see tasks.md))
 **Priority**: P2 (debug tooling — high leverage going forward)
 **Predecessors**: **SIGHTING-093** (pose data must be persisted first), spec-069
   (Face Metrics tab — the drill-in source), spec-068 (telemetry)

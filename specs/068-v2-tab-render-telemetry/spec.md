@@ -1,7 +1,7 @@
 # spec-068 — v2 tab render telemetry (driver-agnostic test/debug signal)
 
 **Created**: 2026-06-03
-**Status**: Code Review (impl complete 2026-06-03; tests green; /code-review pending)
+**Status**: Parked 2026-12-28 (owner; was: Code Review (impl complete 2026-06-03; tests green; /code-review pending))
 **Priority**: P2 (testability; unblocks faster debugging of v2 tab failures)
 **Predecessors**: spec-063/064/065 (the tabs being instrumented), spec-067
   (surfaced the need — three slow browser runs spent guessing *which tab ran*)

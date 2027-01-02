@@ -284,27 +284,50 @@ trackers</a></li>
 </nav>
 <h1 id="albumify--roadmap">Albumify — Roadmap</h1>
 <p><strong>This is the single roadmap file. Read it first every session;
-every spec below links back here.</strong> Last revised: 2026-10-09,
-reconciled to the saved CPU/GPU runs and current worker code. Links
-point to rendered HTML. <strong>Open scope decisions still await the
-owner's revision.</strong></p>
+every spec below links back here.</strong> Last revised: 2026-12-04
+(goal, stages, decisions and spec rows reconciled to the 2026-11-22
+productization plan and spec-120 W1-W5). Links point to rendered HTML.
+Interactive view (tabs: overview, original vs now, schedule, features,
+PRDs, system design, parallel agents, decisions, issues): <a
+href="docs/project/roadmap_explorer.html">roadmap explorer</a> —
+hand-written, update it with this file. Latest management review: <a
+href="docs/project/productization_status_2026-12-04.html">status
+2026-12-04</a> · plan of record: <a
+href="docs/project/productization_plan_2026-11-22.html">productization
+plan 2026-11-22</a>.</p>
 <p>Readable view: <code>ROADMAP.html</code> (generated — run
 <code>.venv/Scripts/python scripts/md2html.py ROADMAP.md</code> after
 editing this file).</p>
 <hr />
 <h2 id="goal">Goal</h2>
-<p>Ship Albumify as a finished portfolio piece: a public URL where a
-stranger uploads a bounded set of photos and gets back a good,
-honestly-framed curated album, live, from the real pipeline on a
-scale-to-zero GPU worker.</p>
+<p><strong>One development goal; every PRD below serves it.</strong>
+Ship Albumify as a finished portfolio piece: a public website where an
+invited, signed-in user uploads a trip (up to 1,000 photos) and gets
+back a private curated album (Best 30 by default, why each photo was
+picked, the people in it), live, from the real pipeline on a
+scale-to-zero GPU worker, with spend capped and face data handled with
+consent.</p>
 <p>Two kinds of "done": <strong>it runs reliably</strong> (engineering,
 known path) and <strong>the picks are good</strong> (the bet, must be
-measured).</p>
+measured). Since 2026-11-22 the order is: ship with the part that
+already meets the bar (the top 30), measure and tune picking after
+launch.</p>
+<h3 id="how-the-prds-serve-the-goal">How the PRDs serve the goal</h3>
+<pre><code>GOAL: public site, signed-in upload -&gt; private album (Best 30), live on GPU
+ |
+ |-- engine (built) ......... 104 isolation · 107 triage · 108 tags · 113 cleanup
+ |-- run + storage (built) .. 115 workbench · 116 one run path · 117 Neon + R2 (112 done through these)
+ |-- GPU worker (built) ..... 109 GPU · 110 Modal worker   (goals met in use; close pending)
+ |-- public API (active) .... 120 accounts + public API (W1-W5 done, W6-W7 open)
+ |-- website (next) ......... website spec, not yet written (front end of 106)
+ |-- picks shown (launch) ... 118 launch slice: Best 30 + correct reasons + scenes by time + true near-duplicates
+ |-- after launch ........... 118 Gate 1 + quality backlog · 119 repositories · 102 VLM A/B · 154 determinism
+ &#39;-- parked (v1.5 / later) .. 103 geo-time scenes · 108 P2 captions · 111 AI verification · 107 P3/P4</code></pre>
 <h2 id="stages-and-gates">Stages and gates</h2>
-<pre><code>STAGE A  prove the picks ──► GATE 1 (go/no-go: quality)
-STAGE B  finalize engine ──► gate: folder -&gt; album.json, one command
-STAGE C  build service   ──► blocked until host + content-safety decided
-STAGE D  harden + ship   ──► SHIP GATE: cold public URL, stranger upload, AC1-AC10
+<pre><code>STAGE B  finalize engine ──► gate: folder -&gt; album, one command            DONE
+STAGE C  build service   ──► gate: public API + website, invite-only beta   ACTIVE
+STAGE D  harden + ship   ──► SHIP GATE: public URL, AC1-AC10               NEXT
+STAGE A  prove the picks ──► GATE 1 on 3 trips + quality tuning  BEFORE LAUNCH (decision 32, 2027-01-01)
          narrative (parallel, low effort)</code></pre>
 <table>
 <thead>
@@ -312,52 +335,57 @@ STAGE D  harden + ship   ──► SHIP GATE: cold public URL, stranger upload, 
 <th>Stage</th>
 <th>What</th>
 <th>Gate</th>
-<th>Status (2026-10-09)</th>
+<th>Status (2026-12-04)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>A — Prove the picks</td>
-<td>spec-102 real trips (Slovakia26, Budapest, Austria, Germany), judged
-against the owner's keeper list</td>
-<td>GATE 1: "would I show these picks to a recruiter"</td>
-<td><strong>No human verdict.</strong> Harness and trip reports exist;
-PhotoTriage/CUFED are not this gate (owner decision 2026-10-09).</td>
+<td>Owner review of real trips; review-scoring script; quality backlog
+(spec-125)</td>
+<td>GATE 1: Best 30 ≥ 90% kept and Best 10 all kept (decided
+2026-11-13)</td>
+<td><strong>Back before launch (decision 32, 2027-01-01): Gate 1 on all
+3 trips.</strong> Was moved after launch 2026-11-22. Evidence on one
+trip meets the bar: Best 10 10/10, Best 30 28/30, all picks 219/299 (<a
+href="reports/2026-11-13_slovakia26_picks_review/report.html">review</a>).
+Launch shows Best 30 by default.</td>
 </tr>
 <tr>
 <td>B — Finalize the engine</td>
-<td>global top-K cap; fix only what A flags; lock production profile;
-album.json contract</td>
-<td>one command: folder → valid album.json, predictable size</td>
-<td>Partly done ahead of A: album.json normalizer (106 P0), triage
-(107), semantic tags + theme (108 P0/P1). Top-K cap not built.</td>
+<td>album contract, triage, tags, one run path, cloud storage</td>
+<td>one command: folder → album</td>
+<td><strong>Done.</strong> Specs 104, 107 P0-P2, 108 P0-P1, 113, 115,
+116, 117 merged.</td>
 </tr>
 <tr>
 <td>C — Build the service</td>
-<td>containerized worker (110) → GPU (109) → control-plane API + job
-state machine → Next.js front end → showcase seed</td>
-<td>host + content-safety decided</td>
-<td>Modal auth and L4 smoke passed; full CPU/GPU pipeline ran on 12 real
-photos with matching picks/theme. <strong>2026-10-09:</strong>
-storage-reference <code>curate_job(job_id)</code> + persisted normalized
-<code>album.json</code> built; <strong>AC3 met on Modal</strong>
-(48-photo GPU run: 13 picks, 25 dropped-with-reason, 7 scenes, full
-theme). Idempotence (AC4) failed on that run only on pick order — cause
-fixed (SIGHTING-126), one re-run closes it. Open: AC5 model-cache reuse,
-persistent deployment, and SIGHTING-128 (album omits photos dropped
-before scoring). API and front end not started.</td>
+<td>public API with accounts (120) → website (spec to write) → showcase
+trips</td>
+<td>invite-only beta on a public URL</td>
+<td><strong>Active.</strong> spec-120 W1-W5 built (accounts, ownership,
+uploads + limits, quota, spend cap, queue + staging on Modal, one run
+record); W6 re-planned and approved 2026-12-19 (reads + Best 5-50 +
+photo links, launch edits + re-run, delete with a 30-day copy; ~9 days),
+W7 open; SIGHTING-164 (30 s poller used up Neon's free quota) fixed in
+code; the SIGHTING-160 real trial waits for the Neon reset (~31 Dec).
+Website: <a href="specs/122-public-website/spec.html">spec-122</a>
+drafted 2026-12-27, waiting for the owner's go. ~34% of the plan's 70
+days done.</td>
 </tr>
 <tr>
 <td>D — Harden, polish, ship</td>
-<td>adversarial uploads, cold-start budget, cost alarm, TTL privacy,
-both themes, AC1–AC10 on public URL, REVIEW.md</td>
+<td>odd uploads, 1,000-photo run, load + security pass, auto-delete and
+spend alert seen firing, AC1–AC10 on the public URL, REVIEW.md</td>
 <td>SHIP GATE</td>
-<td>Not started.</td>
+<td>Not started. <strong>Likely launch around 17-23 March 2027</strong>
+(range late Feb – April), moved 2026-12-27: the website plan (122)
+measured ~31 days plus share links (~5) and ~3 weeks of hardening.</td>
 </tr>
 <tr>
 <td>Narrative (parallel)</td>
-<td>"how it works" explainer, honest vs-VLM panel (N=1 caveat), short
-technical write-up</td>
+<td>"how it works" page (in the website plan), honest vs-VLM panel (N=1
+caveat), short technical write-up</td>
 <td>—</td>
 <td>Not started.</td>
 </tr>
@@ -365,6 +393,57 @@ technical write-up</td>
 </table>
 <h2 id="current-position">Current position</h2>
 <ul>
+<li><strong>2027-01-01 — spec-118 Implemented (owner).</strong> Launch
+slice merged into spec-120 on 2026-12-18; Best N is served by spec-120
+R11; Gate 1 and the review yardstick move to spec-125 (Draft). The
+<code>sim-bench-118</code> and <code>sim-bench-117-m3</code> worktrees
+were removed (branches kept).</li>
+<li><strong>2026-12-28 — spec-120 W6c, T6.7a and W7 built (code + tests,
+SQLite only).</strong> Delete/restore/purge, optional trip name (else
+named by dates), originals deleted after 7 days, photo reports, daily
+Modal sweep and the public API ready to deploy; code review 0 High.
+Next: the real checks ~31 Dec (<a
+href="specs/120-public-api-accounts/updates.html">updates</a>), then the
+PR.</li>
+<li><strong>2026-12-28 — website plan (spec-122) approved by the
+owner.</strong> Next: Neon trial ~31 Dec (SIGHTING-160), spec-120 W6c +
+W7, merge to main, then website W0-W6 from early January. Product Desk
+now opens this worktree
+(<code>D:/sim-bench-117/.desk/desk.yaml</code>).</li>
+<li><strong>2026-12-28 — <a
+href="specs/124-google-sign-in/spec.html">spec-124</a> Google sign-in
+fixed in plan, check built.</strong> Owner: Google sign-in gives no
+account choice and shows "Access blocked" (SIGHTING-165). Cause: the
+Clerk app runs on Clerk's shared Google client with the account picker
+off. <code>scripts/check_google_signin.py</code> checks the real app
+(now 4 PASS / 3 FAIL). Next: owner's ~15 min of Clerk + Google settings
+(<a href="specs/124-google-sign-in/brief.html">steps</a>), then a
+two-account trial.</li>
+<li><strong>2026-12-06 — spec-118 launch slice in Code Review
+(uncommitted, branch <code>spec/118-album-tiers</code>).</strong> Scenes
+cut at 3 h gaps and near-duplicates from a real similarity + 10-minute
+check: Slovakia26 re-run has 0 scenes spanning days (was 20) and 0
+cross-day near-duplicates (was 23), every near-duplicate has one winner;
+reasons fixed (SIGHTING-149/150). Budapest gate 11/11.
+<code>AlbumTiers</code> (Best N) built, not yet served (W2/W3 after
+launch). <a
+href="specs/118-album-tiers-gate1/updates.html">updates</a></li>
+<li><strong>2026-12-04 — management review; PRDs reconciled.</strong>
+spec-120 W5 (one run record, <code>run_steps</code>) is code-complete
+with 849 tests green but uncommitted, and its real 50-photo trial
+(closes SIGHTING-160) has not run; no commits since 2026-11-29. Every
+PRD's status line and updates.md checked against this roadmap (<a
+href="docs/project/productization_status_2026-12-04.html">status
+page</a>). Next: trial + commit W5, owner creates the Clerk app,
+spec-120 W6-W7, owner decisions, then the website spec.</li>
+<li><strong>2026-11-22 — productization re-planned; <a
+href="specs/120-public-api-accounts/spec.html">spec-120</a>
+drafted.</strong> Owner: ship first with the top 30 picks, improve
+picking after launch; accounts in v1; new small public API instead of
+exposing the current FastAPI; Next.js website. Estimate ~70 focused days
+(<a href="docs/project/productization_plan_2026-11-22.html">plan</a>).
+spec-120 (accounts + public API) awaits approval; the website spec
+follows.</li>
 <li><strong>2026-11-20 — specs 116 + 117 Implemented (PR #5 merged,
 <code>7ddfada</code>).</strong> Albumify runs on Neon + R2; GPU runs
 write their own results and survive this PC dropping out. Two
@@ -432,6 +511,8 @@ from the app, live status, re-run + compare, results-only copy-back (no
 pictures back from Modal), feature cache kept on a Modal Volume, input
 retention. Approved 2026-10-23 (inputs kept 7 days on Modal; re-run by
 pipeline name); W1 started.</li>
+<li><em>Older notes below are from 2026-10-09 and kept as history;
+spec-115/116/117 have since replaced them.</em></li>
 <li>Last commit 2026-10-09: roadmap and rendered documentation. Latest
 worker fixes and run artifacts are still uncommitted.</li>
 <li>The last week worked Stages B and C (and the v1.5 agentic layer)
@@ -483,25 +564,31 @@ GPU via spec-109)</td>
 </tr>
 <tr>
 <td>3</td>
-<td>Content-safety stance for anonymous uploads</td>
-<td>Open — rec: minimal ToS + short TTL for v1</td>
+<td>Content safety for uploads</td>
+<td><strong>Decided 2026-11-22:</strong> invite list, terms + a report
+button, originals deleted after 7 days (spec-120). Terms text still to
+write</td>
 </tr>
 <tr>
 <td>4</td>
-<td>Agentic layer in v1 or v1.5</td>
-<td>Drifted: spec-111 P0/P1 built 2026-10-05. Needs an explicit
-call.</td>
+<td>Agentic layer (spec-111) in v1 or v1.5</td>
+<td><strong>Decided 2026-11-22 (plan):</strong> v1.5, after launch</td>
 </tr>
 <tr>
 <td>5</td>
-<td>MVP scope: anonymous, bounded, TTL'd, no accounts</td>
-<td>Open — rec: yes</td>
+<td>MVP scope</td>
+<td><strong>Decided 2026-11-22 (reverses "anonymous, no
+accounts"):</strong> accounts in v1 with an invite list; ≤ 1,000 photos
+per upload; 3 albums / 3,000 photos per account a month; private albums;
+rename-person the only edit; face-grouping consent + delete everything;
+US region</td>
 </tr>
 <tr>
 <td>6</td>
 <td>GPU in v1</td>
 <td><strong>Reversed 2026-10-04:</strong> CPU baseline 9.0 s/img makes
-GPU mandatory (was "WON'T v1")</td>
+GPU mandatory. <strong>2026-11-28:</strong> every public upload runs on
+the GPU (CPU measured 16.8 s/photo)</td>
 </tr>
 <tr>
 <td>7</td>
@@ -510,111 +597,409 @@ GPU mandatory (was "WON'T v1")</td>
 R2</strong>; where the pipeline runs (local / Modal GPU / Modal CPU) is
 a config setting (spec-112)</td>
 </tr>
+<tr>
+<td>8</td>
+<td>Order of work</td>
+<td><strong>Decided 2026-11-22:</strong> ship with the top 30 first;
+Gate 1 verdict and picking quality after launch</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Public API</td>
+<td><strong>Decided 2026-11-22:</strong> a new small public API
+(spec-120) on Modal; the current FastAPI stays owner-only and
+frozen</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Spend</td>
+<td><strong>Decided 2026-11-22:</strong> $50 a month cap, alert at 80%,
+at most 2 GPU jobs at once</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Sign-in</td>
+<td><strong>Decided 2026-11-22:</strong> Clerk (Google + email link).
+Clerk app created and <code>CLERK_ISSUER</code> in the Modal secret
+(2026-12-18)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Website</td>
+<td><strong>Decided 2026-11-22:</strong> Next.js on Vercel. Spec not yet
+written</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Developer view</td>
+<td><strong>Decided 2026-12-05:</strong> anyone can switch it on
+(scores, per-step decisions, run details, a Developer tab per album).
+See the <a href="docs/project/website_mock.html">website mock</a></td>
+</tr>
+<tr>
+<td>14</td>
+<td>Re-run with a different style</td>
+<td><strong>Decided 2026-12-05:</strong> uses one of the 3 monthly
+albums; only within the 7 days originals are kept. <strong>At
+launch</strong> (owner 2026-12-19): spec-120 W6b</td>
+</tr>
+<tr>
+<td>15</td>
+<td>User edits</td>
+<td><strong>Decided 2026-12-05:</strong> users can fix face groups
+(merge, split off, move a photo, mark "not a person", undo) and edit
+everything else in the album. <strong>Reverses spec-120 R12</strong>
+("the only edit is renaming a person"); spec-120 W6 re-planned
+2026-12-19 per owner D3 "core": rename, merge, "not a person" at launch;
+split, move a photo, undo after</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Small people groups</td>
+<td><strong>Decided 2026-12-05:</strong> shown, never hidden; listed
+under "Smaller groups" so users can merge or remove them</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Full-size view</td>
+<td><strong>Decided 2026-12-20:</strong> tapping a photo opens a 2048 px
+high-quality copy of every photo (made while staging, location removed);
+originals still deleted after 7 days. Analysis stays at 768 px. spec-120
+W6a (R10)</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Save and share</td>
+<td><strong>Decided 2026-12-20 (owner, documents page):</strong> at
+launch users can save photos to their phone (each photo and Best N)
+<strong>and</strong> share them with a link family can open without an
+account; anyone with the link can open or forward it; the owner can turn
+a link off. Changes the "only you can see" promise for shared photos
+(privacy text). Reverses spec-120's "share links" non-goal. Team
+estimate 4-6 days beyond saving (API + website); to plan with
+<code>/prd</code> and review before building</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Album wording</td>
+<td><strong>Decided 2026-12-27:</strong> the owner left the 14 album
+texts to the team ("a minor detail"). Kept as drafted, two changed after
+review: text 11 now says "Please try again" (it also shows when our side
+failed), text 7 says "best picks" to match the tab. Texts live in
+<code>configs/wording/en.yaml</code></td>
+</tr>
+<tr>
+<td>20</td>
+<td>AI-written wording</td>
+<td><strong>Owner idea 2026-12-26, after launch:</strong> an AI writes
+each photo's line, starting from a guide of recommended words and free
+to use others when needed, using only facts Albumify measured; the fixed
+text stays as the fallback. Needs a plan with sample albums before any
+build; builds on the existing per-photo caption step (off by
+default)</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Working mode</td>
+<td><strong>Decided 2026-12-28 (owner, <a
+href="docs/project/decisions_2026-12-28.html">decision
+page</a>):</strong> ask once, then build. Claude finishes approved plans
+alone, commits and pushes to the work branch, daily update. Still asks
+for: merge to main, going public, deleting real data, spend over the
+cap, legal or privacy text</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Cloud test spend</td>
+<td><strong>Decided 2026-12-28:</strong> Claude may spend up to $5 a day
+on cloud test runs (Modal, R2, Neon), logged in the daily update. Users'
+$50/month cap unchanged</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Neon quota</td>
+<td><strong>Decided 2026-12-28:</strong> wait for the free-plan reset
+(~31 Dec); build on the local database meanwhile</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Merge to main</td>
+<td><strong>Decided 2026-12-28:</strong> spec-120 branch merges after
+the real proof run (SIGHTING-160) and a clean code review; Claude opens
+the PR, the owner clicks merge</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Trip name at upload</td>
+<td><strong>Decided 2026-12-28 (pick accepted):</strong> optional; empty
+= named by its dates. Unblocks spec-120 T6.7a</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Originals kept</td>
+<td><strong>Re-confirmed 2026-12-28:</strong> 7 days (privacy: full-size
+photos carry GPS; not cost)</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Google sign-in settings</td>
+<td><strong>Decided 2026-12-28:</strong> owner's ~15 min of Clerk +
+Google settings when website W1 builds sign-in (spec-124 parked until
+then)</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Stale specs</td>
+<td><strong>Decided 2026-12-28:</strong> specs still marked In Progress
+but inactive become Parked; list in the daily update</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Product Desk</td>
+<td><strong>Decided 2026-12-28:</strong> Albumify gets feature cards,
+rendered spec pages, a trimmed navigator; the old
+<code>D:/sim-bench</code> entry is renamed "Albumify (old branch)", not
+removed</td>
+</tr>
+<tr>
+<td>30</td>
+<td>The mock</td>
+<td><strong>Decided 2027-01-01 (owner, <a
+href="docs/project/roadmap_next_2027-01.html">road ahead</a>):</strong>
+the mock is the real website (spec-122) running on recorded albums of
+the 3 trips; agents test what ships</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Algorithm timing</td>
+<td><strong>Decided 2027-01-01:</strong> the algorithm lane (spec-125)
+starts now, in parallel with the app</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Launch readiness</td>
+<td><strong>Decided 2027-01-01 (owner: "we launch only when we're really
+ready, nothing half baked"):</strong> launch waits for Gate 1 on all 3
+trips (Slovakia, Germany, Budapest) plus the usability bar. No fixed
+launch date. Replaces decision of 2026-11-22 (Gate 1 after launch).
+<strong>Tester builds early:</strong> a private tester app for the owner
+as soon as possible, updated as pieces land</td>
+</tr>
+<tr>
+<td>33</td>
+<td>Who judges picks</td>
+<td><strong>Decided 2027-01-01:</strong> owner labels Germany +
+Budapest; agent reviews run too (they pre-flag obvious failures, and
+agent-vs-owner disagreements are shown); the owner's labels are the
+yardstick</td>
+</tr>
+<tr>
+<td>34</td>
+<td>UI yardstick</td>
+<td><strong>Decided 2027-01-01:</strong> Google Photos studied from
+public help pages and screenshots, no photos uploaded to Google. Hard
+floor: no task may be worse than Google Photos (taps, dead ends,
+clarity)</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Code review gate v2</td>
+<td><strong>Owner request 2027-01-01:</strong> every new or changed
+module gets a scorecard: SOLID 1-5, no domain logic in generic blocks,
+few if/else and try/except, telemetry at boundaries, single
+responsibility, small with no duplicates</td>
+</tr>
+<tr>
+<td>36</td>
+<td>Merge to main</td>
+<td><strong>Decided 2027-01-01 (owner):</strong> Claude merges when
+every check is green (full suite, review gate v2, Budapest gate, real
+cloud checks where relevant) and sends a one-page summary after.
+Replaces decision 24's owner click</td>
+</tr>
+<tr>
+<td>37</td>
+<td>Bugs found while working</td>
+<td><strong>Decided 2027-01-01:</strong> fix, then report: sighting +
+fix + test + gate, reported after. Ask first only if the fix changes
+what users see or how the product behaves</td>
+</tr>
+<tr>
+<td>38</td>
+<td>Legal text</td>
+<td><strong>Decided 2027-01-01:</strong> Claude drafts privacy, consent
+and terms from what the service really keeps; nothing goes live until
+the owner approves the final text</td>
+</tr>
+<tr>
+<td>39</td>
+<td>Tester app deploys</td>
+<td><strong>Decided 2027-01-01:</strong> every checked build deploys to
+the owner's private Vercel app without asking; every address stays
+behind Vercel's login (checked before each deploy). Going public still
+needs the owner</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Open (2026-12-28)</td>
+<td>domain name (by 15 Feb) · example trips + consent · privacy and
+terms text (by 19 Jan) · close 109/110, park 102/103/107 P3-P4/108
+P2/111</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Was open (2026-12-04)</td>
+<td>display copies for every photo or Best 30 only · trip name at upload
+· domain name · terms text · spec-118 launch slice vs whole · 3 showcase
+trips + consent · close 109/110, park 102/103/107 P3-P4/108 P2/111</td>
+</tr>
 </tbody>
 </table>
 <h2 id="scope-tiers">Scope tiers</h2>
 <ul>
-<li><strong>MUST (v1):</strong> reliable live curation on bounded upload
-· quality proven · deployed URL with every job state designed · honest
-framing.</li>
-<li><strong>SHOULD (v1):</strong> people view · why-picked score
-breakdown · showcase seed trips · "how it works" explainer.</li>
+<li><strong>MUST (v1):</strong> invite-only accounts + sign-in · upload
+up to 1,000 photos with limits, quota and spend cap · live curation on
+the GPU with every job state designed · private album, Best 30 by
+default with correct reasons · people view · delete album / delete
+everything · 7-day retention of originals · honest framing.</li>
+<li><strong>SHOULD (v1):</strong> showcase trips a recruiter opens
+without signing in · "how it works" page · photo detail (why picked or
+dropped).</li>
 <li><strong>COULD (v1.5):</strong> AI verification layer (111) ·
-album-type tuner · captions (108 P2) · thematic grouping.</li>
-<li><strong>WON'T (v1):</strong> accounts · billing · live model
-training · multi-user persistence.</li>
+album-type tuner · captions (108 P2) · thematic grouping · resume a run
+from its last step.</li>
+<li><strong>WON'T (v1):</strong> billing / paid tier · sharing links ·
+editing beyond rename-person · live model training. <em>(Accounts moved
+from WON'T to MUST on 2026-11-22.)</em></li>
 </ul>
 <h2 id="specs-prds">Specs (PRDs)</h2>
+<p>Grouped by how each spec serves the goal above. Every spec dir has
+spec.md + updates.md (rendered .html); spec-119 onward also a layered
+<code>brief.html</code>.</p>
 <table>
 <thead>
 <tr>
 <th>Spec</th>
 <th>Title</th>
-<th>Stage</th>
-<th>Status</th>
+<th>Serves the goal as</th>
+<th>Status (2026-12-04)</th>
 <th>Progress &amp; evidence</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="specs/102-albumify-vs-vlm/spec.html">102</a></td>
-<td>Albumify vs VLM blind A/B</td>
-<td>A</td>
-<td>In Progress — harness done, no verdict</td>
-<td><a href="specs/102-albumify-vs-vlm/updates.html">updates</a> ·
-reports: <a
-href="reports/2026-07-17_albumify_vs_vlm_budapest/report.html">Budapest</a>
-· <a
-href="reports/2026-07-18_albumify_vs_vlm_austria/report.html">Austria</a>
-· <a
-href="reports/2026-07-18_albumify_vs_vlm_germany/report.html">Germany</a>
-· <a
-href="reports/2026-10-01_slovakia_analysis/report.html">Slovakia26</a></td>
+<td><strong>Active and next (critical path to launch)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
-<td><a href="specs/104-staged-process-isolation/spec.html">104</a></td>
-<td>Staged process isolation</td>
-<td>B (enabler)</td>
-<td>Implemented v1, merged to main 2026-09-28</td>
-<td><a
-href="specs/104-staged-process-isolation/updates.html">updates</a> · <a
-href="specs/104-staged-process-isolation/REVIEW.html">REVIEW</a> · <a
-href="reports/2026-09-21_spec104_capacity/report.html">capacity
-report</a></td>
+<td><a href="specs/120-public-api-accounts/spec.html">120</a></td>
+<td>Accounts and a public API: signed-in users (invite list) upload up
+to 1,000 photos and keep their albums; quota, spend cap, durable queue,
+R2 uploads; old API frozen</td>
+<td>C · public API (active)</td>
+<td><strong>Code Review 2027-01-02</strong>: W1-W7 built; gate v2 0
+FAIL; real cloud checks pass (SIGHTING-160 albums full, 50 + 200-photo
+trials, delete + 31-day sweep, 0 secrets, staging 0.13 s/photo after
+SIGHTING-172); R2 CORS waits for the website upload screen (owner admin
+token); merging to main when the full suite is green (decision 36)</td>
+<td><a href="specs/120-public-api-accounts/updates.html">updates</a> ·
+<a href="specs/120-public-api-accounts/tasks.html">tasks</a> · <a
+href="specs/120-public-api-accounts/brief.html">brief</a> · <a
+href="specs/120-public-api-accounts/w4_gap_review.html">W4 gap
+review</a> · <a
+href="docs/project/productization_plan_2026-11-22.html">plan</a></td>
 </tr>
 <tr>
-<td><a
-href="specs/107-input-triage-discard-review/spec.html">107</a></td>
-<td>Input triage + discard review</td>
-<td>B</td>
-<td>Implemented P0–P2 (2026-10-01); P3/P4 open</td>
-<td><a
-href="specs/107-input-triage-discard-review/updates.html">updates</a> ·
-<a href="specs/107-input-triage-discard-review/REVIEW.html">REVIEW</a> ·
-<a href="reports/2026-10-01_slovakia_analysis/report.html">Slovakia26
-report</a></td>
+<td><a href="specs/122-public-website/spec.html">122</a></td>
+<td>The public website: Next.js on Vercel over the spec-120 API: sign-in
+and waiting list, upload that survives a sleeping phone, progress, album
+mode (Best 5-50, reasons, moments), photo + save, left out, people
+edits, delete / restore, account, sealed example albums, privacy
+page</td>
+<td>C · website (next)</td>
+<td><strong>Approved 2026-12-28</strong> (owner), reviewed in 3 rounds
+(engineer, coverage, owner view); 15 requirements; ~31 days (23-40)
+incl. W0 album-service support; 4 owner questions on the <a
+href="reports/2026-12-27_website_plan_guide/guide.html">guide page</a>
+(domain, example trips, consent in examples, privacy text)</td>
+<td><a href="specs/122-public-website/updates.html">updates</a> · <a
+href="specs/122-public-website/tasks.html">tasks</a></td>
 </tr>
 <tr>
-<td><a href="specs/108-album-semantic-layer/spec.html">108</a></td>
-<td>Album semantic layer</td>
-<td>B / v1.5</td>
-<td>P0–P1 done; P2 code-complete, live VLM awaits GPU</td>
-<td><a href="specs/108-album-semantic-layer/updates.html">updates</a> ·
-<a href="specs/108-album-semantic-layer/REVIEW.html">REVIEW</a> · <a
-href="reports/2026-10-01_ram_vs_clip_tagging/report.html">RAM++ vs
-CLIP</a></td>
+<td><a href="specs/124-google-sign-in/spec.html">124</a></td>
+<td>Google sign-in that lets you choose the account: account picker
+always shown, Albumify's own Google client (no "Access blocked"),
+checked against the real Clerk app; SIGHTING-165</td>
+<td>C · before 122 W1</td>
+<td>In Progress 2026-12-28: check built (27 tests), real check 4 PASS /
+3 FAIL until the owner's Clerk + Google steps</td>
+<td><a href="specs/124-google-sign-in/updates.html">updates</a> · <a
+href="specs/124-google-sign-in/tasks.html">tasks</a> · <a
+href="specs/124-google-sign-in/brief.html">brief</a></td>
 </tr>
 <tr>
-<td><a href="specs/106-albumify-web-showcase/spec.html">106</a></td>
-<td>Albumify Live Curator (the product)</td>
-<td>C–D</td>
-<td>In Progress — P0 done; <a
-href="specs/106-albumify-web-showcase/architecture.html">architecture</a>
-· <a href="specs/106-albumify-web-showcase/plan.html">plan</a> · <a
-href="specs/106-albumify-web-showcase/tasks.html">tasks</a></td>
-<td><a
-href="specs/106-albumify-web-showcase/updates.html">updates</a></td>
+<td>123</td>
+<td>Share links (roadmap 18): a link family can open without an account,
+turned off by the owner; Save Best N lives in 122</td>
+<td>C · launch</td>
+<td><strong>Not written</strong>; ~4-6 days; to plan after 122 is
+approved</td>
+<td>—</td>
 </tr>
 <tr>
-<td><a
-href="specs/110-containerized-worker-modal-cpu/spec.html">110</a></td>
-<td>Containerized worker on Modal (CPU)</td>
-<td>C</td>
-<td>In Progress — AC1-AC3 met (AC3 on a 48-photo Modal GPU job run); AC4
-needs one re-run after the SIGHTING-126 fix; AC5 unproven; SIGHTING-128
-open</td>
-<td><a
-href="specs/110-containerized-worker-modal-cpu/updates.html">updates</a></td>
+<td><a href="specs/121-resume-from-checkpoints/spec.html">121</a></td>
+<td>Resume a run from its last checkpoint: state saved to R2 after the
+slow stages, key in <code>run_steps.checkpoint_key</code>; a crashed or
+vanished run continues instead of starting over</td>
+<td>C · harden lane (before launch)</td>
+<td>Draft 2026-12-06 — owner asked for it ("do both"); column already
+added in spec-120 W5; code after W5 is committed; ~1-2 days</td>
+<td><a href="specs/121-resume-from-checkpoints/updates.html">updates</a>
+· <a href="specs/121-resume-from-checkpoints/tasks.html">tasks</a></td>
 </tr>
 <tr>
 <td><a href="specs/118-album-tiers-gate1/spec.html">118</a></td>
 <td>Album tiers: Best 10 / Best 30 / All, ranked and spread over scenes;
 Gate 1 judged on Best 30; review yardstick + parked quality backlog</td>
-<td>A/C (Gate 1, after 117)</td>
-<td>Draft 2026-11-13 — awaiting owner approval</td>
+<td>C · launch slice, then A · Gate 1 after launch</td>
+<td><strong>Implemented 2027-01-01</strong> (owner) — launch slice (Best
+30, honest reasons, scenes by time, true near-duplicates) reviewed (0
+High) and merged into spec-120 2026-12-18; Best N served by spec-120
+R11; Gate 1 and the review yardstick carried to spec-125</td>
 <td><a href="specs/118-album-tiers-gate1/updates.html">updates</a> · <a
 href="specs/118-album-tiers-gate1/tasks.html">tasks</a> · <a
 href="reports/2026-11-13_slovakia26_picks_review/report.html">review</a></td>
+</tr>
+<tr>
+<td><a href="specs/125-gate1-three-trips/spec.html">125</a></td>
+<td>Gate 1 on three trips: review yardstick
+(<code>score_review.py</code>), owner labels, Gate 1 verdict (carried
+from spec-118 R8, R11)</td>
+<td>A · Gate 1 before launch (decision 32)</td>
+<td><strong>In Progress 2027-01-01</strong> (W1-W3 done: yardstick,
+labelling pages, agent pre-review; Slovakia passes Gate 1; Germany +
+Budapest wait for runs and owner labels)</td>
+<td><a href="specs/125-gate1-three-trips/updates.html">updates</a></td>
+</tr>
+<tr>
+<td><a href="specs/126-review-gate-v2/spec.html">126</a></td>
+<td>Code-review gate v2: scorecard for every changed module (SOLID,
+domain leaks, complexity, telemetry, size, duplicates)</td>
+<td>all stages</td>
+<td><strong>Implemented 2027-01-01</strong> (owner decision 35; baseline
+78 FAIL on spec-120 code)</td>
+<td><a href="specs/126-review-gate-v2/updates.html">updates</a></td>
+</tr>
+<tr>
+<td><strong>Built: the engine, run path and cloud storage the product
+stands on</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <td><a href="specs/117-neon-r2-one-database/spec.html">117</a></td>
@@ -656,15 +1041,6 @@ spec-115; Phase B done as spec-117 (PR #5)</td>
 · <a href="specs/112-live-db-storage-runner/tasks.html">tasks</a></td>
 </tr>
 <tr>
-<td><a href="specs/113-remove-cluster-people/spec.html">113</a></td>
-<td>Remove the deprecated <code>cluster_people</code> step</td>
-<td>B (clean-up)</td>
-<td>Implemented 2026-10-18 — removal + regression suite (4 albums PASS),
-review ACCEPT, Budapest gate 11/11</td>
-<td><a href="specs/113-remove-cluster-people/updates.html">updates</a> ·
-<a href="specs/113-remove-cluster-people/tasks.html">tasks</a></td>
-</tr>
-<tr>
 <td><a href="specs/114-compare-jobs-view/spec.html">114</a></td>
 <td>Compare two jobs in the app (regression results, CPU vs L4,
 before/after)</td>
@@ -675,11 +1051,45 @@ app's job list; review ACCEPT (F1–F6 TODO)</td>
 href="specs/114-compare-jobs-view/tasks.html">tasks</a></td>
 </tr>
 <tr>
+<td><a href="specs/113-remove-cluster-people/spec.html">113</a></td>
+<td>Remove the deprecated <code>cluster_people</code> step</td>
+<td>B (clean-up)</td>
+<td>Implemented 2026-10-18 — removal + regression suite (4 albums PASS),
+review ACCEPT, Budapest gate 11/11</td>
+<td><a href="specs/113-remove-cluster-people/updates.html">updates</a> ·
+<a href="specs/113-remove-cluster-people/tasks.html">tasks</a></td>
+</tr>
+<tr>
+<td><a href="specs/104-staged-process-isolation/spec.html">104</a></td>
+<td>Staged process isolation</td>
+<td>B (enabler)</td>
+<td>Implemented v1, merged to main 2026-09-28</td>
+<td><a
+href="specs/104-staged-process-isolation/updates.html">updates</a> · <a
+href="specs/104-staged-process-isolation/REVIEW.html">REVIEW</a> · <a
+href="reports/2026-09-21_spec104_capacity/report.html">capacity
+report</a></td>
+</tr>
+<tr>
+<td><a
+href="specs/110-containerized-worker-modal-cpu/spec.html">110</a></td>
+<td>Containerized worker on Modal (CPU)</td>
+<td>C · GPU worker (built)</td>
+<td>In Progress on paper; goals met in use — the Modal worker runs every
+L4 job (spec-115/117 runs, spec-120 trial); AC4 "re-run reproduces" not
+met as written (3 of ~330 picks differ, SIGHTING-154); recommend close
+with 154 as a follow-up (owner call)</td>
+<td><a
+href="specs/110-containerized-worker-modal-cpu/updates.html">updates</a></td>
+</tr>
+<tr>
 <td><a href="specs/109-parallel-gpu-execution/spec.html">109</a></td>
 <td>GPU enablement + parallelism</td>
-<td>C</td>
-<td>In Progress — 12-photo GPU run matches CPU picks/theme; face stack
-dominates; full-size gate pending</td>
+<td>C · GPU worker (built)</td>
+<td>In Progress on paper; L4/A10 runs in use (715 photos: 16.5 min of
+steps uncached, 33 s cached re-run; ~$1 for spec-117 M2). 100/300-photo
+latency + cost table not recorded; the 1,000-photo timing moves to the
+plan's Harden step; recommend close (owner call)</td>
 <td><a href="specs/109-parallel-gpu-execution/updates.html">updates</a>
 · <a href="reports/2026-10-04_spec109_baseline/summary.html">CPU
 baseline</a> · <a
@@ -687,13 +1097,96 @@ href="specs/109-parallel-gpu-execution/modal_explainer.html">Modal
 explainer</a></td>
 </tr>
 <tr>
+<td><a
+href="specs/107-input-triage-discard-review/spec.html">107</a></td>
+<td>Input triage + discard review</td>
+<td>B</td>
+<td>Implemented P0–P2 (2026-10-01); P3/P4 not needed for launch —
+recommend park</td>
+<td><a
+href="specs/107-input-triage-discard-review/updates.html">updates</a> ·
+<a href="specs/107-input-triage-discard-review/REVIEW.html">REVIEW</a> ·
+<a href="reports/2026-10-01_slovakia_analysis/report.html">Slovakia26
+report</a></td>
+</tr>
+<tr>
+<td><a href="specs/108-album-semantic-layer/spec.html">108</a></td>
+<td>Album semantic layer</td>
+<td>B / v1.5</td>
+<td>P0–P1 done and used (tags, theme); P2 captions = v1.5 — recommend
+park</td>
+<td><a href="specs/108-album-semantic-layer/updates.html">updates</a> ·
+<a href="specs/108-album-semantic-layer/REVIEW.html">REVIEW</a> · <a
+href="reports/2026-10-01_ram_vs_clip_tagging/report.html">RAM++ vs
+CLIP</a></td>
+</tr>
+<tr>
+<td><a href="specs/106-albumify-web-showcase/spec.html">106</a></td>
+<td>Albumify Live Curator (the product)</td>
+<td>C–D · product spec (partly superseded)</td>
+<td>In Progress (P0 album contract done). Its control plane was
+delivered by 115-117 + 120; its front end moves to the website spec; its
+AC1-AC10 stay the ship gate. Anonymous-upload design superseded by
+accounts (2026-11-22)</td>
+<td><a
+href="specs/106-albumify-web-showcase/updates.html">updates</a></td>
+</tr>
+<tr>
+<td><strong>After launch / parked</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="specs/119-repository-layer/spec.html">119</a></td>
+<td>One repository layer: every database read and write goes through a
+repository; the GPU worker stops importing the web API (spec-117 review
+M3, M2)</td>
+<td>C · after launch</td>
+<td>Proposal 2026-11-14, parked until after launch (owner, 2026-11-27);
+the public slice <code>PublicAlbumRepo</code> is built in spec-120</td>
+<td><a href="specs/119-repository-layer/brief.html">brief</a> ·
+continues <a
+href="specs/086-image-repository-over-rundb/spec.md">086</a></td>
+</tr>
+<tr>
+<td><a href="specs/102-albumify-vs-vlm/spec.html">102</a></td>
+<td>Albumify vs VLM blind A/B</td>
+<td>A · after launch (narrative)</td>
+<td>In Progress — harness + 4 trip reports, no human verdict; feeds the
+honest vs-VLM panel after launch (N=1 caveat)</td>
+<td><a href="specs/102-albumify-vs-vlm/updates.html">updates</a> ·
+reports: <a
+href="reports/2026-07-17_albumify_vs_vlm_budapest/report.html">Budapest</a>
+· <a
+href="reports/2026-07-18_albumify_vs_vlm_austria/report.html">Austria</a>
+· <a
+href="reports/2026-07-18_albumify_vs_vlm_germany/report.html">Germany</a>
+· <a
+href="reports/2026-10-01_slovakia_analysis/report.html">Slovakia26</a></td>
+</tr>
+<tr>
 <td><a href="specs/111-ai-verification-layer/spec.html">111</a></td>
 <td>AI verification layer</td>
 <td>v1.5</td>
-<td>In Progress — P0 + P1 core built 2026-10-05 (owner call pending on
-v1 vs v1.5)</td>
+<td>P0 + P1 core built 2026-10-05; v1.5 by the 2026-11-22 plan —
+recommend park</td>
 <td><a
 href="specs/111-ai-verification-layer/updates.html">updates</a></td>
+</tr>
+<tr>
+<td><a
+href="specs/103-scene-clustering-geo-time-fusion/spec.html">103</a></td>
+<td>Scene clustering geo/time fusion</td>
+<td>B (optional) · parked</td>
+<td>Gated off by default; time/geo scenes are in spec-118's after-launch
+backlog — recommend park</td>
+<td><a
+href="specs/103-scene-clustering-geo-time-fusion/updates.html">updates</a>
+· <a
+href="reports/2026-07-21_scene_clustering_fusion/report.html">fusion
+report</a></td>
 </tr>
 <tr>
 <td><a href="specs/105-vlm-merge-arbiter/spec.html">105</a></td>
@@ -703,16 +1196,21 @@ href="specs/111-ai-verification-layer/updates.html">updates</a></td>
 <td><a href="specs/105-vlm-merge-arbiter/updates.html">updates</a></td>
 </tr>
 <tr>
-<td><a
-href="specs/103-scene-clustering-geo-time-fusion/spec.html">103</a></td>
-<td>Scene clustering geo/time fusion</td>
-<td>B (optional)</td>
-<td>In Progress — gated off by default</td>
-<td><a
-href="specs/103-scene-clustering-geo-time-fusion/updates.html">updates</a>
-· <a
-href="reports/2026-07-21_scene_clustering_fusion/report.html">fusion
-report</a></td>
+<td><strong>Tooling (outside the product)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>121</td>
+<td>Product Desk (local web page replacing the CLI for product
+work)</td>
+<td>Tooling (outside A-D)</td>
+<td>Moved 2026-11-28 to its own repo, <code>product-desk</code>
+(D:\product-desk), developed there; sim-bench will adopt it with one
+<code>.desk/desk.yaml</code></td>
+<td>—</td>
 </tr>
 </tbody>
 </table>
@@ -720,7 +1218,8 @@ report</a></td>
 <ul>
 <li>Public URL loads cold and works first try on a device that isn't the
 owner's.</li>
-<li>A stranger's bounded upload returns a good curated album, live.</li>
+<li>An invited stranger's upload (up to 1,000 photos) returns a good
+private album, live; delete-everything works.</li>
 <li>Curation quality validated with a number and honest framing.</li>
 <li>Every job state designed: queued / rejected / timeout / failed /
 expired.</li>
@@ -750,7 +1249,20 @@ shipping?"</td>
 <tr>
 <td>Quality shortfall on fresh photos</td>
 <td>high</td>
-<td>Stage A first; targeted fix to the weak pass, not a rebuild</td>
+<td>Best 30 by default (meets the bar on one trip); showcase trips
+chosen for a strong top 30; Gate 1 on more trips right after launch</td>
+</tr>
+<tr>
+<td>Website is the largest block and a new stack</td>
+<td>high</td>
+<td>Spec it during spec-120 W6-W7 against a fixed API contract; a second
+person would save 3-4 weeks</td>
+</tr>
+<tr>
+<td>Face data is personal data</td>
+<td>med</td>
+<td>Consent before upload (built), delete everything (spec-120 W6),
+privacy policy page (website)</td>
 </tr>
 <tr>
 <td>First-run trust (slow/failed first upload)</td>
@@ -759,8 +1271,9 @@ shipping?"</td>
 </tr>
 <tr>
 <td>Cost blowup on a public endpoint</td>
-<td>med</td>
-<td>Scale-to-zero + caps + TTL + budget alarm</td>
+<td>low</td>
+<td>$50/month cap (built), quota per account (built), 2 GPU jobs at
+once, invite list</td>
 </tr>
 <tr>
 <td>Solo bandwidth</td>

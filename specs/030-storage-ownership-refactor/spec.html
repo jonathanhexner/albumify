@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#feature-specification-storage-ownership-refactor-runstore--runexporter"
+id="toc-feature-specification-storage-ownership-refactor-runstore--runexporter">Feature
+Specification: Storage Ownership Refactor (RunStore / RunExporter)</a>
+<ul>
+<li><a href="#problem-statement" id="toc-problem-statement">Problem
+Statement</a></li>
+<li><a href="#user-stories" id="toc-user-stories">User Stories</a></li>
+<li><a href="#edge-cases" id="toc-edge-cases">Edge Cases</a></li>
+<li><a href="#requirements-brief"
+id="toc-requirements-brief">Requirements (brief)</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="feature-specification-storage-ownership-refactor-runstore--runexporter">Feature
+Specification: Storage Ownership Refactor (RunStore / RunExporter)</h1>
+<p><strong>Created</strong>: 2026-05-09 <strong>Status</strong>: Parked
+2026-12-28 (was: In Progress) <strong>Resolves</strong>: SIGHTING-058
+(merge log data loss); completes spec-026 Phase 3 <strong>Architecture
+audit</strong>: <a
+href="architecture_audit.html"><code>architecture_audit.html</code></a>
+(in this spec directory)</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Face clustering runs persist the same logical information to
+<strong>2–4 different artifacts on disk</strong>, with no declared owner
+per fact. Six information types (face↔︎cluster, cluster metadata,
+embeddings, crop paths, merge decisions, run config) are spread across
+<strong>21 storage locations</strong> in <strong>14 files</strong>. This
+causes three structural failure modes:</p>
+<ol type="1">
+<li><strong>Silent schema drift between writers.</strong>
+<code>face_cluster.db</code> <code>merge_decisions</code> table has 12
+columns; <code>merge_log.json</code> has 28 fields. The DB is preferred
+by the loader, so 5 fields are silently dropped. Result: the FC App
+shows <code>"4/4 REJECTED"</code>, <code>"Support 191/0"</code>,
+<code>"Diameter 0.972/n/a"</code>, <code>"Actual merges: 0"</code> for a
+run that actually merged 4 cluster pairs correctly. Reported on run
+<code>face_clustering_20260508_000446</code>.</li>
+<li><strong>Producer asymmetry.</strong> Albumify
+(<code>sim_bench/pipeline/steps/face_cluster_export.py</code>) writes
+both JSON and SQLite. Standalone FC App
+(<code>face_cluster/pipeline.py:_export</code>) writes JSON only. Same
+logical operation, two implementations, different on-disk layouts.</li>
+<li><strong>Existence-check fallbacks as architecture.</strong>
+<code>face_cluster/loader.py</code> contains 9 separate
+<code>if x.exists()</code> branches. Readers in
+<code>app/face_clustering/</code> bypass the loader entirely and
+<code>pd.read_csv</code> files directly. Renaming any artifact requires
+grep-and-replace across the codebase.</li>
+</ol>
+<p>The previous "prefer JSON when DB exists" patch was rejected as a
+code smell that perpetuates the duplication. This spec eliminates
+duplication at the source.</p>
+<h2 id="user-stories">User Stories</h2>
+<h3
+id="us1--open-an-albumify-produced-run-in-the-fc-app-without-data-corruption-priority-p1">US1
+— Open an Albumify-produced run in the FC App without data corruption
+(Priority: P1)</h3>
+<p>A user runs the pipeline in Albumify, then opens the resulting run in
+the standalone Face Clustering App via deep-link. <strong>Acceptance
+Criteria</strong>:</p>
+<ul>
+<li>Given an Albumify-produced run with merges, when the FC App loads
+it, then "Actual merges" matches
+<code>run_metadata.n_merges</code>.</li>
+<li>Given the same run, when viewing C0+C1 in the Merge Analysis tab,
+then the row shows <code>MERGED</code> (not <code>REJECTED</code>),
+<code>Support</code> shows the actual
+<code>support / required_support</code>, and <code>Diameter</code> shows
+<code>post_diameter / max_allowed_diameter</code> (no
+<code>"n/a"</code>).</li>
+<li>Given the merger config has <code>merge_margin = 0.0</code>, when
+the Margin badge renders, then it displays <code>"disabled"</code>
+instead of <code>"inf"</code>.</li>
+<li>Given a pair with <code>action="passed"</code> (passed gates but
+lost iteration tiebreak), when rendered, then the outcome label is
+<code>PASSED</code> (not <code>REJECTED</code>).</li>
+</ul>
+<h3
+id="us2--albumify-and-fc-app-produce-byte-identical-run-layouts-priority-p1">US2
+— Albumify and FC App produce byte-identical run layouts (Priority:
+P1)</h3>
+<p>A run produced by either app is indistinguishable on disk from a run
+produced by the other. <strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li>Given the same input (album, config), when run by Albumify and by FC
+App, then <code>os.listdir(run_dir)</code> returns identical sorted file
+lists.</li>
+<li>Given a run, when checked, then exactly one of these artifacts
+exists for each information type: faces (DB), clusters (DB), embeddings
+(.npy), crop images (files), merge decisions (DB), run metadata (DB +
+small JSON pointer).</li>
+<li>Given any run directory, when listing top-level files, then the
+names belong to a fixed allow-list: <code>face_clustering.db</code>,
+<code>embeddings.npy</code>, <code>embedding_face_ids.npy</code>,
+<code>pipeline_run.json</code>, <code>crops/</code>. No legacy CSVs, no
+<code>merge_log.json</code>, no <code>merge_metadata.json</code>, no
+<code>crop_manifest.json</code>, no
+<code>export_summary.json</code>.</li>
+</ul>
+<h3 id="us3--all-ui-tabs-go-through-one-read-interface-priority-p1">US3
+— All UI tabs go through one read interface (Priority: P1)</h3>
+<p>Every UI component in <code>app/</code> and
+<code>app/face_clustering/</code> retrieves run data through a single
+<code>RunStore</code> class. <strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li>Given the codebase, when grepping <code>app/</code> for
+<code>pd.read_csv</code>, <code>np.load</code>, <code>json.load(</code>,
+<code>sqlite3.connect</code>, then no matches resolve to a run-directory
+artifact.</li>
+<li>Given a missing required artifact in a run directory, when
+<code>RunStore</code> is instantiated, then it raises
+<code>RunStoreError</code> with a clear message naming the missing
+file.</li>
+<li>Given the FC App's 11 tabs, when all are exercised on a fresh run,
+then every tab renders without falling back to "no data"
+placeholders.</li>
+</ul>
+<h3 id="us4--album-scoped-run-directory-hygiene-priority-p2">US4 —
+Album-scoped run directory hygiene (Priority: P2)</h3>
+<p>All face-clustering runs live under their owning album, never as
+siblings of albums. <strong>Acceptance Criteria</strong>:</p>
+<ul>
+<li>Given a new run, when written, then its path is
+<code>results/&lt;album&gt;/face_clustering/&lt;run_id&gt;/</code> (not
+<code>results/&lt;run_id&gt;/</code> and not
+<code>results/&lt;album&gt;/face_clustering_&lt;run_id&gt;/</code>).</li>
+<li>Given an old run created before this spec, when opened by either
+app, then it loads correctly via a backfill migration step (one-time
+script).</li>
+<li>Given a run produced by remerge or manual merge, when written, then
+<code>producer</code> is recorded as a column in
+<code>run_metadata</code>, not encoded in the directory name.</li>
+</ul>
+<h3 id="us5--schema-is-the-contract-fail-loud-on-drift-priority-p2">US5
+— Schema is the contract, fail loud on drift (Priority: P2)</h3>
+<p>The DB schema is the single source of truth for what fields exist;
+writers and readers cannot disagree. <strong>Acceptance
+Criteria</strong>:</p>
+<ul>
+<li>Given a writer that tries to write an unknown field, when called,
+then the writer raises (no silent drop).</li>
+<li>Given a reader expecting a field, when the column is missing in DB,
+then it raises (no silent default to
+<code>0</code>/<code>None</code>).</li>
+<li>Given the schema, when bumped, then
+<code>pipeline_run.json:schema_version</code> reflects the new version
+and <code>RunStore</code> refuses to load runs from incompatible older
+versions without explicit migration.</li>
+</ul>
+<h2 id="edge-cases">Edge Cases</h2>
+<ul>
+<li>Old runs written before this spec exist on disk in the legacy
+layout. A migration script must be able to rebuild them from existing
+files.</li>
+<li>Apply+Remerge in the FC App writes a child run with a
+<code>parent_run_id</code>. Format must support this, and
+<code>RunStore</code> must resolve cross-run lineage queries.</li>
+<li>Manual-merge snapshot has its own writer
+(<code>face_cluster/manual_merge_snapshot.py</code>); it must use
+<code>RunExporter</code> too.</li>
+<li>During a pipeline run, the DB does not yet exist. UI components that
+watch a run-in-progress must tolerate this without falling back to
+scanning files.</li>
+<li>Schema migrations on existing DBs (ADD COLUMN) must be idempotent —
+opening a run multiple times must not double-apply.</li>
+<li><code>embeddings.npy</code> and <code>embedding_face_ids.npy</code>
+must be loaded as a pair; loading one without the other is an
+error.</li>
+</ul>
+<h2 id="requirements-brief">Requirements (brief)</h2>
+<ul>
+<li><strong>FR-001</strong>: Single class <code>RunExporter</code> with
+method <code>export(...)</code> is the only writer of run-directory
+artifacts. No other module writes to a run directory.</li>
+<li><strong>FR-002</strong>: Single class <code>RunStore</code> is the
+only reader. Every UI/CLI/notebook accesses run data through it.</li>
+<li><strong>FR-003</strong>: Run directory contains exactly:
+<code>face_clustering.db</code>, <code>embeddings.npy</code>,
+<code>embedding_face_ids.npy</code>, <code>pipeline_run.json</code>,
+<code>crops/*.jpg</code>. Nothing else.</li>
+<li><strong>FR-004</strong>:
+<code>face_clustering.db.merge_decisions</code> table contains all 28
+fields of an in-memory merge log entry — no field is dropped on
+write.</li>
+<li><strong>FR-005</strong>:
+<code>face_clustering.db.run_metadata</code> table absorbs all fields
+previously in <code>merge_metadata.json</code> and
+<code>export_summary.json</code>.</li>
+<li><strong>FR-006</strong>: <code>face_clustering.db.embeddings</code>
+table is removed; embeddings live exclusively in
+<code>embeddings.npy</code>.</li>
+<li><strong>FR-007</strong>: <code>pipeline_run.json</code> contains
+only run-level pointer fields (run_id, source_album, producer,
+started/finished, status, schema_version). It is never read by code that
+has DB access.</li>
+<li><strong>FR-008</strong>: <code>RunStore</code> raises on missing
+artifacts; no silent fallback chains. All <code>if x.exists()</code>
+branches in <code>loader.py</code> are removed.</li>
+<li><strong>FR-009</strong>: All face-clustering runs are written to
+<code>results/&lt;album&gt;/face_clustering/&lt;run_id&gt;/</code>.
+Reclusters/remerges/manual snapshots live under the same album,
+distinguished by a <code>producer</code> column in
+<code>run_metadata</code>.</li>
+<li><strong>FR-010</strong>: One-time migration script can rebuild a run
+directory from any combination of legacy artifacts (CSV/JSON/old DB)
+into the new layout.</li>
+<li><strong>FR-011</strong>: UI semantics — outcome labels are MERGED
+(actually_merged=true), PASSED (action=passed), REJECTED
+(action=rejected). Margin badge says "disabled" when
+<code>merge_margin == 0</code>.</li>
+<li><strong>FR-012</strong>: Static guards (tests) prevent regressions:
+no <code>.exists()</code> chain in <code>RunStore</code>, no direct file
+reads in <code>app/</code>, run directory listdir matches
+allow-list.</li>
+</ul>
+</div>
+</body>
+</html>

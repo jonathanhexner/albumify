@@ -1,6 +1,6 @@
 # spec-067 — Tasks
 
-**Spec**: [spec.md](spec.md) · **Status**: In Progress · **Started**: 2026-06-03
+**Spec**: [spec.md](spec.md) · **Status**: Parked 2026-12-28 (was: In Progress) · **Started**: 2026-06-03
 
 Drives SIGHTING-091 to resolution. Unblocks budapest e2e Scenarios B/C/D/E/F
 (all time out on the canvas-rendered `st.dataframe` row-pick). Approach:

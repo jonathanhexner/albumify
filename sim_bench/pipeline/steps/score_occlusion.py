@@ -47,6 +47,10 @@ class ScoreOcclusionStep(BaseStep):
             logger.info("occlusion scorer loaded: %s", self._scorer.version)
         return self._scorer
 
+    def model_files(self, config: dict) -> list[str]:
+        from sim_bench.occlusion_bench.scorer import ARTIFACT_FILE
+        return [config.get("artifact_path") or ARTIFACT_FILE]
+
     def release(self) -> None:
         """SIGHTING-117: free the CLIP ViT-B/32 backbone after scoring."""
         self._release_models("_scorer")
