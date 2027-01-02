@@ -393,24 +393,30 @@ caveat), short technical write-up</td>
 </table>
 <h2 id="current-position">Current position</h2>
 <ul>
-<li><strong>2027-01-01 — spec-118 Implemented (owner).</strong> Launch
-slice merged into spec-120 on 2026-12-18; Best N is served by spec-120
-R11; Gate 1 and the review yardstick move to spec-125 (Draft). The
-<code>sim-bench-118</code> and <code>sim-bench-117-m3</code> worktrees
-were removed (branches kept).</li>
-<li><strong>2026-12-28 — spec-120 W6c, T6.7a and W7 built (code + tests,
-SQLite only).</strong> Delete/restore/purge, optional trip name (else
-named by dates), originals deleted after 7 days, photo reports, daily
-Modal sweep and the public API ready to deploy; code review 0 High.
-Next: the real checks ~31 Dec (<a
+<li><p><strong>2027-01-02 — spec-120 album service merged to main (PR
+#7).</strong> Accounts, uploads, albums, people edits, delete + restore,
+retention on Neon + R2 + Modal; every real cloud check passes. Private
+tester app live; 3 trips recorded; Gate 1 yardstick built; sharpness fix
+brings back ~120 wrongly removed photos. Next: website screens (spec-122
+W2+), your labels for Gate 1, usability rounds.</p></li>
+<li><p><strong>2027-01-01 — spec-118 Implemented (owner).</strong>
+Launch slice merged into spec-120 on 2026-12-18; Best N is served by
+spec-120 R11; Gate 1 and the review yardstick move to spec-125 (Draft).
+The <code>sim-bench-118</code> and <code>sim-bench-117-m3</code>
+worktrees were removed (branches kept).</p></li>
+<li><p><strong>2026-12-28 — spec-120 W6c, T6.7a and W7 built (code +
+tests, SQLite only).</strong> Delete/restore/purge, optional trip name
+(else named by dates), originals deleted after 7 days, photo reports,
+daily Modal sweep and the public API ready to deploy; code review 0
+High. Next: the real checks ~31 Dec (<a
 href="specs/120-public-api-accounts/updates.html">updates</a>), then the
-PR.</li>
-<li><strong>2026-12-28 — website plan (spec-122) approved by the
+PR.</p></li>
+<li><p><strong>2026-12-28 — website plan (spec-122) approved by the
 owner.</strong> Next: Neon trial ~31 Dec (SIGHTING-160), spec-120 W6c +
 W7, merge to main, then website W0-W6 from early January. Product Desk
 now opens this worktree
-(<code>D:/sim-bench-117/.desk/desk.yaml</code>).</li>
-<li><strong>2026-12-28 — <a
+(<code>D:/sim-bench-117/.desk/desk.yaml</code>).</p></li>
+<li><p><strong>2026-12-28 — <a
 href="specs/124-google-sign-in/spec.html">spec-124</a> Google sign-in
 fixed in plan, check built.</strong> Owner: Google sign-in gives no
 account choice and shows "Access blocked" (SIGHTING-165). Cause: the
@@ -418,8 +424,8 @@ Clerk app runs on Clerk's shared Google client with the account picker
 off. <code>scripts/check_google_signin.py</code> checks the real app
 (now 4 PASS / 3 FAIL). Next: owner's ~15 min of Clerk + Google settings
 (<a href="specs/124-google-sign-in/brief.html">steps</a>), then a
-two-account trial.</li>
-<li><strong>2026-12-06 — spec-118 launch slice in Code Review
+two-account trial.</p></li>
+<li><p><strong>2026-12-06 — spec-118 launch slice in Code Review
 (uncommitted, branch <code>spec/118-album-tiers</code>).</strong> Scenes
 cut at 3 h gaps and near-duplicates from a real similarity + 10-minute
 check: Slovakia26 re-run has 0 scenes spanning days (was 20) and 0
@@ -427,38 +433,38 @@ cross-day near-duplicates (was 23), every near-duplicate has one winner;
 reasons fixed (SIGHTING-149/150). Budapest gate 11/11.
 <code>AlbumTiers</code> (Best N) built, not yet served (W2/W3 after
 launch). <a
-href="specs/118-album-tiers-gate1/updates.html">updates</a></li>
-<li><strong>2026-12-04 — management review; PRDs reconciled.</strong>
+href="specs/118-album-tiers-gate1/updates.html">updates</a></p></li>
+<li><p><strong>2026-12-04 — management review; PRDs reconciled.</strong>
 spec-120 W5 (one run record, <code>run_steps</code>) is code-complete
 with 849 tests green but uncommitted, and its real 50-photo trial
 (closes SIGHTING-160) has not run; no commits since 2026-11-29. Every
 PRD's status line and updates.md checked against this roadmap (<a
 href="docs/project/productization_status_2026-12-04.html">status
 page</a>). Next: trial + commit W5, owner creates the Clerk app,
-spec-120 W6-W7, owner decisions, then the website spec.</li>
-<li><strong>2026-11-22 — productization re-planned; <a
+spec-120 W6-W7, owner decisions, then the website spec.</p></li>
+<li><p><strong>2026-11-22 — productization re-planned; <a
 href="specs/120-public-api-accounts/spec.html">spec-120</a>
 drafted.</strong> Owner: ship first with the top 30 picks, improve
 picking after launch; accounts in v1; new small public API instead of
 exposing the current FastAPI; Next.js website. Estimate ~70 focused days
 (<a href="docs/project/productization_plan_2026-11-22.html">plan</a>).
 spec-120 (accounts + public API) awaits approval; the website spec
-follows.</li>
-<li><strong>2026-11-20 — specs 116 + 117 Implemented (PR #5 merged,
+follows.</p></li>
+<li><p><strong>2026-11-20 — specs 116 + 117 Implemented (PR #5 merged,
 <code>7ddfada</code>).</strong> Albumify runs on Neon + R2; GPU runs
 write their own results and survive this PC dropping out. Two
 run-lifecycle gaps found and fixed (SIGHTING-157 dead runs stuck
 "running", SIGHTING-158 delete left the run in Albums). Next: spec-118
-(album tiers, Gate 1), waiting for owner approval.</li>
-<li><strong>2026-11-15 — specs 116 + 117 M3 closed: every check green,
-both reviews accepted (no High open).</strong> Merged branch
+(album tiers, Gate 1), waiting for owner approval.</p></li>
+<li><p><strong>2026-11-15 — specs 116 + 117 M3 closed: every check
+green, both reviews accepted (no High open).</strong> Merged branch
 <code>b95e485</code>: full suite 1824 passed / 0 failed, Budapest 11/11,
 secret scan 0 hits, Neon parity 315/316 (one test time limit, fixed).
 Owner decisions: keep 768 px; page speed (R11) and SIGHTING-154 are
 follow-ups. Next: one PR 117 -&gt; main (closes 116, 117, 112 Phase B)
 on the owner's OK; then spec-118 (Gate 1). Follow-ups: deploy the fix
-image, try cancelling a queued GPU run, review M7/M8.</li>
-<li><strong>2026-11-14 — spec-117 M2 done: Slovakia26 ran on the GPU
+image, try cancelling a queued GPU run, review M7/M8.</p></li>
+<li><p><strong>2026-11-14 — spec-117 M2 done: Slovakia26 ran on the GPU
 from the app and survived the PC dropping out.</strong> Deployed
 <code>albumify-curator</code>; three failures fixed on the way
 (SIGHTING-153: worker import, idle transaction, one-at-a-time uploads);
@@ -467,8 +473,8 @@ results in Albums. Saving dropped from 20 min to ~1 min, a local run
 from 24 to 4.9 min. Open: picks differ by 3 of ~330 between re-runs
 (SIGHTING-154), pages over 2 s (Streamlit drawing 300 photos). Next: M3
 close-out (secret scan, full suite, Budapest gate, /code-review, PR 117
-to main).</li>
-<li><strong>2026-11-13 — <a
+to main).</p></li>
+<li><p><strong>2026-11-13 — <a
 href="specs/118-album-tiers-gate1/spec.html">spec-118</a> album tiers
 drafted.</strong> Owner reviewed every pick of Slovakia26 run
 <code>52776cc5</code> (K=51): Best 10 10/10 kept, Best 30 28/30, all
@@ -478,8 +484,8 @@ The tail is weak, the top is not: show Best 10 / 30 / All and judge Gate
 1 on Best 30; quality fixes (near-duplicates, dull photos, bad faces,
 time/geo scenes, sharpness filter) parked in spec-118 and scored against
 the review. Spec-117: real migration to Neon done (17 tables, counts
-verified); T8.1 running.</li>
-<li><strong>2026-11-06 — <a
+verified); T8.1 running.</p></li>
+<li><p><strong>2026-11-06 — <a
 href="specs/117-neon-r2-one-database/spec.html">spec-117</a> one cloud
 database drafted.</strong> Reviewing the 10-23 Slovakia26 L4 run found
 it unusable: face clustering ran without its settings (80 people for
@@ -490,19 +496,20 @@ progress and results itself, so a dropped PC no longer kills a run
 (SIGHTING-145). Accounts set up and checked. Sharpness gate: 59 of 60
 removals wrong on owner labels (<a
 href="reports/2026-11-06_sharpness_labels/report.html">report</a>); bad
-picks are mostly people not looking or strangers in frame.</li>
-<li><strong>2026-10-31 — spec-116 W1-W3 built, not Implemented.</strong>
-One run path works on this PC and passes every suite. Open: 768 px fails
-its Budapest check (sharpness gate, people; SIGHTING-144), and two L4
-attempts never got a GPU (SIGHTING-145).</li>
-<li><strong>2026-10-25 — <a
+picks are mostly people not looking or strangers in frame.</p></li>
+<li><p><strong>2026-10-31 — spec-116 W1-W3 built, not
+Implemented.</strong> One run path works on this PC and passes every
+suite. Open: 768 px fails its Budapest check (sharpness gate, people;
+SIGHTING-144), and two L4 attempts never got a GPU
+(SIGHTING-145).</p></li>
+<li><p><strong>2026-10-25 — <a
 href="specs/116-one-run-path/spec.html">spec-116</a> one run path
 drafted.</strong> The owner could not find the spec-115 L4 run in
 Albums: it lived on the Jobs page only, with no reasons shown. Configure
 &amp; Run gets a choice of where to run, and every run shows in
 Albums/Results/People. Then Gate 1. Near-duplicate picks filed as
-SIGHTING-142.</li>
-<li><strong>2026-10-23 — <a
+SIGHTING-142.</p></li>
+<li><p><strong>2026-10-23 — <a
 href="specs/115-album-workbench/spec.html">spec-115</a> album workbench
 Implemented</strong> (was spec-112 Phase A2); next: Gate 1, judged in
 this app (owner: a stable way to run and examine albums, locally or on
@@ -510,21 +517,21 @@ the L4, comes before Gate 1; Gate 1 is then judged in that app). Run
 from the app, live status, re-run + compare, results-only copy-back (no
 pictures back from Modal), feature cache kept on a Modal Volume, input
 retention. Approved 2026-10-23 (inputs kept 7 days on Modal; re-run by
-pipeline name); W1 started.</li>
-<li><em>Older notes below are from 2026-10-09 and kept as history;
-spec-115/116/117 have since replaced them.</em></li>
-<li>Last commit 2026-10-09: roadmap and rendered documentation. Latest
-worker fixes and run artifacts are still uncommitted.</li>
-<li>The last week worked Stages B and C (and the v1.5 agentic layer)
-<strong>ahead of Stage A</strong>. Gate 1 is still open.</li>
-<li><strong>Modal account blocker cleared:</strong> auth, billing, image
-imports, and L4 smoke passed. Owner chose the shared GPU image for
-spec-110 acceptance, with CPU proof retained.</li>
-<li>Saved GPU retry: <strong>142.186 s pipeline / 313.8 s driver
+pipeline name); W1 started.</p></li>
+<li><p><em>Older notes below are from 2026-10-09 and kept as history;
+spec-115/116/117 have since replaced them.</em></p></li>
+<li><p>Last commit 2026-10-09: roadmap and rendered documentation.
+Latest worker fixes and run artifacts are still uncommitted.</p></li>
+<li><p>The last week worked Stages B and C (and the v1.5 agentic layer)
+<strong>ahead of Stage A</strong>. Gate 1 is still open.</p></li>
+<li><p><strong>Modal account blocker cleared:</strong> auth, billing,
+image imports, and L4 smoke passed. Owner chose the shared GPU image for
+spec-110 acceptance, with CPU proof retained.</p></li>
+<li><p>Saved GPU retry: <strong>142.186 s pipeline / 313.8 s driver
 wall</strong>, four picks matching CPU; face detection + embeddings
 consume <strong>101.850 s (72%)</strong>. This 12-photo result does not
-establish the 100/300-photo latency gate.</li>
-<li>Next worker work (owner action): re-run
+establish the 100/300-photo latency gate.</p></li>
+<li><p>Next worker work (owner action): re-run
 <code>scripts/modal_curate_driver.py --src D:/Slovakia26 --start 300 --n 48 --job-id slovakia48 --twice</code>
 to close spec-110 AC4 (the ordering fix landed after the 2026-10-09
 run), then once more to close AC5 (models must not re-download). Then
@@ -535,10 +542,10 @@ caches, and the local no-spend proof path (<code>--local-root</code>).
 See <a href="specs/109-parallel-gpu-execution/updates.html">109
 updates</a> and <a
 href="specs/110-containerized-worker-modal-cpu/tasks.html">110
-tasks</a>.</li>
-<li>Other unblocked engineering: spec-106 P3 (control-plane API + job
+tasks</a>.</p></li>
+<li><p>Other unblocked engineering: spec-106 P3 (control-plane API + job
 state machine). Spec-111 T1.4 remains a v1.5 task pending the scope
-decision.</li>
+decision.</p></li>
 </ul>
 <h2 id="decisions">Decisions</h2>
 <table>
@@ -900,11 +907,10 @@ spec.md + updates.md (rendered .html); spec-119 onward also a layered
 to 1,000 photos and keep their albums; quota, spend cap, durable queue,
 R2 uploads; old API frozen</td>
 <td>C · public API (active)</td>
-<td><strong>Code Review 2027-01-02</strong>: W1-W7 built; gate v2 0
-FAIL; real cloud checks pass (SIGHTING-160 albums full, 50 + 200-photo
-trials, delete + 31-day sweep, 0 secrets, staging 0.13 s/photo after
-SIGHTING-172); R2 CORS waits for the website upload screen (owner admin
-token); merging to main when the full suite is green (decision 36)</td>
+<td><strong>Implemented 2027-01-02</strong> (merged to main, PR #7,
+824a047f): W1-W7, gate v2 0 FAIL, full suite 2459 passed, real cloud
+checks pass; R2 CORS moves to the website upload screen (spec-122, owner
+admin token)</td>
 <td><a href="specs/120-public-api-accounts/updates.html">updates</a> ·
 <a href="specs/120-public-api-accounts/tasks.html">tasks</a> · <a
 href="specs/120-public-api-accounts/brief.html">brief</a> · <a
