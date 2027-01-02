@@ -20,6 +20,36 @@ export interface Me {
   usage: Usage | null;
   deleted_at: string | null;
   restore_until: string | null;
+  /** W0 (T0.1): the upload limits on GET /v1/me; until then the recorded feed serves contract/limits.json. */
+  limits?: UploadLimits | null;
+}
+
+/** What an upload is checked against before anything is sent (web/contract/limits.json, configs/public.yaml). */
+export interface UploadLimits {
+  max_photos: number;
+  max_file_mb: number;
+  max_total_gb: number;
+  types: string[];
+  /** lower-case extension with the dot -> the one content type the service signs the upload link for */
+  content_types: Record<string, string>;
+  restore_days: number;
+  upload_url_minutes: number;
+}
+
+export interface Step {
+  step: string;
+  status: string;
+}
+
+/** The album-service states, in order; `failed` can follow any of them. */
+export const STATES = ["queued", "staging", "running", "loading", "done"] as const;
+
+export interface Progress {
+  state: string;
+  steps: Step[];
+  done: number;
+  total: number;
+  fraction: number;
 }
 
 export interface Album {
@@ -32,8 +62,52 @@ export interface Album {
   n_picks: number;
   error: string | null;
   style: string | null;
+  progress?: Progress | null;
+  rerun_of?: string | null;
+  rerun_until?: string | null;
+  rerun_styles?: string[];
   deleted_at: string | null;
   restore_until: string | null;
+}
+
+/** One file as the upload asks for it (FileSpec). */
+export interface FileSpec {
+  name: string;
+  size: number;
+  content_type: string | null;
+}
+
+export interface SignedFile {
+  name: string;
+  url: string;
+  /** send exactly this Content-Type with the PUT, or storage refuses it */
+  content_type: string;
+}
+
+export interface Estimate {
+  runner: string;
+  upload_minutes: number;
+  processing_minutes: number;
+}
+
+export interface UploadTicket {
+  upload_id: string;
+  n_photos: number;
+  total_bytes: number;
+  estimate: Estimate;
+  expires_at: string;
+  files: SignedFile[];
+}
+
+export interface UploadComplete {
+  job_id: string;
+  status: string;
+}
+
+/** W0 (T0.2): new links for the files still to send, by their index in the upload. */
+export interface Resigned {
+  expires_at: string;
+  files: (SignedFile & { index: number })[];
 }
 
 export interface Photo {
