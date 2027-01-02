@@ -83,7 +83,7 @@ class PeopleEdits:
         name blank or reversed). ``BadEdit`` if nothing visible is left or it is longer than ``max_name``."""
         name = clean_text(name)
         if not name or len(name) > self.limits.max_name:
-            raise BadEdit(self.wording.people["bad_name"])
+            raise BadEdit(self.wording.people["bad_name"], "bad_name")
         return name
 
     def rename_person(self, account_id: str, job_id: str, person_id: str, name: str) -> Optional[str]:
@@ -119,7 +119,7 @@ class PeopleEdits:
                 return None
             keep, gone = found[into], [found[o] for o in others]
             if keep.cluster_id is None:
-                raise BadEdit(self.wording.people["cannot_merge"])
+                raise BadEdit(self.wording.people["cannot_merge"], "cannot_merge")
             before = {p.person_id: _state(p) for p in (keep, *gone)}
             moved = self._move_faces(s, job_id, keep, gone)
             _take_over(keep, gone)
@@ -135,11 +135,11 @@ class PeopleEdits:
         """``others`` each once, order kept; ``BadEdit`` for none, more than ``max_merge``, or ``into`` among them."""
         others = list(dict.fromkeys(others))
         if not others:
-            raise BadEdit(self.wording.people["merge_none"])
+            raise BadEdit(self.wording.people["merge_none"], "merge_none")
         if len(others) > self.limits.max_merge:
-            raise BadEdit(self.wording.people["merge_too_many"])
+            raise BadEdit(self.wording.people["merge_too_many"], "merge_too_many")
         if into in others:
-            raise BadEdit(self.wording.people["merge_self"])
+            raise BadEdit(self.wording.people["merge_self"], "merge_self")
         return others
 
     @staticmethod

@@ -6,7 +6,10 @@
                  an upload that would pass it -> ``SpendCapReached``; a warning is logged when 80 % is passed
 
 Quota and spend count **completed** uploads (``uploads.completed_at`` this month): an upload that was started and
-never finished costs nothing. ``create`` checks with the new upload added, ``complete`` checks again, so the
+never finished costs nothing. The quota leaves out an upload whose album failed (spec-122 T0.4: any failure after
+the upload counts as ours); a deleted album still counts, and so does one deleted for good this month (its
+``uploads`` row stays, without file names, until the month is over). Spend counts every completed upload: it is
+what the runs cost. ``create`` checks with the new upload added, ``complete`` checks again, so the
 answer at the start is the answer at the end unless something else finished in between.
 """
 from __future__ import annotations
@@ -16,18 +19,19 @@ import os
 from dataclasses import dataclass, fields
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Callable, Optional, Tuple
+from typing import Any, Callable, Dict, Optional, Tuple
 
 import yaml
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from sim_bench.control.db import ControlDB
+from sim_bench.control.jobs import FAILED
 from sim_bench.control.models import Job, Person, Upload
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["Limits", "load_limits", "QuotaGuard", "SpendGuard", "QuotaExceeded", "SpendCapReached",
-           "CONTENT_TYPES", "month_start", "next_month", "SITE_ORIGINS_ENV"]
+           "CONTENT_TYPES", "month_start", "next_month", "SITE_ORIGINS_ENV", "upload_limits"]
 
 SITE_ORIGINS_ENV = "ALBUMIFY_SITE_ORIGINS"
 NAME_COLUMN = Person.label.type.length      # the widest name the database holds
@@ -133,6 +137,17 @@ _CHECKS = (
 )
 
 
+def upload_limits(limits: Limits) -> Dict[str, Any]:
+    """What the upload screen checks before anything is sent (``GET /v1/me`` ``limits``, spec-122 T0.1, and
+    ``web/contract/limits.json``): per-upload bounds, the accepted types and the content type of each extension."""
+    content_types: Dict[str, str] = {}
+    for kind in limits.types:
+        content_types.update(CONTENT_TYPES[kind])
+    return {"max_photos": limits.max_photos, "max_file_mb": limits.max_file_mb, "max_total_gb": limits.max_total_gb,
+            "types": list(limits.types), "content_types": content_types, "restore_days": limits.restore_days,
+            "upload_url_minutes": limits.upload_url_minutes}
+
+
 def load_limits(path: Optional[Path] = None) -> Limits:
     """``configs/public.yaml``; ``$ALBUMIFY_SITE_ORIGINS`` (comma separated) replaces ``site_origins``, so a developer's
     ``http://localhost:3000`` never sits in the production file."""
@@ -183,9 +198,12 @@ class QuotaGuard:
         self.db, self.limits, self._clock = db, limits, clock
 
     def used_this_month(self, account_id: str, *, exclude: Optional[str] = None) -> Tuple[int, int]:
-        """(albums, photos) the account completed this calendar month; ``exclude`` = an upload id left out."""
-        q = select(func.count(Upload.id), func.coalesce(func.sum(Upload.n_photos), 0)).where(
-            Upload.account_id == account_id, Upload.completed_at >= month_start(self._clock()))
+        """(albums, photos) the account completed this calendar month, albums that failed left out (an upload row
+        with no job is counted: one being made, or deleted for good); ``exclude`` = an upload id left out."""
+        q = (select(func.count(Upload.id), func.coalesce(func.sum(Upload.n_photos), 0))
+             .outerjoin(Job, Job.id == Upload.id)
+             .where(Upload.account_id == account_id, Upload.completed_at >= month_start(self._clock()),
+                    or_(Job.status.is_(None), Job.status != FAILED)))
         if exclude is not None:
             q = q.where(Upload.id != exclude)
         with self.db.read_session() as s:

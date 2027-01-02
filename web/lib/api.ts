@@ -1,11 +1,11 @@
 /** The live album-service client (spec-122 R1, T1.3): one method per route, a fresh sign-in token on every
- * request, one retry with a new token after a 401, errors as `ApiError` (status + machine code). Routes and bodies
- * are checked against the service's OpenAPI copy in web/contract/ by tests/unit/contract.test.ts; the two routes
- * W0 still has to add (re-sign an upload, delete for good) are listed there as pending. */
+ * request, one retry with a new token after a 401, errors as `ApiError` (status + the service's machine code).
+ * Routes, bodies and answers are checked against the service's OpenAPI copy in web/contract/ by
+ * tests/unit/contract.test.ts (every route there since W0). */
 import type { Feed } from "@/lib/feed";
 import { ApiError, toApiError } from "@/lib/errors";
 import type {
-  Album, Best, FileSpec, Me, Person, PhotosPage, Resigned, UploadComplete, UploadLimits, UploadTicket,
+  Album, Best, FileSpec, Me, Person, PhotosPage, Resigned, SaveLink, UploadComplete, UploadLimits, UploadTicket,
 } from "@/lib/types";
 
 export type TokenSource = (fresh: boolean) => Promise<string | null>;
@@ -48,9 +48,9 @@ export class ApiClient implements Feed {
     return this.call({ method: "PATCH", path: `/v1/albums/${enc(id)}/people/${enc(personId)}`, body: { name } });
   }
 
-  /** W0 (T0.3) adds the download link route; until then the service answers 404 and the site says so. */
+  /** A short-lived link that downloads the photo's high-quality copy (no location) as a file (W0 T0.3). */
   async saveLink(id: string, photoId: string): Promise<string> {
-    const out = await this.call<{ url: string }>({ path: `/v1/albums/${enc(id)}/photos/${enc(photoId)}/save` });
+    const out = await this.call<SaveLink>({ path: `/v1/albums/${enc(id)}/photos/${enc(photoId)}/save` });
     return out.url;
   }
 
@@ -68,14 +68,14 @@ export class ApiClient implements Feed {
     return this.call({ method: "POST", path: `/v1/albums/${enc(id)}/restore` });
   }
 
-  /** Pending W0: the service sweeps deleted albums after restore_days; a "now" route is still to be added. */
+  /** "Delete for good now", deleted or not (W0); the typed name is checked by the server action first. */
   deleteForGood(id: string): Promise<void> {
     return this.call({ method: "POST", path: `/v1/albums/${enc(id)}/purge` });
   }
 
   // --- R4: uploads ---
 
-  /** The limits come with the account (W0 T0.1); a service without them cannot be checked first, so say so. */
+  /** The limits come with the account (W0 T0.1); an answer without them cannot be checked first, so say so. */
   async limits(): Promise<UploadLimits> {
     const me = await this.me();
     if (!me.limits) throw new ApiError(501, "limits_unavailable");
@@ -86,12 +86,12 @@ export class ApiClient implements Feed {
     return this.call({ method: "POST", path: "/v1/uploads", body: { files, name } });
   }
 
-  /** Pending W0 (T0.2): new links for the files not sent yet, by index. */
+  /** New links for the files not sent yet, by index (W0 T0.2). */
   resign(uploadId: string, missing: number[]): Promise<Resigned> {
     return this.call({ method: "POST", path: `/v1/uploads/${enc(uploadId)}/resign`, body: { missing } });
   }
 
-  /** The name goes along only when it changed (pending W0: today the route reads no body). */
+  /** The name goes along only when it changed (W0 T0.2: it then replaces the one given at create). */
   completeUpload(uploadId: string, name: string | null = null): Promise<UploadComplete> {
     const body = name ? { name } : undefined;
     return this.call({ method: "POST", path: `/v1/uploads/${enc(uploadId)}/complete`, body });

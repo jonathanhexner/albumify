@@ -44,6 +44,16 @@
       "title": "Id",
       "type": "string"
      },
+     "limits": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/UploadLimitsOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "restore_until": {
       "anyOf": [
        {
@@ -55,6 +65,18 @@
        }
       ],
       "title": "Restore Until"
+     },
+     "terms_accepted_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Terms Accepted At"
      },
      "usage": {
       "anyOf": [
@@ -211,6 +233,26 @@
      "n_picks"
     ],
     "title": "AlbumOut",
+    "type": "object"
+   },
+   "CompleteIn": {
+    "additionalProperties": false,
+    "description": "spec-122 T0.2: the body of ``POST /v1/uploads/{id}/complete`` is optional; a name given replaces the one given\nat create (\"\" = named by the photos' dates).",
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 320,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "title": "CompleteIn",
     "type": "object"
    },
    "DeveloperOut": {
@@ -383,6 +425,34 @@
     "title": "HTTPValidationError",
     "type": "object"
    },
+   "IndexedFileOut": {
+    "properties": {
+     "content_type": {
+      "title": "Content Type",
+      "type": "string"
+     },
+     "index": {
+      "title": "Index",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "url",
+     "content_type",
+     "index"
+    ],
+    "title": "IndexedFileOut",
+    "type": "object"
+   },
    "MergeIn": {
     "additionalProperties": false,
     "properties": {
@@ -429,6 +499,18 @@
      "image_count": {
       "title": "Image Count",
       "type": "integer"
+     },
+     "links_expire_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Links Expire At"
      },
      "name": {
       "anyOf": [
@@ -651,6 +733,18 @@
     "additionalProperties": false,
     "description": "W7 (R15): a report about one photo of one of the account's albums.",
     "properties": {
+     "contact": {
+      "anyOf": [
+       {
+        "maxLength": 320,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contact"
+     },
      "job_id": {
       "maxLength": 64,
       "minLength": 1,
@@ -710,6 +804,73 @@
      "style"
     ],
     "title": "RerunIn",
+    "type": "object"
+   },
+   "ResignIn": {
+    "additionalProperties": false,
+    "description": "spec-122 T0.2: the files still to send, by their index in the upload.",
+    "properties": {
+     "missing": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 1000,
+      "minItems": 1,
+      "title": "Missing",
+      "type": "array"
+     }
+    },
+    "required": [
+     "missing"
+    ],
+    "title": "ResignIn",
+    "type": "object"
+   },
+   "ResignedOut": {
+    "properties": {
+     "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+     },
+     "files": {
+      "items": {
+       "$ref": "#/components/schemas/IndexedFileOut"
+      },
+      "title": "Files",
+      "type": "array"
+     }
+    },
+    "required": [
+     "expires_at",
+     "files"
+    ],
+    "title": "ResignedOut",
+    "type": "object"
+   },
+   "SaveLinkOut": {
+    "description": "spec-122 T0.3 (R8): a short-lived link that downloads the photo's high-quality copy (no location) as a file.",
+    "properties": {
+     "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+     },
+     "filename": {
+      "title": "Filename",
+      "type": "string"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url",
+     "filename",
+     "expires_at"
+    ],
+    "title": "SaveLinkOut",
     "type": "object"
    },
    "SignedFileOut": {
@@ -866,6 +1027,56 @@
      "files"
     ],
     "title": "UploadIn",
+    "type": "object"
+   },
+   "UploadLimitsOut": {
+    "description": "spec-122 T0.1: what an upload is checked against before anything is sent (``limits.upload_limits``).",
+    "properties": {
+     "content_types": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Content Types",
+      "type": "object"
+     },
+     "max_file_mb": {
+      "title": "Max File Mb",
+      "type": "number"
+     },
+     "max_photos": {
+      "title": "Max Photos",
+      "type": "integer"
+     },
+     "max_total_gb": {
+      "title": "Max Total Gb",
+      "type": "number"
+     },
+     "restore_days": {
+      "title": "Restore Days",
+      "type": "integer"
+     },
+     "types": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Types",
+      "type": "array"
+     },
+     "upload_url_minutes": {
+      "title": "Upload Url Minutes",
+      "type": "number"
+     }
+    },
+    "required": [
+     "max_photos",
+     "max_file_mb",
+     "max_total_gb",
+     "types",
+     "content_types",
+     "restore_days",
+     "upload_url_minutes"
+    ],
+    "title": "UploadLimitsOut",
     "type": "object"
    },
    "UploadTicketOut": {
@@ -1565,6 +1776,120 @@
     "summary": "Get Photos"
    }
   },
+  "/v1/albums/{job_id}/photos/{photo_id}/save": {
+   "get": {
+    "description": "W0 (spec-122 R8): a link that downloads the photo's 2048 px copy (made without location) as a file.",
+    "operationId": "save_photo_v1_albums__job_id__photos__photo_id__save_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "photo_id",
+      "required": true,
+      "schema": {
+       "title": "Photo Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaveLinkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Save Photo"
+   }
+  },
+  "/v1/albums/{job_id}/purge": {
+   "post": {
+    "description": "W0 (spec-122 R11): \"delete for good now\", deleted or not; 409 while being made. The website asks for the\nalbum's name typed first; it still counts in this month's quota.",
+    "operationId": "purge_album_v1_albums__job_id__purge_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Purge Album"
+   }
+  },
   "/v1/albums/{job_id}/rerun": {
    "post": {
     "description": "The same photos again in another style: a new album, queued; counts against the month's quota.",
@@ -1733,7 +2058,7 @@
     "summary": "Delete Me"
    },
    "get": {
-    "description": "The account and this month's usage (one query besides the sign-in lookup).",
+    "description": "The account, this month's usage (one query besides the sign-in lookup) and the upload limits (W0).",
     "operationId": "me_v1_me_get",
     "parameters": [
      {
@@ -1779,8 +2104,53 @@
    }
   },
   "/v1/me/consent": {
+   "delete": {
+    "description": "W0 (spec-122 R3): face grouping withdrawn; uploads, re-runs and re-signs wait for consent again.",
+    "operationId": "withdraw_consent_v1_me_consent_delete",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Withdraw Consent"
+   },
    "post": {
-    "description": "Record agreement to face grouping (R3): no upload is accepted before it.",
+    "description": "Record agreement to face grouping and the beta terms (R3, spec-122 R3): no upload before both.",
     "operationId": "consent_v1_me_consent_post",
     "parameters": [
      {
@@ -1873,7 +2243,7 @@
   },
   "/v1/reports": {
    "post": {
-    "description": "Report a photo of one of the account's albums: 404 not yours (or deleted), 422 no reason or too long,\n429 too many today, 409 the account is deleted.",
+    "description": "Report a photo of one of the account's albums: 404 not yours (or deleted), 422 no reason or too long,\n429 too many today, 409 the account is deleted; W0: an optional ``contact``.",
     "operationId": "report_photo_v1_reports_post",
     "parameters": [
      {
@@ -1987,7 +2357,7 @@
   },
   "/v1/uploads/{upload_id}/complete": {
    "post": {
-    "description": "Every file arrived -> the album's job is queued.",
+    "description": "Every file arrived -> the album's job is queued. W0: ``name`` given replaces the trip name.",
     "operationId": "complete_upload_v1_uploads__upload_id__complete_post",
     "parameters": [
      {
@@ -2016,6 +2386,23 @@
       }
      }
     ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/CompleteIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "content": {
@@ -2039,6 +2426,72 @@
      }
     },
     "summary": "Complete Upload"
+   }
+  },
+  "/v1/uploads/{upload_id}/resign": {
+   "post": {
+    "description": "W0 (spec-122 R4): new signed links for the files not sent yet, by index; nothing counts until complete.",
+    "operationId": "resign_upload_v1_uploads__upload_id__resign_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "upload_id",
+      "required": true,
+      "schema": {
+       "title": "Upload Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResignIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResignedOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Resign Upload"
    }
   }
  }

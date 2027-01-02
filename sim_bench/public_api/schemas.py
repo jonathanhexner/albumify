@@ -1,6 +1,7 @@
 """What the website receives from the public API (spec-120). Grows step by step (W1: the account; W3: uploads;
 W6a: albums, photos with signed links, people, developer data, this month's usage; W6b: people edits, re-run;
-W6c: deleted albums and accounts)."""
+W6c: deleted albums and accounts; spec-122 W0: upload limits on the account, the beta terms, re-signed upload
+links, a trip name at complete, save links, link expiry on people, a contact on reports)."""
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -8,14 +9,16 @@ from typing import TYPE_CHECKING, Annotated, Any, Dict, List, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from sim_bench.control.models import Account, Job, Person, Photo
-from sim_bench.public_api.limits import load_limits
+from sim_bench.control.models import Account, ContentReport, Job, Person, Photo
+from sim_bench.public_api.limits import Limits, load_limits, upload_limits
 
 if TYPE_CHECKING:
     from sim_bench.public_api.album_repo import AlbumView, DeveloperView, PersonView, PhotoView, Progress
+    from sim_bench.public_api.upload_links import Resigned
     from sim_bench.public_api.uploads import UploadTicket
 
-__all__ = ["AccountOut", "UsageOut", "FileSpec", "UploadIn", "SignedFileOut", "EstimateOut", "UploadTicketOut",
+__all__ = ["AccountOut", "UsageOut", "UploadLimitsOut", "CompleteIn", "ResignIn", "IndexedFileOut", "ResignedOut",
+           "SaveLinkOut", "FileSpec", "UploadIn", "SignedFileOut", "EstimateOut", "UploadTicketOut",
            "UploadCompleteOut", "StepOut", "ProgressOut", "AlbumOut", "PhotoOut", "PhotosOut", "PersonOut",
            "DeveloperPhotoOut", "StepTimingOut", "DeveloperOut", "RenameIn", "MergeIn", "RerunIn", "ReportIn",
            "ReportOut"]
@@ -30,22 +33,40 @@ class UsageOut(BaseModel):
     resets_on: date
 
 
+class UploadLimitsOut(BaseModel):
+    """spec-122 T0.1: what an upload is checked against before anything is sent (``limits.upload_limits``)."""
+    max_photos: int
+    max_file_mb: float
+    max_total_gb: float
+    types: List[str]
+    content_types: Dict[str, str]             # lower-case extension with the dot -> the content type signed for it
+    restore_days: int
+    upload_url_minutes: float
+
+    @classmethod
+    def of(cls, limits: Limits) -> "UploadLimitsOut":
+        return cls(**upload_limits(limits))
+
+
 class AccountOut(BaseModel):
     id: str
     email: str
     face_consent: bool
     face_consent_at: Optional[datetime] = None
+    terms_accepted_at: Optional[datetime] = None   # spec-122 R3: the beta terms, agreed with face grouping
     created_at: datetime
     usage: Optional[UsageOut] = None          # on GET /v1/me
+    limits: Optional[UploadLimitsOut] = None  # on GET /v1/me (spec-122 T0.1)
     deleted_at: Optional[datetime] = None     # W6c: the account was deleted; the website offers to restore it
     restore_until: Optional[datetime] = None  # until then (POST /v1/me/restore); after it everything is removed
 
     @classmethod
-    def of(cls, account: Account, usage: Optional[UsageOut] = None,
-           restore_until: Optional[datetime] = None) -> "AccountOut":
+    def of(cls, account: Account, usage: Optional[UsageOut] = None, restore_until: Optional[datetime] = None,
+           limits: Optional[UploadLimitsOut] = None) -> "AccountOut":
         return cls(id=account.id, email=account.email, face_consent=account.face_consent_at is not None,
-                   face_consent_at=account.face_consent_at, created_at=account.created_at, usage=usage,
-                   deleted_at=account.deleted_at, restore_until=restore_until)
+                   face_consent_at=account.face_consent_at, terms_accepted_at=account.terms_accepted_at,
+                   created_at=account.created_at, usage=usage, limits=limits, deleted_at=account.deleted_at,
+                   restore_until=restore_until)
 
 
 class FileSpec(BaseModel):
@@ -93,6 +114,40 @@ class UploadTicketOut(BaseModel):
 class UploadCompleteOut(BaseModel):
     job_id: str
     status: str
+
+
+class CompleteIn(BaseModel):
+    """spec-122 T0.2: the body of ``POST /v1/uploads/{id}/complete`` is optional; a name given replaces the one given
+    at create ("" = named by the photos' dates)."""
+    model_config = ConfigDict(extra="forbid")
+    name: Optional[str] = Field(default=None, max_length=4 * load_limits().max_album_name)
+
+
+class ResignIn(BaseModel):
+    """spec-122 T0.2: the files still to send, by their index in the upload."""
+    model_config = ConfigDict(extra="forbid")
+    missing: List[int] = Field(min_length=1, max_length=load_limits().max_photos)
+
+
+class IndexedFileOut(SignedFileOut):
+    index: int
+
+
+class ResignedOut(BaseModel):
+    expires_at: datetime
+    files: List[IndexedFileOut]
+
+    @classmethod
+    def of(cls, r: "Resigned") -> "ResignedOut":
+        return cls(expires_at=r.expires_at, files=[IndexedFileOut(index=f.index, name=f.name, url=f.url,
+                                                                  content_type=f.content_type) for f in r.files])
+
+
+class SaveLinkOut(BaseModel):
+    """spec-122 T0.3 (R8): a short-lived link that downloads the photo's high-quality copy (no location) as a file."""
+    url: str
+    filename: str
+    expires_at: datetime
 
 
 # --- W6a: albums ------------------------------------------------------------------------------------------------
@@ -176,11 +231,12 @@ class PersonOut(BaseModel):
     image_count: int
     small: bool                               # listed under "Smaller groups"
     crop_url: Optional[str] = None            # signed face-crop thumbnail
+    links_expire_at: Optional[datetime] = None   # spec-122 T0.3: when crop_url expires (always set by the route)
 
     @classmethod
-    def of(cls, p: "PersonView", crop_url: Optional[str]) -> "PersonOut":
+    def of(cls, p: "PersonView", crop_url: Optional[str], links_expire_at: Optional[datetime] = None) -> "PersonOut":
         return cls(person_id=p.person_id, name=p.name, face_count=p.face_count, image_count=p.image_count,
-                   small=p.small, crop_url=crop_url)
+                   small=p.small, crop_url=crop_url, links_expire_at=links_expire_at)
 
 
 class DeveloperPhotoOut(BaseModel):
@@ -247,6 +303,8 @@ class ReportIn(BaseModel):
     job_id: str = Field(min_length=1, max_length=Job.id.type.length)
     photo_id: str = Field(min_length=1, max_length=Photo.photo_id.type.length)
     reason: str = Field(max_length=4 * _LIMITS.max_report)   # cleaned and checked by ReportService
+    # spec-122 T0.5: where the reporter may be answered (optional); the column holds 320
+    contact: Optional[str] = Field(default=None, max_length=ContentReport.contact.type.length)
 
 
 class ReportOut(BaseModel):

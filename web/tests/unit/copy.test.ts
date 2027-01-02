@@ -1,6 +1,7 @@
 // ut_SiteCopy: every screen word from web/wording/en.json (spec-122 R14).
 import { describe, expect, it } from "vitest";
 
+import serviceCodes from "@/contract/errors.json";
 import { forError, has, keys, t } from "@/lib/copy";
 import { ApiError } from "@/lib/errors";
 
@@ -34,6 +35,23 @@ describe("forError", () => {
       "monthly_limit", "service_down", "bad_name", "busy", "too_late", "bad_type", "spend_cap", "limits_unavailable",
       "name_mismatch", "upload_gone"]) {
       expect(has(`errors.${code}`)).toBe(true);
+    }
+  });
+});
+
+describe("the album service's error codes (R14)", () => {
+  // web/contract/errors.json is generated from sim_bench/public_api/errors.py (CODES) by scripts/export_web_contract
+  it("every code the service can send has the site's words", () => {
+    const codes = Object.keys(serviceCodes);
+    expect(codes.length).toBeGreaterThan(30);
+    expect(codes.filter((code) => !has(`errors.${code}`))).toEqual([]);
+  });
+
+  it("the words come from the site, never the service's message", () => {
+    for (const code of Object.keys(serviceCodes)) {
+      const words = forError(new ApiError(400, code, "2027-02-01"));
+      expect(words, code).toBe(t(`errors.${code}`, { date: "1 Feb 2027" }));
+      expect(words).not.toMatch(/[{}]/);
     }
   });
 });
