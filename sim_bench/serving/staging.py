@@ -48,10 +48,18 @@ def _heif() -> None:
 _HEIF = None
 
 
+# spec-128 R12: uploaded bytes are opened only by the decoders of the types the site accepts (JPEG, HEIC/HEIF, PNG,
+# WebP; the JPEG opener also opens MPO, a phone's JPEG with a second picture inside). Pillow's other decoders (PSD, FITS, TIFF, ...) carry most of
+# its security advisories and are never reached by an upload; such a file is "not a readable photo".
+PHOTO_FORMATS = ("JPEG", "PNG", "WEBP", "HEIF")
+
+
 def open_photo(data: bytes) -> Image.Image:
-    """A photo's bytes opened lazily (only the header is read until the pixels are needed); HEIC included."""
+    """A photo's bytes opened lazily (only the header is read until the pixels are needed); HEIC included; only the
+    decoders of :data:`PHOTO_FORMATS` are tried."""
     _heif()
-    return Image.open(io.BytesIO(data))
+    Image.init()                     # every plugin registered once, so the whitelist can name WebP
+    return Image.open(io.BytesIO(data), formats=PHOTO_FORMATS)
 
 
 def downsample_image(img: Image.Image, max_edge: int = ANALYSIS_EDGE, drop_gps: bool = False,

@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Dict, List, Optional
 
 from sqlalchemy import delete
@@ -28,6 +27,7 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.local_renders import LocalRenders, LocalRendersInputs
 from sim_bench.control.models import Face, Job, Person, Photo, Scene
 from sim_bench.serving.job_store import JobStore
+from sim_bench.storage.copy_names import CopyNames
 from sim_bench.storage.object_store import DISPLAY_DIR, FACES_DIR, VIEW_DIR
 
 logger = logging.getLogger(__name__)
@@ -119,17 +119,18 @@ class ResultsLoader:
         picks = {p["id"]: p for p in album.get("picks", [])}
         dropped = {d["id"]: d for d in album.get("dropped", [])}
         brows = _bundle_rows(bundle, picks, dropped, warnings)
-        src = _PhotoSources(job_id=job_id, picks=picks, dropped=dropped,
-                            files=self._store.input_file_keys(job_id),
-                            displays=self._listed(job_id, DISPLAY_DIR),  # spec-117 R7: what the store holds
-                            views=self._listed(job_id, VIEW_DIR),        # spec-120 R10: made at staging, same way
+        files = self._store.input_file_keys(job_id)
+        names = CopyNames(job_id, files)             # spec-128 R11: copies named without the file name
+        src = _PhotoSources(job_id=job_id, picks=picks, dropped=dropped, files=files,
+                            displays=self._copies(names, DISPLAY_DIR),   # spec-117 R7: what the store holds
+                            views=self._copies(names, VIEW_DIR),         # spec-120 R10: made at staging, same way
                             scene_of=_scene_ids(brows, picks, warnings))
         return [_photo_row(sid, b, src) for sid, b in sorted(brows.items())]
 
-    def _listed(self, job_id: str, folder: str) -> Dict[str, str]:
-        """photo id -> job-relative key (``<folder>/<photo>.jpg``) of every file in the job's ``folder``."""
-        prefix = f"{job_id}/"
-        return {Path(k).stem: k[len(prefix):] for k in self._store.objects.list(f"{prefix}{folder}/")}
+    def _copies(self, names: CopyNames, folder: str) -> Dict[str, str]:
+        """photo id -> job-relative key of its copy in the job's ``folder`` (one listing): the ``CopyNames`` name,
+        else the older ``<folder>/<photo>.jpg`` of albums made before spec-128."""
+        return names.found(folder, self._store.objects.list(f"{names.job_id}/{folder}/"))
 
     def _face_rows(self, job_id: str, bundle: Dict) -> List[Face]:
         cropped = set(self._store.objects.list(f"{job_id}/{FACES_DIR}/"))

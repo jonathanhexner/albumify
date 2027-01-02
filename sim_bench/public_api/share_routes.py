@@ -13,10 +13,16 @@ The token travels in the body, never in a URL, so no request log holds it; logs 
 answers 404 ``link_off``, the same every time. Limits (``Limits.share_*``, in memory per process): each link at
 most ``share_reads_per_window`` reads per ``share_window_s``; each caller at most ``share_misses_per_window`` misses
 (429 after). Every answer of these routes says not to index, cache or send a referrer (``SHARE_HEADERS``).
+
+spec-128 R9 (spec-123 F1): the website's server calls these routes, so the caller's address is the site's. The site
+forwards the viewer's address in ``VIEWER_HEADER`` with the shared key in ``SITE_KEY_HEADER``; the address is used
+only when that key equals ``$ALBUMIFY_SITE_KEY`` (no key set: the caller's own address, as before).
 """
 from __future__ import annotations
 
+import hmac
 import logging
+import os
 from datetime import datetime, timedelta
 from typing import Callable, Optional, Tuple
 
@@ -34,10 +40,15 @@ from sim_bench.utils.rate_limit import RateLimiter
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["install_share_routes", "SHARE_HEADERS", "SHARED_PREFIX"]
+__all__ = ["install_share_routes", "SHARE_HEADERS", "SHARED_PREFIX", "SITE_KEY_ENV", "SITE_KEY_HEADER",
+           "VIEWER_HEADER", "caller"]
 
 SHARED_PREFIX = "/v1/shared/"
 SHARE_HEADERS = {"X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
+
+SITE_KEY_ENV = "ALBUMIFY_SITE_KEY"
+SITE_KEY_HEADER, VIEWER_HEADER = "X-Albumify-Site-Key", "X-Albumify-Viewer"
+MAX_ADDRESS = 64                     # an IPv6 address with a zone fits; anything longer is not an address
 
 CurrentAccount = Callable[..., Account]
 LinkStore = Callable[[Request], ObjectStore]
@@ -126,8 +137,15 @@ def _viewer_router() -> APIRouter:
     return router
 
 
-def _caller(request: Request) -> str:
-    return request.client.host if request.client else "-"
+def caller(request: Request) -> str:
+    """Who asked, for the miss limit: the viewer's address the site forwarded when the site key matches, else the
+    connecting address."""
+    own = request.client.host if request.client else "-"
+    key, viewer = os.environ.get(SITE_KEY_ENV, ""), request.headers.get(VIEWER_HEADER, "").strip()
+    sent = request.headers.get(SITE_KEY_HEADER, "")
+    if key and viewer and len(viewer) <= MAX_ADDRESS and hmac.compare_digest(sent.encode(), key.encode()):
+        return viewer
+    return own
 
 
 def _open(request: Request, token: str) -> Tuple[ShareTarget, SharedAlbumView]:
@@ -135,7 +153,7 @@ def _open(request: Request, token: str) -> Tuple[ShareTarget, SharedAlbumView]:
     st = request.app.state
     target = st.shares.resolve(token)
     if target is None:
-        if not st.share_misses.allow(_caller(request)):
+        if not st.share_misses.allow(caller(request)):
             raise Refusal(429, "too_many_requests", "too many links that do not open; wait a minute",
                           headers={"Retry-After": str(int(st.limits.share_window_s))})
         raise Refusal(404, "link_off", "this link is turned off or has ended")

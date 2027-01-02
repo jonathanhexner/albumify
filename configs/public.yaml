@@ -89,3 +89,11 @@ share_expiry_days: [7, 30, 90]
 share_window_s: 60
 share_reads_per_window: 120
 share_misses_per_window: 20
+
+# Hardening (spec-128). A photo with more pixels than this is skipped at staging with "too many pixels" (PIL's own
+# decompression-bomb limit is ~179 MP); the staging read workers decode at most staging_megapixels at once, so giant
+# images cannot run the 4 GB staging container out of memory (spec-106 AC5).
+max_megapixels: 180
+staging_megapixels: 400
+# Requests one signed-in account may make a minute (429 after); in memory per API container
+account_requests_per_minute: 300

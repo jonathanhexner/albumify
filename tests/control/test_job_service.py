@@ -131,8 +131,10 @@ class ut_JobService:
         svc.submit(SubmitInputs(source=src, job_id="there", runner="modal_gpu"))
 
         def files(job):
+            """The job's files; display copies by count (their names hold the job id, spec-128 R11)."""
             root = svc.store.paths(job).root
-            return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+            rel = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
+            return sorted(f if not f.startswith("display/") else "display/<name>.jpg" for f in rel)
         assert svc.repo.get("there").status == SUCCEEDED
         assert files("here") == files("there")
         assert any(f.startswith("faces/") for f in files("there"))

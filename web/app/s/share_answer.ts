@@ -21,6 +21,13 @@ export async function tokenOf(request: Request): Promise<{ token: string; n: num
   return wellFormed(token) ? { token, n: Number(body?.n ?? 0) } : null;
 }
 
+/** The viewer's address as the platform saw it (first `x-forwarded-for` hop), for the service's miss limit
+ * (spec-128 R9); undefined when there is none. */
+export function viewerOf(request: Request): string | undefined {
+  const first = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+  return first && first.length <= 64 ? first : undefined;
+}
+
 /** Run one share read: null -> 404 link_off, busy -> 429; the token never reaches a log. */
 export async function shareRead<T>(kind: string, read: () => Promise<T | null>): Promise<NextResponse> {
   try {

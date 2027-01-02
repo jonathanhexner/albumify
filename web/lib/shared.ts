@@ -40,10 +40,22 @@ export function savedName(photo: Pick<SharedPhoto, "n" | "taken_at">): string {
 
 type Fetch = typeof fetch;
 
+/** spec-128 R9 (spec-123 F1): who is asking, for the service's miss limit. The site's server sends the viewer's
+ * address with the site key the service shares (`ALBUMIFY_SITE_KEY`, server side only); without a key, nothing. */
+export interface Forwarded {
+  siteKey?: string;
+  viewer?: string;
+}
+
+export function forwardedHeaders(fwd: Forwarded): Record<string, string> {
+  return fwd.siteKey && fwd.viewer ? { "X-Albumify-Site-Key": fwd.siteKey, "X-Albumify-Viewer": fwd.viewer } : {};
+}
+
 export class LiveShared implements SharedSource {
   constructor(
     private readonly baseUrl: string,
     private readonly fetcher: Fetch = fetch,
+    private readonly forwarded: Forwarded = {},
   ) {}
 
   album(token: string): Promise<SharedAlbum | null> {
@@ -58,7 +70,8 @@ export class LiveShared implements SharedSource {
     if (!wellFormed((body as { token: string }).token)) return null;
     const response = await this.fetcher(`${this.baseUrl}${route}`, {
       method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },   // never an Authorization
+      // never an Authorization; the viewer's address only with the site key (spec-128 R9)
+      headers: { Accept: "application/json", "Content-Type": "application/json", ...forwardedHeaders(this.forwarded) },
       body: JSON.stringify(body),
       cache: "no-store",
     });
@@ -149,12 +162,12 @@ export class RecordedShared implements SharedSource {
 
 /** The live service at `ALBUMIFY_API_URL`, or the tester's registry when `ALBUMIFY_FEED=recorded` (read here, not
  * through lib/feed: this module imports no feed). */
-export function sharedFromEnv(env: Record<string, string | undefined> = process.env): SharedSource {
+export function sharedFromEnv(env: Record<string, string | undefined> = process.env, viewer?: string): SharedSource {
   if (env.ALBUMIFY_FEED === "recorded") {
     const root = env.ALBUMIFY_RECORDED_DIR || path.join(process.cwd(), ".tester-data");
     return new RecordedShared(root, signerFromEnv(env));
   }
   const base = env.ALBUMIFY_API_URL;
   if (!base) throw new Error("ALBUMIFY_API_URL is not set (or set ALBUMIFY_FEED=recorded)");
-  return new LiveShared(base.replace(/\/$/, ""));
+  return new LiveShared(base.replace(/\/$/, ""), fetch, { siteKey: env.ALBUMIFY_SITE_KEY, viewer });
 }

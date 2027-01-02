@@ -12,6 +12,7 @@ from PIL import Image
 
 from sim_bench.control.local_renders import LocalRenders, LocalRendersInputs
 from sim_bench.serving.job_store import JobStore
+from sim_bench.storage.copy_names import CopyNames
 
 BOX = [40, 20, 80, 70]   # x1, y1, x2, y2 in the upright photo
 
@@ -65,13 +66,19 @@ def _centre(path):
     return img.getpixel((img.width // 2, img.height // 2))
 
 
+def display_name(store: JobStore, job_id: str, photo_id: str) -> str:
+    """The display copy's file name: ``CopyNames`` (spec-128 R11), never the photo's file name."""
+    return CopyNames(job_id, store.input_file_keys(job_id)).key("display", photo_id).split("/", 1)[1]
+
+
 class ut_LocalRenders:
 
     def test_every_photo_gets_a_display_copy(self, store):
         """spec-120 W6a (owner D4): every staged photo, not only the picks; the unreadable one is reported."""
         store.stage_inputs("j", [("d.jpg", _photo())], replace=False)   # staged, neither picked nor dropped
         res = LocalRenders(store).calc(LocalRendersInputs("j", ALBUM, BUNDLE))
-        assert sorted(p.name for p in store.paths("j").display_dir.iterdir()) == ["a.jpg", "b.jpg", "d.jpg"]
+        assert sorted(p.name for p in store.paths("j").display_dir.iterdir()) == sorted(
+            display_name(store, "j", pid) for pid in ("a", "b", "d"))
         assert res.n_displays == 3 and res.unreadable_photos == ["c"]
 
     def test_display_copy_has_no_gps(self, tmp_path):
@@ -79,7 +86,7 @@ class ut_LocalRenders:
         s = JobStore(tmp_path / "jobs")
         s.stage_inputs("j", [("g.jpg", _photo_with_gps())])
         LocalRenders(s).calc(LocalRendersInputs("j", {"picks": []}, {"faces": []}))
-        with Image.open(s.paths("j").display_dir / "g.jpg") as img:
+        with Image.open(s.paths("j").display_dir / display_name(s, "j", "g")) as img:
             ex = img.getexif()
             assert 0x8825 not in ex and dict(ex.get_ifd(0x8825)) == {}
             assert ex[274] == 6 and ex[0x0132] == TAKEN and ex.get_ifd(0x8769)[0x9003] == TAKEN
@@ -96,7 +103,7 @@ class ut_LocalRenders:
                                                        {"faces": [{"face_id": 0, "photo_id": "g", "bbox": BOX}]}))
         monkeypatch.undo()
         assert (res.n_displays, res.n_crops, res.unreadable_photos) == (1, 1, [])
-        with Image.open(s.paths("j").display_dir / "g.jpg") as img:
+        with Image.open(s.paths("j").display_dir / display_name(s, "j", "g")) as img:
             assert "exif" not in img.info
         assert (s.paths("j").faces_dir / "0.jpg").is_file()
 

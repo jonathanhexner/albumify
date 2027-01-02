@@ -54,6 +54,7 @@ from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import QUEUED
 from sim_bench.control.models import Account
 from sim_bench.public_api.accounts import AccountRepo, NotInvited
+from sim_bench.public_api.api_hardening import AccountThrottle, docs_urls, install_api_hardening
 from sim_bench.public_api.album_repo import PublicAlbumRepo
 from sim_bench.public_api.auth import AuthError, AuthVerifier, bearer_token
 from sim_bench.public_api.deleter import AlbumDeleter
@@ -100,7 +101,7 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
     so the app starts without R2). ``albums``: the read repository; ``links``: the store that signs photo links
     (R2 under ``jobs/``); ``deleter``: delete and restore of albums and the account (W6c)."""
     limits = limits or load_limits()
-    app = FastAPI(title="Albumify public API", version="1")
+    app = FastAPI(title="Albumify public API", version="1", **docs_urls())     # spec-128 R8: docs off live
     app.state.verifier = verifier or AuthVerifier(os.environ["CLERK_ISSUER"])
     app.state.accounts = accounts or AccountRepo(ControlDB())
     app.state.uploads = uploads
@@ -116,10 +117,12 @@ def create_app(verifier: Optional[AuthVerifier] = None, accounts: Optional[Accou
     app.state.links = links                  # R2 needs R2_*: made on first use, under app.state.lazy_lock
     app.state.lazy_lock = threading.Lock()
     app.state.clock = clock
+    app.state.throttle = AccountThrottle(limits.account_requests_per_minute)     # spec-128 R8
     # T6.3b: only the website's addresses may call the API from a browser (R11)
     app.add_middleware(CORSMiddleware, allow_origins=list(limits.site_origins),
                        allow_origin_regex=limits.site_origin_regex or None,
                        allow_headers=CORS_HEADERS, allow_methods=CORS_METHODS, max_age=limits.cors_max_age_s)
+    install_api_hardening(app)               # spec-128 R8: nosniff, no-store on /v1/, no referrer, no framing
     install_boundary_logging(app)            # every route: start, end, error, request id (gate v2 telemetry)
     install_error_codes(app)                 # every error answer: a machine code for the website (W0 T0.1)
 
@@ -388,12 +391,17 @@ def _signer(request: Request) -> Tuple[Signer, datetime]:
 
 
 def current_account(request: Request, authorization: Optional[str] = Header(default=None)) -> Account:
-    """The signed-in account: 401 without a valid token, 403 for an email not on the invite list."""
+    """The signed-in account: 401 without a valid token, 403 for an email not on the invite list, 429 over
+    ``account_requests_per_minute`` (spec-128 R8)."""
     try:
         claims = request.app.state.verifier.verify(bearer_token(authorization))
     except AuthError as e:
         raise Refusal(401, "sign_in_again", str(e), headers={"WWW-Authenticate": "Bearer"})
     try:
-        return request.app.state.accounts.get_or_create(claims)
+        account = request.app.state.accounts.get_or_create(claims)
     except NotInvited:
         raise Refusal(403, "waiting_list", "on the waiting list: signup is invite-only for now")
+    if not request.app.state.throttle.allow(account.id):                      # spec-128 R8
+        raise Refusal(429, "too_many_requests", "too many requests just now; wait a minute",
+                      headers={"Retry-After": str(int(AccountThrottle.WINDOW_S))})
+    return account

@@ -102,6 +102,10 @@ class ObjectStore(ABC):
         """Size in bytes of every object under ``prefix`` (one listing, no per-object request)."""
         raise NotImplementedError
 
+    def delete(self, key: str) -> None:
+        """Delete one object (a missing one is no error); spec-128 R11 renames copies with it."""
+        raise NotImplementedError
+
     def presigned_put(self, key: str, size: int, content_type: str, expires_s: int = 3600) -> str:
         """A URL the browser PUTs exactly ``size`` bytes of ``content_type`` to (spec-120 R5). R2 only."""
         raise NotImplementedError("signed upload URLs need the R2 store")
@@ -171,6 +175,9 @@ class LocalObjectStore(ObjectStore):
 
     def sizes(self, prefix: str) -> Dict[str, int]:
         return {k: (self.root / k).stat().st_size for k in self.list(prefix)}
+
+    def delete(self, key: str) -> None:
+        self._path(key).unlink(missing_ok=True)
 
     def delete_prefix(self, prefix: str) -> int:
         """Delete every file under ``prefix`` (a folder prefix, ending in ``/``); returns how many."""
@@ -258,6 +265,9 @@ class R2ObjectStore(ObjectStore):
         for page in self._s3.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=full):
             out += [o["Key"][len(self._base):] for o in page.get("Contents", [])]
         return sorted(out)
+
+    def delete(self, key: str) -> None:
+        self._s3.delete_object(Bucket=self.bucket, Key=self._base + check_key(key))
 
     def delete_prefix(self, prefix: str) -> int:
         if not prefix.endswith("/"):

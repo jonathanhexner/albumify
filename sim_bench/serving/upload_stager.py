@@ -5,7 +5,8 @@
                                         768 px copy with EXIF into the shared input store (by content: a photo
                                         staged before is not redone), and the manifest the worker needs
                                         and (W6a) a 2048 px view copy without the location into the job store
-                                        ``jobs/<job_id>/view/<photo>.jpg``, from the same decode
+                                        ``jobs/<job_id>/view/<name>.jpg`` (``CopyNames``: no file name in it,
+                                        spec-128 R11), from the same decode
     launch_upload_job(...)              the Modal step around it: stage, mark the job running, start the GPU run
                                         and put its call id on the job (the watchdog follows it from there)
 
@@ -20,6 +21,10 @@ SIGHTING-172: the originals are read (GET + decode + both copies) by ``READ_WORK
 many ahead of the file being accepted; files are accepted one at a time in upload order, so photo ids, duplicates
 and skips are exactly as before. A photo whose 768 px input is already staged is decoded at reduced size for its
 view copy (:func:`draft_for`, JPEG); the 768 px input always comes from a full decode, byte for byte as before.
+
+spec-128 R3: a photo over ``max_pixels`` is skipped ("too many pixels", PIL's decompression-bomb refusal included),
+and every decode holds its pixels in one :class:`PixelBudget`, so the read workers together never decode more than
+``budget_pixels`` at once (a 4 GB staging container, spec-106 AC5).
 """
 from __future__ import annotations
 
@@ -27,12 +32,18 @@ import logging
 import re
 from collections import Counter, deque
 from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple, TypeVar
 
+from PIL import Image
+
 from sim_bench.serving.input_store import InputStore
+from sim_bench.serving.job_store import INPUTS_PREFIX
+from sim_bench.serving.pixel_budget import PixelBudget
 from sim_bench.serving.staging import ANALYSIS_EDGE, DETAIL_EDGE, downsample_image, draft_for, open_photo
+from sim_bench.storage.copy_names import CopyNames
 from sim_bench.storage.object_store import (MAX_QUEUED_UPLOADS, READ_WORKERS, UPLOAD_WORKERS, VIEW_DIR, ObjectStore,
                                             job_key)
 from sim_bench.utils.boundary_log import log_boundary
@@ -40,7 +51,7 @@ from sim_bench.utils.boundary_log import log_boundary
 logger = logging.getLogger(__name__)
 
 __all__ = ["StageInputs", "StageResult", "UploadStager", "launch_upload_job", "photo_stem", "unused_stem",
-           "NoReadablePhoto"]
+           "NoReadablePhoto", "TooManyPixels"]
 
 
 
@@ -51,6 +62,15 @@ class NoReadablePhoto(ValueError):
         super().__init__("none of the uploaded files is a readable photo")
 
 
+class TooManyPixels(ValueError):
+    """A photo with more pixels than the stager decodes (spec-128 R3); skipped, with this as its reason."""
+
+    def __init__(self, pixels: Optional[int], limit: int):
+        shown = f"{pixels / 1e6:.0f} MP, " if pixels else ""
+        super().__init__(f"too many pixels ({shown}the limit is {limit / 1e6:.0f} MP)")
+
+
+_PIL_LIMIT = 2 * (Image.MAX_IMAGE_PIXELS or 0) or 178_956_970     # PIL refuses an image past twice its limit
 _UNSAFE = re.compile(r"[^\w\-. ()]+", re.UNICODE)
 
 
@@ -146,14 +166,20 @@ class _Staged:
 class UploadStager:
     def __init__(self, uploads: ObjectStore, inputs: InputStore, *, view_edge: int,
                  views: Optional[ObjectStore] = None, max_queued: int = MAX_QUEUED_UPLOADS,
-                 read_workers: int = READ_WORKERS, detail: bool = False):
+                 read_workers: int = READ_WORKERS, detail: bool = False, max_pixels: Optional[int] = None,
+                 budget_pixels: Optional[int] = None):
         """``uploads``: the R2 store under ``uploads/``; ``inputs``: the shared input store (Modal Volume);
         ``view_edge``: the view copies' longest edge (``Limits.view_edge``, ``configs/public.yaml``); ``views``: the
         job store (R2 under ``jobs/``) for the view copies, None = none written (owner runs, older callers);
         ``max_queued``: view copies waiting for their upload at most (memory bound); ``read_workers``: originals
-        read and decoded at once (SIGHTING-172); ``detail``: also stage the 1536 px detail copy (spec-127 R1)."""
+        read and decoded at once (SIGHTING-172); ``detail``: also stage the 1536 px detail copy (spec-127 R1);
+        ``max_pixels``: a photo with more is skipped (``Limits.max_megapixels``; None = PIL's own limit);
+        ``budget_pixels``: at most this many pixels decoded at once by all read workers (``Limits.staging_megapixels``;
+        None = no bound) (spec-128 R3)."""
         self.uploads, self.inputs, self.views, self.detail = uploads, inputs, views, detail
         self.view_edge, self.max_queued, self.read_workers = view_edge, max_queued, read_workers
+        self.max_pixels = max_pixels
+        self.budget = PixelBudget(budget_pixels) if budget_pixels else None
 
     def calc(self, inputs: StageInputs) -> StageResult:
         with log_boundary("job stage_upload", inputs.job_id):
@@ -188,8 +214,9 @@ class UploadStager:
         if one.view is not None:
             if len(batch.pending) >= self.max_queued:     # R2 slower than decoding: wait, keep memory bounded
                 batch.pending.pop(0).result()
-            batch.pending.append(batch.puts.submit(self.views.put,
-                                                   job_key(batch.job_id, f"{VIEW_DIR}/{one.stem}.jpg"), one.view))
+            # spec-128 R11: named from the album and the staged key, never the file name (the loader finds it)
+            name = CopyNames(batch.job_id, {one.stem: INPUTS_PREFIX + one.key}).key(VIEW_DIR, one.stem)
+            batch.pending.append(batch.puts.submit(self.views.put, job_key(batch.job_id, name), one.view))
             batch.n_views += 1
         batch.keys.append(one.key)
         batch.originals[one.key] = f["name"]
@@ -208,6 +235,9 @@ class UploadStager:
             need_input = not self.inputs.has(key)
             need_detail = self.detail and not self.inputs.has(self.inputs.detail_key(key))
             size, staged, view, detail = self._copies(data, need_input=need_input, need_detail=need_detail)
+        except (TooManyPixels, Image.DecompressionBombError) as e:      # spec-128 R3: said as what it is
+            why = e if isinstance(e, TooManyPixels) else TooManyPixels(None, self.max_pixels or _PIL_LIMIT)
+            return _Read(f, data, stem, key, why=str(why))
         except Exception as e:           # not a photo PIL can read: skipped by _take, never sinks the job
             return _Read(f, data, stem, key, why=f"not a readable photo ({type(e).__name__})")
         return _Read(f, data, stem, key, size=size, staged=staged, view=view, detail=detail)
@@ -219,16 +249,29 @@ class UploadStager:
         comes from a reduced decode (SIGHTING-172)."""
         with open_photo(data) as img:
             size = [int(img.size[0]), int(img.size[1])]
-            if need_input or need_detail:
-                staged = downsample_image(img, ANALYSIS_EDGE) if need_input else None
-                detail = downsample_image(img, DETAIL_EDGE) if need_detail else None
-                view = downsample_image(img, self.view_edge, drop_gps=True) if self.views is not None else None
-                return size, staged, view, detail
-            if self.views is None:
-                img.load()               # still check it is a readable photo, as the full decode did
-                return size, None, None, None
-            full = draft_for(img, self.view_edge)
-            return size, None, downsample_image(img, self.view_edge, drop_gps=True, full_size=full), None
+            pixels = size[0] * size[1]
+            if self.max_pixels is not None and pixels > self.max_pixels:
+                raise TooManyPixels(pixels, self.max_pixels)
+            with self._holding(pixels):
+                return self._decoded(img, size, need_input, need_detail)
+
+    def _holding(self, pixels: int):
+        """The budget's hold for one decode, or nothing when the stager has no budget."""
+        return self.budget.hold(pixels) if self.budget is not None else nullcontext()
+
+    def _decoded(self, img: "Image.Image", size: List[int], need_input: bool, need_detail: bool) -> Tuple[
+            List[int], Optional[bytes], Optional[bytes], Optional[bytes]]:
+        """:meth:`_copies` once the photo is open and its pixels are held."""
+        if need_input or need_detail:
+            staged = downsample_image(img, ANALYSIS_EDGE) if need_input else None
+            detail = downsample_image(img, DETAIL_EDGE) if need_detail else None
+            view = downsample_image(img, self.view_edge, drop_gps=True) if self.views is not None else None
+            return size, staged, view, detail
+        if self.views is None:
+            img.load()               # still check it is a readable photo, as the full decode did
+            return size, None, None, None
+        full = draft_for(img, self.view_edge)
+        return size, None, downsample_image(img, self.view_edge, drop_gps=True, full_size=full), None
 
     def _take(self, read: _Read, batch: _Batch) -> Optional[_Staged]:
         """Accept a read file in upload order: None (and a ``skipped`` entry) if it is missing, a second copy of a

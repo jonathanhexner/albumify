@@ -11,7 +11,7 @@ import openapi from "@/contract/openapi.json";
 import { ApiError } from "@/lib/errors";
 import { RecordedFeed } from "@/lib/recorded";
 import { ShareRegistry, shareRegistry } from "@/lib/share_registry";
-import { LiveShared, RecordedShared, SharedBusy, savedName } from "@/lib/shared";
+import { LiveShared, RecordedShared, SharedBusy, forwardedHeaders, savedName } from "@/lib/shared";
 import { LocalSigner } from "@/lib/signer";
 import { tokenOf } from "@/components/SharedAlbum";
 
@@ -91,6 +91,22 @@ describe("LiveShared (R2, R7)", () => {
     const { source, sent } = live(200);
     expect(await source.album("bad token!")).toBeNull();
     expect(sent).toEqual([]);
+  });
+});
+
+describe("the viewer's address goes only with the site key (spec-128 R9)", () => {
+  it("sends both headers with a key and an address, neither without the key", async () => {
+    expect(forwardedHeaders({ siteKey: "k", viewer: "203.0.113.9" }))
+      .toEqual({ "X-Albumify-Site-Key": "k", "X-Albumify-Viewer": "203.0.113.9" });
+    expect(forwardedHeaders({ viewer: "203.0.113.9" })).toEqual({});
+    expect(forwardedHeaders({ siteKey: "k" })).toEqual({});
+    const sent: Sent[] = [];
+    const fetcher = (async (url: string, init: RequestInit) => {
+      sent.push({ url, init });
+      return new Response("{}", { status: 200 });
+    }) as unknown as typeof fetch;
+    await new LiveShared("https://api.test", fetcher, { siteKey: "k", viewer: "203.0.113.9" }).album(TOKEN);
+    expect(sent[0].init.headers).toMatchObject({ "X-Albumify-Viewer": "203.0.113.9" });
   });
 });
 

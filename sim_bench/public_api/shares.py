@@ -28,6 +28,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Callable, List, Optional, Sequence, Tuple
 
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 
 from sim_bench.control.db import ControlDB
 from sim_bench.control.jobs import FAILED, SUCCEEDED
@@ -141,12 +142,28 @@ class ShareLinks:
 
     def put(self, account: Account, job_id: str, settings: ShareSettings) -> Optional[ShareState]:
         """Make or change the album's link; None if the album is not the account's. ``ShareRefused`` when the album
-        is not finished or a setting is not offered; ``AccountDeleted`` for a deleted account."""
+        is not finished or a setting is not offered; ``AccountDeleted`` for a deleted account. Two first PUTs at once
+        (spec-128 R10, spec-123 F2): the one that loses the insert changes the winner's link instead of failing."""
         AccountRepo.require_active(account)
         self._check(settings)
+        try:
+            written = self._write(account.id, job_id, settings)
+        except IntegrityError:               # the other request made the link first: change that one
+            logger.info("share link for album %s made by a request at the same moment; changing it", job_id)
+            written = self._write(account.id, job_id, settings)
+        if written is None:
+            return None
+        state, made = written
+        logger.info("share link %s for album %s (link %s, Best %d, %d hidden, people %s, expires %s)",
+                    "made" if made else "changed", job_id, token_tag(state.token), state.best, len(state.hidden),
+                    state.people, state.expires_at.date().isoformat() if state.expires_at else "never")
+        return state
+
+    def _write(self, account_id: str, job_id: str, settings: ShareSettings) -> Optional[Tuple[ShareState, bool]]:
+        """One transaction: (the link as written, made now?); None if the album is not the account's."""
         now = self._clock()
         with self.db.session() as s:
-            job = s.execute(self._own_job(account.id).where(Job.id == job_id)).first()
+            job = s.execute(self._own_job(account_id).where(Job.id == job_id)).first()
             if job is None:
                 return None
             self._require_finished(job.status)
@@ -161,11 +178,7 @@ class ShareLinks:
                 days = settings.expires_in_days
                 link.expires_at = now + timedelta(days=days) if days else None
             s.flush()
-            state = self._state(link)
-        logger.info("share link %s for album %s (link %s, Best %d, %d hidden, people %s, expires %s)",
-                    "made" if made else "changed", job_id, token_tag(state.token), state.best, len(hidden),
-                    state.people, state.expires_at.date().isoformat() if state.expires_at else "never")
-        return state
+            return self._state(link), made
 
     @staticmethod
     def _require_finished(status: str) -> None:

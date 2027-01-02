@@ -400,9 +400,11 @@ def fetch_album(job_id: str) -> dict:
 # Light image: no models, no torch. Both need the albumify-cloud secret (DATABASE_URL, R2_*).
 # ---------------------------------------------------------------------------------------------
 
+# spec-128 R12: the light images decode uploaded files, so they carry Pillow 13 / pillow-heif 1.9 (pip-audit: Pillow
+# 11.3 had 77 advisories, 13.0 one, in ImageMath, never used); the GPU image reads only our own 768 px JPEGs.
 upload_image = (
     modal.Image.debian_slim(python_version="3.11")
-    .pip_install("pillow==11.3.0", "pillow-heif==1.2.1", "SQLAlchemy==2.0.46", "psycopg[binary]==3.3.8",
+    .pip_install("pillow==13.0.0", "pillow-heif==1.9.0", "SQLAlchemy==2.0.46", "psycopg[binary]==3.3.8",
                  "boto3==1.43.0", "psutil", "pyyaml", "python-dotenv")
     .add_local_dir("configs", remote_path="/root/configs")
     .add_local_python_source("sim_bench", "face_cluster", "geo_cluster")
@@ -432,8 +434,11 @@ def stage_upload(job_id: str) -> str:
     db = ControlDB()
     r2 = R2ObjectStore.from_env()
     # W6a: the 2048 px view copies go to the job store (jobs/<job_id>/view/), made from the same decode
-    stager = UploadStager(r2.under("uploads/"), InputStore(INPUTS_DIR), view_edge=load_limits().view_edge,
-                          views=r2, detail=load_serving_config().detail_copies)
+    limits = load_limits()                   # spec-128 R3: giant photos skipped, decodes bounded in pixels
+    stager = UploadStager(r2.under("uploads/"), InputStore(INPUTS_DIR), view_edge=limits.view_edge,
+                          views=r2, detail=load_serving_config().detail_copies,
+                          max_pixels=int(limits.max_megapixels * 1e6),
+                          budget_pixels=int(limits.staging_megapixels * 1e6))
 
     def start(job_id, keys, spec, manifest, pipeline):
         inputs_vol.commit()                  # the GPU worker must see the photos before it starts
@@ -552,7 +557,7 @@ api_image = (
     modal.Image.debian_slim(python_version="3.11")
     .pip_install("fastapi==0.128.0", "pydantic==2.12.5", "PyJWT[crypto]==2.15.1", "SQLAlchemy==2.0.46",
                  "psycopg[binary]==3.3.8", "boto3==1.43.0", "pyyaml", "python-dotenv", "numpy==1.26.4",
-                 "opencv-python-headless==4.11.0.86", "pillow==11.3.0", "pillow-heif==1.2.1", "psutil",
+                 "opencv-python-headless==4.11.0.86", "pillow==13.0.0", "pillow-heif==1.9.0", "psutil",
                  "python-multipart")
     .add_local_dir("configs", remote_path="/root/configs")
     .add_local_python_source("sim_bench", "face_cluster", "geo_cluster")

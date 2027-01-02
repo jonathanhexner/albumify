@@ -67,7 +67,9 @@ class ut_ResultsLoader:
     def test_keys_point_at_the_job_files(self, env):
         env.loader.calc(LoadInputs("trip"))
         a = next(p for p in _rows(env.db, Photo) if p.photo_id == "a")
-        assert a.input_key == "input/a.jpg" and a.display_key == "display/a.jpg"
+        from sim_bench.storage.copy_names import CopyNames
+        named = CopyNames("trip", env.store.input_file_keys("trip")).key("display", "a")     # spec-128 R11
+        assert a.input_key == "input/a.jpg" and a.display_key == named
         f0 = next(f for f in _rows(env.db, Face) if f.face_id == 0)
         assert f0.crop_key == "faces/0.jpg" and f0.person_id == 3 and f0.photo_id == "a"
         assert (env.store.paths("trip").root / f0.crop_key).is_file()
@@ -78,6 +80,15 @@ class ut_ResultsLoader:
         env.loader.calc(LoadInputs("trip"))
         keys = {p.photo_id: p.view_key for p in _rows(env.db, Photo)}
         assert keys["a"] == "view/a.jpg" and all(v is None for k, v in keys.items() if k != "a")
+
+    def test_view_keys_named_without_the_file_name_are_found(self, env):
+        """spec-128 R11: staging names the view copy by ``CopyNames``; the loader finds it by the same rule."""
+        from sim_bench.storage.copy_names import CopyNames
+        key = CopyNames("trip", env.store.input_file_keys("trip")).key("view", "a")
+        env.store.objects.put(f"trip/{key}", _jpeg())
+        env.loader.calc(LoadInputs("trip"))
+        keys = {p.photo_id: p.view_key for p in _rows(env.db, Photo)}
+        assert keys["a"] == key and "a.jpg" not in key
 
     def test_reload_is_idempotent(self, env):
         first = env.loader.calc(LoadInputs("trip"))

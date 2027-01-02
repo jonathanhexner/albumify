@@ -5,6 +5,7 @@ Real image bytes made with PIL (JPEG with EXIF date + GPS, PNG, HEIC), the local
 from __future__ import annotations
 
 import io
+import re
 from datetime import datetime, timezone
 
 import pytest
@@ -18,6 +19,8 @@ from sim_bench.serving.staging import downsample, downsample_image, draft_for, o
 from sim_bench.serving.upload_stager import StageInputs, UploadStager, launch_upload_job, photo_stem
 from sim_bench.public_api.limits import load_limits
 from sim_bench.public_api.wording import load_wording
+from sim_bench.serving.job_store import INPUTS_PREFIX
+from sim_bench.storage.copy_names import CopyNames
 from sim_bench.storage.object_store import MAX_QUEUED_UPLOADS, READ_WORKERS, UPLOAD_WORKERS, LocalObjectStore
 
 NOW = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
@@ -66,6 +69,19 @@ def camera_exif() -> bytes:
     ex.get_ifd(0x8769)[0x9003] = TAKEN
     ex.get_ifd(0x8825)[2] = (48.0, 8.0, 30.0)
     return ex.tobytes()
+
+
+def view_of(res, job_id: str, stem: str) -> str:
+    """The store key of photo ``stem``'s view copy: named by ``CopyNames`` (spec-128 R11), never the file name."""
+    key = next(k for k in res.keys if k.split("/")[1].rsplit(".", 1)[0] == stem)
+    return f"{job_id}/" + CopyNames(job_id, {stem: INPUTS_PREFIX + key}).key("view", stem)
+
+
+def only_view(views, job_id: str) -> str:
+    """The one view copy of a one-photo job; its name holds no file name (spec-128 R11)."""
+    (key,) = views.list(f"{job_id}/view/")
+    assert re.fullmatch(rf"{job_id}/view/[0-9a-f]{{32}}\.jpg", key), key
+    return key
 
 
 class Upl:
@@ -135,14 +151,14 @@ class ut_ViewCopies:
         up = (Upl(tmp_path).add("IMG_4412.jpg", jpeg(4000, 3000, orientation=6)).add("small.jpg", jpeg(800, 600))
               .add("phone.HEIC", heic(3000, 4000, exif=camera_exif())))
         res = up.stage(views=views)
-        assert res.n_views == 3 and sorted(views.list("up-1/view/")) == [
-            "up-1/view/IMG_4412.jpg", "up-1/view/phone.jpg", "up-1/view/small.jpg"]
-        with Image.open(io.BytesIO(views.get("up-1/view/IMG_4412.jpg"))) as img:
+        assert res.n_views == 3 and sorted(views.list("up-1/view/")) == sorted(
+            view_of(res, "up-1", s) for s in ("IMG_4412", "phone", "small"))
+        with Image.open(io.BytesIO(views.get(view_of(res, "up-1", "IMG_4412")))) as img:
             assert img.format == "JPEG" and img.size == (2048, 1536)       # stored size; Orientation 6 kept
             _no_gps_kept_rest(img)
-        with Image.open(io.BytesIO(views.get("up-1/view/small.jpg"))) as img:
+        with Image.open(io.BytesIO(views.get(view_of(res, "up-1", "small")))) as img:
             assert img.size == (800, 600)                                   # never enlarged
-        with Image.open(io.BytesIO(views.get("up-1/view/phone.jpg"))) as img:
+        with Image.open(io.BytesIO(views.get(view_of(res, "up-1", "phone")))) as img:
             assert img.size == (1536, 2048)
             # HEIC: pillow-heif hands the pixels over already turned and reports Orientation 1 (the turn lives in
             # the HEIF container), so the copy is upright with Orientation 1, exactly like its 768 px input
@@ -161,13 +177,13 @@ class ut_ViewCopies:
         Upl(tmp_path, "up-1").add("a.jpg", data).stage()
         views = LocalObjectStore(tmp_path / "jobs")
         res = Upl(tmp_path, "up-2").add("a.jpg", data).stage(views=views)
-        assert res.n_new == 0 and views.list("up-2/view/") == ["up-2/view/a.jpg"]      # each job owns its copies
+        assert res.n_new == 0 and views.list("up-2/view/") == [view_of(res, "up-2", "a")]      # each job owns its copies
 
     def test_view_copies_use_the_de_duplicated_photo_id(self, tmp_path):
         views = LocalObjectStore(tmp_path / "jobs")
         up = Upl(tmp_path).add("IMG_0001.jpg", jpeg(colour=(1, 2, 3))).add("IMG_0001.jpg", jpeg(colour=(200, 2, 3)))
-        up.add("bad.jpg", b"not a photo").stage(views=views)
-        assert views.list("up-1/view/") == ["up-1/view/IMG_0001.jpg", "up-1/view/IMG_0001_2.jpg"]
+        res = up.add("bad.jpg", b"not a photo").stage(views=views)
+        assert sorted(views.list("up-1/view/")) == sorted(view_of(res, "up-1", s) for s in ("IMG_0001", "IMG_0001_2"))
 
     def test_an_uploaded_name_that_looks_de_duplicated_never_collides(self, tmp_path):
         """RULE-4: IMG_0001 three times beside an uploaded IMG_0001_2: four photo ids, four view copies."""
@@ -208,7 +224,7 @@ class ut_ViewCopies:
             res = up.stage(views=views)
         monkeypatch.undo()
         assert len(res.keys) == 1 and res.skipped == [] and res.n_views == 1
-        with Image.open(io.BytesIO(views.get("up-1/view/a.jpg"))) as img:
+        with Image.open(io.BytesIO(views.get(only_view(views, "up-1")))) as img:
             assert "exif" not in img.info
         with Image.open(up.inputs.path(res.keys[0])) as img:
             assert img.getexif().get_ifd(0x8825)[2] == (48.0, 8.0, 30.0)      # the input keeps its EXIF
@@ -225,7 +241,7 @@ class ut_ViewCopies:
         res = up.stage(views=views)
         monkeypatch.undo()
         assert res.n_views == 1 and res.skipped == []
-        with Image.open(io.BytesIO(views.get("up-1/view/a.jpg"))) as img:
+        with Image.open(io.BytesIO(views.get(only_view(views, "up-1")))) as img:
             assert img.size == (1536, 2048) and "exif" not in img.info
 
     def test_no_view_store_writes_none(self, tmp_path):
@@ -372,7 +388,7 @@ class ut_FasterStaging:
         views = LocalObjectStore(tmp_path / "jobs")
         res = Upl(tmp_path).add("a.jpg", data).stage(views=views)
         assert up_input(tmp_path, res).read_bytes() == _one_decode(data, 768)
-        assert views.get("up-1/view/a.jpg") == _one_decode(data, VIEW_EDGE, drop_gps=True)
+        assert views.get(only_view(views, "up-1")) == _one_decode(data, VIEW_EDGE, drop_gps=True)
 
     def test_a_big_jpeg_staged_before_gets_the_same_view_copy_from_a_smaller_decode(self, tmp_path):
         data = textured_jpeg(5000, 3750)
@@ -381,7 +397,7 @@ class ut_FasterStaging:
         res = Upl(tmp_path, "up-2").add("a.jpg", data).stage(views=views)
         assert res.n_new == 0 and res.sizes == {res.keys[0]: [5000, 3750]}
         old = Image.open(io.BytesIO(_one_decode(data, VIEW_EDGE, drop_gps=True)))
-        with Image.open(io.BytesIO(views.get("up-2/view/a.jpg"))) as new:
+        with Image.open(io.BytesIO(views.get(only_view(views, "up-2")))) as new:
             assert new.size == old.size == (2048, 1536)
             _no_gps_kept_rest(new)                              # Orientation 6, capture time kept, no location
             assert dict(new.getexif()) == dict(old.getexif())
@@ -407,7 +423,7 @@ class ut_FasterStaging:
         Upl(tmp_path, "up-1").add("a.heic", data).stage()
         views = LocalObjectStore(tmp_path / "jobs")
         Upl(tmp_path, "up-2").add("a.heic", data).stage(views=views)
-        assert views.get("up-2/view/a.jpg") == _one_decode(data, VIEW_EDGE, drop_gps=True)
+        assert views.get(only_view(views, "up-2")) == _one_decode(data, VIEW_EDGE, drop_gps=True)
 
     def test_a_smaller_decode_without_exif_is_still_turned_upright(self, tmp_path, monkeypatch):
         """RULE2-7 on the reduced decode: the turn swaps the copy's size as well."""
@@ -419,7 +435,7 @@ class ut_FasterStaging:
         monkeypatch.setattr(Image.Exif, "tobytes", broken)
         Upl(tmp_path, "up-2").add("a.jpg", data).stage(views=views)
         monkeypatch.undo()
-        with Image.open(io.BytesIO(views.get("up-2/view/a.jpg"))) as img:
+        with Image.open(io.BytesIO(views.get(only_view(views, "up-2")))) as img:
             assert img.size == (1536, 2048) and "exif" not in img.info
 
     def test_reads_run_in_parallel_and_results_keep_the_upload_order(self, tmp_path):

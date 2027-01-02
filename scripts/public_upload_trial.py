@@ -13,6 +13,10 @@ Needs DATABASE_URL (Neon) and R2_* from .env, and the deployed Modal apps (``alb
 
     .venv/Scripts/python scripts/public_upload_trial.py --src D:/Slovakia26 --n 50
 
+spec-128 R5: several ``--src`` folders share ``--n`` (the 1,000-photo trial: ``--src D:/Google_Germany D:/Slovakia26
+--n 1000``); photos are sent ``--senders`` at a time, as the website does; the end prints the wall time from the
+first PUT, the GPU run time and its estimated cost, and checks no copy is named after a file (R11).
+
 From a second worktree, run it against that worktree's code and the main checkout's .env:
     PYTHONPATH=<worktree> ALBUMIFY_ENV_FILE=D:/sim-bench/.env <venv python> scripts/public_upload_trial.py ...
 """
@@ -33,11 +37,12 @@ PROBE_SUB, PROBE_EMAIL = "probe_w4_trial", "probe-w4@albumify.invalid"
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", required=True, type=Path)
+    ap.add_argument("--src", required=True, type=Path, nargs="+", help="one or more photo folders (spec-128 R5)")
     ap.add_argument("--n", type=int, default=50)
     ap.add_argument("--start", type=int, default=0,
                     help="skip the first photos of --src (photos not staged before: SIGHTING-172 measurements)")
     ap.add_argument("--timeout-min", type=float, default=45)
+    ap.add_argument("--senders", type=int, default=6, help="photos sent at once (the website sends 6)")
     ap.add_argument("--probe", default=PROBE_SUB,
                     help="probe account id (its email is <probe>@albumify.invalid); another one once a probe has used "
                          "its month's albums")
@@ -52,7 +57,7 @@ def main() -> int:
     if db.is_sqlite:
         logger.error("DATABASE_URL is not Neon; the Modal workers could not see this job")
         return 2
-    account_id, job_id = upload(db, a.src, a.n, _probe(a.probe), start=a.start)
+    account_id, job_id = upload(db, a.src, a.n, _probe(a.probe), start=a.start, senders=a.senders)
     return wait(db, account_id, job_id, a.timeout_min)
 
 
@@ -61,8 +66,11 @@ def _probe(sub: str) -> tuple:
     return (PROBE_SUB, PROBE_EMAIL) if sub == PROBE_SUB else (sub, f"{sub.replace('_', '-')}@albumify.invalid")
 
 
-def upload(db, src: Path, n: int, probe: tuple = (PROBE_SUB, PROBE_EMAIL), start: int = 0) -> tuple:
-    """The probe account uploads ``n`` photos of ``src`` through the real service and R2; (account id, job id)."""
+def upload(db, src, n: int, probe: tuple = (PROBE_SUB, PROBE_EMAIL), start: int = 0, senders: int = 6) -> tuple:
+    """The probe account uploads ``n`` photos of ``src`` (a folder or several, sharing ``n``) through the real
+    service and R2; (account id, job id)."""
+    from concurrent.futures import ThreadPoolExecutor
+
     from sim_bench.public_api.accounts import AccountRepo
     from sim_bench.public_api.auth import Claims
     from sim_bench.public_api.uploads import FileIn, UploadService
@@ -72,24 +80,38 @@ def upload(db, src: Path, n: int, probe: tuple = (PROBE_SUB, PROBE_EMAIL), start
 
     accounts = AccountRepo(db)
     probe_sub, probe_email = probe
+    if not probe_email.endswith("@albumify.invalid"):
+        raise SystemExit("only probe accounts (@albumify.invalid) may run this trial")
     accounts.invite(probe_email)
     account = accounts.record_consent(accounts.get_or_create(Claims(probe_sub, probe_email)).id)
-    photos = select_images(src, start, n)
+    photos = _chosen(select_images, [Path(s) for s in ([src] if isinstance(src, (str, Path)) else src)], start, n)
     uploads = UploadService(db, R2ObjectStore.from_env().under("uploads/"), kick=ModalQueueKick())
     ticket = uploads.create(account, [FileIn(p.name, p.stat().st_size) for p in photos])
-    logger.info("upload %s: %d photos, %.0f MB; estimate %s, upload %.1f min, processing %.1f min",
+    logger.info("upload %s: %d photos, %.0f MB; estimate %s, upload %.1f min, processing %.1f min, $%.2f",
                 ticket.upload_id, ticket.n_photos, ticket.total_bytes / 1e6, ticket.estimate.runner,
-                ticket.estimate.upload_minutes, ticket.estimate.processing_minutes)
+                ticket.estimate.upload_minutes, ticket.estimate.processing_minutes, ticket.estimate.dollars)
     t0 = time.time()
-    by_name = {p.name: p for p in photos}
-    for f in ticket.files:
-        r = requests.put(f.url, data=by_name[f.name].read_bytes(), headers={"Content-Type": f.content_type},
-                         timeout=300)
+
+    def send(pair):
+        f, path = pair
+        r = requests.put(f.url, data=path.read_bytes(), headers={"Content-Type": f.content_type}, timeout=300)
         r.raise_for_status()
+
+    with ThreadPoolExecutor(max_workers=max(1, senders)) as pool:     # the ticket's files are in the photos' order
+        list(pool.map(send, zip(ticket.files, photos)))
     logger.info("uploaded in %.0f s", time.time() - t0)
     job_id = uploads.complete(account, ticket.upload_id)
     logger.info("job %s queued, queue kicked; waiting for watch_queue", job_id)
     return account.id, job_id
+
+
+def _chosen(select, sources, start: int, n: int) -> list:
+    """``n`` photos split evenly over ``sources`` (the first ones take the remainder), each from ``start``."""
+    share, extra = divmod(n, len(sources))
+    out = []
+    for i, src in enumerate(sources):
+        out.extend(select(src, start, share + (1 if i < extra else 0)))
+    return out
 
 
 def wait(db, account_id: str, job_id: str, timeout_min: float) -> int:
@@ -142,10 +164,18 @@ def read_back(db, account_id: str, job_id: str) -> bool:
                 n_display, n_view, len(people))
     logger.info("run_steps: %d rows, %s", len(steps),
                 ", ".join(f"{n} {s}" for s, n in _count(r.status for r in steps).items()))
-    ok = all([album, getattr(album, "n_picks", None), best, every, people, n_display == n_view == len(every)])
+    named = _named_after_files(every)
+    logger.info("copies named after a file: %d of %d (spec-128 R11: 0)", len(named), len(every))
+    ok = all([album, getattr(album, "n_picks", None), best, every, people, n_display == n_view == len(every),
+              not named])
     if not ok:
         logger.error("the album does not read back through the public API (or a photo lacks a display / view copy)")
     return ok
+
+
+def _named_after_files(photos) -> list:
+    """Photo ids whose display or view copy is stored under a name holding the photo id (spec-128 R11: none)."""
+    return [p.photo_id for p in photos if any(p.photo_id in (k or "") for k in (p.view_key, p.display_key))]
 
 
 def _photos(view) -> list:

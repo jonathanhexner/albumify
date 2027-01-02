@@ -4,7 +4,7 @@ The worker returns results only (``album.json``, ``run.json``, ``results/``); pi
 already holds every photo at 768 px (the input store), and the results bundle carries each face's box, so it
 cuts what the app shows itself:
 
-    display/<photo>.jpg   every staged photo (spec-120 W6a, owner D4), re-encoded from the staged input without the
+    display/<name>.jpg    (``CopyNames``: no file name in it, spec-128 R11) every staged photo (spec-120 W6a, owner D4), re-encoded from the staged input without the
                           location (GPS block); Orientation and capture time kept (browsers apply the orientation)
     faces/<face_id>.jpg   the face box plus a margin, cut from the photo read upright
 
@@ -28,6 +28,7 @@ from PIL import Image, ImageOps
 
 from sim_bench.serving.job_store import JobStore
 from sim_bench.serving.staging import ANALYSIS_EDGE, downsample_image
+from sim_bench.storage.copy_names import CopyNames
 from sim_bench.storage.object_store import DISPLAY_DIR, FACES_DIR, UPLOAD_WORKERS, job_key
 
 logger = logging.getLogger(__name__)
@@ -80,6 +81,7 @@ class _Run:
     res: LocalRendersResult
     uploads: ThreadPoolExecutor
     pending: list
+    names: CopyNames
 
     def face_key(self, face: Dict) -> str:
         return job_key(self.job_id, f"{FACES_DIR}/{int(face['face_id'])}.jpg")
@@ -102,7 +104,8 @@ class LocalRenders:
         # one listing each
         present = set(objects.list(f"{job_id}/{DISPLAY_DIR}/")) | set(objects.list(f"{job_id}/{FACES_DIR}/"))
         with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="upload") as uploads:
-            run = _Run(inputs=inputs, job_id=job_id, present=present, res=res, uploads=uploads, pending=[])
+            run = _Run(inputs=inputs, job_id=job_id, present=present, res=res, uploads=uploads, pending=[],
+                       names=CopyNames(job_id, self._store.input_file_keys(job_id)))
             self._render_all(run, sources)
             for done in run.pending:
                 done.result()            # the first failed upload fails the load, as before
@@ -124,8 +127,9 @@ class LocalRenders:
 
     def _render_photo(self, run: "_Run", photo_id: str, src: Path, faces: List[Dict]) -> None:
         """One photo's display (if missing) and its missing face crops, from one decode."""
-        display_key = job_key(run.job_id, f"{DISPLAY_DIR}/{src.name}")
-        need_display = display_key not in run.present
+        display_key = job_key(run.job_id, run.names.key(DISPLAY_DIR, photo_id))     # spec-128 R11
+        older = job_key(run.job_id, f"{DISPLAY_DIR}/{src.name}")                    # made before the change
+        need_display = display_key not in run.present and older not in run.present
         if not need_display:
             run.res.n_kept += 1
         todo = [f for f in faces if run.face_key(f) not in run.present]

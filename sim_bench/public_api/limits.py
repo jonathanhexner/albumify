@@ -96,6 +96,12 @@ class Limits:
     share_window_s: float = 60
     share_reads_per_window: int = 120
     share_misses_per_window: int = 20
+    # spec-128 R3: a photo over max_megapixels is skipped at staging ("too many pixels"); the read workers decode at
+    # most staging_megapixels at once (a 4 GB container, spec-106 AC5). R8: requests one signed-in account may make
+    # a minute (429 after), in memory per API container
+    max_megapixels: float = 180
+    staging_megapixels: float = 400
+    account_requests_per_minute: int = 300
 
     def __post_init__(self):
         object.__setattr__(self, "types", tuple(self.types))
@@ -140,6 +146,8 @@ _CHECKS = (
      or lim.share_window_s <= 0 or any(d < 1 for d in lim.share_expiry_days),
      lambda lim: "share_link_minutes, share_reads_per_window, share_misses_per_window, share_window_s and every "
                  "share_expiry_days must be positive"),
+    (lambda lim: min(lim.max_megapixels, lim.staging_megapixels, lim.account_requests_per_minute) <= 0,
+     lambda lim: "max_megapixels, staging_megapixels and account_requests_per_minute must be positive"),
     (lambda lim: lim.restore_days < 1, lambda lim: f"restore_days must be >= 1, got {lim.restore_days}"),
     (lambda lim: lim.max_merge < 1, lambda lim: f"max_merge must be >= 1, got {lim.max_merge}"),
     (lambda lim: lim.best_default not in lim.best_sizes,
