@@ -8,6 +8,7 @@ import { UploadScreen } from "@/components/upload/UploadScreen";
 import { forError, t } from "@/lib/copy";
 import { feedKind } from "@/lib/feed";
 import { usageLine } from "@/lib/numbers";
+import { requireConsent } from "@/lib/consent_gate";
 import { serverFeed } from "@/lib/server_feed";
 import { SIMULATED_MBPS } from "@/lib/transport";
 
@@ -23,6 +24,7 @@ function simulatedSpeed(): number | null {
 
 export default async function UploadPage() {
   const feed = serverFeed();
+  await requireConsent("/upload");   // R3: no upload before face grouping and the beta terms are agreed
   // no limits = nothing can be checked first, so the screen says so instead of offering an upload (R4)
   const [limits, me] = await Promise.all([
     feed.limits().then((value) => ({ value, error: null }), (error: unknown) => ({ value: null, error })),

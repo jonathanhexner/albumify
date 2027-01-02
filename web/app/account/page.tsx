@@ -1,8 +1,10 @@
 /** Account (spec-122 R12, basics): this month's usage in the same numbers as every screen, the developer view
- * switch, face grouping as recorded, and sign out (a placeholder until sign-in is switched on). */
+ * switch, face grouping as recorded with its withdraw button (R3), and sign out (a placeholder until sign-in is
+ * switched on). */
 import { cookies } from "next/headers";
 import Link from "next/link";
 
+import { withdrawFaces } from "@/app/account/actions";
 import { DevSwitch } from "@/components/DevSwitch";
 import { Icon } from "@/components/Icon";
 import { clerkEnabled } from "@/components/SignIn";
@@ -11,7 +13,7 @@ import { t } from "@/lib/copy";
 import { DEV_COOKIE, devViewOn } from "@/lib/dev_view";
 import { count, formatDay } from "@/lib/numbers";
 import { serverFeed } from "@/lib/server_feed";
-import type { Usage } from "@/lib/types";
+import type { Me, Usage } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: t("account.title") };
@@ -42,8 +44,35 @@ function UsageCard({ usage }: { usage: Usage }) {
   );
 }
 
-export default async function AccountPage() {
-  const [me, jar] = await Promise.all([serverFeed().me(), cookies()]);
+/** Face grouping as recorded (R3). TODO(owner decision F12 / choice C2): what withdrawing does to albums already
+ * made is not decided; the note says what the service does today and must change with the decision. */
+function FacesCard({ me, notice }: { me: Me; notice: string | null }) {
+  const on = me.face_consent && me.face_consent_at;
+  return (
+    <section className="panel" aria-labelledby="faces-title" data-testid="account-faces">
+      <h2 id="faces-title" className="display">{t("account.faces")}</h2>
+      <p>{on ? t("account.facesOn", { date: formatDay(me.face_consent_at!) }) : t("account.facesOff")}</p>
+      {me.terms_accepted_at ? <p className="muted small">{t("account.terms", { date: formatDay(me.terms_accepted_at) })}</p> : null}
+      {notice ? <p className="note" role="status">{notice}</p> : null}
+      {on ? (
+        <form action={withdrawFaces}>
+          <p className="muted small">{t("account.withdrawNote")}</p>
+          <button type="submit" className="tap outline">{t("account.withdraw")}</button>
+        </form>
+      ) : <Link className="tap outline" href="/welcome?next=%2Faccount">{t("account.agreeAgain")}</Link>}
+    </section>
+  );
+}
+
+type Search = Promise<{ withdrawn?: string; failed?: string }>;
+
+function notice(search: Awaited<Search>): string | null {
+  if (search.failed) return t("welcome.failed");
+  return search.withdrawn ? t("account.withdrawn") : null;
+}
+
+export default async function AccountPage({ searchParams }: { searchParams: Search }) {
+  const [me, jar, search] = await Promise.all([serverFeed().me(), cookies(), searchParams]);
   return (
     <>
       <TesterRibbon />
@@ -55,10 +84,7 @@ export default async function AccountPage() {
         <section className="panel">
           <DevSwitch initial={devViewOn(jar.get(DEV_COOKIE)?.value)} />
         </section>
-        <section className="panel">
-          <h2 className="display">{t("account.faces")}</h2>
-          <p>{me.face_consent && me.face_consent_at ? t("account.facesOn", { date: formatDay(me.face_consent_at) }) : t("account.facesOff")}</p>
-        </section>
+        <FacesCard me={me} notice={notice(search)} />
         <section className="panel">
           <button type="button" className="tap outline" disabled={!clerkEnabled()} data-testid="sign-out">{t("account.signOut")}</button>
           {clerkEnabled() ? null : <p className="muted small">{t("account.signOutSoon")}</p>}

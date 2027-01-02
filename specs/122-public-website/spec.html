@@ -352,21 +352,26 @@ curl of every tester address answers 401 or the Vercel login</td>
 </tr>
 <tr>
 <td>R2</td>
-<td>○ planned</td>
+<td>● done (text awaits owner approval)</td>
 <td>Before sign-in: landing (3 steps, example albums), How it works, and
 a privacy page reachable from every page: what is kept and for how long,
 where faces are processed, friends and children in photos, consent date,
 that a shared link shows photos to anyone who has it</td>
-<td><code>web/tests/e2e/public_pages.spec.ts</code></td>
+<td><code>web/tests/e2e/public_pages.spec.ts</code>,
+<code>web/tests/unit/legal.test.ts</code>; drafts and facts in
+<code>legal/</code></td>
 </tr>
 <tr>
 <td>R3</td>
-<td>○ planned</td>
+<td>◐ partly done (consent + withdraw built; waiting-list screen
+open)</td>
 <td>Sign-in states from the album service's own invite list: invited,
 waiting list (own screen), first visit asks for face grouping and the
 beta terms and both are recorded; Account can withdraw face
 grouping</td>
-<td><code>web/tests/e2e/signin.spec.ts</code></td>
+<td><code>web/tests/e2e/consent.spec.ts</code>,
+<code>web/tests/unit/consent.test.ts</code>; waiting list:
+<code>web/tests/e2e/signin.spec.ts</code></td>
 </tr>
 <tr>
 <td>R4</td>
@@ -477,13 +482,15 @@ decisions) when switched on</td>
 </tr>
 <tr>
 <td>R13</td>
-<td>○ planned</td>
+<td>◐ partly done (sealed source + page built; real examples wait for
+the owner's pick and consent)</td>
 <td>Example albums: open signed out, read-only, from their own data
 source that never uses the signed-in client, so nothing private is
 reachable by construction; everyone shown has agreed, and people in
 photos not picked are hidden too; the examples are re-made after the
 people fix; photos in a public storage folder, never in git</td>
-<td><code>web/tests/e2e/showcase_sealed.spec.ts</code>;
+<td><code>web/tests/e2e/showcase_sealed.spec.ts</code>,
+<code>web/tests/unit/showcase.test.ts</code>;
 <code>scripts/check_no_photos.py</code> covers <code>web/</code></td>
 </tr>
 <tr>
@@ -524,7 +531,7 @@ clean.</p>
 <pre class="mermaid"><code>flowchart TD
   S0[&quot;&lt;b&gt;● W0: Album-service support&lt;/b&gt;&lt;br/&gt;&lt;i&gt;sim_bench/public_api (spec-120): error codes, re-sign upload, trip name, save download, limits read, deleted list, consent withdraw, delete for good&lt;/i&gt;&quot;] --&gt; C0{{&quot;check R3 R4 R14&quot;}}
   C0 --&gt; S1[&quot;&lt;b&gt;◐ W1: Skeleton, sign-in, safety, recorded feed, tester app&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/ (new): proxy, lib/api, lib/feed, lib/recorded, lib/copy, stub; tests.yml; public.yaml; r2_cors; Vercel tester project&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R3 R14 (+ v0 screens of R6 R7 R8 R10 R15)&quot;}}
-  C1 --&gt; S2[&quot;&lt;b&gt;○ W2: Public pages and examples&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/page, how, privacy, showcase/[slug], lib/showcase&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R2 R13&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;◐ W2: Public pages, consent, examples&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/page, how, privacy, terms, welcome, showcase/[slug], lib/showcase, lib/consent; legal drafts&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R2 R13&quot;}}
   C2 --&gt; S3[&quot;&lt;b&gt;◐ W3: Upload and progress&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/upload, lib/uploader, lib/poller, lib/states&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R4 R5&quot;}}
   C3 --&gt; S4[&quot;&lt;b&gt;○ W4: Albums, album mode, photo, left out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;web/app/albums, components/*, lib/links&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R6 R7 R8 R9&quot;}}
   C4 --&gt; S5[&quot;&lt;b&gt;◐ W5: People, actions, account&lt;/b&gt;&lt;br/&gt;&lt;i&gt;components/PeopleGrid, ConfirmDialog; app/account&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R10 R11 R12&quot;}}
@@ -797,11 +804,12 @@ state</td>
 <tr>
 <td><code>web/lib/showcase.ts</code></td>
 <td><code>ShowcaseSource</code></td>
-<td>example albums from fixed files; never imports
-<code>api.ts</code></td>
-<td><code>album</code></td>
-<td>—</td>
-<td>○</td>
+<td>example albums from their own folder, picks only; imports no feed,
+client or session (W2)</td>
+<td><code>list</code>, <code>album</code>,
+<code>showcaseFromEnv</code></td>
+<td><code>root</code>, <code>slugs</code>, <code>standIn</code></td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>web/lib/copy.ts</code>, <code>web/wording/en.json</code></td>
@@ -816,27 +824,56 @@ each error code and refusal</td>
 <tr>
 <td><code>web/app/page.tsx</code></td>
 <td>page</td>
-<td>home: redirects to the albums list until W2's landing page</td>
+<td>landing: 3 steps, example albums, the way in (W2)</td>
 <td>—</td>
 <td>—</td>
 <td>●</td>
 </tr>
 <tr>
 <td><code>web/app/how/page.tsx</code>,
-<code>web/app/privacy/page.tsx</code></td>
+<code>web/app/privacy/page.tsx</code>,
+<code>web/app/terms/page.tsx</code></td>
 <td>pages</td>
-<td>how it works, privacy (W2)</td>
+<td>how it works, privacy, beta terms; legal texts under a draft banner
+until approved (W2)</td>
 <td>—</td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/app/welcome/page.tsx</code> + <code>actions.ts</code>,
+<code>web/lib/consent.ts</code>, <code>web/lib/consent_gate.ts</code>,
+<code>web/app/account/actions.ts</code></td>
+<td><code>ConsentDesk</code> (feed)</td>
+<td>the consent screen (face grouping + beta terms), the gate on Albums
+/ Upload, withdraw on Account (W2, R3)</td>
+<td><code>agree</code>, <code>withdrawFaces</code>,
+<code>needsConsent</code>, <code>requireConsent</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>web/lib/docs.ts</code>,
+<code>web/components/{Doc,LegalPage,DraftBanner,SiteFooter}.tsx</code>,
+<code>web/scripts/legal_words.mjs</code>,
+<code>web/scripts/legal_review.mjs</code></td>
+<td><code>LegalDoc</code></td>
+<td>legal drafts (<code>specs/122-public-website/legal/*.md</code>)
+copied into the words file; the banner; the footer on every page; the
+owner's review page (W2)</td>
+<td><code>legalDoc</code>, <code>approvedOn</code>,
+<code>parseDraft</code>, <code>withLegal</code>,
+<code>reviewMd</code></td>
+<td>—</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>web/app/showcase/[slug]/page.tsx</code></td>
 <td><code>ShowcasePage</code></td>
-<td>an example album, read-only, signed out</td>
+<td>an example album, read-only, signed out (W2)</td>
 <td>—</td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>web/app/albums/page.tsx</code>,
@@ -1226,7 +1263,9 @@ people</td>
 <td>Privacy and terms text</td>
 <td>our draft; our draft plus a lawyer's check; our draft for the
 invite-only beta, a lawyer before opening to everyone</td>
-<td>our draft now, a lawyer before opening to everyone</td>
+<td>our draft now, a lawyer before opening to everyone (<strong>draft
+ready 2027-01-02</strong>: <a
+href="legal/review.html">legal/review.html</a>, 8 choices)</td>
 <td>a lawyer's fee later, not now</td>
 <td>19 Jan 2027</td>
 </tr>

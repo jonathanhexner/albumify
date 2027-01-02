@@ -418,3 +418,138 @@ log ids and counts, never a file name or contact (tested for the re-sign and the
 | F11 | Medium | Postgres parity (`-m needs_neon`) for the W0 tests; a real R2 download (Content-Disposition) after the deploy | TODO.md |
 | F12 | Medium | Owner: on face-grouping withdrawal keep existing albums' face data (built), remove it, or let new albums be made without people | owner decision |
 | F13 | Low | Client calls for consent / withdraw, report (with contact) and delete my account: W5 T5.2 / T5.3 | tasks.md |
+
+## W2 (2027-01-02): public pages, consent screen, sealed examples, legal drafts
+
+Reviewed 2027-01-02 on `lane/122-w2-public-pages` against `origin/main` 8eda533f (branch base 4ed33a25). Scope:
+`web/app/{page,how,privacy,terms,welcome,showcase/[slug],albums/layout,account}`, `web/components/{SiteFooter,
+DraftBanner,LegalPage,Doc}.tsx`, `web/lib/{consent,consent_gate,docs,showcase}.ts`, `web/lib/{api,feed,recorded,
+types,copy}.ts`, `web/proxy.ts`, `web/scripts/legal_{words,review}.mjs`, `web/wording/en.json`, tests, the legal
+drafts in `specs/122-public-website/legal/`, `docs/architecture/{classes,data_flow}.html`, SIGHTING-173.
+
+### Part 1: how it works
+
+```
+ legal/*.md (owner approves) --legal_words.mjs--> wording/en.json "legal" --legalDoc()--> LegalPage / welcome
+                             --legal_review.mjs--> legal/review.md --md2html--> legal/review.html (owner's page)
+ app/page (landing) ----> lib/showcase ShowcaseSource (own folder; -> lib/signer only)   /showcase/[slug] likewise
+ app/albums/layout, app/upload ---> lib/consent_gate.requireConsent --> serverFeed().me() --needsConsent--> /welcome
+ app/welcome (form) --server action agree()--> agreedToBoth + nextPath --> Feed.agree()  (ApiClient POST | Recorded)
+ app/account (form) --server action withdrawFaces()--> Feed.withdrawFaces()              (ApiClient DELETE | Recorded)
+ app/layout --> SiteFooter on every page (links /, /how, /privacy, /terms)
+```
+
+Dependency direction unchanged: `app/` -> `components/` -> `lib/`; `lib/showcase.ts` imports only `lib/signer`
+(and node), checked transitively by `tests/unit/showcase.test.ts`; the landing page reaches no client or feed
+instance (same test). `ConsentDesk` is a fourth job-interface on `Feed`, implemented by both feeds.
+
+### Part 2: findings per checklist section
+
+**§1 Structure: pass.** Largest new module `lib/showcase.ts` 78 SLOC; every new file one job (page, action,
+component, rule set). No function over 4 parameters. No dead code: the unused `showcase.missing` word and a
+duplicate `tree()` caught in review were removed; `legal_words.mjs` / `legal_review.mjs` are each one CLI plus
+exported functions the tests use.
+
+**§2 Code quality: pass.** ESLint complexity <= 10 / depth <= 3 clean (the e2e access helper was 20, split into
+three `evaluate` calls). try/catch: 2 server actions (log without personal data, then redirect to a page that says
+so; never swallowed); `ShowcaseSource.list` leaves out a broken example but logs it (review fix: a parse error was
+silent before). No silent defaults: the tester's stand-in example (`budapest`) applies only with
+`ALBUMIFY_FEED=recorded` and is said on screen; the public build has none.
+
+**§3 Naming and package structure: pass.** `consent.ts` (pure rules) vs `consent_gate.ts` (server redirect), split
+so the rules stay testable without Next; `docs.ts` for structured text. TS modules export named symbols.
+
+**§4 Layering and coupling: pass.** One source of legal words (the drafts), copied by one script, guarded by a
+test; one writer of consent per feed (service row / recorded memory). The recorded account's terms date is derived
+from its consent date in one place (`RecordedFeed.me`, documented).
+
+**§5 Testability: pass.**
+
+| Kind | Count | Where |
+|---|---|---|
+| Static | tsc, ESLint (complexity 10), gate v2, `legal_words.mjs --check`, `legal_review.mjs --check`, photo guard | local |
+| Unit (vitest) | +54 (156 in 16 files) | `legal` 14, `wording_coverage` 15, `showcase` 7, `consent` 7, `proxy` 13, `contract` (16 routes) |
+| E2E on the recorded albums (Playwright, phone 390 + desktop 1400) | +15 x 2 = 30; whole suite 105 passed + 1 skipped | `public_pages` 9, `consent` 4, `showcase_sealed` 2; `taps` unchanged |
+| Real | tester deploy `albumify-tester-7ftuoy2io`: pages render behind the Vercel login with signed R2 images; 9/9 addresses private | updates.md |
+
+- Mocks: none in e2e (the recorded feed is the tester build itself); unit tests use made-up JSON fixtures (no photos).
+- Failure walk-through: site words drifting from the approved drafts -> `legal.test.ts::holds the drafts as they
+  are`; banner vanishing before approval -> `public_pages::draft banner` + `legal.test.ts::every draft is a draft`;
+  lawyer notes leaking -> `::never reach the site`; a page without the privacy link -> `::every page has the privacy
+  link`; examples reaching private data -> `showcase.test.ts` import walk + `showcase_sealed` (no album requests);
+  crafted slug -> both; upload without consent -> `consent.spec` (gate) and the service's own `require_consent`;
+  one-box consent -> browser `required` + `agreedToBoth` (the e2e removes `required`); open redirect -> `nextPath`
+  unit + e2e; a signed-out visitor blocked from `/` -> `proxy.test.ts`; Google Photos floor -> `taps.spec.ts`.
+
+**§6 Boundary contracts: pass.** New inputs: the consent form (both boxes checked again on the server), `next`
+(allow-list regex, local paths only), the example slug (regex + listed slugs). The legal text's shape is checked
+when it is generated (`parseDraft` refuses a draft without its markers) and at render (`consentLabels` throws
+unless exactly two agreements). The consent routes are checked against the service's OpenAPI (`contract.test.ts`).
+
+**§7 Documentation: pass-with-follow-up.** spec.md (R2 done, R3 and R13 partly, W2 node, file rows; PRD lint 0
+errors), tasks.md (T2.1-T2.5, T1.4 note), updates.md entry with Claim -> Evidence, `classes.html` W2 row,
+`data_flow.html` W2 block; no DB change (`db_schemas.html` n/a). CHANGES_LOG, ROADMAP and LEARNINGS text handed to
+the integrator (this lane does not edit them). LEARNINGS text: `2027-01-02 A retention rule must name every copy:
+drafting the privacy page found face embeddings in the shared feature cache (universal_cache) that no delete or
+sweep reaches (SIGHTING-173). When data moves into a shared store (spec-117 R12), add it to the delete path in the
+same change.`
+
+**§8 Risk register: pass-with-follow-up.**
+- Privacy: SIGHTING-173 (face fingerprints kept in the cache after delete) is disclosed in the draft, not fixed;
+  owner choice C1 (F15). Withdrawal behaviour is the owner's C2 (F12/F14); the words say only what happens today.
+- The processing region is not pinned in code (Modal, R2); the draft says "may be processed in the United States"
+  rather than claiming a region (C3).
+- Backwards compatibility: accounts without `terms_accepted_at` now see the consent screen before Albums (the
+  service already refused their uploads); beta test accounts only.
+- Hot path: Albums and Upload call `me()` once more (the layout gate): one small read; acceptable for the beta.
+- The legal text is a draft: nothing public until the owner approves; the tester app stays behind the Vercel login.
+
+### §9 Gate v2 scorecard
+
+`python -m scripts.review_gate --base origin/main`: **35 modules, 0 FAIL, 0 WARN, PASS** (`.mjs` scripts are not
+in the gate's scope; both pass ESLint with complexity <= 10).
+
+| Module | SLOC | Max nest | Try (swallowed) | Verdict |
+|---|---|---|---|---|
+| `web/lib/recorded.ts` | 225 | 1 | 0 | pass |
+| `web/lib/types.ts`, `web/lib/api.ts` | 140, 108 | 0-2 | 0 | pass |
+| `web/app/account/page.tsx`, `web/app/page.tsx` | 87, 76 | 0 | 0 | pass |
+| `web/lib/showcase.ts` | 78 | 1 | 0 | pass |
+| `web/app/welcome/page.tsx`, `showcase/[slug]/page.tsx`, `upload/page.tsx` | 42-53 | <= 1 | 0 | pass |
+| `web/lib/{copy,feed,docs,consent,consent_gate}.ts`, `web/proxy.ts` | 11-50 | <= 1 | 0 | pass |
+| `web/app/{welcome,account}/actions.ts` | 19-22 | 1 | 1 (0) each | pass |
+| `web/components/{Doc,DraftBanner,LegalPage,SiteFooter}.tsx`, `app/{how,privacy,terms}/page.tsx`, `app/layout.tsx`, `app/albums/layout.tsx` | 7-32 | <= 1 | 0 | pass |
+| tests (`public_pages`, `consent`, `showcase_sealed`, 6 unit files) | 14-138 | <= 2 | 0 | pass |
+
+SOLID (1-5; none below 3, so no tickets are required by the rule):
+
+| Module | S | O | L | I | D | Evidence |
+|---|---|---|---|---|---|---|
+| `lib/showcase.ts` | 5 | 4 | 5 | 5 | 4 | examples only; a new example = files + a slug; signer injected; env read only in `showcaseFromEnv` |
+| `lib/consent.ts` | 5 | 4 | 5 | 5 | 5 | three pure rules |
+| `lib/consent_gate.ts` | 5 | 4 | 5 | 5 | 4 | one redirect; uses `serverFeed` (the composition root) |
+| `lib/docs.ts` | 5 | 4 | 5 | 5 | 5 | doc shapes, approval, consent labels |
+| `lib/feed.ts` (`ConsentDesk`) | 5 | 5 | 5 | 5 | 5 | a fourth small job-interface; pages need only what they use |
+| `lib/api.ts` | 4 | 4 | 5 | 4 | 5 | one method per route (+2) |
+| `lib/recorded.ts` | 4 | 4 | 5 | 4 | 5 | consent in memory beside renames and deletes; 225 lines, watch its size |
+| `lib/copy.ts` | 5 | 4 | 5 | 5 | 5 | `tree` beside `t` |
+| `app/welcome/*`, `app/account/*` | 4 | 4 | 5 | 5 | 4 | the page renders, the action validates and records |
+| `components/{Doc,LegalPage,DraftBanner,SiteFooter}` | 5 | 4 | 5 | 5 | 5 | presentational, words from the file |
+| `scripts/legal_words.mjs`, `legal_review.mjs` | 5 | 4 | 5 | 5 | 4 | parse and copy; compose; both with `--check` |
+
+Judgement rules: no domain logic in generic blocks (`signer` unchanged; `showcase` knows only the example layout);
+telemetry: both server actions log their outcome with no personal data (consent recorded / withdrawn / failed);
+`ShowcaseSource` logs an example it leaves out.
+
+### Part 3: verdict and follow-ups
+
+**Verdict: accept W2, 0 High in the code.** Handoff not blocked. The spec stays **In Progress** (the legal text
+awaits the owner; W1 rows, W4-W6 open).
+
+| # | Sev | Follow-up | Where |
+|---|---|---|---|
+| F14 | Medium | Owner answers C1-C8 and approves the drafts; flip the `Status:` lines, fill name / country / contact (T2.5) | TODO.md, `legal/review.html` |
+| F15 | High for launch | SIGHTING-173: face fingerprints in the feature cache and the Modal job folder survive delete (C1); existing service code, found here | `docs/project/SIGHTINGS.md`, TODO.md |
+| F16 | Medium | Waiting-list screen, `site_origins` (T1.4 rest) | TODO.md |
+| F17 | Medium | Real example albums after the owner's pick and consent; photo guard over `web/` (T2.2 rest) | TODO.md |
+| F12 | Medium | Folded into C2: withdrawal behaviour; the Account note and consent text carry TODOs | TODO.md |

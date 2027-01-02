@@ -4,7 +4,9 @@
  * A trip listed in albums.json whose folder is not there yet is skipped. Image links in the bodies are relative to
  * the trip folder and are resolved by a `LinkSigner`. Writes are not recorded, so they are kept in memory: renames,
  * the delete / restore story (`DeletionLedger`) and uploads played through by `UploadSimulator` (their albums show
- * the recorded trip with the fewest photos). Upload limits are the service's own (web/contract/limits.json). */
+ * the recorded trip with the fewest photos). Upload limits are the service's own (web/contract/limits.json).
+ * Consent (R3) is kept in memory too: the recorded account agreed to face grouping before the beta terms existed,
+ * so its terms date is taken to be its consent date; withdrawing and agreeing again change only this copy. */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -20,6 +22,12 @@ import type {
 
 export const MAX_NAME = 60;
 export const LIMITS: UploadLimits = SERVICE_LIMITS;
+
+/** The consent dates as the tester changed them; undefined = as recorded. */
+interface Consent {
+  face: string | null;
+  terms: string | null;
+}
 
 interface Checks {
   trips?: Record<string, { run_id?: string }>;
@@ -41,6 +49,7 @@ export class RecordedFeed implements Feed {
   private readonly cache = new Map<string, Promise<unknown>>();
   private readonly names = new Map<string, string>();
   private readonly options: RecordedOptions;
+  private consent: Consent | undefined;
   simulator: UploadSimulator;
   shelf: DeletionLedger;
 
@@ -57,6 +66,7 @@ export class RecordedFeed implements Feed {
   /** Tester "Start over": forget every made album, delete and rename (the month's usage goes back too). */
   reset(): void {
     this.names.clear();
+    this.consent = undefined;
     this.simulator = new UploadSimulator({ seconds: this.options.simSeconds, now: this.options.now, limits: LIMITS, tag });
     this.shelf = new DeletionLedger(LIMITS.restore_days, this.options.now);
     console.info("tester data reset", { root: this.root });
@@ -70,7 +80,26 @@ export class RecordedFeed implements Feed {
       albums_used: me.usage.albums_used + used.albums,
       photos_used: me.usage.photos_used + used.photos,
     };
-    return { ...me, usage, limits: LIMITS };
+    const consent = this.consent ?? { face: me.face_consent_at, terms: me.terms_accepted_at ?? me.face_consent_at };
+    return {
+      ...me, usage, limits: LIMITS,
+      face_consent: consent.face !== null, face_consent_at: consent.face, terms_accepted_at: consent.terms,
+    };
+  }
+
+  // --- ConsentDesk (R3), in memory: each date recorded once, as the service does ---
+
+  async agree(): Promise<Me> {
+    const now = new Date(this.options.now()).toISOString();
+    const { face_consent_at, terms_accepted_at } = await this.me();
+    this.consent = { face: face_consent_at ?? now, terms: terms_accepted_at ?? now };
+    return this.me();
+  }
+
+  async withdrawFaces(): Promise<Me> {
+    const { terms_accepted_at } = await this.me();
+    this.consent = { face: null, terms: terms_accepted_at ?? null };
+    return this.me();
   }
 
   async albums(): Promise<Album[]> {

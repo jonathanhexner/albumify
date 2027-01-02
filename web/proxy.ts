@@ -4,7 +4,8 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
-export const PUBLIC_ROUTES = ["/how", "/privacy", "/showcase(.*)", "/sign-in(.*)", "/sign-up(.*)"];
+// the landing page, How it works, the legal texts and the examples never need a session (spec-122 R2, R13)
+export const PUBLIC_ROUTES = ["/", "/how", "/privacy", "/terms", "/showcase(.*)", "/sign-in(.*)", "/sign-up(.*)"];
 
 const isPublic = createRouteMatcher(PUBLIC_ROUTES);
 const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);

@@ -267,6 +267,10 @@
 id="toc-spec-122--progress--verification-updates">spec-122 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2027-01-02--w2-public-pages-consent-screen-legal-drafts-for-the-owner"
+id="toc-2027-01-02--w2-public-pages-consent-screen-legal-drafts-for-the-owner">2027-01-02
+— W2: public pages, consent screen, legal drafts for the owner</a></li>
 <li><a href="#2027-01-02--w0-merged-pr-10-and-deployed"
 id="toc-2027-01-02--w0-merged-pr-10-and-deployed">2027-01-02 — W0 merged
 (PR #10) and deployed</a></li>
@@ -308,7 +312,182 @@ href="tasks.html">tasks.md</a> · roadmap stage: <strong>C</strong> · see
 <a href="../../ROADMAP.html">ROADMAP.md</a></p>
 <p><strong>Status:</strong> In Progress (approved 2026-12-28; amended
 2027-01-01 by owner decisions 30, 34, 39; W1 tester v0 built; W3-W5
-screens built 2027-01-02; W0 service support built 2027-01-02)</p>
+screens built 2027-01-02; W0 service support built 2027-01-02; W2 public
+pages, consent and legal drafts built 2027-01-02)</p>
+<h2
+id="2027-01-02--w2-public-pages-consent-screen-legal-drafts-for-the-owner">2027-01-02
+— W2: public pages, consent screen, legal drafts for the owner</h2>
+<p>Branch <code>lane/122-w2-public-pages</code> (worktree
+<code>D:\albumify-lanes\w2</code>) on 4ed33a25. Owner decisions 38 (we
+draft, the owner approves the final text), 34 (Google Photos floor), 39
+(private tester deploys), 32 (invite-only beta).</p>
+<pre><code> visitor  /  (3 steps, examples)  /how  /privacy  /terms        all public (proxy), footer -&gt; /privacy everywhere
+            |                                 ^ words = specs/122-public-website/legal/*.md (legal_words.mjs)
+            |                                 &quot;Draft, not approved&quot; until a draft&#39;s Status says approved
+            +--&gt; /showcase/&lt;slug&gt;  ShowcaseSource (own folder, picks only; imports no feed/client/session)
+ signed in  /albums/**, /upload --requireConsent--&gt; /welcome (2 boxes) --agree()--&gt; POST /v1/me/consent --&gt; back
+            /account  &quot;Withdraw face grouping&quot; --withdrawFaces()--&gt; DELETE /v1/me/consent (note: what happens today)</code></pre>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Landing: 3 steps, the way in, examples (tester: one recorded trip,
+said so); no redirect to Albums</td>
+<td><code>web/tests/e2e/public_pages.spec.ts::the landing page</code>
+(phone + desktop)</td>
+</tr>
+<tr>
+<td>How it works says only what the service does (7-day originals, at
+most 2 per moment, reasons under Left out, what it doesn't do yet)</td>
+<td><code>public_pages.spec.ts::How it works</code>; each claim is a row
+of <code>legal/facts.md</code> or <code>configs/public.yaml</code></td>
+</tr>
+<tr>
+<td>Privacy covers what is kept and for how long, where faces are
+processed, friends and children, the consent date, that a shared link
+shows photos to anyone who has it</td>
+<td><code>public_pages.spec.ts::Privacy covers ...</code>;
+<code>web/tests/unit/legal.test.ts</code> (7 topics)</td>
+</tr>
+<tr>
+<td>Privacy and Beta terms show the draft under a "Draft, not approved"
+banner; the notes for a lawyer never reach the site</td>
+<td><code>public_pages.spec.ts</code> (2 x 2);
+<code>legal.test.ts::every draft is a draft</code>,
+<code>::the notes ... never reach the site</code></td>
+</tr>
+<tr>
+<td>The site shows the drafts word for word (one source:
+<code>legal/*.md</code>)</td>
+<td><code>legal.test.ts::wording/en.json holds the drafts as they are</code>
+(<code>legal_words.mjs --check</code> too)</td>
+</tr>
+<tr>
+<td>A privacy link in the footer of every page (14 pages incl. album,
+people, left out, upload, account, 404)</td>
+<td><code>public_pages.spec.ts::every page has the privacy link</code></td>
+</tr>
+<tr>
+<td>Access basics: one h1, landmarks, heading order, alt text, named
+controls, labelled inputs, 44 px, no sideways scroll, light + dark,
+keyboard focus visible</td>
+<td><code>public_pages.spec.ts</code> (3 tests x 2 sizes)</td>
+</tr>
+<tr>
+<td>Consent: Albums and Upload ask first; both boxes needed (browser and
+server); agreeing records both and returns where you were going; an
+agreed account never sees it; no open redirect</td>
+<td><code>web/tests/e2e/consent.spec.ts</code> (4 x 2);
+<code>web/tests/unit/consent.test.ts</code> (7)</td>
+</tr>
+<tr>
+<td>Account can withdraw; the words say what happens today, neutrally
+(owner decision C2 pending; TODO in
+<code>app/account/page.tsx</code>)</td>
+<td><code>consent.spec.ts</code> (first test);
+<code>wording_coverage.test.ts::the withdraw note stays neutral</code></td>
+</tr>
+<tr>
+<td>Live client: consent routes are in the service's OpenAPI</td>
+<td><code>web/tests/unit/contract.test.ts</code> (16 routes)</td>
+</tr>
+<tr>
+<td>Examples are sealed: <code>lib/showcase.ts</code> reaches no feed,
+client or session (imports followed transitively); picks only, no
+people; unknown / crafted slugs 404</td>
+<td><code>web/tests/unit/showcase.test.ts</code> (7);
+<code>web/tests/e2e/showcase_sealed.spec.ts</code> (2 x 2: no request to
+album routes, no buttons, only a link home)</td>
+</tr>
+<tr>
+<td>Public routes with Clerk on: <code>/</code>, <code>/how</code>,
+<code>/privacy</code>, <code>/terms</code>, <code>/showcase/*</code>
+open; <code>/welcome</code>, albums, upload, account need a session</td>
+<td><code>web/tests/unit/proxy.test.ts</code> (13)</td>
+</tr>
+<tr>
+<td>Every screen word from <code>web/wording/en.json</code></td>
+<td><code>web/tests/unit/wording_coverage.test.ts</code> (every literal
+<code>t()</code> key exists; 11 new pages/components hold no text of
+their own)</td>
+</tr>
+<tr>
+<td>Never worse than Google Photos</td>
+<td><code>taps.spec.ts</code> unchanged: phone T1 1/3, T2 4/4, T3 1/2,
+T4 2/3, T5 3/3, T8 2/3, T9 1/3, T10 4/7, T11 1/4; desktop T1 1/2, T2
+4/4, T3 1/2, T4 2/2, T5 3/3, T8 2/2, T9 1/2, T10 4/5, T11 1/2, drop
+1/1</td>
+</tr>
+<tr>
+<td>Whole suites</td>
+<td>vitest 156 passed (16 files; +54); Playwright 105 passed + 1 skipped
+(drop is desktop-only) at 390 and 1400 px; <code>tsc</code>, ESLint
+(complexity 10) clean; photo guard ok</td>
+</tr>
+<tr>
+<td>Gate v2</td>
+<td><code>python -m scripts.review_gate --base origin/main</code>: 35
+modules, 0 FAIL, 0 WARN, PASS</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>REVIEW.md W2 section: 0 High in the code; follow-ups F14-F17
+(TODO.md), F15 = SIGHTING-173 (high for launch, owner choice C1)</td>
+</tr>
+<tr>
+<td>Tester app deployed and private</td>
+<td>deployment <code>albumify-tester-7ftuoy2io</code> Ready;
+<code>predeploy.mjs</code>: Authentication <code>all</code>; data
+germany, slovakia, budapest; images 0 sent, 3,272 there;
+<code>verify</code>: 9 of 9 addresses 302 to the Vercel login;
+<code>/</code>, <code>/privacy</code>, <code>/terms</code>,
+<code>/how</code>, <code>/welcome</code>,
+<code>/showcase/budapest</code>, <code>/tester-img/...</code> on the
+production domain also 302. Behind the login (<code>vercel curl</code>):
+<code>/</code> h1 + 12 signed R2 links, <code>/privacy</code> and
+<code>/terms</code> with the banner, <code>/showcase/budapest</code> 40
+signed R2 links, <code>/albums</code> 3 cards, <code>/welcome</code> 307
+(the recorded account has agreed); the bypass secret it made was
+revoked, <code>check</code> says private again</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Found while drafting (not fixed here; for the owner, choice
+C1):</strong> face fingerprints and photo scores of public uploads stay
+in the shared feature cache (<code>universal_cache</code> on Neon, keyed
+<code>staged:&lt;sha16&gt;/&lt;file name&gt;</code>) with no expiry, and
+no delete path removes them (<code>deleter.py</code> purges uploads,
+<code>jobs/&lt;id&gt;/</code>, rows, reports and input claims only); the
+worker's <code>albumify-jobs</code> folder on Modal may keep each
+album's results bundle too (to confirm). The privacy draft says so
+plainly until fixed. Filed as <strong>SIGHTING-173</strong> in
+<code>docs/project/SIGHTINGS.md</code> (renumber at merge if another
+lane took 173); summary:
+<code>SIGHTING: public uploads' face embeddings and scores persist in universal_cache after album / account delete — symptoms: rows keyed staged:&lt;sha16&gt;/&lt;name&gt;.jpg (file name included) have no expiry; AlbumDeleter.purge_expired / purge_album never touch universal_cache; albumify-jobs volume keeps results/ and faces/ per job (purge_inputs removes only input/). Suspicion: spec-117 R12 moved the cache to the one database without a retention rule for public uploads. Repro: run a public upload, delete the album for good, SELECT count(*) FROM universal_cache WHERE image_path LIKE 'staged:%'. Persona: privacy / backend. Blocks approving the privacy text without its "Not yet removed" line.</code></p>
+<p>Decisions taken here (minor, reversible): the consent screen needs
+both boxes (the service refuses an upload without both); the tester
+build's recorded account counts as having agreed (its terms date = its
+consent date), so the screen is reached by withdrawing on Account; Start
+over restores it; example pages show picks only, at Best 20; "Open
+Albumify" is not prefetched (a visitor's landing page never renders
+Albums); the legal text lives in the drafts and is copied into
+<code>en.json</code>, so R14 (one words file) and "the owner approves
+the exact text" both hold.</p>
+<p>Not done (open): the waiting-list screen and
+<code>site_origins</code> (T1.4); the real example trips, their public
+storage folder and the photo guard over <code>web/</code> (T2.2, owner's
+pick + consent); the owner's answers (T2.5).</p>
+<p><strong>Intended CHANGES_LOG entry (for the integrator):</strong>
+<code>2027-01-02 [FEATURE] spec-122 W2: public pages (landing with 3 steps and example albums, How it works, Privacy, Beta terms), footer privacy link on every page, first-visit consent screen (/welcome: face grouping + beta terms, POST /v1/me/consent) gating Albums and Upload, withdraw face grouping on Account (DELETE /v1/me/consent), sealed example-album source (ShowcaseSource, picks only); legal drafts for the owner (specs/122-public-website/legal/: privacy, terms_beta, consent_faces, facts F1-F35, choices C1-C8, review.html) shown under a "Draft, not approved" banner, copied word for word into web/wording/en.json by web/scripts/legal_words.mjs. Files: web/app/{page,how,privacy,terms,welcome,showcase/[slug],albums/layout,account}/*, web/components/{SiteFooter,DraftBanner,LegalPage,Doc}.tsx, web/lib/{consent,consent_gate,docs,showcase}.ts, web/lib/{api,feed,recorded,types,copy}.ts, web/proxy.ts, web/scripts/legal_{words,review}.mjs, web/wording/en.json, web/tests/**, docs/architecture/{classes,data_flow}.html, specs/122-public-website/*. Reason: spec-122 R2, R3, R13, R14; owner decisions 32, 34, 38, 39.</code></p>
+<p><strong>ROADMAP text (for the integrator):</strong> spec-122 row:
+<code>W2 built 2027-01-02 (public pages, consent screen, sealed examples; legal drafts await the owner: specs/122-public-website/legal/review.html, choices C1-C8). Found: face fingerprints kept in the feature cache after delete (C1).</code>
+Open-decisions list:
+<code>38a Legal text: approve the drafts and answer C1-C8 (review.html); decide by 19 Jan 2027.</code></p>
 <h2 id="2027-01-02--w0-merged-pr-10-and-deployed">2027-01-02 — W0 merged
 (PR #10) and deployed</h2>
 <table>

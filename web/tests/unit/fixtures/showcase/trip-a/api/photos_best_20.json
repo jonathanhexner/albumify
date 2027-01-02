@@ -1,0 +1,9 @@
+{
+  "best": 20, "n_photos": 4, "n_picks": 2,
+  "photos": [
+    { "photo_id": "a1", "picked": true, "reason": "Sharpest of 3 nearly the same", "display_url": "img/display/a1.jpg" },
+    { "photo_id": "a2", "picked": true, "reason": "Best of this moment", "display_url": "img/display/a2.jpg" },
+    { "photo_id": "a3", "picked": false, "reason": "Blurry", "display_url": "img/display/a3.jpg" },
+    { "photo_id": "a4", "picked": true, "reason": "No copy to show", "display_url": null }
+  ]
+}
