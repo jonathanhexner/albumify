@@ -7,6 +7,12 @@ import type { Album } from "@/lib/types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** The typed confirm for "delete for good": the album's name, spaces tidied, case ignored (R11). */
+export function nameMatches(typed: string, name: string): boolean {
+  const tidy = (s: string) => s.replace(/\s+/g, " ").trim().toLocaleLowerCase();
+  return tidy(typed) !== "" && tidy(typed) === tidy(name);
+}
+
 export class DeletionLedger {
   private readonly deleted = new Map<string, number>();
   private readonly gone = new Set<string>();

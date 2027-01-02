@@ -8,7 +8,7 @@ import { ABSENT, ALBUM, PRESENT, expect, isPhone, test } from "./recorded";
 test.skip(!PRESENT, ABSENT);
 
 const PAGES = ["/albums", `/albums/${ALBUM}`, `/albums/${ALBUM}?best=all`, `/albums/${ALBUM}/people`,
-  `/albums/${ALBUM}/people/person_2`, `/albums/${ALBUM}/left-out`];
+  `/albums/${ALBUM}/people/person_2`, `/albums/${ALBUM}/left-out`, "/upload", "/account"];
 
 async function smallTargets(page: Page): Promise<string[]> {
   return page.evaluate(() =>

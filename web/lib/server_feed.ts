@@ -9,11 +9,14 @@ import { feedKind, type Feed } from "@/lib/feed";
 import { RecordedFeed } from "@/lib/recorded";
 import { signerFromEnv } from "@/lib/signer";
 
-let shared: Feed | null = null;
+// One feed per server process. Next bundles pages, route handlers and server actions in separate module layers, so
+// a module-level variable would exist once per layer: the recorded feed's memory (made albums, deletes, renames)
+// would differ between the state route and the pages. globalThis is shared by all of them.
+const slot = globalThis as typeof globalThis & { __albumifyFeed?: Feed };
 
 export function serverFeed(env: Record<string, string | undefined> = process.env): Feed {
-  shared ??= feedKind(env) === "recorded" ? recordedFeed(env) : liveFeed(env);
-  return shared;
+  slot.__albumifyFeed ??= feedKind(env) === "recorded" ? recordedFeed(env) : liveFeed(env);
+  return slot.__albumifyFeed;
 }
 
 function recordedFeed(env: Record<string, string | undefined>): Feed {

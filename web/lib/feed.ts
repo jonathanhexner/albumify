@@ -28,7 +28,8 @@ export interface UploadDesk {
   limits(): Promise<UploadLimits>;
   createUpload(files: FileSpec[], name: string | null): Promise<UploadTicket>;
   resign(uploadId: string, missing: number[]): Promise<Resigned>;
-  completeUpload(uploadId: string): Promise<UploadComplete>;
+  /** `name`: the trip name if it changed after the upload started (W0: complete takes an optional name). */
+  completeUpload(uploadId: string, name?: string | null): Promise<UploadComplete>;
 }
 
 export type Feed = AlbumFeed & AlbumShelf & UploadDesk;

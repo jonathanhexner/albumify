@@ -8,9 +8,9 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import limitsJson from "@/contract/limits.json";
 import type { Feed } from "@/lib/feed";
 import { ApiError } from "@/lib/errors";
+import { SERVICE_LIMITS } from "@/lib/limits";
 import { DeletionLedger } from "@/lib/shelf";
 import type { LinkSigner } from "@/lib/signer";
 import { UploadSimulator, isSimulated } from "@/lib/simulator";
@@ -19,7 +19,7 @@ import type {
 } from "@/lib/types";
 
 export const MAX_NAME = 60;
-export const LIMITS = limitsJson as UploadLimits;
+export const LIMITS: UploadLimits = SERVICE_LIMITS;
 
 interface Checks {
   trips?: Record<string, { run_id?: string }>;
@@ -40,17 +40,26 @@ function tag(): string {
 export class RecordedFeed implements Feed {
   private readonly cache = new Map<string, Promise<unknown>>();
   private readonly names = new Map<string, string>();
-  readonly simulator: UploadSimulator;
-  readonly shelf: DeletionLedger;
+  private readonly options: RecordedOptions;
+  simulator: UploadSimulator;
+  shelf: DeletionLedger;
 
   constructor(
     readonly root: string,
     private readonly signer: LinkSigner,
     options: Partial<RecordedOptions> = {},
   ) {
-    const o: RecordedOptions = { simSeconds: options.simSeconds ?? DEFAULTS.simSeconds, now: options.now ?? DEFAULTS.now };
-    this.simulator = new UploadSimulator({ seconds: o.simSeconds, now: o.now, limits: LIMITS, tag });
-    this.shelf = new DeletionLedger(LIMITS.restore_days, o.now);
+    this.options = { simSeconds: options.simSeconds ?? DEFAULTS.simSeconds, now: options.now ?? DEFAULTS.now };
+    this.simulator = new UploadSimulator({ seconds: this.options.simSeconds, now: this.options.now, limits: LIMITS, tag });
+    this.shelf = new DeletionLedger(LIMITS.restore_days, this.options.now);
+  }
+
+  /** Tester "Start over": forget every made album, delete and rename (the month's usage goes back too). */
+  reset(): void {
+    this.names.clear();
+    this.simulator = new UploadSimulator({ seconds: this.options.simSeconds, now: this.options.now, limits: LIMITS, tag });
+    this.shelf = new DeletionLedger(LIMITS.restore_days, this.options.now);
+    console.info("tester data reset", { root: this.root });
   }
 
   async me(): Promise<Me> {
@@ -150,8 +159,8 @@ export class RecordedFeed implements Feed {
     return this.simulator.resign(uploadId, missing);
   }
 
-  async completeUpload(uploadId: string): Promise<UploadComplete> {
-    return this.simulator.completeUpload(uploadId);
+  async completeUpload(uploadId: string, name: string | null = null): Promise<UploadComplete> {
+    return this.simulator.completeUpload(uploadId, name);
   }
 
   // --- the recorded folder ---

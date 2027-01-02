@@ -9,6 +9,11 @@ const PATHS = {
   people:
     "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.3 3.3 0 010 6.4M18 14.8c1.9.7 3 2.4 3.5 5.2",
   leftOut: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  plus: "M12 5v14M5 12h14",
+  restore: "M4 12a8 8 0 108-8 8.5 8.5 0 00-6 2.5L4 8M4 4v4h4",
+  trash: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
+  account: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6",
 } as const;
 
 export type IconName = keyof typeof PATHS;

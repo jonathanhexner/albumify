@@ -49,7 +49,7 @@ describe("SimulatedTransport", () => {
   it("sends nothing and counts the bytes up to the size, waiting by size", async () => {
     const waits: number[] = [];
     const bytes: number[] = [];
-    await new SimulatedTransport(async (ms) => { waits.push(ms); }).put("sim", blob, "image/jpeg", (n) => bytes.push(n));
+    await new SimulatedTransport(1000, async (ms) => { waits.push(ms); }).put("sim", blob, "image/jpeg", (n) => bytes.push(n));
     expect(bytes).toEqual([3, 5, 8, 10]);
     expect(waits.reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(120);
   });

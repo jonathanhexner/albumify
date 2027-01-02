@@ -26,7 +26,8 @@ export default defineConfig({
         url: `http://localhost:${PORT}/albums`,
         timeout: 300_000,
         reuseExistingServer: !process.env.CI,
-        env: { ALBUMIFY_FEED: "recorded", ALBUMIFY_RECORDED_DIR: RECORDED, ALBUMIFY_IMAGES: "local" },
+        // a tester upload goes from queued to done in 8 s here (45 s on the tester app); its photos "go" at 1 MB/s
+        env: { ALBUMIFY_FEED: "recorded", ALBUMIFY_RECORDED_DIR: RECORDED, ALBUMIFY_IMAGES: "local", ALBUMIFY_SIM_SECONDS: "8", ALBUMIFY_SIM_MBPS: "1" },
       }
     : undefined,
 });

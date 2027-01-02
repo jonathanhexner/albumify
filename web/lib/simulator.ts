@@ -71,11 +71,11 @@ export class UploadSimulator {
     return { expires_at: this.expiry(), files };
   }
 
-  completeUpload(uploadId: string): UploadComplete {
+  completeUpload(uploadId: string, name: string | null = null): UploadComplete {
     const upload = this.upload(uploadId);
     const id = `${SIM_PREFIX}${this.options.now().toString(36)}-${upload.files.length.toString(36)}-${this.options.tag()}`;
     this.pending.delete(uploadId);
-    this.names.set(id, upload.name);
+    this.names.set(id, name?.trim() || upload.name);
     this.made.unshift(id);
     console.info("tester upload made", { uploadId, albumId: id, photos: upload.files.length });
     return { job_id: id, status: "queued" };

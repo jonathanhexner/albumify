@@ -24,16 +24,24 @@ describe("t", () => {
 
 describe("forError", () => {
   it("uses the site's words for a code, never the service's message", () => {
-    expect(forError(new ApiError(404, "not_found", "SELECT * failed"))).toBe(t("errors.not_found"));
+    expect(forError(new ApiError(404, "not_found"))).toBe(t("errors.not_found"));
     expect(forError(new ApiError(500, "weird_code"))).toBe(t("errors.unknown"));
     expect(forError(new Error("boom"))).toBe(t("errors.unknown"));
   });
 
   it("has words for every code the client can produce", () => {
     for (const code of ["bad_request", "sign_in_again", "forbidden", "not_found", "not_ready", "too_large",
-      "monthly_limit", "service_down", "bad_name"]) {
+      "monthly_limit", "service_down", "bad_name", "busy", "too_late", "bad_type", "spend_cap", "limits_unavailable",
+      "name_mismatch", "upload_gone"]) {
       expect(has(`errors.${code}`)).toBe(true);
     }
+  });
+});
+
+describe("upload words", () => {
+  it("has a reason for every refusal and words for every blocker the uploader can give", () => {
+    for (const r of ["type", "mismatch", "empty", "too_big", "duplicate"]) expect(has(`upload.refusal.${r}`)).toBe(true);
+    for (const b of ["nothing", "too_many", "total_too_big", "month_albums", "month_photos"]) expect(has(`upload.blocked.${b}`)).toBe(true);
   });
 });
 

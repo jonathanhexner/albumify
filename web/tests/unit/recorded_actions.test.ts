@@ -116,6 +116,16 @@ describe("RecordedFeed: delete and restore", () => {
     await expect(feed.deleteForGood("run-alpha")).rejects.toMatchObject({ status: 404 });
   });
 
+  it("tester Start over forgets made albums, deletes and usage", async () => {
+    const { feed } = world();
+    await made(feed);
+    await feed.deleteAlbum("run-alpha");
+    feed.reset();
+    expect((await feed.albums()).map((a) => a.job_id)).toEqual(["run-alpha"]);
+    expect(await feed.deletedAlbums()).toEqual([]);
+    expect((await feed.me()).usage!.albums_used).toBe(0);
+  });
+
   it("a deleted made album still counts this month", async () => {
     const { feed, clock } = world();
     const { id } = await made(feed);

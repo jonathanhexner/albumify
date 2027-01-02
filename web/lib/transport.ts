@@ -31,16 +31,19 @@ export class HttpTransport implements Transport {
   }
 }
 
-/** Bytes a second the tester build pretends to send (a fast home line), and the shortest wait per file. */
-export const SIMULATED_BYTES_PER_S = 12 * 1024 * 1024;
+/** Megabytes a second the tester build pretends to send by default (a fast home line); the shortest wait per file. */
+export const SIMULATED_MBPS = 12;
 const MIN_MS = 120;
 const TICKS = 4;
 
 export class SimulatedTransport implements Transport {
-  constructor(private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {}
+  constructor(
+    private readonly bytesPerSecond: number = SIMULATED_MBPS * 1024 * 1024,
+    private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+  ) {}
 
   async put(_url: string, file: Blob, _contentType: string, onBytes: (sent: number) => void): Promise<void> {
-    const total = Math.max(MIN_MS, (file.size / SIMULATED_BYTES_PER_S) * 1000);
+    const total = Math.max(MIN_MS, (file.size / this.bytesPerSecond) * 1000);
     for (let tick = 1; tick <= TICKS; tick += 1) {
       await this.sleep(total / TICKS);
       onBytes(Math.round((file.size * tick) / TICKS));

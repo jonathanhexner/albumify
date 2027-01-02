@@ -15,6 +15,8 @@ const doc = openapi as unknown as { paths: Record<string, Record<string, Operati
 /** Routes W0 (spec-122 T0.2, and a purge route) still has to add; remove a row once the service has it. */
 const PENDING_W0 = ["POST /v1/uploads/{upload_id}/resign", "POST /v1/albums/{job_id}/purge"];
 const W0_FIELDS: Record<string, string[]> = { AccountOut: ["limits"] };   // T0.1: GET /v1/me returns the limits
+/** Request bodies W0 still has to accept: the trip name at complete (when it changed while the photos were sent). */
+const W0_BODIES: Record<string, string[]> = { "POST /v1/uploads/{upload_id}/complete": ["name"] };
 
 function schema(name: string): Schema {
   return doc.components.schemas[name];
@@ -54,7 +56,7 @@ async function everyRoute(api: ApiClient) {
   await api.deleteForGood("a-1");
   await api.createUpload([{ name: "a.jpg", size: 10, content_type: "image/jpeg" }], "Rome");
   await api.resign("up-1", [0]);
-  await api.completeUpload("up-1");
+  await api.completeUpload("up-1", "Rome 2");
 }
 
 function known(route: string): boolean {
@@ -80,8 +82,8 @@ describe("ApiClient matches the album service's OpenAPI", () => {
     await everyRoute(api);
     for (const call of calls.filter((c) => c.body && known(c.route))) {
       const [method, path] = call.route.split(" ");
-      const ref = doc.paths[path][method.toLowerCase()].requestBody!.content["application/json"].schema.$ref!;
-      const props = Object.keys(schema(ref.split("/").pop()!).properties ?? {});
+      const ref = doc.paths[path][method.toLowerCase()].requestBody?.content["application/json"].schema.$ref;
+      const props = [...Object.keys(ref ? schema(ref.split("/").pop()!).properties ?? {} : {}), ...(W0_BODIES[call.route] ?? [])];
       expect(Object.keys(call.body!).filter((k) => !props.includes(k)), call.route).toEqual([]);
     }
   });

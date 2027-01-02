@@ -91,8 +91,10 @@ export class ApiClient implements Feed {
     return this.call({ method: "POST", path: `/v1/uploads/${enc(uploadId)}/resign`, body: { missing } });
   }
 
-  completeUpload(uploadId: string): Promise<UploadComplete> {
-    return this.call({ method: "POST", path: `/v1/uploads/${enc(uploadId)}/complete` });
+  /** The name goes along only when it changed (pending W0: today the route reads no body). */
+  completeUpload(uploadId: string, name: string | null = null): Promise<UploadComplete> {
+    const body = name ? { name } : undefined;
+    return this.call({ method: "POST", path: `/v1/uploads/${enc(uploadId)}/complete`, body });
   }
 
   private async call<T>(spec: RequestSpec): Promise<T> {
