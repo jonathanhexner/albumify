@@ -25,6 +25,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+_NOT_IN_A_FILENAME = ('"', "\\", "\r", "\n", ";")    # would break out of a Content-Disposition filename="..."
+
 __all__ = ["ObjectStore", "LocalObjectStore", "R2ObjectStore", "make_object_store", "job_key", "r2_client", "R2_ENV",
            "UPLOAD_WORKERS", "MAX_QUEUED_UPLOADS", "READ_WORKERS", "DISPLAY_DIR", "VIEW_DIR", "FACES_DIR"]
 
@@ -104,8 +106,10 @@ class ObjectStore(ABC):
         """A URL the browser PUTs exactly ``size`` bytes of ``content_type`` to (spec-120 R5). R2 only."""
         raise NotImplementedError("signed upload URLs need the R2 store")
 
-    def presigned_get(self, key: str, expires_s: int = 3600) -> str:
-        """A short-lived URL to read one object (spec-120 R11). R2 only."""
+    def presigned_get(self, key: str, expires_s: int = 3600, download_as: Optional[str] = None) -> str:
+        """A short-lived URL to read one object (spec-120 R11). ``download_as``: the browser saves it as a file of
+        that name instead of showing it (``Content-Disposition: attachment``, spec-122 R8); the name must be plain
+        ASCII without quotes (``public_api.names.download_name``). R2 only."""
         raise NotImplementedError("signed read URLs need the R2 store")
 
     def put_file(self, key: str, path: Path) -> None:
@@ -214,9 +218,13 @@ class R2ObjectStore(ObjectStore):
             raise RuntimeError("the R2 client does not sign size and type (needs signature_version='s3v4')")
         return url
 
-    def presigned_get(self, key: str, expires_s: int = 3600) -> str:
-        return self._s3.generate_presigned_url(
-            "get_object", ExpiresIn=int(expires_s), Params={"Bucket": self.bucket, "Key": self._name(key)})
+    def presigned_get(self, key: str, expires_s: int = 3600, download_as: Optional[str] = None) -> str:
+        params = {"Bucket": self.bucket, "Key": self._name(key)}
+        if download_as is not None:
+            if not download_as.isascii() or any(c in download_as for c in _NOT_IN_A_FILENAME):
+                raise ValueError(f"download name must be plain ASCII without quotes: {download_as!r}")
+            params["ResponseContentDisposition"] = f'attachment; filename="{download_as}"'
+        return self._s3.generate_presigned_url("get_object", ExpiresIn=int(expires_s), Params=params)
 
     def sizes(self, prefix: str) -> Dict[str, int]:
         full = self._base + check_key(prefix, prefix=True)

@@ -184,6 +184,8 @@ class Account(ControlBase):
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True)   # lower-case
     face_consent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    # spec-122 R3: the beta terms agreed, recorded with face-grouping consent (kept if face grouping is withdrawn)
+    terms_accepted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     # spec-120 R13: the user deleted the account; every album is hidden with it, signing in within restore_days
     # offers to restore it, then the daily sweep removes the account and everything in it; NULL = active
@@ -210,6 +212,8 @@ class ContentReport(ControlBase):
     photo_id: Mapped[str] = mapped_column(String(255), nullable=False)
     reason: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # spec-122 T0.5: where the reporter may be answered (optional, an email or a phone number); purged with the report
+    contact: Mapped[Optional[str]] = mapped_column(String(320))
 
 
 class Upload(ControlBase):

@@ -2,7 +2,52 @@
 
 **Spec:** [spec.md](spec.html) · [tasks.md](tasks.html) · roadmap stage: **C** · see [ROADMAP.md](../../ROADMAP.html)
 
-**Status:** In Progress (approved 2026-12-28; amended 2027-01-01 by owner decisions 30, 34, 39; W1 tester v0 built; W3-W5 screens built 2027-01-02)
+**Status:** In Progress (approved 2026-12-28; amended 2027-01-01 by owner decisions 30, 34, 39; W1 tester v0 built; W3-W5 screens built 2027-01-02; W0 service support built 2027-01-02)
+
+## 2027-01-02 — W0: album-service support (the routes and fields the website needs)
+
+Branch `lane/122-w0-service-support` (worktree `D:\albumify-lanes\w0`) on `origin/main` 53ecc938. Closes W3-W5
+review F7: every route `web/lib/api.ts` calls is now in the service's OpenAPI, with no pending list left.
+
+```
+ site (web/lib/api.ts)                    album service (sim_bench/public_api)
+ me()            GET /v1/me  ----------->  + limits (limits.upload_limits: one place, = web/contract/limits.json)
+ (no call yet)   POST/DELETE /v1/me/consent  face grouping + terms_accepted_at | withdraw -> uploads wait (403)
+ resign(id, [i]) POST /v1/uploads/{id}/resign   UploadLinks: new signed PUTs by index (409 done, 410 too old)
+ completeUpload  POST .../complete {name?}      the trip name typed while sending replaces the first
+ saveLink        GET .../photos/{pid}/save      2048 px copy (no GPS), Content-Disposition: attachment
+ deleteForGood   POST /v1/albums/{id}/purge     AlbumDeleter.purge_album; bare uploads row kept for the quota
+ any error  <--- {"detail": ..., "code": <errors.CODES>}  -> forError(code) -> web/wording/en.json errors.<code>
+ usage           QuotaGuard: failed albums no longer count (T0.4)
+```
+
+| Claim | Evidence |
+|---|---|
+| Every error answer carries a machine code from one closed list; 403 is two codes (`waiting_list`, `consent_required`); FastAPI's own 404 / 405 / 422 too | `tests/public_api/test_error_codes.py` (10); `web/contract/errors.json` (40 codes, generated) |
+| Every code has the site's words, never the service's message (R14) | `web/tests/unit/copy.test.ts` (+2: reads `contract/errors.json`) |
+| `GET /v1/me` returns the upload limits, the same as `web/contract/limits.json` | `test_consent.py::ut_LimitsOnMe` (2) |
+| Re-sign by index: only the asked files, first size and type; 404 other user, 409 complete, 410 past `retention_days` or swept, 422 index, 403 consent withdrawn, 409 deleted account; no file name in logs | `tests/public_api/test_upload_resume.py::ut_Resign` (8 + 4 parametrised) and `ut_ResumeRoutes` (2) |
+| Trip name at complete replaces the first; "" = by dates; too long 422 before anything changes; ignored after success | `test_upload_resume.py::ut_CompleteName` (5) |
+| Consent records face grouping + beta terms once; withdraw keeps the terms, stops uploads / completes / re-signs until agreed again; older DBs get both new columns | `tests/public_api/test_consent.py` (10) |
+| A failed album does not count toward the month; deleted and being made still do; spend counts every run | `tests/public_api/test_quota.py` (12) |
+| Delete for good now: gone from every read and the deleted list; a bare `uploads` row keeps the quota until a later month's sweep; busy while it or a re-run reading its originals is made; another user's 404; part-way failure leaves it deleted to ask again | `tests/public_api/test_purge.py` (16) |
+| Save photo: view copy (else display) as an attachment with a safe ASCII name; 404 / 409 like the reads; `links_expire_at` on people | `tests/public_api/test_save_link.py` (13) |
+| Report contact kept cleaned, never logged, bounded | `test_reports.py::ut_ReportContact` (5) |
+| Client matches the service: 14 routes, bodies, 11 answer schemas; no pending W0 list | `web/tests/unit/contract.test.ts`; `tests/public_api/test_web_contract.py` (3, freshness) |
+| Suites | pytest `tests/public_api` FULL_PA; `tests/serving` + `tests/control` SERV_CTRL; `tests/architecture` + `tests/storage/test_object_store.py` 178 passed; vitest 102 passed (11 files), `tsc` and ESLint clean |
+| Gate v2 | `python -m scripts.review_gate --base origin/main`: 20 modules, 0 FAIL, 9 WARN (8 existing parameter / except warnings; 1 new: `ReportService.report` 5 parameters), PASS |
+
+Not run: the Postgres parity run (`-m needs_neon`) needs the Neon URL from the owner's `.env`; the new queries are
+plain SQLAlchemy (outer join, `NOT EXISTS`, JSON update) that the existing Postgres code already uses. Real R2
+download (Content-Disposition honoured by R2) waits for the deploy.
+
+Decisions taken here (minor, reversible): an upload needs both face consent and the beta terms (an account from
+before the terms is asked again); withdrawing face grouping changes no album already made; re-sign is refused once
+an upload is older than `retention_days` (the sweep removes its files then); "delete for good now" keeps a bare
+`uploads` row (no file names, no name) while it counts this month, so delete-and-retry never beats the quota.
+
+CHANGES_LOG text (for the integrator):
+`2027-01-02 [FEATURE] spec-122 W0 album-service support — sim_bench/public_api/{errors,upload_links}.py (new), app.py, schemas.py, uploads.py, accounts.py, limits.py, deleter.py, album_repo.py, album_views.py, people_edits.py, reports.py, names.py; sim_bench/control/models.py; sim_bench/storage/object_store.py; scripts/export_web_contract.py; web/contract/*.json; web/lib/{api,errors,types}.ts; web/wording/en.json; web/tests/unit/{contract,copy}.test.ts; tests/public_api/test_{error_codes,upload_resume,consent,quota,purge,save_link}.py (new), test_reports.py; docs/architecture/{classes,data_flow,db_schemas}.html. Change: machine error codes on every answer, limits on /v1/me, re-sign upload links, trip name at complete, beta terms + withdraw face grouping, save-photo download link, delete for good now, failed albums free in the quota, report contact. Reason: the website's live client (R3 R4 R8 R11 R14; W3-W5 review F7).`
 
 ## 2027-01-02 — Upload, progress, albums with Deleted, the delete story, account basics (W3-W5 slice)
 

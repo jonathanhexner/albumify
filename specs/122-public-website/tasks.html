@@ -300,29 +300,74 @@ Clerk/storage/domain setup, upload resume, security headers, privacy
 text, example albums and the friends' trial were missing.</p>
 <h2 id="w0-album-service-support-in-spec-120-2--3--4-days">W0:
 Album-service support, in spec-120 (2 / 3 / 4 days)</h2>
+<p>Built 2027-01-02 on <code>lane/122-w0-service-support</code> (see
+updates.md for the evidence). Plus, from the W3-W5 review (F7):
+<code>POST /v1/albums/{id}/purge</code> ("delete for good now",
+R11).</p>
 <ul class="task-list">
-<li><label><input type="checkbox" />T0.1 A machine <code>code</code> on
-every error body; <code>GET /v1/me</code> returns the limits — R4
-R14</label></li>
-<li><label><input type="checkbox" />T0.2
+<li><label><input type="checkbox" checked="" />T0.1 A machine
+<code>code</code> on every error body; <code>GET /v1/me</code> returns
+the limits — R4 R14 · <code>sim_bench/public_api/errors.py</code>
+(<code>CODES</code>, 40 codes, exported to
+<code>web/contract/errors.json</code>; FastAPI's own 404 / 405 / 422 and
+a crash carry one too); <code>AccountOut.limits</code> from
+<code>limits.upload_limits</code> (the same dict as
+<code>web/contract/limits.json</code>) —
+<code>tests/public_api/test_error_codes.py</code>,
+<code>test_consent.py::ut_LimitsOnMe</code>;
+<code>web/tests/unit/copy.test.ts</code> (every code has the site's
+words)</label></li>
+<li><label><input type="checkbox" checked="" />T0.2
 <code>POST /v1/uploads/{id}/resign</code> (missing files by index);
 optional trip <code>name</code>; beta-terms acceptance recorded with
-consent; <code>DELETE /v1/me/consent</code> — R3 R4</label></li>
-<li><label><input type="checkbox" />T0.3
+consent; <code>DELETE /v1/me/consent</code> — R3 R4 ·
+<code>UploadLinks.resign</code> (<code>upload_links.py</code>: 404 not
+yours, 409 <code>upload_done</code>, 410 <code>upload_gone</code> past
+<code>retention_days</code>, 422 index); <code>complete(name=)</code>
+replaces the trip name; 409 <code>upload_incomplete</code> lists
+<code>missing_indices</code>; <code>record_consent</code> also sets
+<code>terms_accepted_at</code>; <code>withdraw_consent</code> (uploads,
+re-signs, completes, re-runs wait for consent again) —
+<code>tests/public_api/test_upload_resume.py</code>,
+<code>test_consent.py</code></label></li>
+<li><label><input type="checkbox" checked="" />T0.3
 <code>GET /v1/albums?deleted=1</code> with <code>deleted_at</code>
 (amends spec-120 T6.8); a download link for Save photo;
 <code>links_expire_at</code> on people (PATCH is already allowed from
-browsers; DELETE comes with T6.9) — R6 R8 R10</label></li>
-<li><label><input type="checkbox" />T0.4 A failed album does not count
-toward the month: <code>QuotaGuard.used_this_month</code> joins the job
-and leaves out failed ones; test in
-<code>tests/public_api/test_quota.py</code> — R4</label></li>
-<li><label><input type="checkbox" />T0.5
+browsers; DELETE comes with T6.9) — R6 R8 R10 · the deleted list was
+built in spec-120 T6.8;
+<code>GET /v1/albums/{id}/photos/{pid}/save</code> -&gt;
+<code>{url, filename, expires_at}</code> (the 2048 px copy made without
+location, else the display copy;
+<code>Content-Disposition: attachment</code>);
+<code>PersonOut.links_expire_at</code> —
+<code>tests/public_api/test_save_link.py</code></label></li>
+<li><label><input type="checkbox" checked="" />T0.4 A failed album does
+not count toward the month: <code>QuotaGuard.used_this_month</code>
+joins the job and leaves out failed ones; test in
+<code>tests/public_api/test_quota.py</code> — R4 · spend still counts
+every run (it is what they cost)</label></li>
+<li><label><input type="checkbox" checked="" />T0.5
 <code>Account.terms_accepted_at</code>; a download option on
 <code>presigned_get</code>; an optional contact column on
 <code>ContentReport</code>; an album that finishes after its account was
 deleted is hidden by the worker (amends T6.9); matching rows in spec-120
-tasks.md — R3 R8 R11</label></li>
+tasks.md — R3 R8 R11 · both columns added by
+<code>_add_missing_columns</code>
+(<code>test_consent.py::ut_W0Migration</code>);
+<code>presigned_get(download_as=)</code> refuses a name that would break
+the header; <code>ReportIn.contact</code>
+(<code>test_reports.py::ut_ReportContact</code>); the finish-hidden part
+was built with spec-120 T6.9
+(<code>test_delete.py::test_a_running_album_finishes_then_stays_hidden</code>);
+spec-120 tasks.md row T6.11</label></li>
+<li><label><input type="checkbox" checked="" />T0.6 (review F7)
+<code>POST /v1/albums/{id}/purge</code>: "delete for good now", deleted
+or not; 409 <code>busy</code> while it or a re-run reading its originals
+is being made; its <code>uploads</code> row stays bare while it counts
+this month, a later month's sweep removes it — R11 ·
+<code>AlbumDeleter.purge_album</code>;
+<code>tests/public_api/test_purge.py</code></label></li>
 </ul>
 <h2 id="w1-skeleton-sign-in-safety-3--4--5-days">W1: Skeleton, sign-in,
 safety (3 / 4 / 5 days)</h2>
@@ -342,8 +387,9 @@ policy, no-referrer), image service off for storage; staging address;
 <code>web/tests/e2e/headers.spec.ts</code></label></li>
 <li><label><input type="checkbox" />T1.3 <code>web/lib/api.ts</code>
 <code>ApiClient</code> typed from the API's OpenAPI; ◐ (W3 lane) OpenAPI
-copy in <code>web/contract/</code> + contract test both sides done; the
-stub service is open; a stub API for tests
+copy in <code>web/contract/</code> + contract test both sides done; (W0)
+every client route is in the service's OpenAPI, no pending list left;
+the stub service is open; a stub API for tests
 (<code>web/tests/stub/</code>) with a contract test that it matches the
 OpenAPI — R1; test <code>web/tests/unit/api.test.ts</code></label></li>
 <li><label><input type="checkbox" />T1.4 Waiting-list screen;

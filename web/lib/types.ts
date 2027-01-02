@@ -110,6 +110,13 @@ export interface Resigned {
   files: (SignedFile & { index: number })[];
 }
 
+/** W0 (T0.3): a short-lived link that downloads a photo's high-quality copy (no location) as a file. */
+export interface SaveLink {
+  url: string;
+  filename: string;
+  expires_at: string;
+}
+
 export interface Photo {
   photo_id: string;
   rank: number | null;

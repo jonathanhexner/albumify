@@ -1,5 +1,6 @@
-"""Public accounts (spec-120 R2, R3): created on first sign-in, only for invited emails; face-grouping consent is
-recorded before any upload. Deleting and restoring an account is ``AlbumDeleter`` (``deleter.py``, R13): a deleted
+"""Public accounts (spec-120 R2, R3): created on first sign-in, only for invited emails; face-grouping consent and
+the beta terms (spec-122 R3) are recorded before any upload, and face grouping can be withdrawn (uploads then wait
+for consent again; the albums already made are not changed). Deleting and restoring an account is ``AlbumDeleter`` (``deleter.py``, R13): a deleted
 account still signs in (to restore it within 30 days) but makes and changes nothing (``require_active``)."""
 from __future__ import annotations
 
@@ -23,7 +24,8 @@ class NotInvited(Exception):
 
 
 class ConsentRequired(Exception):
-    """The account has not agreed to face grouping yet (-> 403); nothing is uploaded before it does."""
+    """The account has not agreed to face grouping and the beta terms, or withdrew face grouping (-> 403); nothing
+    is uploaded before it does."""
 
 
 class AccountDeleted(Exception):
@@ -65,17 +67,34 @@ class AccountRepo:
             return s.get(Account, account_id)
 
     def record_consent(self, account_id: str) -> Account:
+        """Face grouping and the beta terms agreed (one screen, spec-122 R3); each time recorded once, not moved."""
         with self.db.session() as s:
             account = s.get(Account, account_id)
             if account is None:
                 raise KeyError(account_id)
+            now = self._clock()
             if account.face_consent_at is None:
-                account.face_consent_at = self._clock()
+                account.face_consent_at = now
+            if account.terms_accepted_at is None:
+                account.terms_accepted_at = now
             return account
+
+    def withdraw_consent(self, account_id: str) -> Account:
+        """Face grouping withdrawn (spec-122 R3): no upload, re-run or re-sign until it is agreed again. The terms
+        stay agreed; the albums already made keep their people (deleting an album removes them)."""
+        with self.db.session() as s:
+            account = s.get(Account, account_id)
+            if account is None:
+                raise KeyError(account_id)
+            was = account.face_consent_at is not None
+            account.face_consent_at = None
+        if was:
+            logger.info("face-grouping consent withdrawn")
+        return account
 
     @staticmethod
     def require_consent(account: Account) -> None:
-        if account.face_consent_at is None:
+        if account.face_consent_at is None or account.terms_accepted_at is None:
             raise ConsentRequired(account.id)
 
     @staticmethod

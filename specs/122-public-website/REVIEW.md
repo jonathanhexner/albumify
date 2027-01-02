@@ -279,3 +279,142 @@ open rows of T1.3, T5.2, T5.3 are not built).
 | F9 | Low | Re-run with its cost and the 7-day window; delete my account; developer tab (rest of T5.2, T5.3) | tasks.md |
 | F10 | Low | Split `web/lib/uploader.ts` (check / session / sender) if it grows past ~300 lines | TODO.md |
 | F6 | Low | (carried) impeccable critique needs `PRODUCT.md` from `/impeccable teach` with the owner; its shared laws were applied by hand this round (one side-stripe border removed) | TODO.md |
+
+## W0 (2027-01-02): album-service support
+
+Reviewed 2027-01-02 on `lane/122-w0-service-support` against `origin/main` 53ecc938. Scope:
+`sim_bench/public_api/{errors,upload_links}.py` (new); `app.py`, `schemas.py`, `uploads.py`, `accounts.py`,
+`limits.py`, `deleter.py`, `album_repo.py`, `album_views.py`, `people_edits.py`, `reports.py`, `names.py`;
+`sim_bench/control/models.py`, `sim_bench/storage/object_store.py`, `scripts/export_web_contract.py`,
+`web/contract/*.json` (generated), `web/lib/{api,errors,types}.ts`, `web/wording/en.json`, tests, architecture docs.
+
+### Part 1: how it works
+
+```
+ route (app.py, thin)  --with answers()/album_answers()/deletes()-->  service   --refusal-->  errors.Refusal(code)
+   /v1/me                 QuotaGuard (failed left out) + limits.upload_limits            install_error_codes:
+   /v1/me/consent         AccountRepo.record_consent / withdraw_consent                  {"detail", "code"}
+   /uploads/{id}/resign   UploadLinks.resign  (uploads store, lazily on R2)              CODES -> errors.json
+   /uploads/{id}/complete UploadService.complete(name=)                                  -> web forError()
+   /photos/{pid}/save     PublicAlbumRepo.save_key -> ObjectStore.presigned_get(download_as=names.download_name)
+   /albums/{id}/purge     purger(): AlbumDeleter with R2 stores -> purge_album -> _purge_job(keep_count)
+```
+
+Dependency direction: `app.py` -> `errors.py` -> the services' exception types; the services never import
+`errors.py` or FastAPI. `object_store.py` learns only a header-safe file name, nothing about albums.
+
+### Part 2: findings per checklist section
+
+**§1 Structure: pass.** Largest changed module `uploads.py` 291 SLOC (under 300; re-signing went to its own
+`upload_links.py` rather than growing it); the error mapping moved out of `app.py` (246 SLOC) into `errors.py`.
+One new function over 4 parameters: `ReportService.report` (5, `contact` added; WARN, kept: the five are the
+report's own fields). No dead code: `app.py`'s old `_found` / `_answers` / `_album_answers` / `_deletes` removed.
+
+**§2 Code quality: pass.** Complexity <= 10, nesting <= 2 everywhere. try blocks in `errors.py`: 4 context
+managers, each re-raising as a `Refusal`, none swallowed; `deleter._purge_job`'s broad except is the existing sweep
+rule, and `purge_album` turns its `False` into a `RuntimeError` (500) instead of carrying on. No silent defaults:
+`Refusal` refuses an unknown code at construction; every `UploadRefused` raise names its code
+(`test_error_codes.py::test_every_upload_refusal_code_is_in_the_list`).
+
+**§3 Naming and package structure: pass.** `errors.py` (codes + refusal mapping), `upload_links.py` (re-signing),
+`__all__` on both; schemas named `*In` / `*Out` as before.
+
+**§4 Layering and coupling: pass.** One source per fact: upload limits from `limits.upload_limits` (route and
+contract file; `test_consent.py::test_the_contract_file_says_the_same`); the code list from `errors.CODES` (answers
+and `web/contract/errors.json`); quota only in `QuotaGuard`. `uploads.name` is written by `create` and, when a name
+is given, by `complete`, in that order on the one row (documented in `complete`).
+
+**§5 Testability: pass-with-follow-up.**
+
+| Kind | Count | Where |
+|---|---|---|
+| Static | gate v2, tsc, ESLint, `scripts.export_web_contract --check` | local |
+| Unit / route (pytest, SQLite, production config and wording) | 84 new | `test_error_codes` 10, `test_upload_resume` 18, `test_consent` 10, `test_quota` 12, `test_purge` 16, `test_save_link` 13, `test_reports::ut_ReportContact` 5 |
+| Unit (vitest) | 102 (copy +2, contract: 14 routes, 11 schemas) | `web/tests/unit/` |
+| Suites | `tests/public_api` FULL_PA; `tests/serving` + `tests/control` SERV_CTRL; `tests/architecture` + object store 178 passed | pytest |
+
+- Mocks: storage is the local folder store with fake signed PUTs (as in spec-120); read links are signed by a real
+  boto3 client with test credentials (local, nothing sent). One monkeypatch: a failing `delete_prefix` for the
+  part-way purge (an outage cannot be made on demand).
+- Failure walk-through: a re-sign that lets a finished album's originals be overwritten ->
+  `test_a_completed_upload_gets_no_new_links`; delete-and-retry beating the quota ->
+  `test_delete_and_retry_never_gets_round_the_quota`; purging originals a queued re-run still reads ->
+  `test_a_rerun_still_reading_the_originals_blocks_it`; a download name breaking the header -> `ut_DownloadName`
+  + the store's refusal; a service code with no site words -> `copy.test.ts`; client / service drift ->
+  `contract.test.ts` + `test_web_contract.py`; another user's album or upload -> a 404 test per new route.
+- Follow-up F11: the Postgres parity run (`-m needs_neon`) and a real R2 check of the download header need the
+  owner's Neon URL and the deploy; not run here (no cloud spend in this lane).
+
+**§6 Boundary contracts: pass.** New inputs `CompleteIn`, `ResignIn` are `extra="forbid"` and bounded (`name`
+4 x `max_album_name`, `missing` 1..`max_photos`); `ReportIn.contact` bounded by its column. Indices are checked
+again against the upload's own file list; the save name is made from the photo id by `download_name` and checked
+again in `presigned_get`. The answer schemas are checked from the web side by `contract.test.ts`.
+
+**§7 Documentation: pass.** spec.md (W0 node done, new and modified file rows; PRD lint 0 errors), tasks.md
+(T0.1-T0.6), updates.md entry with Claim -> Evidence, spec-120 tasks.md T6.11; `docs/architecture/classes.html` row
+"Album-service support", `db_schemas.html` (`accounts.terms_accepted_at`, `content_reports.contact`, the quota rule
+on `uploads`), `data_flow.html` (the W0 block). CHANGES_LOG and ROADMAP text left for the integrator.
+
+**§8 Risk register: pass-with-follow-up.**
+- Privacy: withdrawing face grouping stops new uploads but keeps the people of albums already made (deleting an
+  album removes them). Whether withdrawal should also remove existing face data, or let new albums be made without
+  people, is an owner decision (F12).
+- Backwards compatibility: error `detail` shapes are unchanged, `code` is added beside them; accounts from before
+  the terms must agree again before their next upload (beta test accounts only).
+- A restore racing a "delete for good" of the same album: the purge wins (the job row goes last); the user asked
+  for both.
+- Hot path: `used_this_month` gains one outer join on the primary key; every other change is off the read path.
+
+### §9 Gate v2 scorecard
+
+`python -m scripts.review_gate --base origin/main`: **20 modules, 0 FAIL, 9 WARN, PASS**. WARNs: parameter counts
+(`create_app`, `UploadService.__init__`, `AlbumDeleter.__init__`, `PublicAlbumRepo.__init__`, `rename_person`,
+`_add_rerun_upload` existing; `ReportService.report` new) and the two existing sweep excepts in `deleter.py`.
+
+| Module | SLOC | Max CC | Max nest | Try (swallowed) | Verdict |
+|---|---|---|---|---|---|
+| `public_api/uploads.py` | 291 | 8 | 2 | 2 (0) | pass |
+| `public_api/album_repo.py` | 251 | 9 | 2 | 1 (0) | pass |
+| `public_api/app.py` | 246 | 10 | 2 | 2 (0) | pass (23/23 routes logged) |
+| `public_api/schemas.py` | 225 | 3 | 0 | 0 | pass |
+| `public_api/deleter.py` | 218 | 9 | 2 | 4 (2, existing) | pass |
+| `storage/object_store.py` | 183 | 9 | 2 | 3 (0) | pass |
+| `public_api/limits.py` | 182 | 9 | 2 | 0 | pass |
+| `public_api/errors.py` | 145 | 8 | 1 | 4 (0) | pass |
+| `public_api/{upload_links,accounts,reports,names,album_views,people_edits}.py`, `control/models.py` | 41-164 | <= 9 | <= 2 | <= 1 (0) | pass |
+| `scripts/export_web_contract.py` | 47 | 4 | 2 | 0 | pass |
+| `web/lib/{api,errors}.ts`, `web/tests/unit/{contract,copy}.test.ts` | 49-110 | n/a | <= 2 | 0 | pass |
+
+SOLID (1-5; none below 3, so no tickets are required by the rule):
+
+| Module | S | O | L | I | D | Evidence |
+|---|---|---|---|---|---|---|
+| `public_api/errors.py` | 4 | 4 | 5 | 5 | 4 | the error boundary only (codes, handlers, refusal mapping); a new refusal = one clause + one code; imports the services' exception types |
+| `public_api/upload_links.py` | 5 | 4 | 5 | 5 | 5 | re-signing only; store and clock injected |
+| `public_api/uploads.py` | 4 | 4 | 5 | 4 | 5 | create / complete / re-run as before; refusals carry codes |
+| `public_api/app.py` | 4 | 4 | 5 | 4 | 4 | thin routes + lazy composition; error mapping moved out |
+| `public_api/deleter.py` | 4 | 4 | 5 | 4 | 5 | one delete story; `purge_album` reuses `_purge_job`; stores injected |
+| `public_api/accounts.py` | 5 | 4 | 5 | 5 | 5 | account and consent rows only |
+| `public_api/limits.py` | 4 | 4 | 5 | 5 | 5 | config + guards + the one upload-limits view |
+| `public_api/schemas.py` | 5 | 4 | 5 | 5 | 5 | wire shapes; bounds from config and columns |
+| `public_api/album_repo.py` | 4 | 4 | 5 | 4 | 5 | reads; `save_key` folds the owner check into the query |
+| `public_api/{album_views,people_edits,reports,names}.py` | 5 | 4 | 5 | 4 | 5 | one job each; `BadEdit.key`, `contact`, `download_name` added |
+| `storage/object_store.py` | 4 | 4 | 5 | 4 | 5 | generic storage; the download option knows no domain |
+| `control/models.py` | 5 | 4 | 5 | 5 | 5 | two nullable columns |
+| `scripts/export_web_contract.py` | 5 | 4 | 5 | 5 | 4 | generate / check; a third file is one dict entry |
+| `web/lib/{api,errors,types}.ts` | 5 | 4 | 5 | 4 | 5 | `SaveLink` type; comments; no behaviour change |
+
+Judgement rules: no domain logic in generic blocks (`object_store` checks header safety only); telemetry: every
+route through the boundary middleware (request id, route template, status); `upload_links`, `deleter`, `accounts`
+log ids and counts, never a file name or contact (tested for the re-sign and the report contact).
+
+### Part 3: verdict and follow-ups
+
+**Verdict: accept W0, 0 High.** Handoff not blocked. The spec stays **In Progress** (W1 rows, W2, W4-W6 open).
+
+| # | Sev | Follow-up | Where |
+|---|---|---|---|
+| F7 | closed | every client route is in the OpenAPI (resign, purge, limits on `/v1/me`, name at complete, save) | — |
+| F11 | Medium | Postgres parity (`-m needs_neon`) for the W0 tests; a real R2 download (Content-Disposition) after the deploy | TODO.md |
+| F12 | Medium | Owner: on face-grouping withdrawal keep existing albums' face data (built), remove it, or let new albums be made without people | owner decision |
+| F13 | Low | Client calls for consent / withdraw, report (with contact) and delete my account: W5 T5.2 / T5.3 | tasks.md |

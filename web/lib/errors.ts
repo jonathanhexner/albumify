@@ -27,7 +27,8 @@ const CODE_BY_STATUS: Record<number, string> = {
   429: "monthly_limit",
 };
 
-/** The machine code for a status when the body carries none (the service adds codes in W0). */
+/** The machine code for a status when the body carries none (every album-service answer has one since W0; a
+ * proxy or network error may not). */
 export function codeForStatus(status: number): string {
   return CODE_BY_STATUS[status] ?? (status >= 500 ? "service_down" : "unknown");
 }
@@ -43,8 +44,8 @@ function field(detail: unknown, name: string): string | null {
   return typeof value === "string" ? value : null;
 }
 
-/** An error body -> `ApiError`. The code is the body's `code` (W0), else the wording key the service puts in
- * `detail.status` today (`busy`, `too_late` ...), else one picked by the status. Never the service's message. */
+/** An error body -> `ApiError`. The code is the body's `code` (W0: web/contract/errors.json), else a wording key
+ * in `detail.status` (`busy`, `too_late` ...), else one picked by the status. Never the service's message. */
 export function toApiError(status: number, body: unknown): ApiError {
   const b = (typeof body === "object" && body !== null ? body : {}) as ErrorBody;
   const resetsOn = field(b.detail, "resets_on");

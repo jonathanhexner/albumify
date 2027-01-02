@@ -816,6 +816,26 @@ running album 409; another user's 404; quota still counts a deleted
 album); real: R2 listing empty after purging the trial album — R13
 (tests done 2026-12-28: 33; the real R2 listing waits for ~31
 Dec)</label></li>
+<li><label><input type="checkbox" checked="" />T6.11 (spec-122 W0,
+counted in spec-122's budget) What the website needs from this API: a
+machine <code>code</code> on every error answer
+(<code>public_api/errors.py</code>, exported to
+<code>web/contract/errors.json</code>); <code>GET /v1/me</code>
+<code>limits</code>; <code>POST /v1/uploads/{id}/resign</code>
+(<code>UploadLinks</code>); <code>name</code> at complete;
+<code>accounts.terms_accepted_at</code> with consent and
+<code>DELETE /v1/me/consent</code>;
+<code>GET /v1/albums/{id}/photos/{pid}/save</code>
+(<code>presigned_get(download_as=)</code>);
+<code>PersonOut.links_expire_at</code>;
+<code>content_reports.contact</code>;
+<code>POST /v1/albums/{id}/purge</code>
+(<code>AlbumDeleter.purge_album</code>); the quota leaves out failed
+albums (closes the T6.7b note "a free try again for failed albums") —
+spec-122 R3 R4 R8 R11 R14 (done 2027-01-02 on
+<code>lane/122-w0-service-support</code>; tests
+<code>tests/public_api/test_{error_codes,upload_resume,consent,quota,purge,save_link}.py</code>,
+<code>test_reports.py::ut_ReportContact</code>)</label></li>
 </ul>
 <h2 id="w7-retention-reports-deploy">W7: Retention, reports, deploy</h2>
 <ul class="task-list">

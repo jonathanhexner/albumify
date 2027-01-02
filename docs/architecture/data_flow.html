@@ -566,6 +566,27 @@ daily sweep -&gt; AlbumDeleter.purge_expired(now)
       any error -&gt; failed, the job row stays, the next sweep finishes it
    accounts deleted &gt; restore_days ago: every job as above, every uploads row + files (never-completed too),
       reports, the account row (the invite stays)
+   then: the bare uploads rows "delete for good now" kept for an earlier month's quota (no job left) are removed
+
+spec-122 W0: what the website needs     every error answer = {"detail": ..., "code": &lt;public_api/errors.py CODES&gt;}
+   (the site's words per code: web/wording/en.json errors.*; list exported to web/contract/errors.json)
+GET  /v1/me            + limits = limits.upload_limits(configs/public.yaml) (the same dict as web/contract/limits.json)
+   usage: QuotaGuard.used_this_month = completed uploads this month LEFT JOIN jobs, failed ones left out (T0.4)
+POST /v1/me/consent    accounts.face_consent_at + terms_accepted_at (each once); uploads need both
+DELETE /v1/me/consent  accounts.face_consent_at = NULL: create / resign / complete / re-run -&gt; 403 consent_required
+POST /v1/uploads/{id}/resign {missing: [i]}   UploadLinks.resign: 404 not yours | 409 upload_done (completed)
+   | 410 upload_gone (started &gt; retention_days ago, or swept) | 422 an index outside the upload
+   -&gt; presigned_put(uploads/&lt;id&gt;/&lt;key&gt;, the declared size + type) per index, expires upload_url_minutes
+POST /v1/uploads/{id}/complete {name?}   a name given replaces uploads.name before the run is made (-&gt; jobs.name);
+   409 upload_incomplete lists detail.missing_indices (what resign takes)
+GET  /v1/albums/{id}/photos/{pid}/save   PublicAlbumRepo.save_key (view copy, else display; owner in the query)
+   -&gt; presigned_get(jobs/&lt;id&gt;/&lt;key&gt;, link_minutes, download_as = names.download_name) -&gt; {url, filename, expires_at}
+GET  /v1/albums/{id}/people   each person + links_expire_at (the crop link's expiry)
+POST /v1/albums/{id}/purge    AlbumDeleter.purge_album ("delete for good now", deleted or not; R2 stores made on
+   first use): 409 busy while it or a re-run reading its originals (uploads.originals_of) is being made; hidden
+   first (jobs.deleted_at), then _purge_job as the sweep; its uploads row kept bare (files [], name NULL,
+   originals_deleted_at set) while it counts this month, else removed; no Modal inputs claim from the API
+POST /v1/reports {..., contact?}   content_reports.contact (cleaned; never logged)
 </pre>
 
 <h2>Related documents</h2>
